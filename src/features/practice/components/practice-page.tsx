@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useApiResource } from "@/lib/use-api-resource";
+import { isUuid } from "@/lib/api-validation";
 import { ErrorState } from "@/components/error-state";
 import { EmptyState } from "@/components/empty-state";
 import { Dialog } from "@/components/dialog";
@@ -242,7 +243,16 @@ export function PracticePage() {
           Làm từng câu. <em>Hiểu từng bước.</em>
         </h1>
       </div>
-      {id ? (
+      {id && !isUuid(id) ? (
+        <>
+          <ErrorState message="Mã bài luyện không hợp lệ." />
+          <div className="study-actions">
+            <Link className="btn-ghost" href="/learn/results">
+              Về lịch sử bài luyện
+            </Link>
+          </div>
+        </>
+      ) : id ? (
         <AttemptLoader key={id} id={id} />
       ) : (
         <EmptyState

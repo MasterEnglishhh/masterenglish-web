@@ -43,3 +43,18 @@ export function getAdminNavItems(isSystemAdmin: boolean) {
           )
       );
 }
+
+export function isAdminRouteActive(pathname: string, href: string): boolean {
+  return href === "/admin"
+    ? pathname === "/admin"
+    : pathname === href || pathname.startsWith(`${href}/`);
+}
+
+export function getAdminSectionLabel(pathname: string): string {
+  if (pathname.includes("/users")) return "TÀI KHOẢN & PHÂN QUYỀN";
+  if (pathname.includes("/content")) return "QUẢN TRỊ NỘI DUNG";
+  if (pathname.includes("/system")) return "CHÍNH SÁCH & NHẬT KÝ";
+  if (pathname.includes("/notifications")) return "THÔNG BÁO & NHẮC HỌC";
+  if (pathname === "/admin/account") return "TÀI KHOẢN CÁ NHÂN";
+  return "TỔNG QUAN";
+}

@@ -63,7 +63,7 @@ function GrammarStatistics() {
             {data.map((item) => (
               <li key={item.topicId}>
                 <Link href={`/learn/grammar?topic=${item.topicId}`}>
-                  <strong>Xem chủ điểm</strong>
+                  <strong>Chủ điểm · {item.topicId.slice(0, 8)}</strong>
                   <span>
                     {item.attemptCount} lượt · {item.correctCount}/
                     {item.questionCount} câu đúng ·{" "}

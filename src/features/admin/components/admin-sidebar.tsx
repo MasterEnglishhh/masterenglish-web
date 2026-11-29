@@ -15,7 +15,7 @@ import { Brand } from "@/components/brand";
 import { Mascot } from "@/components/mascot";
 import { useAuthSession } from "@/features/auth";
 import { useSlidingIndicator } from "@/lib/use-sliding-indicator";
-import { getAdminNavItems } from "../data/navigation";
+import { getAdminNavItems, isAdminRouteActive } from "../data/navigation";
 
 const iconMap = { LayoutDashboard, Users, BookOpenCheck, Sliders, Bell };
 
@@ -55,10 +55,7 @@ export function AdminSidebar() {
         {navItems.map((item) => {
           const Icon =
             iconMap[item.iconName as keyof typeof iconMap] || LayoutDashboard;
-          const isActive =
-            item.href === "/admin"
-              ? pathname === "/admin"
-              : pathname.startsWith(item.href);
+          const isActive = isAdminRouteActive(pathname, item.href);
           return (
             <Link
               key={item.href}

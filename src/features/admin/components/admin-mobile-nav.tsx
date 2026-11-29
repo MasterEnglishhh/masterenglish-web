@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { useSlidingIndicator } from "@/lib/use-sliding-indicator";
 import { useAuthSession } from "@/features/auth";
-import { getAdminNavItems } from "../data/navigation";
+import { getAdminNavItems, isAdminRouteActive } from "../data/navigation";
 
 /** Điều hướng quản trị trên màn hẹp: thanh cuộn ngang, khối nền mục đang chọn trượt và tự cuộn vào vùng nhìn. */
 export function AdminMobileNav() {
@@ -20,7 +20,7 @@ export function AdminMobileNav() {
     <nav ref={navRef} className="admin-mobile-nav" aria-label="Điều hướng quản trị">
       <span ref={indicatorRef} className="slide-indicator" aria-hidden="true" />
       {navItems.map((item) => {
-        const active = pathname === item.href;
+        const active = isAdminRouteActive(pathname, item.href);
         return (
           <Link
             key={item.href}

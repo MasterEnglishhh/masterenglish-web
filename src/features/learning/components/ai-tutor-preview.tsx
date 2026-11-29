@@ -24,12 +24,12 @@ export function AiTutorPreview() {
         idSuffix="-tutor"
         action={
           <Link href="/learn/toeic" className="btn-primary">
-            Xem bài TOEIC mẫu <ArrowIcon />
+            Mở khu luyện TOEIC <ArrowIcon />
           </Link>
         }
       >
-        Tính năng hỏi đáp sau khi nộp bài sẽ mở khi dữ liệu học tập được kết nối. Hiện bạn có thể khám phá bài TOEIC
-        mẫu.
+        Tính năng hỏi đáp sau khi nộp bài sẽ mở khi dữ liệu học tập được kết nối. Hiện bạn có thể luyện các bộ đề
+        TOEIC theo từng Part.
       </EmptyState>
     </main>
   );
