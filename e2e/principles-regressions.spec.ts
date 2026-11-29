@@ -190,7 +190,15 @@ test("bấm Back khi đáp án chưa lưu xong sẽ chặn, giữ trang khi ở 
     page.getByRole("button", { name: "Thử đồng bộ lại", exact: true })
   ).toBeVisible();
 
+  await page.getByRole("link", { name: /^Câu 1,/ }).click();
+  await expect(page).toHaveURL(
+    `/learn/practice?attempt=${attemptId}#question-${snapshotId}`
+  );
   await page.goBack();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page).toHaveURL(`/learn/practice?attempt=${attemptId}`);
+
+  await page.goBack({ timeout: 1500 }).catch(() => {});
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   await expect(
@@ -205,7 +213,7 @@ test("bấm Back khi đáp án chưa lưu xong sẽ chặn, giữ trang khi ở 
   await expect(page).toHaveURL(`/learn/practice?attempt=${attemptId}`);
   await expect(page.getByRole("radio").first()).toBeChecked();
 
-  await page.goBack();
+  await page.goBack({ timeout: 1500 }).catch(() => {});
   await expect(dialog).toBeVisible();
   await expect(page).toHaveURL(`/learn/practice?attempt=${attemptId}`);
   await dialog
