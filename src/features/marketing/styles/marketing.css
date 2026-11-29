@@ -1422,7 +1422,7 @@
 .lp-splash {
   position: fixed;
   inset: 0;
-  z-index: var(--z-cursor);
+  z-index: var(--z-splash);
   display: grid;
   place-content: center;
   justify-items: center;
@@ -1479,7 +1479,7 @@
     position: fixed;
     left: 0;
     top: 0;
-    z-index: var(--z-splash);
+    z-index: var(--z-cursor);
     display: block;
     width: 0;
     height: 0;

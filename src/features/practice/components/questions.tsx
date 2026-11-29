@@ -61,7 +61,7 @@ function QuestionCard({
 }) {
   return (
     <article
-      className="glass-card practice-question"
+      className="practice-question"
       id={`question-${question.snapshotId}`}
     >
       <div className="practice-question-heading">
@@ -223,7 +223,7 @@ export function Questions({
             className="practice-group"
             aria-label={group.title ?? `Nhóm Part ${group.partNumber}`}
           >
-            <div className="glass-card practice-group-material">
+            <div className="practice-group-material">
               <h2>
                 {group.title ??
                   `Part ${group.partNumber} · Nhóm ${group.ordinal}`}

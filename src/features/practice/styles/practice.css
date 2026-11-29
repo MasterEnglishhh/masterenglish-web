@@ -40,9 +40,23 @@
 }
 .practice-question,
 .practice-group-material {
+  background: var(--glass-bg-solid);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-shadow);
   padding: clamp(20px, 4vw, 32px);
   min-width: 0;
   scroll-margin-top: 210px;
+}
+.practice-question {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+}
+@media (min-width: 768px) {
+  .practice-question,
+  .practice-group-material {
+    border-radius: var(--radius-xl);
+  }
 }
 .practice-question-heading {
   display: flex;
@@ -94,7 +108,7 @@
   background: var(--lavender-wash);
 }
 .practice-option.correct {
-  outline: 2px solid #237649;
+  outline: 2px solid var(--success);
   outline-offset: 1px;
 }
 .practice-option:focus-within {
@@ -105,10 +119,10 @@
   cursor: default;
 }
 .practice-correct {
-  color: #237649;
+  color: var(--success);
 }
 .practice-wrong {
-  color: #a23736;
+  color: var(--danger);
 }
 .practice-explanation {
   margin-top: 24px;
@@ -214,9 +228,12 @@
   font-size: 0.95rem;
 }
 .practice-references a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
   text-decoration: underline;
   text-underline-offset: 3px;
-  min-height: 32px;
 }
 .practice-insert-sentence,
 .practice-notice {

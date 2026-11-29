@@ -212,7 +212,8 @@ h1,h2,h3,p {
 
 @media (prefers-reduced-motion:reduce) {
 
-html {
+html,
+html:has(.lp-root) {
     scroll-behavior:auto
   }
 
@@ -615,7 +616,7 @@ html {
   opacity: 1;
 }
 [data-slide-ready="true"] > .slide-indicator {
-  transition: transform 0.42s var(--ease), width 0.42s var(--ease), height 0.42s var(--ease), opacity var(--dur-fast);
+  transition: transform 0.36s var(--ease), opacity var(--dur-fast);
 }
 
 /* Nội dung trượt vào theo chiều chuyển mục (components/route-transition.tsx) */

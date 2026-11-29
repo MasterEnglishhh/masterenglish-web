@@ -59,7 +59,10 @@ export function useSlidingIndicator(
 
     if (scrollIntoView && active) {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      active.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduce ? "auto" : "smooth" });
+      const frame = requestAnimationFrame(() => {
+        active.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduce ? "auto" : "smooth" });
+      });
+      return () => cancelAnimationFrame(frame);
     }
   }, [containerRef, indicatorRef, activeKey, scrollIntoView]);
 
