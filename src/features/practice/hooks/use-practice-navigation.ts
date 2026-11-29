@@ -1,13 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+
+const HISTORY_BACK = "__HISTORY_BACK__";
+
+function currentRelativeUrl() {
+  const loc = typeof window !== "undefined" ? window.location : undefined;
+  if (!loc) return "";
+  if (loc.href) {
+    const url = new URL(loc.href);
+    return url.pathname + url.search + url.hash;
+  }
+  return (loc.pathname ?? "") + (loc.search ?? "") + (loc.hash ?? "");
+}
 
 export function usePracticeNavigation(dirty: boolean) {
   const router = useRouter();
   const [destination, setDestination] = useState<string | null>(null);
+  const bypassRef = useRef(false);
+  const savedUrlRef = useRef("");
+  const savedStateRef = useRef<unknown>(null);
   useEffect(() => {
+    bypassRef.current = false;
     if (!dirty) return;
+    savedUrlRef.current = currentRelativeUrl();
+    savedStateRef.current = window.history?.state ?? null;
     const prevent = (event: MouseEvent) => {
       if (
         event.defaultPrevented ||
@@ -36,16 +54,44 @@ export function usePracticeNavigation(dirty: boolean) {
       event.stopPropagation();
       setDestination(next.pathname + next.search + next.hash);
     };
-    // Bắt cả liên kết trong bài lẫn điều hướng chung trước handler của Next Link.
-    // shortcut: Back/Forward không phát click; cần history blocker để bảo vệ cả lượt điều hướng đó.
+    const onPopState = (event: PopStateEvent) => {
+      if (bypassRef.current) {
+        bypassRef.current = false;
+        return;
+      }
+      event.stopImmediatePropagation?.();
+      window.history?.pushState?.(
+        savedStateRef.current,
+        "",
+        savedUrlRef.current
+      );
+      setDestination(HISTORY_BACK);
+    };
+    // Bắt cả liên kết trong bài lẫn Back/Forward trước handler của Next Router.
     window.addEventListener("click", prevent, { capture: true });
-    return () =>
+    window.addEventListener("popstate", onPopState, { capture: true });
+    return () => {
+      bypassRef.current = false;
       window.removeEventListener("click", prevent, { capture: true });
+      window.removeEventListener("popstate", onPopState, { capture: true });
+    };
   }, [dirty]);
   return {
     destination,
-    stay: () => setDestination(null),
+    stay: () => {
+      bypassRef.current = false;
+      setDestination(null);
+    },
     leave: () => {
+      if (destination === HISTORY_BACK) {
+        setDestination(null);
+        if (typeof window !== "undefined" && window.history?.back) {
+          bypassRef.current = true;
+          window.history.back();
+        }
+        return;
+      }
+      bypassRef.current = false;
       if (destination) router.push(destination);
       setDestination(null);
     },

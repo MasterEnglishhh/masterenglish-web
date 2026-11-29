@@ -1,7 +1,23 @@
 "use client";
 
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Material } from "../types/practice";
+
+let activePracticeAudio: HTMLAudioElement | null = null;
+
+export function claimPracticeAudio(el: HTMLAudioElement | null) {
+  if (!el) return;
+  if (activePracticeAudio && activePracticeAudio !== el) {
+    activePracticeAudio.pause();
+  }
+  activePracticeAudio = el;
+}
+
+export function releasePracticeAudio(el: HTMLAudioElement | null) {
+  if (el && activePracticeAudio === el) {
+    activePracticeAudio = null;
+  }
+}
 const record = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === "object" && !Array.isArray(v);
 const string = (v: unknown) => (typeof v === "string" ? v : "");
@@ -49,6 +65,14 @@ function Inlines({ nodes }: { nodes: unknown }) {
 function Media({ material }: { material: Material }) {
   const [failed, setFailed] = useState(false);
   const [revision, setRevision] = useState(0);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  useEffect(() => {
+    const element = audioRef.current;
+    return () => {
+      element?.pause?.();
+      releasePracticeAudio(element);
+    };
+  }, [revision, material.mediaUrl]);
   if (!material.mediaUrl)
     return <p role="status">Học liệu chưa có đường dẫn phát.</p>;
   return (
@@ -60,9 +84,11 @@ function Media({ material }: { material: Material }) {
           )}
           <audio
             key={revision}
+            ref={audioRef}
             controls
             preload="none"
             src={material.mediaUrl}
+            onPlay={(e) => claimPracticeAudio(e.currentTarget)}
             onError={() => setFailed(true)}
             aria-label="Nghe học liệu"
           />
