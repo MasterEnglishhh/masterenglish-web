@@ -102,9 +102,10 @@ export function useAttemptSession(attempt: ActiveAttempt) {
     }
   }, [attempt, queue]);
   useEffect(() => {
+    if (deadline === null) return;
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
-  }, []);
+  }, [deadline]);
   useEffect(() => {
     if (!expired || closedStatus !== "IN_PROGRESS") return;
     void Promise.resolve().then(checkDeadline);

@@ -1,6 +1,7 @@
 "use client";
 
 import { Materials, materialId } from "./materials";
+import type { ExamUnit } from "../lib/exam-units";
 import type {
   Material,
   MaterialRef,
@@ -44,44 +45,68 @@ function References({
   );
 }
 
-function QuestionCard({
+export function QuestionCard({
   question,
   group,
   selected,
   disabled,
+  flagged,
+  focused,
   onSelect,
+  onToggleFlag,
+  onFocusQuestion,
   review,
 }: {
   question: Question;
   group?: PracticeGroup;
   selected: string | null;
   disabled?: boolean;
+  flagged?: boolean;
+  focused?: boolean;
   onSelect?: (id: string, selected: string | null) => void;
+  onToggleFlag?: (id: string) => void;
+  onFocusQuestion?: (id: string) => void;
   review?: ReviewQuestion;
 }) {
   return (
     <article
-      className="practice-question"
+      className={`practice-question ${focused ? "focused" : ""}`}
       id={`question-${question.snapshotId}`}
+      onClick={() => onFocusQuestion?.(question.snapshotId)}
     >
       <div className="practice-question-heading">
         <h3>
           Câu {question.displayNumber}
           {question.partNumber ? ` · Part ${question.partNumber}` : ""}
         </h3>
-        {review && (
-          <strong
-            className={
-              review.answer.isCorrect ? "practice-correct" : "practice-wrong"
-            }
-          >
-            {review.answer.selectedOptionId === null
-              ? "Chưa trả lời"
-              : review.answer.isCorrect
-                ? "Trả lời đúng"
-                : "Chưa đúng"}
-          </strong>
-        )}
+        <div className="practice-question-badges">
+          {!review && onToggleFlag && (
+            <button
+              type="button"
+              className={`exam-flag-btn ${flagged ? "flagged" : ""}`}
+              aria-pressed={flagged}
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleFlag(question.snapshotId);
+              }}
+            >
+              {flagged ? "★ Đã gắn cờ" : "☆ Gắn cờ"}
+            </button>
+          )}
+          {review && (
+            <strong
+              className={
+                review.answer.isCorrect ? "practice-correct" : "practice-wrong"
+              }
+            >
+              {review.answer.selectedOptionId === null
+                ? "Chưa trả lời"
+                : review.answer.isCorrect
+                  ? "Trả lời đúng"
+                  : "Chưa đúng"}
+            </strong>
+          )}
+        </div>
       </div>
       <Materials materials={question.materials} scope={question.snapshotId} />
       {question.prompt && <p className="practice-prompt">{question.prompt}</p>}
@@ -109,14 +134,17 @@ function QuestionCard({
         {question.options.map((option) => (
           <label
             key={option.optionId}
-            className={`practice-option ${selected === option.optionId ? "selected" : ""} ${review?.review.correctOptionId === option.optionId ? "correct" : ""}`}
+            className={`practice-option ${selected === option.optionId ? "selected" : ""} ${review?.review.correctOptionId === option.optionId ? "correct" : ""} ${review && selected === option.optionId && !review.answer.isCorrect ? "wrong" : ""}`}
           >
             <input
               type="radio"
               name={`answer-${question.snapshotId}`}
               checked={selected === option.optionId}
               value={option.optionId}
-              onChange={() => onSelect?.(question.snapshotId, option.optionId)}
+              onChange={() => {
+                onFocusQuestion?.(question.snapshotId);
+                onSelect?.(question.snapshotId, option.optionId);
+              }}
             />
             <strong>{option.label}</strong>
             <span>{option.body ?? `Phương án ${option.label}`}</span>
@@ -176,6 +204,83 @@ function QuestionCard({
   );
 }
 
+export function ExamUnitView({
+  unit,
+  selected = {},
+  flagged,
+  focusedQuestionId,
+  disabled,
+  onSelect,
+  onToggleFlag,
+  onFocusQuestion,
+  review = false,
+}: {
+  unit: ExamUnit;
+  selected?: Record<string, string | null>;
+  flagged?: Set<string>;
+  focusedQuestionId?: string | null;
+  disabled?: boolean;
+  onSelect?: (id: string, option: string | null) => void;
+  onToggleFlag?: (id: string) => void;
+  onFocusQuestion?: (id: string) => void;
+  review?: boolean;
+}) {
+  const renderCard = (q: Question) => (
+    <QuestionCard
+      key={q.snapshotId}
+      question={q}
+      group={unit.group}
+      selected={
+        review
+          ? (q as ReviewQuestion).answer.selectedOptionId
+          : (selected[q.snapshotId] ?? null)
+      }
+      disabled={disabled}
+      flagged={flagged?.has(q.snapshotId)}
+      focused={focusedQuestionId === q.snapshotId}
+      onSelect={onSelect}
+      onToggleFlag={onToggleFlag}
+      onFocusQuestion={onFocusQuestion}
+      review={review ? (q as ReviewQuestion) : undefined}
+    />
+  );
+
+  if (!unit.group) {
+    return (
+      <div className="exam-single-unit">{unit.questions.map(renderCard)}</div>
+    );
+  }
+
+  return (
+    <section
+      className="practice-group practice-group-split"
+      aria-label={unit.group.title ?? `Nhóm Part ${unit.group.partNumber}`}
+    >
+      <div className="practice-group-material exam-stimulus-pane">
+        <h2>
+          {unit.group.title ??
+            `Part ${unit.group.partNumber} · Nhóm ${unit.group.ordinal}`}
+        </h2>
+        {unit.group.speakerCount && <p>{unit.group.speakerCount} người nói</p>}
+        <Materials
+          materials={unit.group.materials}
+          scope={unit.group.groupSnapshotId}
+        />
+        {review && (
+          <Materials
+            materials={unit.group.reviewMaterials ?? []}
+            scope={unit.group.groupSnapshotId}
+            review
+          />
+        )}
+      </div>
+      <div className="exam-questions-pane">
+        {unit.questions.map(renderCard)}
+      </div>
+    </section>
+  );
+}
+
 export function Questions({
   groups,
   questions,
@@ -191,21 +296,6 @@ export function Questions({
   onSelect?: (id: string, option: string | null) => void;
   review?: boolean;
 }) {
-  const render = (q: Question, group?: PracticeGroup) => (
-    <QuestionCard
-      key={q.snapshotId}
-      question={q}
-      group={group}
-      selected={
-        review
-          ? (q as ReviewQuestion).answer.selectedOptionId
-          : (selected[q.snapshotId] ?? null)
-      }
-      disabled={disabled}
-      onSelect={onSelect}
-      review={review ? (q as ReviewQuestion) : undefined}
-    />
-  );
   const grouped = new Map(groups.map((g) => [g.groupSnapshotId, g]));
   const displayed = new Set<string>();
   return (
@@ -214,37 +304,36 @@ export function Questions({
         const group = q.groupSnapshotId
           ? grouped.get(q.groupSnapshotId)
           : undefined;
-        if (!group) return render(q);
+        if (!group) {
+          return (
+            <ExamUnitView
+              key={q.snapshotId}
+              unit={{ id: q.snapshotId, partNumber: q.partNumber, questions: [q] }}
+              selected={selected}
+              disabled={disabled}
+              onSelect={onSelect}
+              review={review}
+            />
+          );
+        }
         if (displayed.has(group.groupSnapshotId)) return null;
         displayed.add(group.groupSnapshotId);
         return (
-          <section
+          <ExamUnitView
             key={group.groupSnapshotId}
-            className="practice-group"
-            aria-label={group.title ?? `Nhóm Part ${group.partNumber}`}
-          >
-            <div className="practice-group-material">
-              <h2>
-                {group.title ??
-                  `Part ${group.partNumber} · Nhóm ${group.ordinal}`}
-              </h2>
-              {group.speakerCount && <p>{group.speakerCount} người nói</p>}
-              <Materials
-                materials={group.materials}
-                scope={group.groupSnapshotId}
-              />
-              {review && (
-                <Materials
-                  materials={group.reviewMaterials ?? []}
-                  scope={group.groupSnapshotId}
-                  review
-                />
-              )}
-            </div>
-            {questions
-              .filter((item) => item.groupSnapshotId === group.groupSnapshotId)
-              .map((item) => render(item, group))}
-          </section>
+            unit={{
+              id: group.groupSnapshotId,
+              partNumber: group.partNumber,
+              group,
+              questions: questions.filter(
+                (item) => item.groupSnapshotId === group.groupSnapshotId
+              ),
+            }}
+            selected={selected}
+            disabled={disabled}
+            onSelect={onSelect}
+            review={review}
+          />
         );
       })}
     </div>

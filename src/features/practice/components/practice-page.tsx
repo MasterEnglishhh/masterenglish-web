@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useApiResource } from "@/lib/use-api-resource";
 import { isUuid } from "@/lib/api-validation";
@@ -9,9 +9,17 @@ import { ErrorState } from "@/components/error-state";
 import { EmptyState } from "@/components/empty-state";
 import { Dialog } from "@/components/dialog";
 import { fetchAttempt } from "../lib/practice-client";
+import {
+  buildExamUnits,
+  buildPartSummaries,
+  findUnitIndexForQuestion,
+} from "../lib/exam-units";
 import { useAttemptSession } from "../hooks/use-attempt-session";
 import { usePracticeNavigation } from "../hooks/use-practice-navigation";
-import { Questions } from "./questions";
+import { useExamShortcuts } from "../hooks/use-exam-shortcuts";
+import { ExamHeader } from "./exam-header";
+import { AnswerSheet } from "./answer-sheet";
+import { ExamUnitView } from "./questions";
 import type { ActiveAttempt } from "../types/practice";
 import "../styles/practice.css";
 
@@ -21,6 +29,39 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
     !session.saves.settled || session.submitting
   );
   const [confirm, setConfirm] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [unitIndex, setUnitIndex] = useState(0);
+  const [focusedQuestionId, setFocusedQuestionId] = useState<string | null>(
+    attempt.questions[0]?.snapshotId ?? null
+  );
+  const flagStorageKey = `exam-flags:${attempt.id}`;
+  const [flagged, setFlagged] = useState<Set<string>>(() => {
+    if (typeof window === "undefined") return new Set();
+    try {
+      const raw = window.sessionStorage.getItem(flagStorageKey);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? new Set(parsed.filter((v): v is string => typeof v === "string")) : new Set();
+    } catch {
+      return new Set();
+    }
+  });
+
+  const units = useMemo(
+    () => buildExamUnits(attempt.groups, attempt.questions),
+    [attempt.groups, attempt.questions]
+  );
+  const parts = useMemo(
+    () => buildPartSummaries(units, session.saves.selected),
+    [units, session.saves.selected]
+  );
+
+  const safeUnitIndex = Math.min(unitIndex, Math.max(0, units.length - 1));
+  const currentUnit = units[safeUnitIndex];
+  const activeQuestionIds = useMemo(
+    () => new Set(currentUnit?.questions.map((q) => q.snapshotId) ?? []),
+    [currentUnit]
+  );
+
   const answered = Object.values(session.saves.selected).filter(
     (v) => v !== null
   ).length;
@@ -29,6 +70,60 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
     session.submitUncertain ||
     session.closedStatus !== "IN_PROGRESS" ||
     session.expired;
+
+  const saveStatus = session.saves.saving
+    ? "Đang lưu..."
+    : session.saves.failed
+      ? "Chưa xác nhận lưu"
+      : session.saves.settled
+        ? "Đã lưu"
+        : "Đang chờ lưu";
+
+  const goToUnit = useCallback(
+    (nextIndex: number, targetQuestionId?: string) => {
+      const clamped = Math.max(0, Math.min(nextIndex, units.length - 1));
+      setUnitIndex(clamped);
+      const nextUnit = units[clamped];
+      const targetId = targetQuestionId ?? nextUnit?.questions[0]?.snapshotId ?? null;
+      setFocusedQuestionId(targetId);
+      if (targetQuestionId) {
+        requestAnimationFrame(() => {
+          document
+            .getElementById(`question-${targetQuestionId}`)
+            ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      }
+    },
+    [units]
+  );
+
+  const toggleFlag = useCallback(
+    (snapshotId: string) => {
+      setFlagged((prev) => {
+        const next = new Set(prev);
+        if (next.has(snapshotId)) next.delete(snapshotId);
+        else next.add(snapshotId);
+      try {
+        window.sessionStorage.setItem(flagStorageKey, JSON.stringify([...next]));
+      } catch {
+        // Ignore storage quota errors
+      }
+        return next;
+      });
+    },
+    [flagStorageKey]
+  );
+
+  useExamShortcuts({
+    enabled: !locked && !confirm,
+    unitIndex: safeUnitIndex,
+    currentUnit,
+    focusedQuestionId,
+    onGoToUnit: goToUnit,
+    onToggleFlag: toggleFlag,
+    onSelect: session.select,
+  });
+
   return (
     <>
       {navigation.destination && (
@@ -60,43 +155,24 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
           </div>
         </Dialog>
       )}
-      <div className="glass-card practice-toolbar">
-        <div>
-          <strong>
-            {attempt.category === "TOEIC" ? "Luyện TOEIC" : "Luyện ngữ pháp"}
-          </strong>
-          <p>
-            {answered} / {attempt.totalCount} câu đã chọn
-          </p>
-        </div>
-        <div aria-live="polite" role="status">
-          {session.saves.saving
-            ? "Đang lưu đáp án..."
-            : session.saves.failed
-              ? "Có đáp án chưa xác nhận lưu"
-              : session.saves.settled
-                ? "Đã lưu tất cả đáp án"
-                : "Đang chờ lưu"}
-        </div>
-        {session.remaining !== null && (
-          <p role="timer" aria-label="Thời gian còn lại">
-            Còn {Math.floor(session.remaining / 60)}:
-            {String(session.remaining % 60).padStart(2, "0")}
-          </p>
-        )}
-        <button
-          type="button"
-          className="btn-primary"
-          disabled={locked || !session.saves.settled}
-          onClick={() => setConfirm(true)}
-        >
-          {session.submitting ? "Đang nộp..." : "Nộp bài"}
-        </button>
-      </div>
-      <p>
-        Đáp án và lời giải xuất hiện sau khi bạn nộp bài. Lựa chọn được tự động
-        lưu.
-      </p>
+
+      <ExamHeader
+        category={attempt.category}
+        answered={answered}
+        totalCount={attempt.totalCount}
+        saveStatus={saveStatus}
+        remaining={session.remaining}
+        locked={locked}
+        submitting={session.submitting}
+        canSubmit={session.saves.settled}
+        activePart={currentUnit?.partNumber ?? null}
+        parts={parts}
+        flaggedCount={flagged.size}
+        onSelectPart={(idx) => goToUnit(idx)}
+        onToggleSheet={() => setSheetOpen((v) => !v)}
+        onSubmitClick={() => setConfirm(true)}
+      />
+
       {session.saves.message && (
         <ErrorState
           variant="inline"
@@ -139,37 +215,60 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
           Bài đã bỏ dở và không thể tiếp tục hoặc xem đáp án.
         </EmptyState>
       )}
-      <nav className="practice-question-nav" aria-label="Đi đến câu hỏi">
-        {attempt.questions.map((q) => (
-          <a
-            key={q.snapshotId}
-            className={session.saves.selected[q.snapshotId] ? "answered" : ""}
-            href={`#question-${q.snapshotId}`}
-            aria-label={`Câu ${q.displayNumber}${session.saves.selected[q.snapshotId] ? ", đã chọn" : ", chưa chọn"}`}
-          >
-            {q.displayNumber}
-          </a>
-        ))}
-      </nav>
-      <Questions
-        groups={attempt.groups}
-        questions={attempt.questions}
-        selected={session.saves.selected}
-        disabled={locked}
-        onSelect={session.select}
-      />
-      <div className="study-actions">
-        <button
-          className="btn-primary"
-          disabled={locked || !session.saves.settled}
-          onClick={() => setConfirm(true)}
-        >
-          Nộp bài
-        </button>
-        <Link className="btn-ghost" href="/learn/results">
-          Lịch sử bài luyện
-        </Link>
+
+      <div className="exam-workspace">
+        <div className="exam-main-pane">
+          {currentUnit && (
+            <ExamUnitView
+              unit={currentUnit}
+              selected={session.saves.selected}
+              flagged={flagged}
+              focusedQuestionId={focusedQuestionId}
+              disabled={locked}
+              onSelect={session.select}
+              onToggleFlag={toggleFlag}
+              onFocusQuestion={setFocusedQuestionId}
+            />
+          )}
+
+          <div className="exam-unit-pager">
+            <button
+              type="button"
+              className="btn-ghost"
+              disabled={safeUnitIndex <= 0}
+              onClick={() => goToUnit(safeUnitIndex - 1)}
+            >
+              ← Trước
+            </button>
+            <span className="exam-unit-counter">
+              Mục {safeUnitIndex + 1} / {units.length} · Phím tắt: A–D chọn đáp
+              án, ←/→ chuyển câu, F gắn cờ
+            </span>
+            <button
+              type="button"
+              className="btn-primary"
+              disabled={safeUnitIndex >= units.length - 1}
+              onClick={() => goToUnit(safeUnitIndex + 1)}
+            >
+              Tiếp →
+            </button>
+          </div>
+        </div>
+
+        <AnswerSheet
+          questions={attempt.questions}
+          selected={session.saves.selected}
+          flagged={flagged}
+          activeQuestionIds={activeQuestionIds}
+          open={sheetOpen}
+          onClose={() => setSheetOpen(false)}
+          onJumpToQuestion={(snapshotId) => {
+            const idx = findUnitIndexForQuestion(units, snapshotId);
+            if (idx >= 0) goToUnit(idx, snapshotId);
+          }}
+        />
       </div>
+
       {confirm && (
         <Dialog
           title="Nộp bài luyện?"
@@ -236,45 +335,31 @@ function AttemptLoader({ id }: { id: string }) {
 export function PracticePage() {
   const id = useSearchParams().get("attempt");
   return (
-    <main className="learning-content inner-page practice-page">
-      <div className="page-heading">
-        <span className="section-kicker">BÀI LUYỆN CỦA BẠN</span>
-        <h1>
-          Làm từng câu. <em>Hiểu từng bước.</em>
-        </h1>
-      </div>
+    <main className="learning-content inner-page practice-page exam-page">
       {id && !isUuid(id) ? (
         <>
           <ErrorState message="Mã bài luyện không hợp lệ." />
           <div className="study-actions">
             <Link className="btn-ghost" href="/learn/results">
-              Về lịch sử bài luyện
+              Xem lịch sử bài luyện
+            </Link>
+            <Link className="btn-primary" href="/learn/toeic">
+              Bắt đầu bài luyện TOEIC
             </Link>
           </div>
         </>
       ) : id ? (
-        <AttemptLoader key={id} id={id} />
+        <AttemptLoader id={id} />
       ) : (
         <EmptyState
-          title="Chọn một bài để bắt đầu"
+          title="Chưa chọn bài luyện"
           action={
-            <div className="study-actions">
-              <Link className="btn-primary" href="/learn/grammar">
-                Luyện ngữ pháp
-              </Link>
-              <Link className="btn-ghost" href="/learn/toeic">
-                Luyện TOEIC
-              </Link>
-              <Link
-                className="btn-ghost"
-                href="/learn/results?status=IN_PROGRESS"
-              >
-                Tiếp tục bài đang làm
-              </Link>
-            </div>
+            <Link className="btn-primary" href="/learn/toeic">
+              Chọn bài luyện TOEIC
+            </Link>
           }
         >
-          Mở chủ điểm hoặc bộ đề; bài đang làm được lưu trong lịch sử.
+          Hãy chọn một bài luyện TOEIC hoặc bài tập ngữ pháp để bắt đầu.
         </EmptyState>
       )}
     </main>

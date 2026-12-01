@@ -1,90 +1,147 @@
 "use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { EmptyState } from "@/components/empty-state";
 import { Questions } from "./questions";
 import type { AttemptResult } from "../types/practice";
 import "../styles/practice.css";
 
 export function AttemptReview({ attempt }: { attempt: AttemptResult }) {
-  const result = attempt.result;
+  const [wrongOnly, setWrongOnly] = useState(false);
+  const [selectedPart, setSelectedPart] = useState<number | "ALL">("ALL");
+
+  const availableParts = useMemo(() => {
+    const set = new Set<number>();
+    for (const q of attempt.questions) {
+      if (q.partNumber !== null) set.add(q.partNumber);
+    }
+    return Array.from(set).sort((a, b) => a - b);
+  }, [attempt.questions]);
+
+  const wrongCount = useMemo(
+    () => attempt.questions.filter((q) => !q.answer.isCorrect).length,
+    [attempt.questions]
+  );
+
+  const filteredQuestions = useMemo(
+    () =>
+      attempt.questions.filter((q) => {
+        if (wrongOnly && q.answer.isCorrect) return false;
+        if (selectedPart !== "ALL" && q.partNumber !== selectedPart)
+          return false;
+        return true;
+      }),
+    [attempt.questions, wrongOnly, selectedPart]
+  );
+
   return (
-    <section aria-label="Kết quả bài luyện">
+    <>
       <div className="practice-result-summary">
-        <article className="glass-card study-card">
-          <span>Độ chính xác</span>
-          <strong className="study-number">{result.accuracyPercent}%</strong>
-          <p>
-            {result.correctCount}/{result.totalCount} câu đúng
-          </p>
-        </article>
-        <article className="glass-card study-card">
-          <span>Cần xem lại</span>
-          <strong className="study-number">{result.wrongCount}</strong>
-          <p>{result.unansweredCount} câu chưa trả lời</p>
-        </article>
-        <article className="glass-card study-card">
-          <span>Thời gian làm</span>
-          <strong className="study-number">
-            {Math.floor(result.durationSeconds / 60)}:
-            {String(result.durationSeconds % 60).padStart(2, "0")}
-          </strong>
-          <p>
-            {result.submitReason === "TIME_LIMIT"
-              ? "Nộp khi hết thời gian"
-              : "Bạn đã nộp bài"}
-          </p>
-        </article>
-      </div>
-      {attempt.category === "TOEIC" && (
-        <div className="glass-card study-card">
-          <h2>Kết quả từng Part</h2>
-          <p>
-            Listening: {result.listeningCorrect ?? 0} câu đúng · Reading:{" "}
-            {result.readingCorrect ?? 0} câu đúng
-          </p>
-          <p>Kết quả thể hiện số câu đúng và độ chính xác của bài luyện.</p>
-          <div
-            className="material-table"
-            tabIndex={0}
-            role="region"
-            aria-label="Kết quả từng Part"
-          >
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Part</th>
-                  <th scope="col">Đúng</th>
-                  <th scope="col">Sai</th>
-                  <th scope="col">Bỏ trống</th>
-                  <th scope="col">Tổng</th>
-                </tr>
-              </thead>
-              <tbody>
-                {result.partBreakdown.map((p) => (
-                  <tr key={p.partNumber}>
-                    <th scope="row">{p.partNumber}</th>
-                    <td>{p.correctCount}</td>
-                    <td>{p.wrongCount}</td>
-                    <td>{p.unansweredCount}</td>
-                    <td>{p.totalCount}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        <div className="glass-card stat-card">
+          <div className="stat-label">Kết quả</div>
+          <div className="stat-value">
+            {attempt.result.correctCount}/{attempt.result.totalCount}
           </div>
+          <p>{Math.round(attempt.result.accuracyPercent)}% chính xác</p>
         </div>
-      )}
-      <h2>Đáp án và lời giải</h2>
-      <nav className="practice-question-nav" aria-label="Xem lại câu hỏi">
-        {attempt.questions.map((q) => (
-          <a
-            key={q.snapshotId}
-            href={`#question-${q.snapshotId}`}
-            aria-label={`Câu ${q.displayNumber}, ${q.answer.isCorrect ? "đúng" : q.answer.selectedOptionId ? "sai" : "bỏ trống"}`}
+        <div className="glass-card stat-card">
+          <div className="stat-label">Trạng thái</div>
+          <div className="stat-value">
+            {attempt.result.submitReason === "TIME_LIMIT"
+              ? "Hết giờ"
+              : "Đã nộp"}
+          </div>
+          <p>
+            {attempt.category === "TOEIC" ? "Luyện TOEIC" : "Luyện ngữ pháp"}
+          </p>
+        </div>
+        <div className="glass-card stat-card">
+          <div className="stat-label">Nghe / Đọc</div>
+          <div className="stat-value">
+            {attempt.result.listeningCorrect !== null &&
+            attempt.result.readingCorrect !== null
+              ? `${attempt.result.listeningCorrect} / ${attempt.result.readingCorrect}`
+              : "—"}
+          </div>
+          <p>
+            {attempt.result.listeningCorrect !== null &&
+            attempt.result.readingCorrect !== null
+              ? "Số câu đúng Nghe · Đọc"
+              : "Thống kê chi tiết theo câu"}
+          </p>
+        </div>
+      </div>
+
+      <div className="study-actions">
+        <Link className="btn-primary" href="/learn/toeic">
+          Luyện đề khác
+        </Link>
+        <Link className="btn-ghost" href="/learn/results">
+          Quay lại kết quả
+        </Link>
+      </div>
+
+      <div className="glass-card review-filter-bar">
+        <div
+          className="review-filter-group"
+          role="group"
+          aria-label="Lọc câu trả lời"
+        >
+          <button
+            type="button"
+            className={`exam-filter-pill ${!wrongOnly ? "active" : ""}`}
+            onClick={() => setWrongOnly(false)}
           >
-            {q.displayNumber} {q.answer.isCorrect ? "✓" : "–"}
-          </a>
-        ))}
-      </nav>
-      <Questions groups={attempt.groups} questions={attempt.questions} review />
-    </section>
+            Tất cả ({attempt.questions.length})
+          </button>
+          <button
+            type="button"
+            className={`exam-filter-pill ${wrongOnly ? "active" : ""}`}
+            onClick={() => setWrongOnly(true)}
+          >
+            Chỉ xem câu sai ({wrongCount})
+          </button>
+        </div>
+
+        {availableParts.length > 1 && (
+          <div
+            className="review-filter-group"
+            role="group"
+            aria-label="Lọc theo Part"
+          >
+            <button
+              type="button"
+              className={`exam-filter-pill ${selectedPart === "ALL" ? "active" : ""}`}
+              onClick={() => setSelectedPart("ALL")}
+            >
+              Tất cả Part
+            </button>
+            {availableParts.map((part) => (
+              <button
+                key={part}
+                type="button"
+                className={`exam-filter-pill ${selectedPart === part ? "active" : ""}`}
+                onClick={() => setSelectedPart(part)}
+              >
+                Part {part}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {filteredQuestions.length === 0 ? (
+        <EmptyState title="Không có câu hỏi nào trong bộ lọc này">
+          Bạn đã trả lời đúng tất cả các câu hỏi trong phần này.
+        </EmptyState>
+      ) : (
+        <Questions
+          groups={attempt.groups}
+          questions={filteredQuestions}
+          review
+        />
+      )}
+    </>
   );
 }
