@@ -631,39 +631,39 @@ html:has(.lp-root) {
   flex: 1 1 auto;
 }
 .route-transition[data-direction="forward"][data-axis="x"] {
-  animation: route-in-right 0.26s var(--ease) backwards;
+  animation: route-in-right 0.18s var(--ease) backwards;
 }
 .route-transition[data-direction="back"][data-axis="x"] {
-  animation: route-in-left 0.26s var(--ease) backwards;
+  animation: route-in-left 0.18s var(--ease) backwards;
 }
 .route-transition[data-direction="forward"][data-axis="y"] {
-  animation: route-in-down 0.26s var(--ease) backwards;
+  animation: route-in-down 0.18s var(--ease) backwards;
 }
 .route-transition[data-direction="back"][data-axis="y"] {
-  animation: route-in-up 0.26s var(--ease) backwards;
+  animation: route-in-up 0.18s var(--ease) backwards;
 }
 @keyframes route-in-right {
   from {
     opacity: 0;
-    transform: translate3d(18px, 0, 0);
+    transform: translate3d(10px, 0, 0);
   }
 }
 @keyframes route-in-left {
   from {
     opacity: 0;
-    transform: translate3d(-18px, 0, 0);
+    transform: translate3d(-10px, 0, 0);
   }
 }
 @keyframes route-in-down {
   from {
     opacity: 0;
-    transform: translate3d(0, 14px, 0);
+    transform: translate3d(0, 8px, 0);
   }
 }
 @keyframes route-in-up {
   from {
     opacity: 0;
-    transform: translate3d(0, -14px, 0);
+    transform: translate3d(0, -8px, 0);
   }
 }
 @media (prefers-reduced-motion: reduce) {

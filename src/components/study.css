@@ -44,8 +44,19 @@
   gap: 12px;
 }
 .study-list li {
-  padding-block: 8px;
+  padding-block: 10px;
   border-bottom: 1px solid var(--border-subtle);
+}
+.study-list li:not(:has(> a)) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.study-list li.study-card {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--glass-line);
 }
 .study-list a {
   display: block;
