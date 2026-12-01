@@ -96,8 +96,17 @@ export function isContentItem(value: unknown) {
     isRecord(value) &&
     isUuid(value.id) &&
     [value.title, value.code, value.summary, value.author].every(isString) &&
-    value.module === "VOCABULARY" &&
-    isOneOf(value.type, "WORD", "DECK") &&
+    isOneOf(value.module, "VOCABULARY", "GRAMMAR", "PRACTICE") &&
+    isOneOf(
+      value.type,
+      "WORD",
+      "DECK",
+      "GRAMMAR_TOPIC",
+      "GRAMMAR_LESSON",
+      "QUESTION",
+      "QUESTION_GROUP",
+      "PRACTICE_SET"
+    ) &&
     isRevisionStatus(value.status) &&
     isCount(value.versionNo) &&
     isDate(value.updatedAt) &&
@@ -177,5 +186,68 @@ export function isContentSource(value: unknown) {
       isNullable(field, isString)
     ) &&
     isDate(value.createdAt)
+  );
+}
+
+const isContentTypeValue = (value: unknown) =>
+  isOneOf(
+    value,
+    "WORD",
+    "DECK",
+    "GRAMMAR_TOPIC",
+    "GRAMMAR_LESSON",
+    "QUESTION",
+    "QUESTION_GROUP",
+    "PRACTICE_SET"
+  );
+
+export function isAdminContentDetail(value: unknown) {
+  return (
+    isRecord(value) &&
+    isUuid(value.id) &&
+    isUuid(value.revisionId) &&
+    isContentTypeValue(value.contentType) &&
+    isRevisionStatus(value.status) &&
+    [value.versionNo, value.version, value.itemVersion].every(isCount) &&
+    isRecord(value.data) &&
+    Array.isArray(value.sourceIds) &&
+    value.sourceIds.every(isUuid) &&
+    isNullable(value.changeSummary, isString) &&
+    isUuid(value.createdBy) &&
+    isNullable(value.reviewedBy, isUuid) &&
+    [value.reviewedAt, value.publishedAt].every((f) => isNullable(f, isDate)) &&
+    isNullable(value.reviewNote, isString) &&
+    isDate(value.createdAt) &&
+    isDate(value.updatedAt)
+  );
+}
+
+export function isAdminRevisionHistory(value: unknown) {
+  return (
+    isRecord(value) &&
+    isUuid(value.revisionId) &&
+    isUuid(value.contentItemId) &&
+    [value.versionNo, value.version].every(isCount) &&
+    isRevisionStatus(value.status) &&
+    isNullable(value.changeSummary, isString) &&
+    Array.isArray(value.sourceIds) &&
+    value.sourceIds.every(isUuid) &&
+    isUuid(value.createdBy) &&
+    isNullable(value.reviewedBy, isUuid) &&
+    [value.reviewedAt, value.publishedAt].every((f) => isNullable(f, isDate)) &&
+    isNullable(value.reviewNote, isString) &&
+    isDate(value.createdAt) &&
+    isDate(value.updatedAt)
+  );
+}
+
+export function isAdminValidationResult(value: unknown) {
+  return (
+    isRecord(value) &&
+    typeof value.valid === "boolean" &&
+    Array.isArray(value.errors) &&
+    value.errors.every(
+      (e) => isRecord(e) && isString(e.field) && isString(e.message)
+    )
   );
 }

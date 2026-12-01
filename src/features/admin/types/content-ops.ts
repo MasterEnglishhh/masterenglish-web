@@ -1,8 +1,16 @@
-// Theo hợp đồng backend: masterenglish-api/docs/admin/CONTRACT.md §2.3.
-// Backend hiện chỉ quản lý nội dung Từ vựng (WORD) và Bộ thẻ (DECK).
-export type ContentModule = "VOCABULARY";
+// Theo hợp đồng backend: ContentAdminServiceImpl trả đủ 3 phân hệ học liệu.
+export type ContentModule = "VOCABULARY" | "GRAMMAR" | "PRACTICE";
 
-export type ContentType = "WORD" | "DECK";
+export type ContentType =
+  | "WORD"
+  | "DECK"
+  | "GRAMMAR_TOPIC"
+  | "GRAMMAR_LESSON"
+  | "QUESTION"
+  | "QUESTION_GROUP"
+  | "PRACTICE_SET";
+
+export type DraftContentType = "WORD" | "DECK";
 
 export type ContentRevisionStatus =
   "DRAFT" | "IN_REVIEW" | "APPROVED" | "REJECTED" | "PUBLISHED" | "ARCHIVED";
@@ -65,4 +73,70 @@ export interface CreateDeckDraftPayload {
   wordSenseIds?: string[];
   changeSummary?: string;
   sourceId?: string;
+}
+
+export interface AdminContentDetail {
+  id: string;
+  revisionId: string;
+  contentType: ContentType;
+  status: ContentRevisionStatus;
+  versionNo: number;
+  version: number;
+  itemVersion: number;
+  data: Record<string, unknown>;
+  sourceIds: string[];
+  changeSummary?: string | null;
+  createdBy: string;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
+  reviewNote?: string | null;
+  publishedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminRevisionHistory {
+  revisionId: string;
+  contentItemId: string;
+  versionNo: number;
+  status: ContentRevisionStatus;
+  version: number;
+  changeSummary?: string | null;
+  sourceIds: string[];
+  createdBy: string;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
+  reviewNote?: string | null;
+  publishedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminValidationError {
+  field: string;
+  message: string;
+}
+
+export interface AdminValidationResult {
+  valid: boolean;
+  errors: AdminValidationError[];
+}
+
+export interface CreateStructuredDraftPayload {
+  data: Record<string, unknown>;
+  sourceIds: string[];
+  changeSummary?: string;
+}
+
+export interface UpdateRevisionDraftPayload {
+  expectedVersion: number;
+  data: Record<string, unknown>;
+  sourceIds: string[];
+  changeSummary?: string;
+}
+
+export interface CreateRevisionFromPublishedPayload {
+  baseRevisionId?: string;
+  expectedItemVersion?: number;
+  changeSummary?: string;
 }

@@ -6,29 +6,54 @@ import { DraftField } from "./draft-field";
 
 /** Chọn nguồn trích dẫn của bản thảo hoặc thêm nguồn mới; nội dung không có nguồn thì không xuất bản được. */
 export function SourceSelect({ value, onChange }: { value: string; onChange: (id: string) => void }) {
-  const { sources, isLoading, error, addSource } = useContentSources();
-  const [adding, setAdding] = useState(false);
+  const { sources, isLoading, error, addSource, editSource } = useContentSources();
+  const [mode, setMode] = useState<"idle" | "add" | "edit">("idle");
   const [draft, setDraft] = useState({ title: "", licenseCode: "", attribution: "" });
   const [addError, setAddError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
+  function openEdit() {
+    const selected = sources.find((s) => s.id === value);
+    if (!selected) return;
+    setDraft({
+      title: selected.title,
+      licenseCode: selected.licenseCode ?? "",
+      attribution: "",
+    });
+    setAddError(null);
+    setMode("edit");
+  }
+
   async function save() {
-    if (!draft.title.trim() || !draft.licenseCode.trim() || !draft.attribution.trim()) {
+    if (!draft.title.trim()) {
+      setAddError("Vui lòng nhập tên nguồn.");
+      return;
+    }
+    if (mode === "add" && (!draft.licenseCode.trim() || !draft.attribution.trim())) {
       setAddError("Nhập đủ tên nguồn, giấy phép và dòng ghi công.");
       return;
     }
     setSaving(true);
     setAddError(null);
-    const res = await addSource({
-      title: draft.title.trim(),
-      sourceType: "EXTERNAL",
-      licenseCode: draft.licenseCode.trim(),
-      attribution: draft.attribution.trim(),
-    });
+    const res =
+      mode === "edit" && value
+        ? await editSource(value, {
+            title: draft.title.trim(),
+            sourceType: "EXTERNAL",
+            licenseCode: draft.licenseCode.trim() || null,
+            attribution: draft.attribution.trim() || null,
+            status: "ACTIVE",
+          })
+        : await addSource({
+            title: draft.title.trim(),
+            sourceType: "EXTERNAL",
+            licenseCode: draft.licenseCode.trim(),
+            attribution: draft.attribution.trim(),
+          });
     setSaving(false);
     if (res.source) {
       onChange(res.source.id);
-      setAdding(false);
+      setMode("idle");
       setDraft({ title: "", licenseCode: "", attribution: "" });
     } else setAddError(res.error);
   }
@@ -56,17 +81,24 @@ export function SourceSelect({ value, onChange }: { value: string; onChange: (id
           {error}
         </p>
       )}
-      {!adding ? (
-        <button type="button" className="btn-ghost btn-sm" onClick={() => setAdding(true)}>
-          Thêm nguồn mới
-        </button>
+      {mode === "idle" ? (
+        <div className="admin-tabs">
+          <button type="button" className="btn-ghost btn-sm" onClick={() => setMode("add")}>
+            Thêm nguồn mới
+          </button>
+          {value && (
+            <button type="button" className="btn-ghost btn-sm" onClick={openEdit}>
+              Sửa nguồn đang chọn
+            </button>
+          )}
+        </div>
       ) : (
         <fieldset className="admin-source-form">
-          <legend className="field-label">Nguồn mới</legend>
+          <legend className="field-label">{mode === "edit" ? "Cập nhật nguồn" : "Nguồn mới"}</legend>
           <DraftField label="Tên nguồn *">
             <input className="field-input" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
           </DraftField>
-          <DraftField label="Giấy phép *">
+          <DraftField label={mode === "edit" ? "Giấy phép" : "Giấy phép *"}>
             <input
               className="field-input"
               placeholder="ví dụ: CC-BY, EDITORIAL_CITATION"
@@ -74,7 +106,7 @@ export function SourceSelect({ value, onChange }: { value: string; onChange: (id
               onChange={(e) => setDraft({ ...draft, licenseCode: e.target.value })}
             />
           </DraftField>
-          <DraftField label="Dòng ghi công *">
+          <DraftField label={mode === "edit" ? "Dòng ghi công" : "Dòng ghi công *"}>
             <input className="field-input" value={draft.attribution} onChange={(e) => setDraft({ ...draft, attribution: e.target.value })} />
           </DraftField>
           {addError && (
@@ -83,7 +115,7 @@ export function SourceSelect({ value, onChange }: { value: string; onChange: (id
             </p>
           )}
           <div className="admin-form-actions">
-            <button type="button" className="btn-ghost btn-sm" disabled={saving} onClick={() => setAdding(false)}>
+            <button type="button" className="btn-ghost btn-sm" disabled={saving} onClick={() => setMode("idle")}>
               Hủy
             </button>
             <button type="button" className="btn-lime btn-sm" disabled={saving} onClick={() => void save()}>

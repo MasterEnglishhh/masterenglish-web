@@ -26,11 +26,15 @@ interface ContentTableProps {
   onReload: () => void;
 }
 
-// Backend (admin/CONTRACT.md §2.3) chỉ lọc theo contentType WORD | DECK | ALL.
 const TABS: { label: string; value: ContentType | "ALL" }[] = [
   { label: "Tất cả nội dung", value: "ALL" },
   { label: "Từ vựng", value: "WORD" },
   { label: "Bộ thẻ Flashcard", value: "DECK" },
+  { label: "Chủ điểm ngữ pháp", value: "GRAMMAR_TOPIC" },
+  { label: "Bài học ngữ pháp", value: "GRAMMAR_LESSON" },
+  { label: "Câu hỏi", value: "QUESTION" },
+  { label: "Nhóm câu hỏi", value: "QUESTION_GROUP" },
+  { label: "Bộ đề luyện", value: "PRACTICE_SET" },
 ];
 
 export function ContentTable({

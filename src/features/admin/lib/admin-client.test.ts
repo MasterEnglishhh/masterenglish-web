@@ -134,6 +134,114 @@ test("content list filters by contentType (WORD | DECK) and never sends a module
     }
   ));
 
+test("content list accepts VOCABULARY, GRAMMAR, and PRACTICE items and rejects unknown types", () =>
+  withFetch(
+    () =>
+      ok({
+        ...emptyPage,
+        totalItems: 3,
+        items: [
+          {
+            id: "e5000000-0040-4000-8000-000000000001",
+            title: "resilient",
+            code: "WORD-e5000000",
+            module: "VOCABULARY",
+            type: "WORD",
+            status: "PUBLISHED",
+            versionNo: 1,
+            summary: "kiên cường",
+            author: "M05 Seed",
+            reviewer: null,
+            updatedAt: "2026-11-26T00:00:00Z",
+            level: "B2",
+            latestRevisionId: "e5000000-0041-4000-8000-000000000001",
+          },
+          {
+            id: "e5000000-0050-4000-8000-000000000001",
+            title: "Prepositions of time",
+            code: "GRAMMAR_TOPIC-e5000000",
+            module: "GRAMMAR",
+            type: "GRAMMAR_TOPIC",
+            status: "PUBLISHED",
+            versionNo: 1,
+            summary: "at, on, in",
+            author: "M05 Seed",
+            reviewer: null,
+            updatedAt: "2026-11-26T00:00:00Z",
+            level: "BASIC",
+            latestRevisionId: "e5000000-0051-4000-8000-000000000001",
+          },
+          {
+            id: "e5000000-0030-4000-8000-000000000001",
+            title: "Seed TOEIC mixed (P1-P7)",
+            code: "PRACTICE_SET-e5000000",
+            module: "PRACTICE",
+            type: "PRACTICE_SET",
+            status: "PUBLISHED",
+            versionNo: 1,
+            summary: "",
+            author: "M05 Seed",
+            reviewer: null,
+            updatedAt: "2026-11-26T00:00:00Z",
+            level: "B1",
+            latestRevisionId: "e5000000-0031-4000-8000-000000000001",
+          },
+        ],
+      }),
+    async () => {
+      const result = await fetchContentItems({
+        search: "",
+        contentType: "ALL",
+        status: "ALL",
+        page: 1,
+        pageSize: 10,
+      });
+      assert.equal(result.success, true);
+      if (result.success) {
+        assert.equal(result.data.items.length, 3);
+      }
+    }
+  ));
+
+test("content list rejects unknown module or contentType as INVALID_RESPONSE", () =>
+  withFetch(
+    () =>
+      ok({
+        ...emptyPage,
+        totalItems: 1,
+        items: [
+          {
+            id: "e5000000-0030-4000-8000-000000000099",
+            title: "Unknown",
+            code: "UNKNOWN-1",
+            module: "UNKNOWN_MODULE",
+            type: "UNKNOWN_TYPE",
+            status: "DRAFT",
+            versionNo: 1,
+            summary: "",
+            author: "Admin",
+            reviewer: null,
+            updatedAt: "2026-11-26T00:00:00Z",
+            level: null,
+            latestRevisionId: null,
+          },
+        ],
+      }),
+    async () => {
+      const result = await fetchContentItems({
+        search: "",
+        contentType: "ALL",
+        status: "ALL",
+        page: 1,
+        pageSize: 10,
+      });
+      assert.equal(result.success, false);
+      if (!result.success) {
+        assert.equal(result.error.code, "INVALID_RESPONSE");
+      }
+    }
+  ));
+
 test("mutations send the CSRF header and the body shapes from the admin contract", () =>
   withFetch(
     () => ok({}),

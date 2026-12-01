@@ -20,6 +20,18 @@ export const adminNavItems: NavItem[] = [
     iconName: "BookOpenCheck",
   },
   {
+    href: "/admin/import",
+    label: "Import hàng loạt",
+    kicker: "IMPORT JOBS",
+    iconName: "Upload",
+  },
+  {
+    href: "/admin/media",
+    label: "Thư viện Media",
+    kicker: "MEDIA ASSETS",
+    iconName: "Image",
+  },
+  {
     href: "/admin/system",
     label: "Chính sách & Nhật ký",
     kicker: "SYSTEM & AUDIT",
@@ -33,15 +45,20 @@ export const adminNavItems: NavItem[] = [
   },
 ];
 
-export function getAdminNavItems(isSystemAdmin: boolean) {
-  return isSystemAdmin
-    ? adminNavItems
-    : adminNavItems.filter(
-        ({ href }) =>
-          !["/admin/users", "/admin/system", "/admin/notifications"].includes(
-            href
-          )
-      );
+export function getAdminNavItems(
+  isSystemAdmin: boolean,
+  isContentAdmin = true
+) {
+  return adminNavItems.filter(({ href }) => {
+    if (
+      !isSystemAdmin &&
+      ["/admin/users", "/admin/system", "/admin/notifications"].includes(href)
+    )
+      return false;
+    if (!isContentAdmin && ["/admin/import", "/admin/media"].includes(href))
+      return false;
+    return true;
+  });
 }
 
 export function isAdminRouteActive(pathname: string, href: string): boolean {
@@ -53,6 +70,8 @@ export function isAdminRouteActive(pathname: string, href: string): boolean {
 export function getAdminSectionLabel(pathname: string): string {
   if (pathname.includes("/users")) return "TÀI KHOẢN & PHÂN QUYỀN";
   if (pathname.includes("/content")) return "QUẢN TRỊ NỘI DUNG";
+  if (pathname.includes("/import")) return "IMPORT HÀNG LOẠT";
+  if (pathname.includes("/media")) return "THƯ VIỆN MEDIA";
   if (pathname.includes("/system")) return "CHÍNH SÁCH & NHẬT KÝ";
   if (pathname.includes("/notifications")) return "THÔNG BÁO & NHẮC HỌC";
   if (pathname === "/admin/account") return "TÀI KHOẢN CÁ NHÂN";

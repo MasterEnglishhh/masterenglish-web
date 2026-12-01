@@ -146,13 +146,28 @@ export async function requestJson<T>(
         if (!csrf) return failure("csrf", 403);
         headers.set(csrf.headerName, csrf.token);
       }
-      if (body !== undefined) headers.set("Content-Type", "application/json");
+      const isFormData =
+        typeof FormData !== "undefined" && body instanceof FormData;
+      const isBinary =
+        (typeof Blob !== "undefined" && body instanceof Blob) ||
+        body instanceof ArrayBuffer;
+      if (body !== undefined && !isFormData && !isBinary) {
+        headers.set("Content-Type", "application/json");
+      } else if (isBinary && !headers.has("Content-Type")) {
+        const mime = body instanceof Blob && body.type ? body.type : "application/octet-stream";
+        headers.set("Content-Type", mime);
+      }
 
       const res = await fetch(path, {
         ...defaults,
         method,
         headers,
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body:
+          body === undefined
+            ? undefined
+            : isFormData || isBinary
+              ? (body as BodyInit)
+              : JSON.stringify(body),
       });
 
       if (res.status === 401) {

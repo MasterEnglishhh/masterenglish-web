@@ -12,20 +12,26 @@ interface ContentPreviewModalProps {
   onReload: () => void;
 }
 
-export function ContentPreviewModal({ item, onClose, onReload }: ContentPreviewModalProps) {
+export function ContentPreviewModal({
+  item,
+  onClose,
+  onReload,
+}: ContentPreviewModalProps) {
   const review = useContentReview(item, onReload, onClose);
   const noteId = useId();
   const reasonId = useId();
   const busy = review.isSubmitting;
+  const currentStatus = review.detail?.status ?? item.status;
 
   return (
     <Dialog
       kicker="THẨM ĐỊNH & XUẤT BẢN NỘI DUNG"
-      kickerAside={<ContentStatusBadge status={item.status} />}
+      kickerAside={<ContentStatusBadge status={currentStatus} />}
       title={item.title}
       description={
         <p className="admin-modal-note">
-          Mã: <code className="admin-code">{item.code}</code> · Module: {item.module} · Phiên bản: v{item.versionNo}
+          Mã: <code className="admin-code">{item.code}</code> · Module:{" "}
+          {item.module} · Phiên bản: v{review.detail?.versionNo ?? item.versionNo}
         </p>
       }
       busy={busy}
@@ -39,24 +45,90 @@ export function ContentPreviewModal({ item, onClose, onReload }: ContentPreviewM
 
       <div className="admin-preview-meta">
         <strong>NỘI DUNG TỔNG QUAN</strong>
-        <p className="admin-modal-note">{item.summary || "Chưa có tóm tắt nội dung."}</p>
+        <p className="admin-modal-note">
+          {item.summary || "Chưa có tóm tắt nội dung."}
+        </p>
         <div className="admin-pagination admin-preview-foot">
           <span>
             Biên soạn: <strong>{item.author}</strong>
           </span>
-          <span>Cập nhật: {new Date(item.updatedAt).toLocaleDateString("vi-VN")}</span>
+          <span>
+            Cập nhật: {new Date(item.updatedAt).toLocaleDateString("vi-VN")}
+          </span>
         </div>
       </div>
 
-      {(item.status === "IN_REVIEW" || item.status === "DRAFT") && (
+      {review.validation && (
+        <div
+          role="status"
+          className={
+            review.validation.valid ? "admin-preview-meta" : "form-alert-error"
+          }
+        >
+          <strong>
+            {review.validation.valid
+              ? "Kiểm tra hợp lệ: Đạt chuẩn xuất bản."
+              : `Phát hiện ${review.validation.errors.length} lỗi cần sửa:`}
+          </strong>
+          {!review.validation.valid && (
+            <ul>
+              {review.validation.errors.map((err, i) => (
+                <li key={`${err.field}-${i}`}>
+                  <code>{err.field}</code>: {err.message}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {review.editingDraft && review.detail && (
+        <div className="admin-form">
+          <label className="field-label">Tóm tắt thay đổi</label>
+          <input
+            className="field-input"
+            value={review.changeSummary}
+            onChange={(e) => review.setChangeSummary(e.target.value)}
+          />
+          <label className="field-label">Dữ liệu bản nháp (JSON)</label>
+          <textarea
+            className="admin-textarea"
+            rows={8}
+            value={review.draftJson}
+            onChange={(e) => review.setDraftJson(e.target.value)}
+          />
+          <div className="admin-form-actions">
+            <button
+              type="button"
+              className="btn-ghost btn-sm"
+              disabled={busy}
+              onClick={() => review.setEditingDraft(false)}
+            >
+              Hủy sửa
+            </button>
+            <button
+              type="button"
+              className="btn-lime btn-sm"
+              disabled={busy}
+              onClick={() => void review.saveDraftEdit()}
+            >
+              Lưu cập nhật nháp
+            </button>
+          </div>
+        </div>
+      )}
+
+      {(currentStatus === "IN_REVIEW" ||
+        currentStatus === "DRAFT" ||
+        currentStatus === "PUBLISHED") && (
         <div>
           <label htmlFor={noteId} className="field-label">
-            Ghi chú thẩm định / Lý do yêu cầu chỉnh sửa:
+            Ghi chú thẩm định / Lý do thay đổi:
           </label>
           <textarea
             id={noteId}
             className="admin-textarea"
-            placeholder="Nhập ghi chú phản hồi cho giảng viên..."
+            placeholder="Nhập ghi chú phản hồi hoặc lý do..."
             value={review.reviewNote}
             onChange={(e) => review.setReviewNote(e.target.value)}
           />
@@ -66,28 +138,93 @@ export function ContentPreviewModal({ item, onClose, onReload }: ContentPreviewM
       <div className="admin-form">
         <span className="admin-kicker">HÀNH ĐỘNG THEO VÒNG ĐỜI HỌC LIỆU</span>
         <div className="admin-tabs">
-          {item.status === "DRAFT" && (
-            <button type="button" disabled={busy} className="btn-lime btn-sm" onClick={review.submitForReview}>
-              Gửi Thẩm định (Submit for Review)
+          {(currentStatus === "DRAFT" || currentStatus === "REJECTED") && (
+            <>
+              <button
+                type="button"
+                disabled={busy}
+                className="btn-ghost btn-sm"
+                onClick={() => void review.runValidate()}
+              >
+                Kiểm tra hợp lệ (Validate)
+              </button>
+              <button
+                type="button"
+                disabled={busy || !review.detail}
+                className="btn-ghost btn-sm"
+                onClick={() => review.setEditingDraft(!review.editingDraft)}
+              >
+                Sửa bản nháp
+              </button>
+            </>
+          )}
+          {currentStatus === "DRAFT" && (
+            <button
+              type="button"
+              disabled={busy}
+              className="btn-lime btn-sm"
+              onClick={review.submitForReview}
+            >
+              Gửi Thẩm định (Submit)
             </button>
           )}
-          {item.status === "IN_REVIEW" && (
+          {currentStatus === "IN_REVIEW" && (
             <>
-              <button type="button" disabled={busy} className="btn-lime btn-sm" onClick={review.approve}>
+              <button
+                type="button"
+                disabled={busy}
+                className="btn-lime btn-sm"
+                onClick={review.approve}
+              >
                 Phê duyệt (Approve)
               </button>
-              <button type="button" disabled={busy} className="btn-danger-soft btn-sm" onClick={review.reject}>
+              <button
+                type="button"
+                disabled={busy}
+                className="btn-danger-soft btn-sm"
+                onClick={review.reject}
+              >
                 Từ chối (Reject)
               </button>
             </>
           )}
-          {item.status === "APPROVED" && (
-            <button type="button" disabled={busy} className="btn-lime btn-sm" onClick={review.publish}>
+          {currentStatus === "APPROVED" && (
+            <button
+              type="button"
+              disabled={busy}
+              className="btn-lime btn-sm"
+              onClick={review.publish}
+            >
               Xuất bản chính thức (Publish)
             </button>
           )}
-          {item.status !== "ARCHIVED" && (
-            <button type="button" disabled={busy} className="btn-ghost btn-sm" onClick={review.archive}>
+          {currentStatus === "PUBLISHED" && (
+            <>
+              <button
+                type="button"
+                disabled={busy}
+                className="btn-lime btn-sm"
+                onClick={review.createNewRevision}
+              >
+                Tạo bản nháp mới
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                className="btn-danger-soft btn-sm"
+                onClick={review.unpublish}
+              >
+                Ngừng xuất bản (Unpublish)
+              </button>
+            </>
+          )}
+          {currentStatus !== "ARCHIVED" && (
+            <button
+              type="button"
+              disabled={busy}
+              className="btn-ghost btn-sm"
+              onClick={review.archive}
+            >
               {review.isArchiving ? "Xác nhận lưu trữ" : "Lưu trữ (Archive)"}
             </button>
           )}
@@ -108,8 +245,27 @@ export function ContentPreviewModal({ item, onClose, onReload }: ContentPreviewM
         )}
       </div>
 
+      {review.revisions.length > 0 && (
+        <div className="admin-preview-meta">
+          <strong>LỊCH SỬ PHIÊN BẢN ({review.revisions.length})</strong>
+          <ul>
+            {review.revisions.map((rev) => (
+              <li key={rev.revisionId} className="admin-modal-note">
+                <strong>v{rev.versionNo}</strong> · {rev.status} ·{" "}
+                {new Date(rev.updatedAt).toLocaleDateString("vi-VN")}
+                {rev.changeSummary ? ` — ${rev.changeSummary}` : ""}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div className="admin-form-actions">
-        <button type="button" className="btn-ghost btn-sm" onClick={onClose}>
+        <button
+          type="button"
+          className="btn-ghost btn-sm"
+          onClick={onClose}
+        >
           Đóng
         </button>
       </div>

@@ -20,6 +20,18 @@ export interface CreateSourcePayload {
   attribution: string;
 }
 
+export interface UpdateSourcePayload {
+  title: string;
+  sourceType: "SELF_AUTHORED" | "EXTERNAL";
+  sourceUrl?: string | null;
+  author?: string | null;
+  licenseCode?: string | null;
+  licenseUrl?: string | null;
+  attribution?: string | null;
+  permissionNote?: string | null;
+  status: "ACTIVE" | "ARCHIVED";
+}
+
 /** Một nghĩa của từ đã xuất bản, đủ thông tin để chọn vào bộ thẻ. */
 export interface PublishedSense {
   senseId: string;
@@ -44,6 +56,16 @@ export function createContentSource(payload: CreateSourcePayload): Promise<Admin
   return requestWithAuth<ContentSource>("/api/v1/admin/content/sources", {
     method: "POST", body: payload, validate: isContentSource,
   });
+}
+
+export function updateContentSource(
+  sourceId: string,
+  payload: UpdateSourcePayload
+): Promise<AdminResult<ContentSource>> {
+  return requestWithAuth<ContentSource>(
+    `/api/v1/admin/content/sources/${encodeURIComponent(sourceId)}`,
+    { method: "PUT", body: payload, validate: isContentSource }
+  );
 }
 
 function isWordWithSenses(value: unknown) {

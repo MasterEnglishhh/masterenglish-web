@@ -7,8 +7,10 @@ import {
   ArrowLeft,
   Bell,
   BookOpenCheck,
+  Image,
   LayoutDashboard,
   Sliders,
+  Upload,
   Users,
 } from "lucide-react";
 import { Brand } from "@/components/brand";
@@ -17,18 +19,27 @@ import { useAuthSession } from "@/features/auth";
 import { useSlidingIndicator } from "@/lib/use-sliding-indicator";
 import { getAdminNavItems, isAdminRouteActive } from "../data/navigation";
 
-const iconMap = { LayoutDashboard, Users, BookOpenCheck, Sliders, Bell };
+const iconMap = {
+  LayoutDashboard,
+  Users,
+  BookOpenCheck,
+  Sliders,
+  Bell,
+  Upload,
+  Image,
+};
 
 /** Thanh bên cổng quản trị. Chỉ SYSTEM_ADMIN thấy mục Người dùng và Hệ thống; backend vẫn là nơi phân quyền thật. */
 export function AdminSidebar() {
   const pathname = usePathname();
   const { user } = useAuthSession();
   const isSystemAdmin = Boolean(user?.roles?.includes("SYSTEM_ADMIN"));
+  const isContentAdmin = Boolean(user?.roles?.includes("CONTENT_ADMIN"));
   const navRef = useRef<HTMLElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
   useSlidingIndicator(navRef, indicatorRef, pathname);
 
-  const navItems = getAdminNavItems(isSystemAdmin);
+  const navItems = getAdminNavItems(isSystemAdmin, isContentAdmin);
 
   return (
     <aside
