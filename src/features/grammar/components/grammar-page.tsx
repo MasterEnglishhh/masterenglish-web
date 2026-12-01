@@ -13,6 +13,7 @@ import {
   fetchTopics,
   fetchLessons,
   fetchLessonProgress,
+  fetchTopicProgress,
 } from "../lib/grammar-client";
 import { LessonView } from "./lesson-view";
 import { GrammarPracticeLauncher } from "./grammar-practice-launcher";
@@ -23,7 +24,15 @@ function Topics({ page }: { page: number }) {
     (signal: AbortSignal) => fetchTopics(page, signal),
     [page]
   );
+  const progressLoad = useCallback(
+    (signal: AbortSignal) => fetchTopicProgress(signal),
+    []
+  );
   const { data, error, reload, isLoading } = useApiResource(load);
+  const topicProgress = useApiResource(progressLoad);
+  const progressByTopic = new Map(
+    (topicProgress.data ?? []).map((p) => [p.topicId, p])
+  );
   if (!data)
     return error ? (
       <ErrorState message={error} onRetry={reload} />
@@ -41,19 +50,28 @@ function Topics({ page }: { page: number }) {
         </EmptyState>
       ) : (
         <div className="study-grid study-grid-two">
-          {data.items.map((topic) => (
-            <article key={topic.id} className="glass-card study-card">
-              <h2>{topic.name}</h2>
-              <p>{topic.description}</p>
-              <p>{topic.difficulty}</p>
-              <Link
-                className="btn-primary"
-                href={`/learn/grammar?topic=${encodeURIComponent(topic.id)}`}
-              >
-                Xem bài học
-              </Link>
-            </article>
-          ))}
+          {data.items.map((topic) => {
+            const prog = progressByTopic.get(topic.id);
+            return (
+              <article key={topic.id} className="glass-card study-card">
+                <h2>{topic.name}</h2>
+                <p>{topic.description}</p>
+                <p>
+                  {topic.difficulty}
+                  {prog
+                    ? ` · ${prog.completedLessonCount}/${prog.totalLessonCount} bài đã học`
+                    : ""}
+                  {prog?.hasUpdate ? " · Có bản cập nhật mới" : ""}
+                </p>
+                <Link
+                  className="btn-primary"
+                  href={`/learn/grammar?topic=${encodeURIComponent(topic.id)}`}
+                >
+                  Xem bài học
+                </Link>
+              </article>
+            );
+          })}
         </div>
       )}
       <Pagination

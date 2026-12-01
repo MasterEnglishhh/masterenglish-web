@@ -14,6 +14,8 @@ import { useApiResource } from "@/lib/use-api-resource";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
 import { Pagination } from "@/components/pagination";
+import { StatisticsPanel } from "./statistics-panel";
+import { MistakesView } from "./mistakes-view";
 
 function ResultDetail({ id }: { id: string }) {
   const load = useCallback(
@@ -211,6 +213,7 @@ function History() {
           />
         </>
       )}
+      <StatisticsPanel category={category} />
       {category === "GRAMMAR" && <GrammarStatistics />}
     </>
   );
@@ -219,7 +222,9 @@ function History() {
 export function ResultsPage() {
   const params = useSearchParams();
   const attempt = params.get("attempt");
-  const vocabulary = params.get("view") === "vocabulary";
+  const view = params.get("view");
+  const vocabulary = view === "vocabulary";
+  const mistakes = view === "mistakes";
   return (
     <main className="learning-content inner-page">
       <div className="page-heading">
@@ -227,15 +232,22 @@ export function ResultsPage() {
         <h1>
           Mỗi lần luyện, <em>một điều hiểu thêm.</em>
         </h1>
-        <p>Lịch sử bài luyện và tiến độ học tập của bạn.</p>
+        <p>Lịch sử bài luyện, thống kê, sổ lỗi sai và tiến độ học tập của bạn.</p>
       </div>
       <nav className="study-actions" aria-label="Nhóm kết quả">
         <Link
           href="/learn/results"
-          className={vocabulary ? "btn-ghost" : "btn-primary"}
-          aria-current={!vocabulary ? "page" : undefined}
+          className={!vocabulary && !mistakes ? "btn-primary" : "btn-ghost"}
+          aria-current={!vocabulary && !mistakes ? "page" : undefined}
         >
           Ngữ pháp & TOEIC
+        </Link>
+        <Link
+          href="/learn/results?view=mistakes"
+          className={mistakes ? "btn-primary" : "btn-ghost"}
+          aria-current={mistakes ? "page" : undefined}
+        >
+          Sổ lỗi sai
         </Link>
         <Link
           href="/learn/results?view=vocabulary"
@@ -247,6 +259,8 @@ export function ResultsPage() {
       </nav>
       {attempt ? (
         <ResultDetail key={attempt} id={attempt} />
+      ) : mistakes ? (
+        <MistakesView />
       ) : vocabulary ? (
         <ProgressView />
       ) : (

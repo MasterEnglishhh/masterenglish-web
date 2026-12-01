@@ -10,6 +10,7 @@ import { useApiResource } from "@/lib/use-api-resource";
 import {
   fetchPracticeSets,
   fetchPracticeSet,
+  fetchPracticeSetAvailability,
   useStartAttempt,
 } from "@/features/practice";
 import "../styles/toeic.css";
@@ -35,8 +36,15 @@ function SetDetail({ id, back }: { id: string; back: string }) {
     (signal: AbortSignal) => fetchPracticeSet(id, signal),
     [id]
   );
+  const loadAvail = useCallback(
+    (signal: AbortSignal) => fetchPracticeSetAvailability(id, signal),
+    [id]
+  );
   const { data, error, reload } = useApiResource(load);
+  const availability = useApiResource(loadAvail);
   const launch = useStartAttempt();
+  const blocked =
+    availability.data !== null && availability.data.status !== "READY";
   return (
     <section className="glass-card study-card">
       <Link href={back} className="practice-back">
@@ -104,11 +112,16 @@ function SetDetail({ id, back }: { id: string; back: string }) {
             Đáp án và bản chép lời được mở sau khi nộp bài. Hệ thống lưu đáp án
             để bạn có thể tiếp tục lượt đang làm.
           </p>
+          {blocked && availability.data && (
+            <p role="status">
+              Bộ đề tạm chưa sẵn sàng ({availability.data.status}).
+            </p>
+          )}
           <div className="study-actions">
             <button
               type="button"
               className="btn-primary"
-              disabled={launch.pending}
+              disabled={launch.pending || blocked}
               onClick={() =>
                 void launch.start({
                   source: { type: "PRACTICE_SET", practiceSetId: id },

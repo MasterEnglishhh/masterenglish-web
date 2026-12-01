@@ -37,6 +37,13 @@ export interface LessonProgress {
   completedAt: string | null;
   lastCompletedRevisionId: string | null;
 }
+export interface TopicProgress {
+  topicId: string;
+  name: string;
+  completedLessonCount: number;
+  totalLessonCount: number;
+  hasUpdate: boolean;
+}
 const nullableString = (v: unknown) => v === null || typeof v === "string";
 const nullableNumber = (v: unknown) =>
   v === null || (typeof v === "number" && Number.isFinite(v));
@@ -130,6 +137,22 @@ export function fetchLessonProgress(signal?: AbortSignal) {
   return requestJson<LessonProgress[]>("/api/v1/grammar/progress", {
     signal,
     validate: (v) => Array.isArray(v) && v.every(isProgress),
+  });
+}
+export function fetchTopicProgress(signal?: AbortSignal) {
+  return requestJson<TopicProgress[]>("/api/v1/grammar/progress/topics", {
+    signal,
+    validate: (v) =>
+      Array.isArray(v) &&
+      v.every(
+        (t) =>
+          isRecord(t) &&
+          typeof t.topicId === "string" &&
+          typeof t.name === "string" &&
+          typeof t.completedLessonCount === "number" &&
+          typeof t.totalLessonCount === "number" &&
+          typeof t.hasUpdate === "boolean"
+      ),
   });
 }
 export function updateLessonProgress(

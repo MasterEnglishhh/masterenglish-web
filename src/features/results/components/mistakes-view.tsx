@@ -1,0 +1,89 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useState } from "react";
+import { fetchMistakes } from "../lib/mistake-client";
+import { useApiResource } from "@/lib/use-api-resource";
+import { EmptyState } from "@/components/empty-state";
+import { ErrorState } from "@/components/error-state";
+import { Pagination } from "@/components/pagination";
+
+export function MistakesView() {
+  const [category, setCategory] = useState("");
+  const [page, setPage] = useState(0);
+  const load = useCallback(
+    (signal: AbortSignal) =>
+      fetchMistakes({ category: category || undefined, page }, signal),
+    [category, page]
+  );
+  const { data, error, isLoading, reload } = useApiResource(load);
+
+  return (
+    <>
+      <div className="study-form">
+        <label>
+          Phân hệ
+          <select
+            value={category}
+            onChange={(e) => {
+              setCategory(e.target.value);
+              setPage(0);
+            }}
+          >
+            <option value="">Tất cả</option>
+            <option value="TOEIC">TOEIC</option>
+            <option value="GRAMMAR">Ngữ pháp</option>
+            <option value="VOCABULARY">Từ vựng</option>
+          </select>
+        </label>
+      </div>
+      {error && <ErrorState message={error} onRetry={reload} />}
+      {isLoading && <p role="status">Đang tải sổ lỗi sai...</p>}
+      {data && !isLoading && !error && (
+        <>
+          {data.items.length === 0 ? (
+            <EmptyState title="Chưa có câu sai nào được ghi nhận">
+              Khi bạn nộp bài luyện, các câu làm sai sẽ được lưu tại đây để ôn
+              lại.
+            </EmptyState>
+          ) : (
+            <ul className="study-list">
+              {data.items.map((m) => (
+                <li key={m.id} className="glass-card study-card">
+                  <div>
+                    <strong>
+                      {m.category}
+                      {m.partNumber ? ` · Part ${m.partNumber}` : ""} · Sai{" "}
+                      {m.wrongCount} lần
+                    </strong>
+                    <p>{m.prompt || `Câu #${m.displayNumber}`}</p>
+                    <span>
+                      Trạng thái: {m.status}
+                      {!m.canPractice && m.unavailableReason
+                        ? ` · ${m.unavailableReason}`
+                        : ""}
+                    </span>
+                  </div>
+                  <Link
+                    className="btn-ghost"
+                    href={`/learn/results?attempt=${encodeURIComponent(m.sourceAttemptId)}`}
+                  >
+                    Xem bài gốc
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Pagination
+            page={page + 1}
+            totalPages={data.totalPages}
+            hasNext={data.hasNext}
+            onChange={(next) => setPage(next - 1)}
+            summary={`${data.totalItems} câu lỗi`}
+            label="Phân trang sổ lỗi sai"
+          />
+        </>
+      )}
+    </>
+  );
+}
