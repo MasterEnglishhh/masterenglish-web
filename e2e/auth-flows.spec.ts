@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { mockSession } from "./helpers";
+import { mockSession, mockRoute } from "./helpers";
 
 const UUID = "123e4567-e89b-12d3-a456-426614174000";
 const future = () => new Date(Date.now() + 10 * 60_000).toISOString();
@@ -13,7 +13,7 @@ const PASSWORD = "mot cum tu dai de nho";
 
 async function mockAuthApi(page: Page) {
   await mockSession(page, null);
-  await page.route("**/api/v1/auth/csrf", (route) =>
+  await mockRoute(page, "**/api/v1/auth/csrf", (route) =>
     route.fulfill({ json: { headerName: "X-XSRF-TOKEN", token: "test-token" } })
   );
 }
@@ -41,11 +41,11 @@ test("đăng ký: danh sách điều kiện mật khẩu chuyển sang đạt kh
 test("đăng ký: gửi thông tin, nhập OTP, rồi chuyển về đăng nhập kèm thông báo", async ({ page }) => {
   await mockAuthApi(page);
   const requests: Record<string, unknown> = {};
-  await page.route("**/api/v1/auth/register", (route) => {
+  await mockRoute(page, "**/api/v1/auth/register", (route) => {
     requests.register = route.request().postDataJSON();
     return route.fulfill({ json: challenge("registrationId") });
   });
-  await page.route("**/api/v1/auth/register/verify", (route) => {
+  await mockRoute(page, "**/api/v1/auth/register/verify", (route) => {
     requests.verify = route.request().postDataJSON();
     return route.fulfill({ status: 204 });
   });
@@ -68,8 +68,8 @@ test("đăng ký: gửi thông tin, nhập OTP, rồi chuyển về đăng nhậ
 
 test("đăng ký: OTP sai hiện lỗi ngay ở ô mã và xóa mã đã nhập", async ({ page }) => {
   await mockAuthApi(page);
-  await page.route("**/api/v1/auth/register", (route) => route.fulfill({ json: challenge("registrationId") }));
-  await page.route("**/api/v1/auth/register/verify", (route) =>
+  await mockRoute(page, "**/api/v1/auth/register", (route) => route.fulfill({ json: challenge("registrationId") }));
+  await mockRoute(page, "**/api/v1/auth/register/verify", (route) =>
     route.fulfill({ status: 400, contentType: "application/problem+json", json: { code: "OTP_INVALID", title: "Mã chưa đúng.", status: 400 } })
   );
   await page.goto("/register");
@@ -89,11 +89,11 @@ test("đăng ký: OTP sai hiện lỗi ngay ở ô mã và xóa mã đã nhập"
 test("quên mật khẩu: email, OTP, mật khẩu mới rồi về đăng nhập", async ({ page }) => {
   await mockAuthApi(page);
   const requests: Record<string, unknown> = {};
-  await page.route("**/api/v1/auth/password/forgot", (route) => route.fulfill({ json: challenge("challengeId") }));
-  await page.route("**/api/v1/auth/password/verify", (route) =>
+  await mockRoute(page, "**/api/v1/auth/password/forgot", (route) => route.fulfill({ json: challenge("challengeId") }));
+  await mockRoute(page, "**/api/v1/auth/password/verify", (route) =>
     route.fulfill({ json: { resetToken: "a".repeat(64), expiresAt: future() } })
   );
-  await page.route("**/api/v1/auth/password/reset", (route) => {
+  await mockRoute(page, "**/api/v1/auth/password/reset", (route) => {
     requests.reset = route.request().postDataJSON();
     return route.fulfill({ status: 204 });
   });

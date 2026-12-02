@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { learner, mockSession } from "./helpers";
+import { learner, mockSession, mockRoute } from "./helpers";
 
 const card = (n: number) => ({
   deckId: null,
@@ -33,10 +33,10 @@ const reviewed = (sense: string) => ({
 
 async function mockReviewQueue(page: Page) {
   await mockSession(page, learner);
-  await page.route("**/api/v1/auth/csrf", (route) =>
+  await mockRoute(page, "**/api/v1/auth/csrf", (route) =>
     route.fulfill({ json: { headerName: "X-XSRF-TOKEN", token: "test-token" } })
   );
-  await page.route("**/api/v1/vocabulary/reviews/due**", (route) =>
+  await mockRoute(page, "**/api/v1/vocabulary/reviews/due**", (route) =>
     route.fulfill({ json: { totalDue: 2, cards: [card(1), card(2)] } })
   );
 }
@@ -45,7 +45,7 @@ test("ôn tập: Space lật thẻ, phím 3 chấm Đã nhớ, lỗi 500 đượ
   await mockReviewQueue(page);
   const bodies: { rating: string; reviewRequestId: string }[] = [];
   let calls = 0;
-  await page.route("**/api/v1/vocabulary/reviews", async (route) => {
+  await mockRoute(page, "**/api/v1/vocabulary/reviews", async (route) => {
     if (route.request().method() !== "POST") return route.fallback();
     bodies.push(route.request().postDataJSON());
     calls += 1;
@@ -92,7 +92,7 @@ test("ôn tập: nút chấm bị khóa cho tới khi lật thẻ, chỉ báo ti
 test("lưu từ và bỏ lưu từ ngay trên thẻ", async ({ page }) => {
   await mockReviewQueue(page);
   const methods: string[] = [];
-  await page.route("**/api/v1/vocabulary/saved-words/sense-1", (route) => {
+  await mockRoute(page, "**/api/v1/vocabulary/saved-words/sense-1", (route) => {
     methods.push(route.request().method());
     return route.fulfill({ status: 204 });
   });
@@ -107,7 +107,7 @@ test("lưu từ và bỏ lưu từ ngay trên thẻ", async ({ page }) => {
 
 test("không có thẻ đến hạn: hiện trạng thái rỗng có lối sang học từ mới", async ({ page }) => {
   await mockSession(page, learner);
-  await page.route("**/api/v1/vocabulary/reviews/due**", (route) => route.fulfill({ json: { totalDue: 0, cards: [] } }));
+  await mockRoute(page, "**/api/v1/vocabulary/reviews/due**", (route) => route.fulfill({ json: { totalDue: 0, cards: [] } }));
   await page.goto("/learn/review");
   await expect(page.getByRole("heading", { name: "Không có thẻ đến hạn" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Học từ mới" })).toHaveAttribute("href", "/learn/vocabulary");
@@ -117,7 +117,7 @@ test("lỗi tải hàng đợi: báo lỗi và nút thử tải lại gọi lạ
   await mockSession(page, learner);
   // Cờ thay cho đếm số lần gọi: ở chế độ dev React chạy hiệu ứng hai lần nên số lần gọi không ổn định.
   let failing = true;
-  await page.route("**/api/v1/vocabulary/reviews/due**", (route) =>
+  await mockRoute(page, "**/api/v1/vocabulary/reviews/due**", (route) =>
     failing
       ? route.fulfill({ status: 500, json: { title: "Lỗi" } })
       : route.fulfill({ json: { totalDue: 0, cards: [] } })
