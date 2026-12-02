@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { admin, learner, mockSession } from "./helpers";
+import { admin, learner, mockSession, mockRoute } from "./helpers";
 
 /** Ghi lại mọi lần khối trượt bị ghi style, kèm transition đang áp dụng ở thời điểm đó. */
 async function recordIndicator(page: import("@playwright/test").Page) {
@@ -135,7 +135,7 @@ test.describe("khu học tập và từ vựng", () => {
 
   test("tab từ vựng: khối nền trượt giữa ba mục và nội dung trượt theo chiều", async ({ page }) => {
     await mockSession(page, learner);
-    await page.route("**/api/v1/vocabulary/**", (route) =>
+    await mockRoute(page, "**/api/v1/vocabulary/**", (route) =>
       route.fulfill({ json: { items: [], page: 0, size: 12, totalItems: 0, totalPages: 0, hasNext: false, totalDue: 0, cards: [] } })
     );
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -217,7 +217,7 @@ test.describe("không tràn ngang giữa lúc chuyển động ở 360px", () =>
 
   test("tab từ vựng", async ({ page }) => {
     await mockSession(page, learner);
-    await page.route("**/api/v1/vocabulary/**", (route) =>
+    await mockRoute(page, "**/api/v1/vocabulary/**", (route) =>
       route.fulfill({ json: { items: [], page: 0, size: 12, totalItems: 0, totalPages: 0, hasNext: false, totalDue: 0, cards: [] } })
     );
     await page.goto("/learn/vocabulary");

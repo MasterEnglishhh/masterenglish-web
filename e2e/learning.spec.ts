@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
-import { learner, mockSession } from "./helpers";
+import { learner, mockSession, mockRoute } from "./helpers";
 
 test("đổi mục tiêu bằng hộp thoại: gửi đúng dữ liệu, thẻ cập nhật và focus quay về nút mở", async ({ page }) => {
   await mockSession(page, learner);
-  await page.route("**/api/v1/auth/csrf", (route) =>
+  await mockRoute(page, "**/api/v1/auth/csrf", (route) =>
     route.fulfill({ json: { headerName: "X-XSRF-TOKEN", token: "test-token" } })
   );
   let saved: unknown = null;
-  await page.route("**/api/v1/users/me/goal", (route) => {
+  await mockRoute(page, "**/api/v1/users/me/goal", (route) => {
     if (route.request().method() === "PUT") {
       saved = route.request().postDataJSON();
       return route.fulfill({ json: { ...(saved as object) } });
@@ -33,7 +33,7 @@ test("đổi mục tiêu bằng hộp thoại: gửi đúng dữ liệu, thẻ c
 test("hộp thoại mục tiêu: Esc đóng khi không đang lưu và không gửi gì", async ({ page }) => {
   await mockSession(page, learner);
   let puts = 0;
-  await page.route("**/api/v1/users/me/goal", (route) => {
+  await mockRoute(page, "**/api/v1/users/me/goal", (route) => {
     if (route.request().method() === "PUT") puts += 1;
     return route.fulfill({ json: { targetScore: 750, dailyMinutes: 45, targetDate: null } });
   });
@@ -48,7 +48,7 @@ test("hộp thoại mục tiêu: Esc đóng khi không đang lưu và không g�
 test("lỗi tải mục tiêu: không hiện form trống cho người học lưu nhầm, có nút tải lại", async ({ page }) => {
   await mockSession(page, learner);
   let failing = true;
-  await page.route("**/api/v1/users/me/goal", (route) =>
+  await mockRoute(page, "**/api/v1/users/me/goal", (route) =>
     failing
       ? route.fulfill({ status: 500, json: { title: "Lỗi" } })
       : route.fulfill({ json: { targetScore: 750, dailyMinutes: 45, targetDate: null } })

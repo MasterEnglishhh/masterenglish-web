@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { admin, learner, mockSession, overflow, viewports } from "./helpers";
+import { admin, learner, mockSession, overflow, viewports, mockRoute } from "./helpers";
 
 for (const path of ["/login", "/register", "/forgot-password"]) {
   for (const { width, height } of viewports) {
@@ -75,7 +75,7 @@ for (const { width, height } of viewports) {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await mockSession(page, admin);
-    await page.route("**/api/v1/admin/users**", (route) =>
+    await mockRoute(page, "**/api/v1/admin/users**", (route) =>
       route.fulfill({
         json: {
           items: [{ id: "x1", displayName: "Người dùng một", email: "mot@example.com", roles: ["LEARNER"], status: "ACTIVE", activeSessionsCount: 1, lastLoginAt: null }],
@@ -83,7 +83,7 @@ for (const { width, height } of viewports) {
         },
       })
     );
-    await page.route("**/api/v1/admin/content**", (route) =>
+    await mockRoute(page, "**/api/v1/admin/content**", (route) =>
       route.fulfill({ json: { items: [], page: 0, size: 10, totalItems: 0, totalPages: 0, hasNext: false } })
     );
     await page.setViewportSize({ width, height });
