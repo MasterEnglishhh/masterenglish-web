@@ -7,7 +7,13 @@ export interface ContentSource {
   id: string;
   title: string;
   sourceType: string;
+  sourceUrl?: string | null;
+  author?: string | null;
   licenseCode: string | null;
+  licenseUrl?: string | null;
+  attribution?: string | null;
+  permissionNote?: string | null;
+  aiProcessingAllowed?: boolean;
   status: string;
 }
 
@@ -30,6 +36,32 @@ export interface UpdateSourcePayload {
   attribution?: string | null;
   permissionNote?: string | null;
   status: "ACTIVE" | "ARCHIVED";
+}
+
+export interface SourceDraft {
+  title: string;
+  licenseCode: string;
+  attribution: string;
+}
+
+/** Gửi lại mọi metadata đang có: API thay thế toàn bộ, trường thiếu sẽ thành null. */
+export function toUpdatePayload(source: ContentSource, draft: SourceDraft): UpdateSourcePayload {
+  return {
+    title: draft.title.trim(),
+    sourceType: source.sourceType as UpdateSourcePayload["sourceType"],
+    sourceUrl: source.sourceUrl ?? null,
+    author: source.author ?? null,
+    licenseCode: draft.licenseCode.trim() || null,
+    licenseUrl: source.licenseUrl ?? null,
+    attribution: draft.attribution.trim() || null,
+    permissionNote: source.permissionNote ?? null,
+    status: source.status as UpdateSourcePayload["status"],
+  };
+}
+
+/** Chỉ mở form sửa khi API đã trả metadata; API cũ thiếu các trường này nên sửa sẽ xóa chúng. */
+export function canEditSource(source: ContentSource): boolean {
+  return "attribution" in source && "licenseUrl" in source && "permissionNote" in source;
 }
 
 /** Một nghĩa của từ đã xuất bản, đủ thông tin để chọn vào bộ thẻ. */
