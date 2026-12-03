@@ -4,9 +4,36 @@ import Link from "next/link";
 import { ErrorState } from "@/components/error-state";
 import { useApiResource } from "@/lib/use-api-resource";
 import { getSafeRedirectUrl } from "@/features/auth";
-import { fetchDashboard } from "../lib/dashboard-client";
+import { fetchDashboard, type ToeicSkillProgress } from "../lib/dashboard-client";
 
 const load = (signal: AbortSignal) => fetchDashboard(signal);
+
+function SkillProgress({
+  label,
+  skill,
+  minimumSampleSize,
+}: {
+  label: string;
+  skill: ToeicSkillProgress;
+  minimumSampleSize: number;
+}) {
+  return (
+    <div>
+      <h4>{label}</h4>
+      {skill.accuracyPercent === null || skill.insufficientData ? (
+        <p>
+          Chưa đủ dữ liệu: cần tối thiểu {minimumSampleSize} câu, hiện có{" "}
+          {skill.questionCount} câu.
+        </p>
+      ) : (
+        <p>
+          <strong className="study-number">{skill.accuracyPercent}%</strong>{" "}
+          chính xác · {skill.correctCount}/{skill.questionCount} câu
+        </p>
+      )}
+    </div>
+  );
+}
 const weaknessLabels: Record<string, string> = {
   NO_DATA: "Chưa có lượt luyện được chấm điểm.",
   INSUFFICIENT_DATA: "Cần thêm lượt luyện để phân tích chính xác.",
@@ -32,6 +59,10 @@ export function DashboardPanel() {
     vocabularyProgress: vocabulary,
     practiceStatistics: practice,
   } = data;
+  const weakToeic = [
+    ...data.weaknessAnalysis.toeicListening.weakToeicParts.map((p) => ({ ...p, skill: "Nghe" })),
+    ...data.weaknessAnalysis.toeicReading.weakToeicParts.map((p) => ({ ...p, skill: "Đọc" })),
+  ];
   return (
     <section className="study-section" aria-label="Tiến độ học tập của bạn">
       <div className="study-heading-row">
@@ -143,6 +174,19 @@ export function DashboardPanel() {
           </dl>
         </article>
         <article className="glass-card study-card">
+          <h3>Tiến độ TOEIC</h3>
+          <SkillProgress
+            label="Nghe"
+            skill={practice.toeicListening}
+            minimumSampleSize={data.weaknessAnalysis.minimumSampleSize}
+          />
+          <SkillProgress
+            label="Đọc"
+            skill={practice.toeicReading}
+            minimumSampleSize={data.weaknessAnalysis.minimumSampleSize}
+          />
+        </article>
+        <article className="glass-card study-card">
           <h3>Nên học tiếp</h3>
           {data.recommendations.length === 0 ? (
             <p>Khám phá một bài học hoặc ôn từ để bắt đầu.</p>
@@ -189,6 +233,22 @@ export function DashboardPanel() {
               </li>
             ))}
           </ul>
+          {weakToeic.length > 0 && (
+            <>
+              <p>
+                Part TOEIC dưới {data.weaknessAnalysis.weaknessThresholdPercent}%
+                cần củng cố:
+              </p>
+              <ul className="study-list">
+                {weakToeic.map((part) => (
+                  <li key={`${part.skill}-${part.partNumber}`}>
+                    {part.skill} · Part {part.partNumber}: {part.accuracyPercent}%
+                    chính xác ({part.correctCount}/{part.questionCount} câu)
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </article>
         <article className="glass-card study-card">
           <h3>Lượt luyện gần đây</h3>
