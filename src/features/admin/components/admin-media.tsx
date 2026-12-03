@@ -8,6 +8,7 @@ import {
   completeMediaUpload,
   fetchMediaAsset,
   fetchMediaUploadStatus,
+  mediaFileProblem,
   reserveMediaUpload,
   stageMediaBytes,
   type MediaAssetView,
@@ -44,7 +45,9 @@ export function AdminMedia() {
     e.preventDefault();
     setError(null);
     if (!file) return setError("Vui lòng chọn tệp ảnh hoặc âm thanh.");
-    const mime = file.type || "application/octet-stream";
+    const problem = mediaFileProblem(file);
+    if (problem) return setError(problem);
+    const mime = file.type;
     setBusy(true);
     setStep("1/3 Khởi tạo yêu cầu upload...");
     const res1 = await reserveMediaUpload({
@@ -70,11 +73,10 @@ export function AdminMedia() {
     setBusy(false);
     setStep(null);
     if (!res3.success) return setError(res3.error.message);
-    setUploadStatus({
-      uploadRequestId: res3.data.uploadRequestId,
-      mediaId: res3.data.mediaId,
-      status: res3.data.status,
-    });
+    // Phản hồi complete không có failureCode; trạng thái đầy đủ lấy từ endpoint status.
+    const st = await fetchMediaUploadStatus(reqId);
+    if (st.success) setUploadStatus(st.data);
+    else setError(st.error.message);
     if (res3.data.mediaId) {
       setLookupId(res3.data.mediaId);
       const aRes = await fetchMediaAsset(res3.data.mediaId);
@@ -175,6 +177,11 @@ export function AdminMedia() {
             <p className="admin-modal-note">
               Media Asset ID:{" "}
               <code className="admin-code">{uploadStatus.mediaId}</code>
+            </p>
+          )}
+          {uploadStatus.failureCode && (
+            <p role="alert" className="admin-alert">
+              Upload thất bại (mã {uploadStatus.failureCode}).
             </p>
           )}
         </section>

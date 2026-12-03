@@ -1,6 +1,8 @@
 import { isRecord, isUuid } from "../../../lib/api-validation.ts";
 import { requestWithAuth, type AdminResult } from "./admin-client.ts";
 
+const MiB = 1024 * 1024;
+
 export interface ReserveMediaUploadPayload {
   fileName: string;
   sizeBytes: number;
@@ -16,25 +18,24 @@ export interface UploadRequestView {
 }
 
 export interface StageResult {
-  uploadRequestId?: string;
-  status?: string;
-  stagedSizeBytes?: number;
-  stagedSha256?: string | null;
+  uploadRequestId: string;
+  mediaId: string | null;
+  sizeBytes: number;
+  sha256Checksum: string;
+  status: string;
 }
 
 export interface CompleteResult {
   uploadRequestId: string;
   mediaId?: string | null;
   status: string;
-  stagedSizeBytes?: number;
-  stagedSha256?: string | null;
 }
 
 export interface UploadStatusView {
   uploadRequestId: string;
   mediaId?: string | null;
   status: string;
-  failureReason?: string | null;
+  failureCode: string | null;
 }
 
 export interface MediaAssetView {
@@ -49,8 +50,35 @@ export interface MediaAssetView {
 const isUploadReq = (v: unknown): v is UploadRequestView =>
   isRecord(v) && isUuid(v.uploadRequestId) && typeof v.status === "string";
 
+const isStageResult = (v: unknown): v is StageResult =>
+  isRecord(v) &&
+  isUuid(v.uploadRequestId) &&
+  typeof v.sizeBytes === "number" &&
+  typeof v.status === "string";
+
 const isMediaAsset = (v: unknown): v is MediaAssetView =>
   isRecord(v) && isUuid(v.id) && typeof v.status === "string";
+
+/** Giới hạn cỡ tệp theo loại: ảnh 5 MiB, âm thanh 20 MiB, loại khác null. */
+export function mediaSizeLimit(mimeType: string): number | null {
+  if (mimeType.startsWith("image/")) return 5 * MiB;
+  if (mimeType.startsWith("audio/")) return 20 * MiB;
+  return null;
+}
+
+/** Lỗi phía trình duyệt khi tệp sai loại hoặc quá cỡ; null nếu được phép đặt chỗ. */
+export function mediaFileProblem(file: {
+  type: string;
+  size: number;
+}): string | null {
+  const limit = mediaSizeLimit(file.type);
+  if (limit === null) return "Chỉ nhận tệp ảnh hoặc âm thanh.";
+  if (file.size > limit)
+    return `Tệp vượt quá giới hạn ${limit / MiB} MiB cho ${
+      file.type.startsWith("audio/") ? "âm thanh" : "ảnh"
+    }.`;
+  return null;
+}
 
 export function reserveMediaUpload(
   payload: ReserveMediaUploadPayload
@@ -76,7 +104,7 @@ export function stageMediaBytes(
       method: "PUT",
       body: file,
       headers: { "Content-Type": contentType },
-      validate: isRecord,
+      validate: isStageResult,
     }
   );
 }
