@@ -4,16 +4,24 @@ import { useState, type FormEvent } from "react";
 import { Upload } from "lucide-react";
 import { useAuthSession } from "@/features/auth";
 import {
+  canConfirmImport,
   confirmImportJob,
   createImportJob,
   fetchImportJob,
   fetchImportJobRows,
+  rowErrors,
   type ConfirmImportJobResult,
   type ImportJobRowView,
   type ImportJobView,
 } from "../lib/admin-import-client";
 
 const MAX_BYTES = 5 * 1024 * 1024;
+
+function failureText(code: string | null): string {
+  if (code === "ALL_ROWS_INVALID")
+    return "Không có dòng nào hợp lệ. Sửa tệp rồi tải lên lại.";
+  return `Lượt import thất bại${code ? ` (${code})` : ""}.`;
+}
 
 export function AdminImport() {
   const { user } = useAuthSession();
@@ -91,7 +99,12 @@ export function AdminImport() {
     if (res.success) {
       setConfirmResult(res.data);
       await refreshJob();
-    } else setError(res.error.message);
+    } else
+      setError(
+        res.error.status === 409
+          ? "Lượt import đang được xử lý, thử lại sau."
+          : res.error.message
+      );
   }
 
   return (
@@ -177,7 +190,7 @@ export function AdminImport() {
               <button
                 type="button"
                 className="btn-lime btn-sm"
-                disabled={busy || job.status === "CONFIRMED"}
+                disabled={busy || !canConfirmImport(job.status)}
                 onClick={() => void handleConfirm()}
               >
                 Xác nhận Import
@@ -185,10 +198,27 @@ export function AdminImport() {
             </div>
           </div>
           <p className="admin-modal-note">
-            Tổng dòng: <strong>{job.totalRows}</strong> · Hợp lệ:{" "}
-            <strong>{job.validRows}</strong> · Lỗi:{" "}
-            <strong>{job.errorRows}</strong>
+            Tổng dòng: <strong>{job.totalRows}</strong>
+            {job.status === "READY" && (
+              <>
+                {" "}· Hợp lệ:{" "}
+                <strong>{job.totalRows - job.failedRows}</strong> · Lỗi:{" "}
+                <strong>{job.failedRows}</strong>
+              </>
+            )}
+            {["COMPLETED", "PARTIAL_SUCCESS", "FAILED"].includes(job.status) && (
+              <>
+                {" "}· Thành công: <strong>{job.successRows}</strong> · Lỗi:{" "}
+                <strong>{job.failedRows}</strong> · Bỏ qua:{" "}
+                <strong>{job.skippedRows}</strong>
+              </>
+            )}
           </p>
+          {job.status === "FAILED" && (
+            <p role="alert" className="admin-alert">
+              {failureText(job.failureCode)}
+            </p>
+          )}
           {confirmResult && (
             <p role="status" className="admin-card-note">
               Đã xác nhận job ({confirmResult.status ?? "OK"}).
@@ -207,6 +237,9 @@ export function AdminImport() {
               <option value="ALL">Tất cả dòng</option>
               <option value="VALID">Hợp lệ (VALID)</option>
               <option value="INVALID">Lỗi (INVALID)</option>
+              <option value="SUCCESS">Thành công (SUCCESS)</option>
+              <option value="FAILED">Thất bại (FAILED)</option>
+              <option value="SKIPPED">Bỏ qua (SKIPPED)</option>
             </select>
           </div>
           {rows.length > 0 && (
@@ -221,14 +254,18 @@ export function AdminImport() {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((r, idx) => (
-                    <tr key={r.id ?? `${r.rowNumber}-${idx}`}>
+                  {rows.map((r) => (
+                    <tr key={r.rowNumber}>
                       <td>{r.rowNumber}</td>
                       <td className="admin-code">{r.externalKey ?? "—"}</td>
                       <td>
                         <span className="admin-badge">{r.status}</span>
                       </td>
-                      <td className="cell-sub">{r.errorMessage ?? "—"}</td>
+                      <td className="cell-sub">
+                        {rowErrors(r.errors)
+                          .map((e) => `${e.field}: ${e.message}`)
+                          .join("; ") || "—"}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
