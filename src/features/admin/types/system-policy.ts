@@ -45,3 +45,22 @@ export interface SystemResource<T> {
   error: string | null;
   reload: () => void;
 }
+
+export interface AiQuotaConfig {
+  masterEnabled: boolean;
+  providerAvailable: boolean;
+  budgetConfigured: boolean;
+  flagEnabled: boolean;
+}
+
+/** Tám hạn mức AI; chi phí tính bằng micro-USD (1 000 000 micro-USD = 1 USD). */
+export interface AiQuotaPolicy {
+  userDailyRequests: number;
+  globalDailyRequests: number;
+  userDailyTokens: number;
+  globalDailyTokens: number;
+  userDailyCostMicros: number;
+  globalDailyCostMicros: number;
+  userConcurrency: number;
+  globalConcurrency: number;
+}

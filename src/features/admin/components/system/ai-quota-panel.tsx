@@ -1,0 +1,126 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { ErrorState } from "@/components/error-state";
+import {
+  fetchAiQuotaConfig,
+  fetchAiQuotaPolicy,
+  updateAiQuotaPolicy,
+} from "../../lib/admin-quota-client";
+import type { AiQuotaConfig, AiQuotaPolicy } from "../../types/system-policy";
+
+const CONDITIONS: { key: keyof AiQuotaConfig; label: string }[] = [
+  { key: "masterEnabled", label: "Công tắc tổng AI" },
+  { key: "providerAvailable", label: "Nhà cung cấp AI sẵn sàng" },
+  { key: "budgetConfigured", label: "Đã cấu hình ngân sách" },
+  { key: "flagEnabled", label: "Cờ ai_tutor_chat đang bật" },
+];
+
+const FIELDS: { key: keyof AiQuotaPolicy; label: string }[] = [
+  { key: "userDailyRequests", label: "Lượt hỏi mỗi người mỗi ngày" },
+  { key: "globalDailyRequests", label: "Lượt hỏi toàn hệ thống mỗi ngày" },
+  { key: "userDailyTokens", label: "Token mỗi người mỗi ngày" },
+  { key: "globalDailyTokens", label: "Token toàn hệ thống mỗi ngày" },
+  {
+    key: "userDailyCostMicros",
+    label: "Chi phí mỗi người mỗi ngày (micro-USD; 1 000 000 micro-USD = 1 USD)",
+  },
+  {
+    key: "globalDailyCostMicros",
+    label: "Chi phí toàn hệ thống mỗi ngày (micro-USD; 1 000 000 micro-USD = 1 USD)",
+  },
+  { key: "userConcurrency", label: "Yêu cầu đồng thời mỗi người" },
+  { key: "globalConcurrency", label: "Yêu cầu đồng thời toàn hệ thống" },
+];
+
+export function AiQuotaPanel() {
+  const [config, setConfig] = useState<AiQuotaConfig | null>(null);
+  const [policy, setPolicy] = useState<AiQuotaPolicy | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([fetchAiQuotaConfig(), fetchAiQuotaPolicy()]).then(([c, p]) => {
+      if (!active) return;
+      if (c.success && p.success) {
+        setConfig(c.data);
+        setPolicy(p.data);
+        setLoadError(null);
+      } else {
+        setLoadError(!c.success ? c.error.message : !p.success ? p.error.message : null);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
+
+  return (
+    <section className="glass-card" aria-labelledby="ai-quota-title">
+      <h2 id="ai-quota-title">Hạn mức AI Tutor</h2>
+      {loadError && (
+        <ErrorState
+          message={loadError}
+          onRetry={() => setAttempt((n) => n + 1)}
+          variant="inline"
+        />
+      )}
+      {config && (
+        <>
+          <p>AI Tutor chỉ hoạt động khi đủ bốn điều kiện:</p>
+          <ul>
+            {CONDITIONS.map(({ key, label }) => (
+              <li key={key}>
+                {label}: <strong>{config[key] ? "Đạt" : "Chưa đạt"}</strong>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {policy && <AiQuotaForm initial={policy} />}
+    </section>
+  );
+}
+
+function AiQuotaForm({ initial }: { initial: AiQuotaPolicy }) {
+  const [values, setValues] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setMessage(null);
+    const result = await updateAiQuotaPolicy(values);
+    setBusy(false);
+    setMessage(
+      result.success
+        ? { ok: true, text: "Đã lưu hạn mức AI." }
+        : { ok: false, text: result.error.message }
+    );
+  }
+
+  return (
+    <form onSubmit={save} aria-busy={busy}>
+      {FIELDS.map(({ key, label }) => (
+        <label key={key}>
+          <span>{label}</span>
+          <input
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={1000000000000}
+            step={1}
+            value={Number.isNaN(values[key]) ? "" : values[key]}
+            onChange={(event) =>
+              setValues((current) => ({ ...current, [key]: event.target.valueAsNumber }))
+            }
+          />
+        </label>
+      ))}
+      <button type="submit" className="btn-primary" disabled={busy}>
+        {busy ? "Đang lưu..." : "Lưu hạn mức AI"}
+      </button>
+      {message && <p role={message.ok ? "status" : "alert"}>{message.text}</p>}
+    </form>
+  );
+}

@@ -11,6 +11,11 @@ import {
   updateAdminUserRoles,
   updateFeatureFlag,
 } from "./admin-client.ts";
+import {
+  fetchAiQuotaConfig,
+  fetchAiQuotaPolicy,
+  updateAiQuotaPolicy,
+} from "./admin-quota-client.ts";
 
 interface Call {
   url: string;
@@ -380,4 +385,59 @@ test("a 401 that persists after a successful refresh is reported as an expired s
   } finally {
     globalThis.fetch = original;
   }
+});
+
+const aiPolicy = {
+  userDailyRequests: 10,
+  globalDailyRequests: 1000,
+  userDailyTokens: 200000,
+  globalDailyTokens: 5000000,
+  userDailyCostMicros: 0,
+  globalDailyCostMicros: 0,
+  userConcurrency: 2,
+  globalConcurrency: 20,
+};
+
+test("AI quota PUT sends all eight policy keys to the policy path", () =>
+  withFetch(
+    () => ok(aiPolicy),
+    async (calls) => {
+      const result = await updateAiQuotaPolicy(aiPolicy);
+      assert.equal(result.success, true);
+      assert.equal(calls[0].url, "/api/v1/admin/system/quotas/ai/policy");
+      assert.equal(calls[0].method, "PUT");
+      assert.deepEqual(calls[0].body, aiPolicy);
+    }
+  ));
+
+test("AI quota blocks an empty or negative value before any request", () =>
+  withFetch(
+    () => ok(aiPolicy),
+    async (calls) => {
+      const empty = await updateAiQuotaPolicy({ ...aiPolicy, userDailyRequests: NaN });
+      const negative = await updateAiQuotaPolicy({ ...aiPolicy, globalDailyTokens: -1 });
+      assert.equal(empty.success, false);
+      assert.equal(negative.success, false);
+      assert.equal(calls.length, 0);
+    }
+  ));
+
+test("AI quota config and policy GET read the contract shapes", async () => {
+  await withFetch(
+    () =>
+      ok({ masterEnabled: true, providerAvailable: false, budgetConfigured: true, flagEnabled: false }),
+    async (calls) => {
+      const config = await fetchAiQuotaConfig();
+      assert.equal(calls[0].url, "/api/v1/admin/system/quotas/ai/config");
+      assert.equal(config.success, true);
+    }
+  );
+  await withFetch(
+    () => ok({ ...aiPolicy, globalConcurrency: undefined }),
+    async () => {
+      const result = await fetchAiQuotaPolicy();
+      assert.equal(result.success, false);
+      if (!result.success) assert.equal(result.error.code, "INVALID_RESPONSE");
+    }
+  );
 });
