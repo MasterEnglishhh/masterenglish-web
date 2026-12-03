@@ -54,12 +54,19 @@ export function isUncertain(outcome: HttpOutcome<unknown>) {
       (outcome.status >= 200 && outcome.status < 300))
   );
 }
+const mistakeIdsValid = (ids: string[]) =>
+  ids.length >= 1 &&
+  ids.length <= 100 &&
+  ids.every(isUuid) &&
+  new Set(ids).size === ids.length;
 export function startAttempt(body: StartAttemptInput, key: string) {
   const s = body.source;
   const valid =
     isUuid(key) &&
     (body.mode === undefined || body.mode === "PRACTICE") &&
-    (s.type === "PRACTICE_SET"
+    (s.type === "MISTAKES"
+      ? body.questionCount === undefined && mistakeIdsValid(s.mistakeIds)
+      : s.type === "PRACTICE_SET"
       ? isUuid(s.practiceSetId) && body.questionCount === undefined
       : count(body.questionCount) &&
         body.questionCount! >= 1 &&
