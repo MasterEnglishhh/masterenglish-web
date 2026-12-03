@@ -1,7 +1,7 @@
 import { test, mock } from "node:test";
 import assert from "node:assert/strict";
 import type { ContentSource } from "./content-lookup-client.ts";
-import { canEditSource, createContentSource, searchPublishedSenses, toUpdatePayload } from "./content-lookup-client.ts";
+import { canEditSource, createContentSource, searchPublishedSenses, setContentSourceAiPermission, toUpdatePayload } from "./content-lookup-client.ts";
 
 /** Thay `fetch`; trả lời CSRF cố định và ghi lại các yêu cầu còn lại. */
 async function withFetch(handler: (url: string, init?: RequestInit) => Response, run: (urls: string[]) => Promise<void>) {
@@ -124,5 +124,47 @@ test("form sửa chỉ mở khi API trả đủ metadata giấy phép", () => {
   assert.equal(
     canEditSource({ ...legacy, sourceUrl: null, author: null, licenseUrl: null, attribution: null, permissionNote: null, aiProcessingAllowed: false }),
     true
+  );
+});
+
+const aiSourceId = "9c2b1f3e-4d5a-4b6c-8d7e-1f2a3b4c5d6e";
+
+test("cấp hoặc thu hồi quyền AI gửi PUT đúng đường dẫn, lý do được cắt khoảng trắng", async () => {
+  let sent = "";
+  await withFetch(
+    (_url, init) => {
+      sent = String(init?.body);
+      return new Response(null, { status: 204 });
+    },
+    async (urls) => {
+      const result = await setContentSourceAiPermission(aiSourceId, { allowed: true, reason: "  Tác giả đồng ý  " });
+      assert.equal(result.success, true);
+      assert.deepEqual(urls, [`PUT /api/v1/admin/content/sources/${aiSourceId}/ai-permission`]);
+      assert.deepEqual(JSON.parse(sent), { allowed: true, reason: "Tác giả đồng ý" });
+    }
+  );
+});
+
+test("lý do rỗng hoặc dài 501 ký tự bị chặn trước khi gửi yêu cầu", async () => {
+  await withFetch(
+    () => new Response(null, { status: 204 }),
+    async (urls) => {
+      const blank = await setContentSourceAiPermission(aiSourceId, { allowed: true, reason: "   " });
+      const long = await setContentSourceAiPermission(aiSourceId, { allowed: false, reason: "x".repeat(501) });
+      assert.equal(blank.success, false);
+      assert.equal(long.success, false);
+      assert.deepEqual(urls, []);
+    }
+  );
+});
+
+test("lý do đúng 500 ký tự vẫn được gửi", async () => {
+  await withFetch(
+    () => new Response(null, { status: 204 }),
+    async (urls) => {
+      const result = await setContentSourceAiPermission(aiSourceId, { allowed: false, reason: "x".repeat(500) });
+      assert.equal(result.success, true);
+      assert.equal(urls.length, 1);
+    }
   );
 });
