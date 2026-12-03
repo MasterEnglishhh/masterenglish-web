@@ -1,6 +1,7 @@
 import { test, mock } from "node:test";
 import assert from "node:assert/strict";
-import { createContentSource, searchPublishedSenses } from "./content-lookup-client.ts";
+import type { ContentSource } from "./content-lookup-client.ts";
+import { canEditSource, createContentSource, searchPublishedSenses, toUpdatePayload } from "./content-lookup-client.ts";
 
 /** Thay `fetch`; trả lời CSRF cố định và ghi lại các yêu cầu còn lại. */
 async function withFetch(handler: (url: string, init?: RequestInit) => Response, run: (urls: string[]) => Promise<void>) {
@@ -84,5 +85,44 @@ test("thêm nguồn mới gửi POST tới đúng đường dẫn quản trị",
       assert.deepEqual(urls, ["POST /api/v1/admin/content/sources"]);
       assert.ok(res.success && res.data.id === id);
     }
+  );
+});
+
+test("sửa nguồn gửi lại đủ metadata đang có, không ghi đè bằng null", () => {
+  const source: ContentSource = {
+    id: senseId1,
+    title: "Cũ",
+    sourceType: "EXTERNAL",
+    sourceUrl: "https://a.example/x",
+    author: "Tác giả A",
+    licenseCode: "CC-BY",
+    licenseUrl: "https://a.example/l",
+    attribution: "Ghi công A",
+    permissionNote: "Đã xin phép",
+    aiProcessingAllowed: true,
+    status: "ACTIVE",
+  };
+  assert.deepEqual(
+    toUpdatePayload(source, { title: " Mới ", licenseCode: "CC-BY", attribution: "Ghi công A" }),
+    {
+      title: "Mới",
+      sourceType: "EXTERNAL",
+      sourceUrl: "https://a.example/x",
+      author: "Tác giả A",
+      licenseCode: "CC-BY",
+      licenseUrl: "https://a.example/l",
+      attribution: "Ghi công A",
+      permissionNote: "Đã xin phép",
+      status: "ACTIVE",
+    }
+  );
+});
+
+test("form sửa chỉ mở khi API trả đủ metadata giấy phép", () => {
+  const legacy = { id: senseId1, title: "Cũ", sourceType: "EXTERNAL", licenseCode: "CC-BY", status: "ACTIVE" } as ContentSource;
+  assert.equal(canEditSource(legacy), false);
+  assert.equal(
+    canEditSource({ ...legacy, sourceUrl: null, author: null, licenseUrl: null, attribution: null, permissionNote: null, aiProcessingAllowed: false }),
+    true
   );
 });

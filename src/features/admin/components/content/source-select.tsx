@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useContentSources } from "../../hooks/use-content-sources";
+import { canEditSource, toUpdatePayload } from "../../lib/content-lookup-client";
 import { DraftField } from "./draft-field";
 
 /** Chọn nguồn trích dẫn của bản thảo hoặc thêm nguồn mới; nội dung không có nguồn thì không xuất bản được. */
@@ -11,6 +12,7 @@ export function SourceSelect({ value, onChange }: { value: string; onChange: (id
   const [draft, setDraft] = useState({ title: "", licenseCode: "", attribution: "" });
   const [addError, setAddError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const selectedSource = sources.find((s) => s.id === value);
 
   function openEdit() {
     const selected = sources.find((s) => s.id === value);
@@ -18,7 +20,7 @@ export function SourceSelect({ value, onChange }: { value: string; onChange: (id
     setDraft({
       title: selected.title,
       licenseCode: selected.licenseCode ?? "",
-      attribution: "",
+      attribution: selected.attribution ?? "",
     });
     setAddError(null);
     setMode("edit");
@@ -33,17 +35,16 @@ export function SourceSelect({ value, onChange }: { value: string; onChange: (id
       setAddError("Nhập đủ tên nguồn, giấy phép và dòng ghi công.");
       return;
     }
+    const current = sources.find((s) => s.id === value);
+    if (mode === "edit" && !current) {
+      setAddError("Nguồn không còn trong danh sách. Hãy tải lại trang.");
+      return;
+    }
     setSaving(true);
     setAddError(null);
     const res =
-      mode === "edit" && value
-        ? await editSource(value, {
-            title: draft.title.trim(),
-            sourceType: "EXTERNAL",
-            licenseCode: draft.licenseCode.trim() || null,
-            attribution: draft.attribution.trim() || null,
-            status: "ACTIVE",
-          })
+      mode === "edit" && current
+        ? await editSource(value, toUpdatePayload(current, draft))
         : await addSource({
             title: draft.title.trim(),
             sourceType: "EXTERNAL",
@@ -86,7 +87,7 @@ export function SourceSelect({ value, onChange }: { value: string; onChange: (id
           <button type="button" className="btn-ghost btn-sm" onClick={() => setMode("add")}>
             Thêm nguồn mới
           </button>
-          {value && (
+          {selectedSource && canEditSource(selectedSource) && (
             <button type="button" className="btn-ghost btn-sm" onClick={openEdit}>
               Sửa nguồn đang chọn
             </button>
