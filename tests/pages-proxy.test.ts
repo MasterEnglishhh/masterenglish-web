@@ -236,6 +236,114 @@ test("Pages proxy rejects oversized bodies even with a missing or false content 
   assert.equal(calls, 0);
 });
 
+const MiB = 1024 * 1024;
+const IMPORT_PATH = "/api/v1/admin/import/jobs";
+const BYTES_PATH =
+  "/api/v1/admin/media/upload-requests/e5000000-0080-4000-8000-000000000001/bytes";
+
+test("Pages proxy forwards admin import uploads up to 6 MiB and rejects one byte more", async () => {
+  let forwarded = 0;
+  let calls = 0;
+  globalThis.fetch = async (_url, init) => {
+    calls++;
+    forwarded = (init?.body as ArrayBuffer).byteLength;
+    return new Response("{}", { status: 201 });
+  };
+  const exact = await onRequest({
+    env,
+    request: new Request(origin + IMPORT_PATH, {
+      method: "POST",
+      body: new Uint8Array(3 * MiB),
+    }),
+  });
+  assert.equal(exact.status, 201);
+  assert.equal(forwarded, 3 * MiB);
+  const over = await onRequest({
+    env,
+    request: new Request(origin + IMPORT_PATH, {
+      method: "POST",
+      body: new Uint8Array(6 * MiB + 1),
+    }),
+  });
+  assert.equal(over.status, 413);
+  assert.match((await over.json()).detail, /6 MiB/);
+  assert.equal(calls, 1);
+});
+
+test("Pages proxy forwards media bytes at exactly 20 MiB and rejects one byte more", async () => {
+  let forwarded = 0;
+  let calls = 0;
+  globalThis.fetch = async (_url, init) => {
+    calls++;
+    forwarded = (init?.body as ArrayBuffer).byteLength;
+    return new Response("{}");
+  };
+  const exact = await onRequest({
+    env,
+    request: new Request(origin + BYTES_PATH, {
+      method: "PUT",
+      body: new Uint8Array(20 * MiB),
+    }),
+  });
+  assert.equal(exact.status, 200);
+  assert.equal(forwarded, 20 * MiB);
+  const over = await onRequest({
+    env,
+    request: new Request(origin + BYTES_PATH, {
+      method: "PUT",
+      body: new Uint8Array(20 * MiB + 1),
+    }),
+  });
+  assert.equal(over.status, 413);
+  assert.match((await over.json()).detail, /20 MiB/);
+  assert.equal(calls, 1);
+});
+
+test("Pages proxy keeps 2 MiB for every other route, even PUT to the import path or POST to bytes", async () => {
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls++;
+    return new Response("{}");
+  };
+  for (const [method, path] of [
+    ["PUT", IMPORT_PATH],
+    ["POST", "/api/v1/admin/media/upload-requests"],
+    ["POST", BYTES_PATH],
+    ["PUT", BYTES_PATH + "/extra"],
+  ] as const) {
+    const response = await onRequest({
+      env,
+      request: new Request(origin + path, {
+        method,
+        body: new Uint8Array(2 * MiB + 1),
+      }),
+    });
+    assert.equal(response.status, 413, `${method} ${path}`);
+    assert.match((await response.json()).detail, /2 MiB/);
+  }
+  assert.equal(calls, 0);
+});
+
+test("Pages proxy gives a lookalike bytes path (.../bytes/extra) only the default 2 MiB", async () => {
+  globalThis.fetch = async () => new Response("{}");
+  const exact = await onRequest({
+    env,
+    request: new Request(origin + BYTES_PATH + "/extra", {
+      method: "PUT",
+      body: new Uint8Array(2 * MiB),
+    }),
+  });
+  assert.equal(exact.status, 200);
+  const over = await onRequest({
+    env,
+    request: new Request(origin + BYTES_PATH + "/extra", {
+      method: "PUT",
+      body: new Uint8Array(3 * MiB),
+    }),
+  });
+  assert.equal(over.status, 413);
+});
+
 test("Pages proxy accepts exactly 2 MiB without altering bytes", async () => {
   const payload = new Uint8Array(2 * 1024 * 1024).fill(42);
   globalThis.fetch = async (_url, init) => {

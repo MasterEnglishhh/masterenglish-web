@@ -6,6 +6,10 @@
 - `functions/api/[[path]].ts` chuyển tiếp `/api/*` đến đúng origin HTTPS trong
   `BACKEND_URL`. Body, query, Origin, CSRF và từng Set-Cookie được giữ; API dùng
   no-store, không theo redirect upstream tự động, lỗi mạng trả thông báo chung.
+- Giới hạn body theo route: mặc định 2 MiB; `POST /api/v1/admin/import/jobs` 6 MiB
+  (bằng giới hạn multipart của backend); `PUT /api/v1/admin/media/upload-requests/{id}/bytes`
+  20 MiB. Proxy đọc cả body vào bộ nhớ trước khi backend xác thực, nên chỉ nới đúng
+  hai route này.
 - `public/_routes.json` chỉ chạy Function cho `/api` và `/api/*`; trang và assets
   được Pages phục vụ trực tiếp. `public/_redirects` giữ các URL tiếng Việt cũ.
 - Không đổi auth client sang gọi domain API trực tiếp. Cookie vẫn thuộc hostname
