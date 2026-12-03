@@ -5,12 +5,15 @@ import {
   completeMediaUpload,
   fetchMediaAsset,
   fetchMediaUploadStatus,
+  mediaFileProblem,
+  mediaSizeLimit,
   reserveMediaUpload,
   stageMediaBytes,
 } from "./admin-media-client.ts";
 
 const UP = "e5000000-0080-4000-8000-000000000001";
 const ASSET = "e5000000-0081-4000-8000-000000000001";
+const SHA = "a".repeat(64);
 
 test("media client calls all 6 AdminMediaController endpoints", async () => {
   const original = globalThis.fetch;
@@ -34,8 +37,24 @@ test("media client calls all 6 AdminMediaController endpoints", async () => {
           JSON.stringify({ id: ASSET, status: "READY" }),
           { status: 200 }
         );
+      if (url.endsWith("/bytes"))
+        return new Response(
+          JSON.stringify({
+            uploadRequestId: UP,
+            mediaId: ASSET,
+            sizeBytes: 3,
+            sha256Checksum: SHA,
+            status: "STAGED",
+          }),
+          { status: 200 }
+        );
       return new Response(
-        JSON.stringify({ uploadRequestId: UP, mediaId: ASSET, status: "READY" }),
+        JSON.stringify({
+          uploadRequestId: UP,
+          mediaId: ASSET,
+          status: "READY",
+          failureCode: null,
+        }),
         { status: 200 }
       );
     }
@@ -81,4 +100,44 @@ test("media client calls all 6 AdminMediaController endpoints", async () => {
   } finally {
     globalThis.fetch = original;
   }
+});
+
+test("stageMediaBytes từ chối response theo tên field cũ (stagedSizeBytes)", async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = mock.fn(async (input: RequestInfo | URL) => {
+    if (String(input).includes("/auth/csrf"))
+      return new Response(
+        JSON.stringify({ headerName: "X-XSRF-TOKEN", token: "csrf-ok" }),
+        { status: 200 }
+      );
+    return new Response(
+      JSON.stringify({ uploadRequestId: UP, stagedSizeBytes: 3, status: "STAGED" }),
+      { status: 200 }
+    );
+  });
+  try {
+    assert.equal(
+      (
+        await stageMediaBytes(UP, new Blob([new Uint8Array([1])]), "image/png")
+      ).success,
+      false
+    );
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("mediaSizeLimit: ảnh 5 MiB, âm thanh 20 MiB, loại khác không có giới hạn", () => {
+  assert.equal(mediaSizeLimit("image/png"), 5242880);
+  assert.equal(mediaSizeLimit("audio/mpeg"), 20971520);
+  assert.equal(mediaSizeLimit("text/plain"), null);
+  assert.equal(mediaSizeLimit(""), null);
+});
+
+test("mediaFileProblem chặn tệp sai loại hoặc quá cỡ trước khi đặt chỗ upload", () => {
+  assert.equal(mediaFileProblem({ type: "image/png", size: 5242880 }), null);
+  assert.match(mediaFileProblem({ type: "image/png", size: 5242881 }) ?? "", /5 MiB/);
+  assert.equal(mediaFileProblem({ type: "audio/mpeg", size: 20971520 }), null);
+  assert.match(mediaFileProblem({ type: "audio/mpeg", size: 20971521 }) ?? "", /20 MiB/);
+  assert.match(mediaFileProblem({ type: "text/plain", size: 10 }) ?? "", /ảnh hoặc âm thanh/);
 });
