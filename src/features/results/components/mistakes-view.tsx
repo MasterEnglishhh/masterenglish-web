@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useCallback, useState } from "react";
-import { fetchMistakes } from "../lib/mistake-client";
+import { fetchMistakes, mistakeRetryInput } from "../lib/mistake-client";
+import { apiErrorMessage } from "@/lib/http";
+import { useStartAttempt } from "@/features/practice";
 import { useApiResource } from "@/lib/use-api-resource";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
@@ -17,6 +19,20 @@ export function MistakesView() {
     [category, page]
   );
   const { data, error, isLoading, reload } = useApiResource(load);
+  const { start, pending, failure } = useStartAttempt();
+  const [retryError, setRetryError] = useState<string | null>(null);
+
+  async function retryMistakes() {
+    setRetryError(null);
+    const res = await fetchMistakes({ category, size: 100 });
+    if (!res.ok) return setRetryError(apiErrorMessage(res));
+    const input = mistakeRetryInput(res.data.items, category);
+    if (!input)
+      return setRetryError(
+        "Không còn câu sai nào có thể luyện lại trong phân hệ này."
+      );
+    await start(input);
+  }
 
   return (
     <>
@@ -37,6 +53,17 @@ export function MistakesView() {
           </select>
         </label>
       </div>
+      <button
+        type="button"
+        className="btn-primary"
+        disabled={!category || pending}
+        onClick={() => void retryMistakes()}
+      >
+        {pending ? "Đang tạo lượt luyện..." : "Luyện lại các câu này"}
+      </button>
+      {(retryError || failure) && (
+        <p role="alert">{retryError ?? failure}</p>
+      )}
       {error && <ErrorState message={error} onRetry={reload} />}
       {isLoading && <p role="status">Đang tải sổ lỗi sai...</p>}
       {data && !isLoading && !error && (
