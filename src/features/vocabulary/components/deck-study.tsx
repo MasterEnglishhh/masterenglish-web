@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDeckBatch } from "../hooks/use-deck-batch";
 import { FlashcardView } from "./flashcard-view";
 import { ErrorState } from "@/components/error-state";
+import { EmptyState } from "@/components/empty-state";
 import { Pagination } from "@/components/pagination";
+import { useApiResource } from "@/lib/use-api-resource";
+import { fetchPracticeSets, useStartAttempt } from "@/features/practice";
 import { VocabularyLoading } from "./vocabulary-status";
 import styles from "./vocabulary.module.css";
 
@@ -25,6 +28,7 @@ export function DeckStudy({
       <button className={styles.textButton} onClick={back}>
         ← Danh sách bộ từ
       </button>
+      <DeckQuizzes deckId={deckId} />
       <DeckBatch
         key={[deckId, page, attempt].join(":")}
         deckId={deckId}
@@ -34,6 +38,54 @@ export function DeckStudy({
         changePage={setPage}
       />
     </>
+  );
+}
+function DeckQuizzes({ deckId }: { deckId: string }) {
+  const load = useCallback(
+    (signal: AbortSignal) =>
+      fetchPracticeSets({ category: "VOCABULARY", deckId }, signal),
+    [deckId]
+  );
+  const { data, error, isLoading, reload } = useApiResource(load);
+  const { start, pending, failure } = useStartAttempt();
+  return (
+    <section aria-labelledby="deck-quiz-title">
+      <h2 id="deck-quiz-title">Quiz của bộ thẻ</h2>
+      {isLoading && <p role="status">Đang tải quiz...</p>}
+      {error && (
+        <ErrorState message={error} onRetry={reload} idSuffix="-quiz-error" />
+      )}
+      {data && !isLoading && !error &&
+        (data.items.length === 0 ? (
+          <EmptyState title="Bộ thẻ này chưa có quiz">
+            Quiz sẽ xuất hiện khi bộ thẻ có bộ đề từ vựng.
+          </EmptyState>
+        ) : (
+          <ul className="study-list">
+            {data.items.map((set) => (
+              <li key={set.id} className="glass-card study-card">
+                <div>
+                  <strong>{set.title}</strong>
+                  {set.questionCount ? <span>{set.questionCount} câu</span> : null}
+                </div>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  disabled={pending}
+                  onClick={() =>
+                    void start({
+                      source: { type: "PRACTICE_SET", practiceSetId: set.id },
+                    })
+                  }
+                >
+                  Làm quiz
+                </button>
+              </li>
+            ))}
+          </ul>
+        ))}
+      {failure && <p role="alert">{failure}</p>}
+    </section>
   );
 }
 function DeckBatch({

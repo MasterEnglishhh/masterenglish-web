@@ -53,7 +53,11 @@ export function AttemptReview({ attempt }: { attempt: AttemptResult }) {
               : "Đã nộp"}
           </div>
           <p>
-            {attempt.category === "TOEIC" ? "Luyện TOEIC" : "Luyện ngữ pháp"}
+            {attempt.category === "TOEIC"
+              ? "Luyện TOEIC"
+              : attempt.category === "VOCABULARY"
+                ? "Luyện từ vựng"
+                : "Luyện ngữ pháp"}
           </p>
         </div>
         <div className="glass-card stat-card">
@@ -74,9 +78,15 @@ export function AttemptReview({ attempt }: { attempt: AttemptResult }) {
       </div>
 
       <div className="study-actions">
-        <Link className="btn-primary" href="/learn/toeic">
-          Luyện đề khác
-        </Link>
+        {attempt.category === "VOCABULARY" ? (
+          <Link className="btn-primary" href="/learn/vocabulary">
+            Quay lại từ vựng
+          </Link>
+        ) : (
+          <Link className="btn-primary" href="/learn/toeic">
+            Luyện đề khác
+          </Link>
+        )}
         <Link className="btn-ghost" href="/learn/results">
           Quay lại kết quả
         </Link>

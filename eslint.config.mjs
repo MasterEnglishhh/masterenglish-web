@@ -25,6 +25,7 @@ const featureDependencies = {
   grammar: ["learning", "practice"],
   practice: ["learning"],
   toeic: ["practice"],
+  vocabulary: ["practice"],
   results: ["practice", "vocabulary"],
 };
 

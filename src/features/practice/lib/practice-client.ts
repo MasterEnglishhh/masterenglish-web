@@ -148,13 +148,18 @@ export interface CatalogQuery {
   partNumber?: string;
   difficulty?: string;
   page?: number;
+  category?: "TOEIC" | "VOCABULARY";
+  deckId?: string;
 }
 export function fetchPracticeSets(query: CatalogQuery, signal?: AbortSignal) {
+  if (query.deckId !== undefined && !isUuid(query.deckId))
+    return invalid<PageResponse<PracticeSet>>();
   const params = new URLSearchParams({
-    category: "TOEIC",
+    category: query.category ?? "TOEIC",
     page: String(query.page ?? 0),
     size: "12",
   });
+  if (query.deckId) params.set("deckId", query.deckId);
   for (const field of ["q", "partNumber", "difficulty"] as const)
     if (query[field]) params.set(field, query[field]!.trim());
   return requestJson<PageResponse<PracticeSet>>(
