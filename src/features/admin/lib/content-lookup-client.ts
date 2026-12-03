@@ -126,3 +126,32 @@ export async function searchPublishedSenses(query: string): Promise<AdminResult<
     ),
   };
 }
+
+const AI_PERMISSION_REASON_MAX = 500;
+
+/** Cấp (allowed: true) hoặc thu hồi (false) quyền AI của nguồn. Lý do 1–500 ký tự; backend trả 204. */
+export function setContentSourceAiPermission(
+  sourceId: string,
+  body: { allowed: boolean; reason: string }
+): Promise<AdminResult<void>> {
+  const reason = body.reason.trim();
+  if (reason.length === 0 || reason.length > AI_PERMISSION_REASON_MAX) {
+    const failure: AdminResult<void> = {
+      success: false,
+      error: {
+        code: "VALIDATION_ERROR",
+        message: "Lý do phải có từ 1 đến 500 ký tự.",
+        status: 400,
+      },
+    };
+    return Promise.resolve(failure);
+  }
+  return requestWithAuth<void>(
+    `/api/v1/admin/content/sources/${encodeURIComponent(sourceId)}/ai-permission`,
+    {
+      method: "PUT",
+      body: { allowed: body.allowed, reason },
+      validate: (data) => data === undefined,
+    }
+  );
+}

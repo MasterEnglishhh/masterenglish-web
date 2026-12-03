@@ -2,6 +2,7 @@
 
 import { useAdminContent } from "../hooks/use-admin-content";
 import { ContentTable } from "./content/content-table";
+import { SourcePermissions } from "./content/source-permissions";
 
 export function AdminContent() {
   const {
@@ -43,6 +44,8 @@ export function AdminContent() {
         onFilterChange={setFilters}
         onReload={refreshContent}
       />
+
+      <SourcePermissions />
     </div>
   );
 }
