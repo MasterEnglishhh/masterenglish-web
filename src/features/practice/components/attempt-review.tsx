@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { EmptyState } from "@/components/empty-state";
+import { AiExplain } from "./ai-explain";
 import { Questions } from "./questions";
 import type { AttemptResult } from "../types/practice";
 import "../styles/practice.css";
@@ -91,6 +92,8 @@ export function AttemptReview({ attempt }: { attempt: AttemptResult }) {
           Quay lại kết quả
         </Link>
       </div>
+
+      <AiExplain attemptId={attempt.id} questions={attempt.questions} />
 
       <div className="glass-card review-filter-bar">
         <div
