@@ -18,6 +18,7 @@ import {
 } from "./notification-filters";
 import { DeliveryOutcomes, NotificationTime } from "./notification-details";
 import { ReminderRules } from "./reminder-rules";
+import { AdminQuota } from "./quota-policy";
 import type { NotificationFilters } from "../types/notification";
 import "../styles/notifications.css";
 
@@ -36,7 +37,7 @@ export function AdminNotifications() {
   return <AdminContent key={user.id} />;
 }
 function AdminContent() {
-  const [view, setView] = useState<"deliveries" | "rules" | "history">(
+  const [view, setView] = useState<"deliveries" | "rules" | "history" | "quota">(
     "deliveries"
   );
   return (
@@ -78,11 +79,21 @@ function AdminContent() {
         >
           Lịch sử nhắc học
         </button>
+        <button
+          type="button"
+          className="btn-ghost"
+          aria-pressed={view === "quota"}
+          onClick={() => setView("quota")}
+        >
+          Hạn mức
+        </button>
       </nav>
       {view === "deliveries" ? (
         <AdminDeliveries />
       ) : view === "rules" ? (
         <ReminderRules />
+      ) : view === "quota" ? (
+        <AdminQuota />
       ) : (
         <AdminHistory />
       )}

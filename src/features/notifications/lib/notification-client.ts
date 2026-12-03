@@ -9,10 +9,13 @@ import {
   isAdminHistory,
   isNotification,
   isPreferences,
+  isQuotaPolicy,
+  isQuotaUsage,
   isReminderHistory,
   isReminderRule,
   isUnreadCount,
   validatePreferences,
+  validateQuotaPolicy,
 } from "./notification-validation.ts";
 import type {
   AdminDelivery,
@@ -21,6 +24,8 @@ import type {
   NotificationItem,
   NotificationPreferences,
   NotificationPreferencesInput,
+  QuotaPolicy,
+  QuotaUsage,
   ReminderHistory,
   ReminderRule,
 } from "../types/notification.ts";
@@ -175,5 +180,29 @@ export function updateReminderRule(
     body: { enabled: body.enabled, minimumGapMinutes: body.minimumGapMinutes },
     signal,
     validate: isReminderRule,
+  });
+}
+export function fetchQuotaPolicy(signal?: AbortSignal) {
+  return requestJson<QuotaPolicy>(`${admin}/policy`, {
+    signal,
+    validate: isQuotaPolicy,
+  });
+}
+export function updateQuotaPolicy(body: QuotaPolicy, signal?: AbortSignal) {
+  const error = validateQuotaPolicy(body);
+  if (error) return Promise.resolve(invalid(error));
+  const { userDailyEmailLimit, userDailyInAppLimit, globalDailyEmailLimit } =
+    body;
+  return requestJson<QuotaPolicy>(`${admin}/policy`, {
+    method: "PUT",
+    body: { userDailyEmailLimit, userDailyInAppLimit, globalDailyEmailLimit },
+    signal,
+    validate: isQuotaPolicy,
+  });
+}
+export function fetchQuotaUsage(signal?: AbortSignal) {
+  return requestJson<QuotaUsage>(`${admin}/usage`, {
+    signal,
+    validate: isQuotaUsage,
   });
 }

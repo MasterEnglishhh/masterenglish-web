@@ -1,5 +1,5 @@
 import { isRecord, isUuid } from "../../../lib/api-validation.ts";
-import type { NotificationPreferencesInput } from "../types/notification.ts";
+import type { NotificationPreferencesInput, QuotaPolicy } from "../types/notification.ts";
 
 export const notificationTypes = [
   "REVIEW_DUE",
@@ -156,5 +156,37 @@ export function isReminderRule(value: unknown): boolean {
     integer(value.minimumGapMinutes) &&
     value.minimumGapMinutes <= 43200 &&
     instant(value.createdAt)
+  );
+}
+
+const withinLimit = (value: unknown, max: number): value is number =>
+  integer(value) && value >= 0 && value <= max;
+
+export function validateQuotaPolicy(policy: QuotaPolicy): string | null {
+  if (!withinLimit(policy.userDailyEmailLimit, 100))
+    return "Email mỗi người mỗi ngày phải là số nguyên từ 0 đến 100.";
+  if (!withinLimit(policy.userDailyInAppLimit, 1000))
+    return "Thông báo trong ứng dụng mỗi người mỗi ngày phải là số nguyên từ 0 đến 1000.";
+  if (!withinLimit(policy.globalDailyEmailLimit, 1000000))
+    return "Email toàn hệ thống mỗi ngày phải là số nguyên từ 0 đến 1000000.";
+  return null;
+}
+
+export function isQuotaPolicy(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    withinLimit(value.userDailyEmailLimit, 100) &&
+    withinLimit(value.userDailyInAppLimit, 1000) &&
+    withinLimit(value.globalDailyEmailLimit, 1000000)
+  );
+}
+
+export function isQuotaUsage(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    typeof value.utcDay === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(value.utcDay) &&
+    integer(value.inAppCreated) &&
+    integer(value.emailDispatches)
   );
 }
