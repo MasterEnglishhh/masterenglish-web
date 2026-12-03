@@ -1,6 +1,6 @@
 import { isRecord, isUuid } from "../../../lib/api-validation.ts";
 import type { AdminUser } from "../types/user-management";
-import type { FeatureFlag } from "../types/system-policy";
+import type { AiQuotaPolicy, FeatureFlag } from "../types/system-policy";
 
 const isString = (value: unknown): value is string => typeof value === "string";
 const isNumber = (value: unknown) =>
@@ -250,4 +250,42 @@ export function isAdminValidationResult(value: unknown) {
       (e) => isRecord(e) && isString(e.field) && isString(e.message)
     )
   );
+}
+
+export const AI_QUOTA_KEYS = [
+  "userDailyRequests",
+  "globalDailyRequests",
+  "userDailyTokens",
+  "globalDailyTokens",
+  "userDailyCostMicros",
+  "globalDailyCostMicros",
+  "userConcurrency",
+  "globalConcurrency",
+] as const satisfies readonly (keyof AiQuotaPolicy)[];
+
+const AI_QUOTA_MAX = 1_000_000_000_000;
+
+export function isAiQuotaLimit(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= 0 &&
+    value <= AI_QUOTA_MAX
+  );
+}
+
+export function isAiQuotaConfig(value: unknown) {
+  return (
+    isRecord(value) &&
+    [
+      value.masterEnabled,
+      value.providerAvailable,
+      value.budgetConfigured,
+      value.flagEnabled,
+    ].every((flag) => typeof flag === "boolean")
+  );
+}
+
+export function isAiQuotaPolicy(value: unknown): value is AiQuotaPolicy {
+  return isRecord(value) && AI_QUOTA_KEYS.every((key) => isAiQuotaLimit(value[key]));
 }
