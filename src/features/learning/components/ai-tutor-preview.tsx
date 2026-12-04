@@ -5,7 +5,10 @@ import { useEffect, useState } from "react";
 import { ArrowIcon } from "@/components/arrow-icon";
 import { EmptyState } from "@/components/empty-state";
 import { StatusBadge } from "@/components/status-badge";
-import { fetchAiTutorStatus, type AiTutorStatus } from "../lib/ai-status-client";
+import {
+  fetchAiTutorStatus,
+  type AiTutorStatus,
+} from "../lib/ai-status-client";
 
 /**
  * Trang AI Tutor. Khi AI tắt hoặc chưa tải được trạng thái thì giữ bản giới thiệu;
@@ -32,9 +35,10 @@ export function AiTutorPreview() {
           Còn thắc mắc? <em>Cùng tìm lời giải.</em>
         </h1>
         <p>
-          Sau khi hoàn thành bài luyện, bạn có thể hỏi thêm về một câu đã nộp và đọc lời giải chuẩn ngay tại đó.
+          Sau khi hoàn thành bài luyện, bạn có thể hỏi thêm về một câu đã nộp và
+          đọc lời giải chuẩn ngay tại đó.
         </p>
-        <StatusBadge status="soon" />
+        {!live && <StatusBadge status="soon" />}
       </div>
       {live ? (
         <EmptyState
@@ -48,8 +52,8 @@ export function AiTutorPreview() {
             </Link>
           }
         >
-          Mở một bài đã nộp, chọn câu muốn hỏi rồi bấm loại giải thích cần xem. Hôm nay còn{" "}
-          {live.remainingRequests}/{live.dailyRequestLimit} lượt.
+          Mở một bài đã nộp, chọn câu muốn hỏi rồi bấm loại giải thích cần xem.
+          Hôm nay còn {live.remainingRequests}/{live.dailyRequestLimit} lượt.
         </EmptyState>
       ) : (
         <EmptyState
@@ -63,8 +67,8 @@ export function AiTutorPreview() {
             </Link>
           }
         >
-          Tính năng hỏi đáp sau khi nộp bài sẽ mở khi dữ liệu học tập được kết nối. Hiện bạn có thể luyện các bộ đề
-          TOEIC theo từng Part.
+          Tính năng hỏi đáp sau khi nộp bài sẽ mở khi dữ liệu học tập được kết
+          nối. Hiện bạn có thể luyện các bộ đề TOEIC theo từng Part.
         </EmptyState>
       )}
     </main>

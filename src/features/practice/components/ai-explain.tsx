@@ -59,7 +59,13 @@ function AnswerBlock({ title, text }: { title: string; text: string }) {
   );
 }
 
-function AnswerView({ result, answer }: { result: TutorResult; answer: TutorAnswer }) {
+function AnswerView({
+  result,
+  answer,
+}: {
+  result: TutorResult;
+  answer: TutorAnswer;
+}) {
   const [note, setNote] = useState<string | null>(null);
   async function feedback(helpful: boolean) {
     const res = await sendAiFeedback({ requestId: result.id, helpful });
@@ -69,7 +75,10 @@ function AnswerView({ result, answer }: { result: TutorResult; answer: TutorAnsw
     <div className="ai-answer">
       <AnswerBlock title="Tóm tắt" text={answer.summary} />
       <AnswerBlock title="Vì sao bạn sai" text={answer.mistakeAnalysis} />
-      <AnswerBlock title="Vì sao đáp án đúng" text={answer.correctAnswerReason} />
+      <AnswerBlock
+        title="Vì sao đáp án đúng"
+        text={answer.correctAnswerReason}
+      />
       {answer.optionAnalysis.length > 0 && (
         <>
           <h4>Các lựa chọn</h4>
@@ -100,17 +109,29 @@ function AnswerView({ result, answer }: { result: TutorResult; answer: TutorAnsw
         <p>Giới hạn: {answer.limitations.join("; ")}</p>
       )}
       {result.relatedLessons.length > 0 && (
-        <p>Bài liên quan: {result.relatedLessons.map((r) => r.title).join(", ")}</p>
+        <p>
+          Bài liên quan: {result.relatedLessons.map((r) => r.title).join(", ")}
+        </p>
       )}
       {result.relatedDecks.length > 0 && (
-        <p>Bộ thẻ liên quan: {result.relatedDecks.map((r) => r.title).join(", ")}</p>
+        <p>
+          Bộ thẻ liên quan: {result.relatedDecks.map((r) => r.title).join(", ")}
+        </p>
       )}
       <div className="study-actions">
         <span>Giải thích này có hữu ích không?</span>
-        <button type="button" className="btn-ghost" onClick={() => void feedback(true)}>
+        <button
+          type="button"
+          className="btn-ghost"
+          onClick={() => void feedback(true)}
+        >
           Hữu ích
         </button>
-        <button type="button" className="btn-ghost" onClick={() => void feedback(false)}>
+        <button
+          type="button"
+          className="btn-ghost"
+          onClick={() => void feedback(false)}
+        >
           Chưa hữu ích
         </button>
         {note && <span role="status">{note}</span>}
@@ -128,7 +149,9 @@ export function AiExplain({
 }) {
   const [status, setStatus] = useState<AiStatus | null>(null);
   const [selected, setSelected] = useState(
-    () => (questions.find((q) => !q.answer.isCorrect) ?? questions[0])?.snapshotId ?? ""
+    () =>
+      (questions.find((q) => !q.answer.isCorrect) ?? questions[0])
+        ?.snapshotId ?? ""
   );
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const controller = useRef<AbortController | null>(null);
@@ -155,22 +178,42 @@ export function AiExplain({
       const outcome = await pollAiRequest(id, ctrl.signal);
       if (ctrl.signal.aborted) return;
       if (outcome === null) setPhase({ kind: "pending", id });
-      else if (!outcome.ok) setPhase({ kind: "error", message: aiErrorText(outcome.problem?.code) });
+      else if (!outcome.ok)
+        setPhase({
+          kind: "error",
+          message: aiErrorText(outcome.problem?.code),
+        });
       else setPhase(finish(outcome.data));
     } catch {
       // Hủy do đổi câu hoặc rời trang; không hiển thị lỗi.
     }
   }
 
+  // Mỗi lần hỏi trừ một lượt; chỉ nhận khi AI còn bật để không mất câu trả lời đang hiển thị.
+  async function refreshStatus() {
+    const res = await fetchAiStatus();
+    if (res.ok && res.data.enabled) setStatus(res.data);
+  }
+
   async function ask(intent: AiIntent) {
     controller.current?.abort();
     const ctrl = new AbortController();
     controller.current = ctrl;
-    const body: ExplainBody = { attemptId, snapshotId: selected, intent, language: "vi" };
+    const body: ExplainBody = {
+      attemptId,
+      snapshotId: selected,
+      intent,
+      language: "vi",
+    };
     setPhase({ kind: "loading" });
     const res = await explainQuestion(body, idempotencyKeyFor(body));
+    void refreshStatus();
     if (ctrl.signal.aborted) return;
-    if (!res.ok) return setPhase({ kind: "error", message: aiErrorText(res.problem?.code) });
+    if (!res.ok)
+      return setPhase({
+        kind: "error",
+        message: aiErrorText(res.problem?.code),
+      });
     if (res.status === 200) return setPhase(finish(res.data));
     await poll(res.data.id, ctrl);
   }
@@ -178,7 +221,11 @@ export function AiExplain({
   async function recheck(id: string) {
     setPhase({ kind: "loading" });
     const res = await fetchAiRequest(id);
-    if (!res.ok) return setPhase({ kind: "error", message: aiErrorText(res.problem?.code) });
+    if (!res.ok)
+      return setPhase({
+        kind: "error",
+        message: aiErrorText(res.problem?.code),
+      });
     if (res.status === 202) return setPhase({ kind: "pending", id });
     setPhase(finish(res.data));
   }
@@ -189,9 +236,10 @@ export function AiExplain({
       <p>
         Còn {status.remainingRequests}/{status.dailyRequestLimit} lượt hôm nay.
       </p>
-      <label>
-        Câu hỏi
+      <label className="ai-explain-field">
+        <span className="field-label">Câu hỏi</span>
         <select
+          className="field-input"
           value={selected}
           onChange={(e) => {
             controller.current?.abort();
@@ -228,7 +276,11 @@ export function AiExplain({
       {phase.kind === "pending" && (
         <div>
           <p role="status">AI chưa xong. Bạn có thể xem lại sau.</p>
-          <button type="button" className="btn-ghost" onClick={() => void recheck(phase.id)}>
+          <button
+            type="button"
+            className="btn-ghost"
+            onClick={() => void recheck(phase.id)}
+          >
             Xem lại
           </button>
         </div>

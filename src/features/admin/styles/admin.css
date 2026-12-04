@@ -498,6 +498,7 @@
   outline: none;
 }
 .admin-select {
+  max-width: 100%;
   min-height: 46px;
   padding: 0 16px;
   border: 1.5px solid var(--border-subtle);
@@ -1064,4 +1065,11 @@
 .admin-sense-list li span {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.source-permissions {
+  margin-top: 28px;
+}
+.source-permissions .draft-field {
+  align-content: start;
 }

@@ -36,6 +36,8 @@
 }
 .notification-toolbar h2 {
   margin: 0;
+  font-size: 1.125rem;
+  font-weight: 900;
 }
 .notification-list {
   padding: 0;

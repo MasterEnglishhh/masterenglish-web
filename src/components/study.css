@@ -26,6 +26,12 @@
 .study-card h2,
 .study-card h3 {
   margin-top: 0;
+  font-weight: 900;
+}
+.study-heading-row h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 900;
 }
 .study-card p {
   color: var(--text-muted);
