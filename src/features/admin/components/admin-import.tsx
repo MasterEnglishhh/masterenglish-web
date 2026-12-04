@@ -99,7 +99,7 @@ export function AdminImport() {
     e.preventDefault();
     setError(null);
     setConfirmResult(null);
-    if (!file) return setError("Vui lòng chọn tệp CSV hoặc JSON.");
+    if (!file) return setError("Vui lòng chọn tệp CSV, JSON hoặc Excel.");
     if (file.size > MAX_BYTES)
       return setError("Kích thước tệp vượt quá giới hạn 5 MiB.");
     setBusy(true);
@@ -154,7 +154,7 @@ export function AdminImport() {
           Nhập dữ liệu <em>Từ vựng & Ngân hàng câu hỏi</em>
         </h1>
         <p className="admin-description">
-          Tải lên tệp CSV từ vựng hoặc JSON ngân hàng câu hỏi (tối đa 5 MiB),
+          Tải lên tệp CSV từ vựng, JSON hoặc Excel ngân hàng câu hỏi (tối đa 5 MiB),
           kiểm tra từng dòng trước khi xác nhận ghi vào hệ thống.
         </p>
       </div>
@@ -179,7 +179,7 @@ export function AdminImport() {
               }
             >
               <option value="VOCABULARY">Từ vựng (CSV)</option>
-              <option value="QUESTION_BANK">Ngân hàng câu hỏi (JSON)</option>
+              <option value="QUESTION_BANK">Ngân hàng câu hỏi (JSON, Excel)</option>
             </select>
           </div>
           <div>
@@ -196,11 +196,18 @@ export function AdminImport() {
           <label className="field-label">Tệp dữ liệu (≤ 5 MiB) *</label>
           <input
             type="file"
-            accept={moduleType === "VOCABULARY" ? ".csv,text/csv" : ".json,application/json"}
+            accept={moduleType === "VOCABULARY" ? ".csv,text/csv" : ".json,application/json,.xlsx"}
             className="field-input"
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
           />
         </div>
+        {moduleType === "QUESTION_BANK" && (
+          <p className="admin-modal-note">
+            Tải file mẫu: <a href="/templates/de-toeic-mau.json" download>JSON</a> ·{" "}
+            <a href="/templates/de-toeic-mau.xlsx" download>Excel</a>. Thay source_id bằng mã nguồn
+            của bạn; ảnh và âm thanh tải lên ở màn Media trước, rồi ghi đúng tên file.
+          </p>
+        )}
         <div className="admin-form-actions">
           <button type="submit" disabled={busy} className="btn-lime btn-sm">
             <Upload size={14} aria-hidden="true" />{" "}

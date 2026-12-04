@@ -1,6 +1,8 @@
 "use client";
 
 import { useId } from "react";
+import type { SetItemDraft } from "../../lib/content-payloads";
+import { SetItemPicker } from "./set-item-picker";
 
 export interface PracticeSetDraft {
   category: "TOEIC" | "GRAMMAR" | "VOCABULARY";
@@ -11,7 +13,7 @@ export interface PracticeSetDraft {
   selectionMode: "FIXED" | "DYNAMIC";
   questionCount: number;
   timeLimitMinutes: string;
-  itemIdsText: string;
+  items: SetItemDraft[];
 }
 
 export const emptyPracticeSet: PracticeSetDraft = {
@@ -23,7 +25,7 @@ export const emptyPracticeSet: PracticeSetDraft = {
   selectionMode: "FIXED",
   questionCount: 10,
   timeLimitMinutes: "",
-  itemIdsText: "",
+  items: [],
 };
 
 export function PracticeSetDraftFields({
@@ -136,18 +138,7 @@ export function PracticeSetDraftFields({
           />
         </div>
       ) : (
-        <div>
-          <label htmlFor={`${id}-items`} className="field-label">
-            Danh sách UUID câu hỏi (mỗi dòng 1 UUID)
-          </label>
-          <textarea
-            id={`${id}-items`}
-            className="admin-textarea"
-            value={value.itemIdsText}
-            onChange={(e) => onChange({ itemIdsText: e.target.value })}
-            placeholder="e5000000-0010-4000-8000-000000000001"
-          />
-        </div>
+        <SetItemPicker items={value.items} onChange={(items) => onChange({ items })} />
       )}
       <div>
         <label htmlFor={`${id}-desc`} className="field-label">

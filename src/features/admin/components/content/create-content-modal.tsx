@@ -1,7 +1,6 @@
 "use client";
 
 import { Dialog } from "@/components/dialog";
-import { useAuthSession } from "@/features/auth";
 import { useCreateContent } from "../../hooks/use-create-content";
 import type { ContentType } from "../../types/content-ops";
 import { DeckDraftFields } from "./deck-draft-fields";
@@ -37,9 +36,7 @@ export function CreateContentModal({
   onClose,
   onCreated,
 }: CreateContentModalProps) {
-  const { user } = useAuthSession();
-  const canCreateDeck = user?.roles.includes("LEARNER") === true;
-  const create = useCreateContent({ onCreated, onClose, canCreateDeck });
+  const create = useCreateContent({ onCreated, onClose });
 
   return (
     <Dialog
@@ -65,14 +62,7 @@ export function CreateContentModal({
             key={type}
             type="button"
             aria-pressed={create.contentType === type}
-            disabled={
-              create.isSubmitting === true || (type === "DECK" && !canCreateDeck)
-            }
-            aria-describedby={
-              type === "DECK" && !canCreateDeck
-                ? "admin-deck-unavailable"
-                : undefined
-            }
+            disabled={create.isSubmitting}
             className={
               create.contentType === type
                 ? "btn-lime btn-sm"
@@ -84,11 +74,6 @@ export function CreateContentModal({
           </button>
         ))}
       </div>
-      {!canCreateDeck && (
-        <p id="admin-deck-unavailable" className="admin-modal-note">
-          Bộ chọn thẻ cần vai trò LEARNER để tra cứu từ vựng đã xuất bản.
-        </p>
-      )}
       <form onSubmit={create.submit} className="admin-form">
         {create.contentType === "WORD" && (
           <WordDraftFields value={create.word} onChange={create.patchWord} />

@@ -1,6 +1,6 @@
 "use client";
 
-import type { DeckDraft } from "../../hooks/use-create-content";
+import type { DeckDraft } from "../../lib/draft-forms";
 import { CEFR_OPTIONS, DraftField } from "./draft-field";
 
 /** Bộ thẻ chỉ có các cấp độ A1–C1 (không có C2). */

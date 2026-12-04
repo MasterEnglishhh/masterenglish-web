@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "source_id": "00000000-0000-0000-0000-000000000000",
+  "set": {
+    "title": "Đề TOEIC mẫu",
+    "time_limit_minutes": 10
+  },
+  "items": [
+    {
+      "external_key": "p5-01",
+      "part": 5,
+      "prompt": "All visitors must sign in ------- entering.",
+      "options": [
+        "before",
+        "during",
+        "while",
+        "since"
+      ],
+      "correct": "A",
+      "explanation": "before + V-ing."
+    },
+    {
+      "external_key": "p3-01",
+      "part": 3,
+      "title": "Đặt phòng họp",
+      "audio": "p3-01.mp3",
+      "transcript": [
+        {
+          "speaker": "W-Am",
+          "text": "Did you book the meeting room?"
+        },
+        {
+          "speaker": "M-Cn",
+          "text": "Yes, for ten o'clock."
+        }
+      ],
+      "children": [
+        {
+          "prompt": "What are the speakers discussing?",
+          "options": [
+            "a meeting room",
+            "a train station",
+            "a restaurant",
+            "a library"
+          ],
+          "correct": "A",
+          "explanation": "Họ nói về việc đặt phòng họp."
+        },
+        {
+          "prompt": "What did the man do?",
+          "options": [
+            "Booked a room",
+            "Sent an email",
+            "Called a client",
+            "Left early"
+          ],
+          "correct": "A",
+          "explanation": "Người đàn ông đã đặt phòng."
+        },
+        {
+          "prompt": "When is the booking?",
+          "options": [
+            "At nine",
+            "At ten",
+            "At noon",
+            "At two"
+          ],
+          "correct": "B",
+          "explanation": "Phòng được đặt lúc mười giờ."
+        }
+      ]
+    }
+  ]
+}

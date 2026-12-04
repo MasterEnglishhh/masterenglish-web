@@ -1,27 +1,31 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { act, loadHook, mountHook } from "./helpers/load-hook.mjs";
+import * as draftForms from "../src/features/admin/lib/draft-forms.ts";
 
+// Hàm dựng payload là logic thật cần kiểm, chỉ client API là giả.
 const loadCreateContent = (mocks) =>
-  loadHook("src/features/admin/hooks/use-create-content.ts", "useCreateContent", mocks);
+  loadHook("src/features/admin/hooks/use-create-content.ts", "useCreateContent", { ...draftForms, ...mocks });
 const event = { preventDefault() {} };
+const sense = (patch = {}) => ({
+  partOfSpeech: "NOUN", cefrLevel: "B1", meaningVi: "", definitionEn: "", examples: [{ en: "", vi: "" }], ...patch,
+});
 
 function setup(mocks) {
   const calls = { created: 0, closed: 0 };
   return mountHook(loadCreateContent(mocks), {
-    canCreateDeck: true,
     onCreated: () => calls.created++,
     onClose: () => calls.closed++,
   }).then((fixture) => ({ fixture, calls }));
 }
 
-test("a word needs a lemma and a Vietnamese meaning before anything is sent", async () => {
+test("a word needs a Vietnamese meaning for every sense before anything is sent", async () => {
   let sent = 0;
   const { fixture, calls } = await setup({ createWordDraft: async () => (sent++, { success: true }) });
   try {
     await act(async () => fixture.current().patchWord({ lemma: "keep" }));
     await act(async () => fixture.current().submit(event));
-    assert.match(fixture.current().error, /Từ vựng và Nghĩa/);
+    assert.match(fixture.current().error, /Nghĩa 1 chưa có nghĩa tiếng Việt/);
     assert.equal(sent, 0);
     assert.equal(calls.closed, 0);
   } finally {
@@ -35,12 +39,23 @@ test("saving a word sends trimmed values, drops empty optionals, then closes", a
     createWordDraft: async (p) => ((payload = p), { success: true }),
   });
   try {
-    await act(async () => fixture.current().patchWord({ lemma: " keep ", meaningVi: " giữ ", exampleEn: " Keep it. " }));
+    await act(async () =>
+      fixture.current().patchWord({
+        lemma: " keep ",
+        senses: [
+          sense({ meaningVi: " giữ ", examples: [{ en: " Keep it. ", vi: "" }] }),
+          sense({ partOfSpeech: "VERB", meaningVi: " giữ lại " }),
+        ],
+      })
+    );
     await act(async () => fixture.current().setSourceId("src-1"));
     await act(async () => fixture.current().submit(event));
     assert.deepEqual(payload, {
       lemma: "keep", partOfSpeech: "NOUN", cefrLevel: "B1", meaningVi: "giữ",
-      definitionEn: undefined, ipa: undefined, examplesEn: ["Keep it."], examplesVi: undefined, sourceId: "src-1",
+      definitionEn: undefined, ipa: undefined, examplesEn: ["Keep it."], examplesVi: [null], sourceId: "src-1",
+      extraSenses: [
+        { partOfSpeech: "VERB", cefrLevel: "B1", meaningVi: "giữ lại", definitionEn: undefined, examplesEn: [], examplesVi: [] },
+      ],
     });
     assert.deepEqual(calls, { created: 1, closed: 1 });
   } finally {
@@ -81,7 +96,7 @@ test("a server rejection keeps the dialog open and shows the reason", async () =
     createWordDraft: async () => ({ success: false, error: { message: "Trùng từ vựng" } }),
   });
   try {
-    await act(async () => fixture.current().patchWord({ lemma: "keep", meaningVi: "giữ" }));
+    await act(async () => fixture.current().patchWord({ lemma: "keep", senses: [sense({ meaningVi: "giữ" })] }));
     await act(async () => fixture.current().setSourceId("src-1"));
     await act(async () => fixture.current().submit(event));
     assert.equal(fixture.current().error, "Trùng từ vựng");
@@ -96,7 +111,7 @@ test("a word without a citation source is not sent: it could never be published"
   let sent = 0;
   const { fixture } = await setup({ createWordDraft: async () => (sent++, { success: true }) });
   try {
-    await act(async () => fixture.current().patchWord({ lemma: "keep", meaningVi: "giữ" }));
+    await act(async () => fixture.current().patchWord({ lemma: "keep", senses: [sense({ meaningVi: "giữ" })] }));
     await act(async () => fixture.current().submit(event));
     assert.match(fixture.current().error, /nguồn trích dẫn/);
     assert.equal(sent, 0);

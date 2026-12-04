@@ -1,47 +1,24 @@
 "use client";
 
 import { useId } from "react";
+import { moveItem } from "../../lib/content-payloads";
+import {
+  emptyBlock,
+  type GrammarLessonDraft,
+  type GrammarTopicDraft,
+  type LessonBlock,
+} from "../../lib/draft-forms";
+import { DraftField } from "./draft-field";
+import { TopicSelect } from "./topic-select";
 
-export interface GrammarTopicDraft {
-  slug: string;
-  name: string;
-  description: string;
-  difficulty: "BASIC" | "INTERMEDIATE" | "ADVANCED";
-  sortOrder: number;
-}
+export type { GrammarLessonDraft, GrammarTopicDraft } from "../../lib/draft-forms";
+export { emptyGrammarLesson, emptyGrammarTopic } from "../../lib/draft-forms";
 
-export interface GrammarLessonDraft {
-  topicId: string;
-  slug: string;
-  title: string;
-  estimatedMinutes: number;
-  sortOrder: number;
-  heading: string;
-  paragraph: string;
-  exampleEn: string;
-  exampleVi: string;
-  note: string;
-}
-
-export const emptyGrammarTopic: GrammarTopicDraft = {
-  slug: "",
-  name: "",
-  description: "",
-  difficulty: "BASIC",
-  sortOrder: 1,
-};
-
-export const emptyGrammarLesson: GrammarLessonDraft = {
-  topicId: "",
-  slug: "",
-  title: "",
-  estimatedMinutes: 10,
-  sortOrder: 1,
-  heading: "",
-  paragraph: "",
-  exampleEn: "",
-  exampleVi: "",
-  note: "",
+const BLOCK_LABELS: Record<LessonBlock["kind"], string> = {
+  heading: "Tiêu đề mục",
+  paragraph: "Đoạn giảng giải",
+  example: "Ví dụ",
+  note: "Ghi chú",
 };
 
 export function GrammarTopicDraftFields({
@@ -130,6 +107,115 @@ export function GrammarTopicDraftFields({
   );
 }
 
+function BlockFields({
+  block,
+  onChange,
+}: {
+  block: LessonBlock;
+  onChange: (block: LessonBlock) => void;
+}) {
+  if (block.kind === "example")
+    return (
+      <div className="admin-form-grid">
+        <DraftField label="Ví dụ tiếng Anh">
+          <input
+            className="field-input"
+            value={block.en}
+            onChange={(e) => onChange({ ...block, en: e.target.value })}
+          />
+        </DraftField>
+        <DraftField label="Dịch nghĩa ví dụ">
+          <input
+            className="field-input"
+            value={block.vi}
+            onChange={(e) => onChange({ ...block, vi: e.target.value })}
+          />
+        </DraftField>
+      </div>
+    );
+  return (
+    <DraftField label={BLOCK_LABELS[block.kind]}>
+      {block.kind === "heading" ? (
+        <input
+          className="field-input"
+          value={block.text}
+          onChange={(e) => onChange({ ...block, text: e.target.value })}
+        />
+      ) : (
+        <textarea
+          className="admin-textarea"
+          value={block.text}
+          onChange={(e) => onChange({ ...block, text: e.target.value })}
+        />
+      )}
+    </DraftField>
+  );
+}
+
+/** Các khối nội dung theo thứ tự; khối để trống bị bỏ khi lưu. */
+function LessonBlocks({
+  blocks,
+  onChange,
+}: {
+  blocks: LessonBlock[];
+  onChange: (blocks: LessonBlock[]) => void;
+}) {
+  return (
+    <section aria-label="Nội dung bài học">
+      {blocks.map((block, index) => (
+        <fieldset key={index} className="admin-preview-meta">
+          <legend className="field-label">
+            Khối {index + 1} · {BLOCK_LABELS[block.kind]}
+          </legend>
+          <BlockFields
+            block={block}
+            onChange={(next) => onChange(blocks.map((old, i) => (i === index ? next : old)))}
+          />
+          <div className="admin-tabs">
+            <button
+              type="button"
+              className="btn-ghost btn-sm"
+              aria-label={`Đưa khối ${index + 1} lên`}
+              disabled={index === 0}
+              onClick={() => onChange(moveItem(blocks, index, -1))}
+            >
+              ↑
+            </button>
+            <button
+              type="button"
+              className="btn-ghost btn-sm"
+              aria-label={`Đưa khối ${index + 1} xuống`}
+              disabled={index === blocks.length - 1}
+              onClick={() => onChange(moveItem(blocks, index, 1))}
+            >
+              ↓
+            </button>
+            <button
+              type="button"
+              className="btn-ghost btn-sm"
+              onClick={() => onChange(blocks.filter((_, i) => i !== index))}
+            >
+              Bỏ khối {index + 1}
+            </button>
+          </div>
+        </fieldset>
+      ))}
+      <div className="admin-tabs">
+        {(Object.keys(BLOCK_LABELS) as LessonBlock["kind"][]).map((kind) => (
+          <button
+            key={kind}
+            type="button"
+            className="btn-ghost btn-sm"
+            onClick={() => onChange([...blocks, emptyBlock(kind)])}
+          >
+            Thêm {BLOCK_LABELS[kind].toLowerCase()}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function GrammarLessonDraftFields({
   value,
   onChange,
@@ -140,19 +226,12 @@ export function GrammarLessonDraftFields({
   const id = useId();
   return (
     <>
-      <div>
-        <label htmlFor={`${id}-topic`} className="field-label">
-          Mã chủ điểm (Topic UUID) *
-        </label>
-        <input
-          id={`${id}-topic`}
-          className="field-input"
-          value={value.topicId}
-          onChange={(e) => onChange({ topicId: e.target.value })}
-          placeholder="e5000000-0050-4000-8000-000000000001"
-          required
-        />
-      </div>
+      <TopicSelect
+        label="Chủ điểm ngữ pháp *"
+        value={value.topicId}
+        required
+        onChange={(topicId) => onChange({ topicId })}
+      />
       <div className="admin-form-grid">
         <div>
           <label htmlFor={`${id}-title`} className="field-label">
@@ -212,69 +291,7 @@ export function GrammarLessonDraftFields({
           />
         </div>
       </div>
-      <div>
-        <label htmlFor={`${id}-heading`} className="field-label">
-          Tiêu đề mục chính
-        </label>
-        <input
-          id={`${id}-heading`}
-          className="field-input"
-          value={value.heading}
-          onChange={(e) => onChange({ heading: e.target.value })}
-          placeholder="1. Quy tắc sử dụng"
-        />
-      </div>
-      <div>
-        <label htmlFor={`${id}-para`} className="field-label">
-          Nội dung giảng giải *
-        </label>
-        <textarea
-          id={`${id}-para`}
-          className="admin-textarea"
-          value={value.paragraph}
-          onChange={(e) => onChange({ paragraph: e.target.value })}
-          placeholder="Giải thích ngắn gọn quy tắc..."
-          required
-        />
-      </div>
-      <div className="admin-form-grid">
-        <div>
-          <label htmlFor={`${id}-exen`} className="field-label">
-            Ví dụ tiếng Anh
-          </label>
-          <input
-            id={`${id}-exen`}
-            className="field-input"
-            value={value.exampleEn}
-            onChange={(e) => onChange({ exampleEn: e.target.value })}
-            placeholder="The meeting starts at 9 A.M."
-          />
-        </div>
-        <div>
-          <label htmlFor={`${id}-exvi`} className="field-label">
-            Dịch nghĩa ví dụ
-          </label>
-          <input
-            id={`${id}-exvi`}
-            className="field-input"
-            value={value.exampleVi}
-            onChange={(e) => onChange({ exampleVi: e.target.value })}
-            placeholder="Cuộc họp bắt đầu lúc 9 giờ sáng."
-          />
-        </div>
-      </div>
-      <div>
-        <label htmlFor={`${id}-note`} className="field-label">
-          Ghi chú mở rộng
-        </label>
-        <input
-          id={`${id}-note`}
-          className="field-input"
-          value={value.note}
-          onChange={(e) => onChange({ note: e.target.value })}
-          placeholder="Lưu ý ngoại lệ cần nhớ..."
-        />
-      </div>
+      <LessonBlocks blocks={value.blocks} onChange={(blocks) => onChange({ blocks })} />
     </>
   );
 }

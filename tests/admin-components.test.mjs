@@ -197,31 +197,18 @@ test("cổng quản trị phân biệt lỗi phiên, khách và các tổ hợp 
   assert.equal(refetched, 2);
 });
 
-test("chọn tạo bộ thẻ chỉ khả dụng cho quản trị viên có LEARNER", async (t) => {
-  let roles = ["CONTENT_ADMIN"];
+test("quản trị nội dung tạo được bộ thẻ mà không cần vai trò LEARNER", async (t) => {
   const Modal = loadComponent(
     "content/create-content-modal",
     "CreateContentModal",
     {
       ...dependencies,
-      useAuthSession: () => ({ user: { ...account, roles } }),
-      useCreateContent: () => ({ contentType: "WORD" }),
+      useCreateContent: () => ({ contentType: "WORD", isSubmitting: false }),
       WordDraftFields: () => null,
       SourceSelect: () => null,
     }
   );
-  for (const [combination, disabled] of [
-    [["CONTENT_ADMIN"], true],
-    [["SYSTEM_ADMIN"], true],
-    [["CONTENT_ADMIN", "LEARNER"], false],
-    [["SYSTEM_ADMIN", "LEARNER"], false],
-  ]) {
-    roles = combination;
-    const root = await render(t, Modal, { onClose() {}, onCreated() {} });
-    assert.equal(
-      button(root, "Bộ thẻ (Flashcard Deck)").props.disabled,
-      disabled
-    );
-    assert.equal(button(root, "Từ vựng (Word)").props.disabled, false);
-  }
+  const root = await render(t, Modal, { onClose() {}, onCreated() {} });
+  assert.equal(button(root, "Bộ thẻ (Flashcard Deck)").props.disabled, false);
+  assert.equal(button(root, "Từ vựng (Word)").props.disabled, false);
 });

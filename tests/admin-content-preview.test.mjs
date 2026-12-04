@@ -31,3 +31,35 @@ test("bản đọc câu hỏi hiện đề, phương án và đánh dấu đúng
   assert.ok(!labels.includes("Giải thích") && !labels.includes("answer_key"));
   await act(async () => renderer.unmount());
 });
+
+test("bản đọc hiện tên mục liên kết thay cho mã, và phát được audio học liệu", async () => {
+  const refs = new Map([
+    ["s1", { id: "s1", kind: "SENSE", type: "WORD_SENSE", title: "keep — giữ", status: "PUBLISHED" }],
+    ["q1", { id: "q1", kind: "ITEM", type: "QUESTION", title: "Part 5 · She ___.", status: "DRAFT" }],
+  ]);
+  const asked = [];
+  const { ContentDataPreview, collectRefIds } = loadModule(
+    "src/features/admin/components/content/content-data-preview.tsx",
+    { "../../hooks/use-content-refs": { useContentRefs: (ids) => (asked.push(ids), refs) } }
+  );
+  const data = {
+    members: [{ word_sense_id: "s1" }],
+    items: [{ position: 1, question_id: "q1" }],
+    topic_ids: ["t1"],
+    materials: [{ material_type: "AUDIO", media_asset_id: "m1" }],
+  };
+  assert.deepEqual(collectRefIds(data), ["s1", "q1", "t1"]);
+  let renderer;
+  await act(async () => {
+    renderer = create(React.createElement(ContentDataPreview, { data }));
+  });
+  const text = JSON.stringify(renderer.toJSON());
+  assert.match(text, /keep — giữ/);
+  assert.match(text, /Part 5 · She ___\./);
+  assert.match(text, /bản nháp/);
+  // Id chưa tra được vẫn hiện nguyên mã.
+  assert.match(text, /"t1"/);
+  const audio = renderer.root.findByType("audio");
+  assert.equal(audio.props.src, "/api/v1/admin/media/assets/m1/content");
+  await act(async () => renderer.unmount());
+});

@@ -6,6 +6,8 @@ import { useContentReview } from "../../hooks/use-content-review";
 import type { ContentItem } from "../../types/content-ops";
 import { ContentDataPreview } from "./content-data-preview";
 import { ContentStatusBadge } from "./content-status-badge";
+import { DraftEditor } from "./draft-editor";
+import { DraftField } from "./draft-field";
 
 interface ContentPreviewModalProps {
   item: ContentItem;
@@ -93,39 +95,23 @@ export function ContentPreviewModal({
       )}
 
       {review.editingDraft && review.detail && (
-        <div className="admin-form">
-          <label className="field-label">Tóm tắt thay đổi</label>
-          <input
-            className="field-input"
-            value={review.changeSummary}
-            onChange={(e) => review.setChangeSummary(e.target.value)}
+        <>
+          <DraftField label="Tóm tắt thay đổi">
+            <input
+              className="field-input"
+              value={review.changeSummary}
+              onChange={(e) => review.setChangeSummary(e.target.value)}
+            />
+          </DraftField>
+          <DraftEditor
+            key={review.detail.revisionId}
+            type={item.type}
+            data={review.detail.data}
+            busy={busy}
+            onSave={(data) => void review.saveDraft(data)}
+            onCancel={() => review.setEditingDraft(false)}
           />
-          <label className="field-label">Dữ liệu bản nháp (JSON)</label>
-          <textarea
-            className="admin-textarea"
-            rows={8}
-            value={review.draftJson}
-            onChange={(e) => review.setDraftJson(e.target.value)}
-          />
-          <div className="admin-form-actions">
-            <button
-              type="button"
-              className="btn-ghost btn-sm"
-              disabled={busy}
-              onClick={() => review.setEditingDraft(false)}
-            >
-              Hủy sửa
-            </button>
-            <button
-              type="button"
-              className="btn-lime btn-sm"
-              disabled={busy}
-              onClick={() => void review.saveDraftEdit()}
-            >
-              Lưu cập nhật nháp
-            </button>
-          </div>
-        </div>
+        </>
       )}
 
       {(currentStatus === "IN_REVIEW" ||

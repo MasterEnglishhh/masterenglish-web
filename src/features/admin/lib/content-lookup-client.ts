@@ -102,11 +102,6 @@ export interface PublishedSense {
   meaningVi: string;
 }
 
-interface WordWithSenses {
-  lemma: string;
-  senses: { id: string; partOfSpeech: string; cefrLevel: string; meaningVi: string }[];
-}
-
 export function fetchContentSources(): Promise<AdminResult<PageResponse<ContentSource>>> {
   return requestWithAuth<PageResponse<ContentSource>>("/api/v1/admin/content/sources?size=100", {
     validate: (data) => isPageResponse(data, isContentSource),
@@ -129,32 +124,63 @@ export function updateContentSource(
   );
 }
 
-function isWordWithSenses(value: unknown) {
-  return isRecord(value) && typeof value.lemma === "string" && Array.isArray(value.senses) &&
-    value.senses.every((sense) => isRecord(sense) && isUuid(sense.id) &&
-      [sense.partOfSpeech, sense.cefrLevel, sense.meaningVi].every((field) => typeof field === "string"));
-}
+const isPublishedSense = (value: unknown): value is PublishedSense =>
+  isRecord(value) && isUuid(value.senseId) &&
+  [value.lemma, value.partOfSpeech, value.cefrLevel, value.meaningVi].every((field) => typeof field === "string");
+
+const arrayOf = <T,>(guard: (value: unknown) => value is T) => (data: unknown): data is T[] =>
+  Array.isArray(data) && data.every(guard);
 
 /** Tìm trong các từ đã xuất bản: bộ thẻ chỉ nhận được nghĩa của từ đã xuất bản. */
-export async function searchPublishedSenses(query: string): Promise<AdminResult<PublishedSense[]>> {
-  const res = await requestWithAuth<PageResponse<WordWithSenses>>(
-    `/api/v1/vocabulary/words?q=${encodeURIComponent(query.trim())}&size=10`,
-    { validate: (data) => isPageResponse(data, isWordWithSenses) }
+export function searchPublishedSenses(query: string): Promise<AdminResult<PublishedSense[]>> {
+  return requestWithAuth<PublishedSense[]>(
+    `/api/v1/admin/content/lookup/senses?q=${encodeURIComponent(query.trim())}`,
+    { validate: arrayOf(isPublishedSense) }
   );
-  if (!res.success) return res;
-  return {
-    success: true,
-    data: res.data.items.flatMap((word) =>
-      word.senses.map((sense) => ({
-        senseId: sense.id,
-        lemma: word.lemma,
-        partOfSpeech: sense.partOfSpeech,
-        cefrLevel: sense.cefrLevel,
-        meaningVi: sense.meaningVi,
-      }))
-    ),
-  };
 }
+
+/** Chủ điểm ngữ pháp đã xuất bản: chỉ chúng gắn được vào bài học và câu hỏi. */
+export interface GrammarTopicOption {
+  id: string;
+  name: string;
+  slug: string;
+}
+
+const isTopic = (value: unknown): value is GrammarTopicOption =>
+  isRecord(value) && isUuid(value.id) && typeof value.name === "string" && typeof value.slug === "string";
+
+export function fetchGrammarTopics(): Promise<AdminResult<GrammarTopicOption[]>> {
+  return requestWithAuth<GrammarTopicOption[]>("/api/v1/admin/content/lookup/topics", {
+    validate: arrayOf(isTopic),
+  });
+}
+
+/** Tên và trạng thái của mục được tham chiếu bằng id trong snapshot. */
+export interface ContentRef {
+  id: string;
+  kind: "ITEM" | "SENSE";
+  type: string;
+  title: string;
+  status: string | null;
+}
+
+const isRef = (value: unknown): value is ContentRef =>
+  isRecord(value) && isUuid(value.id) && (value.kind === "ITEM" || value.kind === "SENSE") &&
+  typeof value.title === "string" && typeof value.type === "string";
+
+export const MAX_REF_IDS = 300;
+
+export function fetchContentRefs(ids: string[]): Promise<AdminResult<ContentRef[]>> {
+  return requestWithAuth<ContentRef[]>("/api/v1/admin/content/lookup/refs", {
+    method: "POST",
+    body: { ids: ids.slice(0, MAX_REF_IDS) },
+    validate: arrayOf(isRef),
+  });
+}
+
+/** Ảnh hoặc audio xem trực tiếp; máy chủ chuyển hướng sang URL ký sẵn ngắn hạn. */
+export const mediaContentUrl = (id: string) =>
+  `/api/v1/admin/media/assets/${encodeURIComponent(id)}/content`;
 
 const AI_PERMISSION_REASON_MAX = 500;
 

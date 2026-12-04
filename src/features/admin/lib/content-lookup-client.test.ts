@@ -28,21 +28,13 @@ const senseId2 = "d969f673-c2b5-4b2b-8088-e475868b7509";
 test("tìm nghĩa đã xuất bản: mã hóa từ khóa và trải mỗi nghĩa thành một dòng có thể chọn", async () => {
   await withFetch(
     () =>
-      json({
-        page: 0, size: 10, totalItems: 1, totalPages: 1, hasNext: false,
-        items: [
-          {
-            lemma: "schedule",
-            senses: [
-              { id: senseId1, partOfSpeech: "NOUN", cefrLevel: "B1", meaningVi: "lịch trình" },
-              { id: senseId2, partOfSpeech: "VERB", cefrLevel: "B1", meaningVi: "lên lịch" },
-            ],
-          },
-        ],
-      }),
+      json([
+        { senseId: senseId1, lemma: "schedule", partOfSpeech: "NOUN", cefrLevel: "B1", meaningVi: "lịch trình" },
+        { senseId: senseId2, lemma: "schedule", partOfSpeech: "VERB", cefrLevel: "B1", meaningVi: "lên lịch" },
+      ]),
     async (urls) => {
       const res = await searchPublishedSenses(" sched ule&x ");
-      assert.deepEqual(urls, ["GET /api/v1/vocabulary/words?q=sched%20ule%26x&size=10"]);
+      assert.deepEqual(urls, ["GET /api/v1/admin/content/lookup/senses?q=sched%20ule%26x"]);
       assert.ok(res.success);
       assert.deepEqual(
         res.data.map((sense) => [sense.senseId, sense.lemma, sense.partOfSpeech]),
@@ -65,9 +57,9 @@ test("tìm nghĩa lỗi máy chủ: trả lỗi để hộp thoại hiện thôn
   );
 });
 
-test("từ vựng thiếu danh sách nghĩa được báo lỗi thay vì làm hỏng bộ chọn", async () => {
+test("nghĩa thiếu trường được báo lỗi thay vì làm hỏng bộ chọn", async () => {
   await withFetch(
-    () => json({ items: [{ lemma: "keep" }], page: 0, size: 10, totalItems: 1, totalPages: 1, hasNext: false }),
+    () => json([{ senseId: senseId1, lemma: "keep" }]),
     async () => {
       const res = await searchPublishedSenses("keep");
       assert.equal(res.success, false);

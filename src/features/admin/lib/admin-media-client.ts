@@ -150,10 +150,14 @@ export function fetchMediaUploadStatus(
 
 export function fetchMediaAssets(
   page = 0,
-  size = 12
+  size = 12,
+  filter: { mediaType?: string; search?: string } = {}
 ): Promise<AdminResult<PageResponse<MediaAssetView>>> {
+  const params = new URLSearchParams({ page: String(page), size: String(size) });
+  if (filter.mediaType) params.set("mediaType", filter.mediaType);
+  if (filter.search?.trim()) params.set("search", filter.search.trim());
   return requestWithAuth<PageResponse<MediaAssetView>>(
-    `/api/v1/admin/media/assets?page=${page}&size=${size}`,
+    `/api/v1/admin/media/assets?${params}`,
     { validate: (d) => isPageResponse(d, isMediaAsset) }
   );
 }

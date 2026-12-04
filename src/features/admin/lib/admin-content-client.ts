@@ -1,5 +1,5 @@
 import type { PageResponse } from "../../../lib/http.ts";
-import { isPageResponse } from "../../../lib/api-validation.ts";
+import { isPageResponse, isRecord } from "../../../lib/api-validation.ts";
 import { requestWithAuth, type AdminResult } from "./admin-client.ts";
 import {
   isAdminContentDetail,
@@ -145,5 +145,38 @@ export function unpublishContentItem(
       body: { reason },
       validate: isAdminMessage,
     }
+  );
+}
+
+export interface BundleIssue {
+  itemId: string;
+  contentType: string;
+  code: string;
+  message: string;
+}
+
+export interface BundleResult {
+  success: boolean;
+  processed: number;
+  issues: BundleIssue[];
+}
+
+const isBundleResult = (value: unknown): value is BundleResult =>
+  isRecord(value) &&
+  typeof value.success === "boolean" &&
+  typeof value.processed === "number" &&
+  Array.isArray(value.issues) &&
+  value.issues.every(
+    (issue) => isRecord(issue) && typeof issue.code === "string" && typeof issue.message === "string"
+  );
+
+/** Gửi duyệt hoặc duyệt kèm xuất bản mọi mục thuộc một bộ đề. */
+export function runSetBundle(
+  setId: string,
+  action: "submit" | "publish"
+): Promise<AdminResult<BundleResult>> {
+  return requestWithAuth<BundleResult>(
+    `/api/v1/admin/content/practice-sets/${encodeURIComponent(setId)}/bundle/${action}`,
+    { method: "POST", validate: isBundleResult }
   );
 }

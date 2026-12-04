@@ -1,0 +1,94 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  buildGroupData,
+  buildQuestionData,
+  buildSetItems,
+  countByPart,
+  emptyChoice,
+  groupError,
+  moveItem,
+  questionError,
+} from "../src/features/admin/lib/content-payloads.ts";
+
+const audio = { id: "a1", filename: "a.mp3", durationMs: 2500 };
+const choice = { ...emptyChoice(), prompt: "Q?", options: ["a", "b", "c", "d"], correctIndex: 1, explanation: "Vì b." };
+const question = {
+  ...choice,
+  category: "TOEIC",
+  partNumber: "2",
+  difficulty: "MEDIUM",
+  topicId: "",
+  speaker: "W-Br",
+  spokenText: "When is it?",
+  audio,
+  image: null,
+  imageAlt: "",
+};
+
+test("Part 2 không có prompt, ba lựa chọn có người nói và transcript câu hỏi", () => {
+  assert.equal(questionError(question), null);
+  const data = buildQuestionData(question);
+  assert.equal("prompt" in data, false);
+  assert.equal(data.options.length, 3);
+  assert.equal(data.options[0].speaker, "W-Br");
+  assert.equal(data.answer_key.correctOptionId, data.options[1].id);
+  assert.deepEqual(data.prompt_transcript, { speaker: "W-Br", text: "When is it?" });
+  assert.equal(data.materials[0].body.duration_seconds, 3);
+  assert.match(questionError({ ...question, partNumber: "1" }), /ảnh/);
+  assert.match(questionError({ ...question, partNumber: "7" }), /nhóm/);
+});
+
+test("nhóm Part 6 đổi {{blank:..}} thành ô trống và gắn blank_key cho câu con", () => {
+  const group = {
+    partNumber: 6,
+    difficulty: "MEDIUM",
+    title: "Memo",
+    audio: null,
+    image: null,
+    imageAlt: "",
+    transcriptText: "",
+    passageText: "A {{blank:b1}} B {{blank:b2}}\n\n{{blank:b3}} C {{blank:b4}}",
+    children: Array.from({ length: 4 }, () => ({ ...choice, prompt: "" })),
+  };
+  assert.equal(groupError(group), null);
+  const data = buildGroupData(group);
+  assert.deepEqual(data.materials[0].body.blocks[0].inlines.map((i) => i.type), ["text", "blank", "text", "blank"]);
+  assert.deepEqual(data.children.map((c) => c.blank_key), ["b1", "b2", "b3", "b4"]);
+  assert.equal("prompt" in data.children[0], false);
+  assert.match(groupError({ ...group, passageText: "không có ô trống" }), /ô trống/);
+});
+
+test("nhóm Part 3 cần transcript đúng dạng người nói", () => {
+  const group = {
+    partNumber: 3,
+    difficulty: "MEDIUM",
+    title: "Talk",
+    audio,
+    image: null,
+    imageAlt: "",
+    transcriptText: "W-Am: Hello.\nM-Cn: Hi: there.",
+    passageText: "",
+    children: [choice, choice, choice],
+  };
+  assert.equal(groupError(group), null);
+  assert.deepEqual(
+    buildGroupData(group).materials.at(-1).body.segments.map((s) => [s.speaker, s.text]),
+    [["W-Am", "Hello."], ["M-Cn", "Hi: there."]],
+  );
+  assert.match(groupError({ ...group, transcriptText: "Hello" }), /transcript/);
+});
+
+test("bộ đề gửi đúng question_id hoặc group_id, đếm theo Part và đổi thứ tự", () => {
+  const items = [
+    { id: "q", title: "Part 5 · Q", isGroup: false },
+    { id: "g", title: "Part 7 · G", isGroup: true },
+  ];
+  assert.deepEqual(buildSetItems(items), [
+    { position: 1, question_id: "q" },
+    { position: 2, group_id: "g" },
+  ]);
+  assert.deepEqual(countByPart(items), [["Part 5", 1], ["Part 7", 1]]);
+  assert.deepEqual(moveItem(items, 1, -1).map((i) => i.id), ["g", "q"]);
+  assert.equal(moveItem(items, 0, -1), items);
+});

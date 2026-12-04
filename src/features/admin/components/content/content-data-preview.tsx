@@ -1,4 +1,7 @@
 import type { ReactNode } from "react";
+import { useContentRefs } from "../../hooks/use-content-refs";
+import type { ContentRef } from "../../lib/content-lookup-client";
+import { MediaPreview } from "./media-preview";
 
 /** Nhãn tiếng Việt cho các trường của snapshot; trường lạ hiện nguyên tên để không giấu dữ liệu. */
 const LABELS: Record<string, string> = {
@@ -20,13 +23,13 @@ const LABELS: Record<string, string> = {
   description: "Mô tả",
   level: "Trình độ",
   members: "Thẻ trong bộ",
-  word_id: "Mã từ",
-  word_sense_id: "Mã nghĩa từ",
+  word_id: "Từ",
+  word_sense_id: "Nghĩa từ",
   pinned_word_revision_id: "Mã phiên bản từ",
   difficulty: "Độ khó",
   sort_order: "Thứ tự sắp xếp",
-  topic_id: "Mã chủ điểm",
-  topic_ids: "Mã chủ điểm",
+  topic_id: "Chủ điểm",
+  topic_ids: "Chủ điểm",
   estimated_minutes: "Số phút dự kiến",
   body: "Nội dung",
   blocks: "Các khối",
@@ -48,7 +51,11 @@ const LABELS: Record<string, string> = {
   visibility: "Thời điểm hiển thị",
   document_kind: "Dạng văn bản",
   items: "Câu trong bộ đề",
-  question_id: "Mã câu hỏi",
+  question_id: "Câu hỏi trong bộ",
+  group_id: "Nhóm câu hỏi",
+  group: "Thuộc nhóm",
+  media_asset_id: "Tệp học liệu",
+  media_id: "Tệp học liệu",
   selection_mode: "Cách chọn câu",
   selection_config: "Cấu hình chọn câu",
   time_limit_seconds: "Thời gian làm (giây)",
@@ -64,7 +71,65 @@ const isEmpty = (value: unknown): boolean =>
   (Array.isArray(value) && value.length === 0) ||
   (isObject(value) && Object.keys(value).length === 0);
 
-function render(value: unknown, correctId?: unknown): ReactNode {
+/** Trường chứa id của mục khác: hiện tên và trạng thái thay cho mã. */
+const REF_KEYS = new Set(["word_id", "word_sense_id", "question_id", "group_id", "topic_id", "topic_ids"]);
+const MEDIA_KEYS = new Set(["media_asset_id", "media_id"]);
+
+/** Gom mọi id nằm ở trường tham chiếu, ở mọi độ sâu. */
+export function collectRefIds(value: unknown, out: string[] = []): string[] {
+  if (Array.isArray(value)) value.forEach((entry) => collectRefIds(entry, out));
+  else if (isObject(value))
+    for (const [name, entry] of Object.entries(value)) {
+      if (REF_KEYS.has(name)) [entry].flat().forEach((id) => typeof id === "string" && out.push(id));
+      else collectRefIds(entry, out);
+    }
+  return out;
+}
+
+const STATUS: Record<string, string> = {
+  DRAFT: "bản nháp",
+  IN_REVIEW: "chờ duyệt",
+  APPROVED: "đã duyệt",
+  REJECTED: "bị từ chối",
+  PUBLISHED: "đã xuất bản",
+  ARCHIVED: "đã lưu trữ",
+};
+
+function RefLabel({ id, refs }: { id: string; refs: Map<string, ContentRef> }) {
+  const ref = refs.get(id);
+  if (!ref) return <code className="admin-code">{id}</code>;
+  return (
+    <span>
+      {ref.title}
+      {ref.status && ref.status !== "PUBLISHED" ? ` (${STATUS[ref.status] ?? ref.status})` : ""}{" "}
+      <code className="admin-code">{id.slice(0, 8)}</code>
+    </span>
+  );
+}
+
+function field(name: string, entry: unknown, owner: Json, refs: Map<string, ContentRef>, key: unknown) {
+  if (REF_KEYS.has(name))
+    return [entry].flat().map((id) => <RefLabel key={String(id)} id={String(id)} refs={refs} />);
+  if (MEDIA_KEYS.has(name) && typeof entry === "string") {
+    const body = isObject(owner.body) ? owner.body : {};
+    return (
+      <MediaPreview
+        id={entry}
+        mediaType={String(owner.material_type ?? owner.media_type ?? "")}
+        alt={typeof body.alt_text === "string" ? body.alt_text : undefined}
+      />
+    );
+  }
+  if (name === "inlines" && Array.isArray(entry))
+    return entry
+      .map((part) =>
+        isObject(part) ? (part.type === "blank" ? `[${String(part.blank_key)}]` : String(part.text ?? "")) : ""
+      )
+      .join("");
+  return render(entry, refs, name === "options" ? key : undefined);
+}
+
+function render(value: unknown, refs: Map<string, ContentRef>, correctId?: unknown): ReactNode {
   if (typeof value === "boolean") return value ? "Có" : "Không";
   if (!isObject(value) && !Array.isArray(value)) return String(value);
   if (Array.isArray(value))
@@ -77,7 +142,7 @@ function render(value: unknown, correctId?: unknown): ReactNode {
               entry.id === correctId && (
                 <strong className="admin-preview-correct">Đáp án đúng</strong>
               )}
-            {render(entry)}
+            {render(entry, refs)}
           </li>
         ))}
       </ol>
@@ -99,28 +164,20 @@ function render(value: unknown, correctId?: unknown): ReactNode {
         .map(([name, entry]) => (
           <div key={name}>
             <dt>{LABELS[name] ?? name}</dt>
-            <dd>
-              {name === "inlines" && Array.isArray(entry)
-                ? entry
-                    .map((part) => (isObject(part) ? String(part.text ?? "") : ""))
-                    .join("")
-                : render(entry, name === "options" ? key : undefined)}
-            </dd>
+            <dd>{field(name, entry, value, refs, key)}</dd>
           </div>
         ))}
     </dl>
   );
 }
 
-/**
- * Bản đọc của nội dung đang thẩm định.
- * shortcut: từ trong bộ thẻ và câu trong bộ đề chỉ hiện mã, cần API trả kèm tên khi người duyệt phải đọc ngay tại đây.
- */
+/** Bản đọc của nội dung đang thẩm định: mục liên kết hiện tên, ảnh và audio xem được tại chỗ. */
 export function ContentDataPreview({ data }: { data: Json }) {
+  const refs = useContentRefs(collectRefIds(data));
   return (
     <section className="admin-content-preview" aria-label="Nội dung chi tiết">
       <strong>NỘI DUNG CHI TIẾT</strong>
-      {isEmpty(data) ? <p>Phiên bản này chưa có dữ liệu.</p> : render(data)}
+      {isEmpty(data) ? <p>Phiên bản này chưa có dữ liệu.</p> : render(data, refs)}
     </section>
   );
 }

@@ -24,7 +24,9 @@ import { MediaCard } from "./media-card";
 export function AdminMedia() {
   const { user } = useAuthSession();
   const isContentAdmin = Boolean(user?.roles?.includes("CONTENT_ADMIN"));
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [typeFilter, setTypeFilter] = useState("");
+  const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -43,12 +45,12 @@ export function AdminMedia() {
   const [libraryError, setLibraryError] = useState<string | null>(null);
 
   const loadLibrary = useCallback(async () => {
-    const res = await fetchMediaAssets(page - 1);
+    const res = await fetchMediaAssets(page - 1, 12, { mediaType: typeFilter, search });
     if (res.success) {
       setLibrary(res.data);
       setLibraryError(null);
     } else setLibraryError(res.error.message);
-  }, [page]);
+  }, [page, typeFilter, search]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- tải thư viện khi đổi trang
@@ -68,47 +70,51 @@ export function AdminMedia() {
     );
   }
 
-  async function handleUpload(e: FormEvent) {
-    e.preventDefault();
-    setError(null);
-    if (!file) return setError("Vui lòng chọn tệp ảnh hoặc âm thanh.");
+  /** Tải một tệp qua ba bước; trả lỗi hoặc null khi xong. */
+  async function uploadOne(file: File, prefix: string): Promise<string | null> {
     const problem = mediaFileProblem(file);
-    if (problem) return setError(problem);
-    const mime = file.type;
-    setBusy(true);
-    setStep("1/3 Khởi tạo yêu cầu upload...");
+    if (problem) return problem;
+    setStep(`${prefix}1/3 Khởi tạo yêu cầu upload...`);
     const res1 = await reserveMediaUpload({
       fileName: file.name,
       sizeBytes: file.size,
-      mimeType: mime,
+      mimeType: file.type,
     });
-    if (!res1.success) {
-      setBusy(false);
-      setStep(null);
-      return setError(res1.error.message);
-    }
+    if (!res1.success) return res1.error.message;
     const reqId = res1.data.uploadRequestId;
-    setStep("2/3 Đang đẩy dữ liệu tệp...");
-    const res2 = await stageMediaBytes(reqId, file, mime);
-    if (!res2.success) {
-      setBusy(false);
-      setStep(null);
-      return setError(res2.error.message);
-    }
-    setStep("3/3 Đang hoàn tất & kiểm duyệt...");
+    setStep(`${prefix}2/3 Đang đẩy dữ liệu tệp...`);
+    const res2 = await stageMediaBytes(reqId, file, file.type);
+    if (!res2.success) return res2.error.message;
+    setStep(`${prefix}3/3 Đang hoàn tất & kiểm duyệt...`);
     const res3 = await completeMediaUpload(reqId, true);
-    setBusy(false);
-    setStep(null);
-    if (!res3.success) return setError(res3.error.message);
+    if (!res3.success) return res3.error.message;
     // Phản hồi complete không có failureCode; trạng thái đầy đủ lấy từ endpoint status.
     const st = await fetchMediaUploadStatus(reqId);
-    if (st.success) setUploadStatus(st.data);
-    else setError(st.error.message);
+    if (!st.success) return st.error.message;
+    setUploadStatus(st.data);
     if (res3.data.mediaId) {
       setLookupId(res3.data.mediaId);
       const aRes = await fetchMediaAsset(res3.data.mediaId);
       if (aRes.success) setAsset(aRes.data);
     }
+    return st.data.failureCode ? `Mã lỗi ${st.data.failureCode}` : null;
+  }
+
+  async function handleUpload(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (files.length === 0) return setError("Vui lòng chọn tệp ảnh hoặc âm thanh.");
+    setBusy(true);
+    const failures: string[] = [];
+    // Tải lần lượt: một tệp lỗi không chặn các tệp còn lại.
+    for (const [index, file] of files.entries()) {
+      const prefix = files.length > 1 ? `Tệp ${index + 1}/${files.length} · ` : "";
+      const failure = await uploadOne(file, prefix);
+      if (failure) failures.push(files.length > 1 ? `${file.name}: ${failure}` : failure);
+    }
+    setBusy(false);
+    setStep(null);
+    if (failures.length) setError(failures.join(" · "));
     await loadLibrary();
   }
 
@@ -165,12 +171,13 @@ export function AdminMedia() {
 
       <form onSubmit={handleUpload} className="glass-card admin-form">
         <div>
-          <label className="field-label">Chọn tệp Media (Ảnh / Audio) *</label>
+          <label className="field-label">Chọn tệp Media (Ảnh / Audio, được chọn nhiều) *</label>
           <input
             type="file"
+            multiple
             accept="image/*,audio/*"
             className="field-input"
-            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
           />
         </div>
         {step && (
@@ -222,7 +229,33 @@ export function AdminMedia() {
         aria-labelledby="media-library"
       >
         <div className="admin-card-head">
-          <h2 id="media-library">Tệp của bạn</h2>
+          <h2 id="media-library">Thư viện học liệu</h2>
+        </div>
+        <div className="admin-form-grid">
+          <input
+            type="search"
+            className="field-input"
+            aria-label="Tìm theo tên file"
+            placeholder="Tìm theo tên file..."
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+          />
+          <select
+            className="admin-select"
+            aria-label="Lọc theo loại tệp"
+            value={typeFilter}
+            onChange={(e) => {
+              setTypeFilter(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">Tất cả loại</option>
+            <option value="IMAGE">Ảnh</option>
+            <option value="AUDIO">Âm thanh</option>
+          </select>
         </div>
         {libraryError && (
           <ErrorState

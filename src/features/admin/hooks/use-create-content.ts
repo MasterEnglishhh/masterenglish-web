@@ -9,14 +9,30 @@ import {
   createQuestionDraft,
   createQuestionGroupDraft,
 } from "../lib/admin-content-client";
-import type { PublishedSense } from "../lib/content-lookup-client";
-import type { ContentType } from "../types/content-ops";
 import {
+  buildGroupData,
+  buildQuestionData,
+  buildSetItems,
+  groupError,
+  questionError,
+} from "../lib/content-payloads";
+import type { PublishedSense } from "../lib/content-lookup-client";
+import {
+  emptyDeck,
   emptyGrammarLesson,
   emptyGrammarTopic,
+  emptyWord,
+  lessonData,
+  lessonError,
+  topicData,
+  wordCreatePayload,
+  wordError,
+  type DeckDraft,
   type GrammarLessonDraft,
   type GrammarTopicDraft,
-} from "../components/content/grammar-draft-fields";
+  type WordDraft,
+} from "../lib/draft-forms";
+import type { ContentType } from "../types/content-ops";
 import {
   emptyPracticeSet,
   emptyQuestion,
@@ -26,47 +42,16 @@ import {
   type QuestionGroupDraft,
 } from "../components/content/practice-draft-fields";
 
-export interface WordDraft {
-  lemma: string;
-  partOfSpeech: string;
-  cefrLevel: string;
-  meaningVi: string;
-  definitionEn: string;
-  ipa: string;
-  exampleEn: string;
-  exampleVi: string;
-}
-
-export interface DeckDraft {
-  title: string;
-  description: string;
-  level: string;
-}
-
-const emptyWord: WordDraft = {
-  lemma: "",
-  partOfSpeech: "NOUN",
-  cefrLevel: "B1",
-  meaningVi: "",
-  definitionEn: "",
-  ipa: "",
-  exampleEn: "",
-  exampleVi: "",
-};
-const emptyDeck: DeckDraft = { title: "", description: "", level: "B1" };
+export type { DeckDraft, WordDraft };
 
 export function useCreateContent({
   onCreated,
   onClose,
-  canCreateDeck,
 }: {
   onCreated: () => void;
   onClose: () => void;
-  canCreateDeck: boolean;
 }) {
-  const [selectedType, setSelectedType] = useState<ContentType>("WORD");
-  const contentType: ContentType =
-    selectedType === "DECK" && !canCreateDeck ? "WORD" : selectedType;
+  const [contentType, setContentType] = useState<ContentType>("WORD");
   const [word, setWord] = useState(emptyWord);
   const [deck, setDeck] = useState(emptyDeck);
   const [grammarTopic, setGrammarTopic] = useState(emptyGrammarTopic);
@@ -97,10 +82,23 @@ export function useCreateContent({
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError(null);
-    if (contentType === "WORD" && (!word.lemma.trim() || !word.meaningVi.trim()))
-      return setError("Vui lòng nhập đầy đủ Từ vựng và Nghĩa tiếng Việt.");
     if (contentType === "DECK" && !deck.title.trim())
       return setError("Vui lòng nhập Tiêu đề bộ thẻ Flashcard.");
+    const draftError =
+      contentType === "WORD"
+        ? wordError(word)
+        : contentType === "GRAMMAR_LESSON"
+          ? lessonError(grammarLesson)
+          : contentType === "QUESTION"
+        ? questionError(question)
+        : contentType === "QUESTION_GROUP"
+          ? groupError(questionGroup)
+          : contentType === "PRACTICE_SET" &&
+              practiceSet.selectionMode === "FIXED" &&
+              practiceSet.items.length === 0
+            ? "Vui lòng chọn ít nhất một câu hoặc nhóm cho bộ đề."
+            : null;
+    if (draftError) return setError(draftError);
     if (!sourceId) return setError("Vui lòng chọn hoặc thêm nguồn trích dẫn.");
     if (contentType === "DECK" && deckSenses.length === 0)
       return setError("Vui lòng chọn ít nhất một thẻ (nghĩa từ đã xuất bản) cho bộ.");
@@ -123,17 +121,7 @@ export function useCreateContent({
 
   function dispatchCreate() {
     if (contentType === "WORD") {
-      return createWordDraft({
-        lemma: word.lemma.trim(),
-        partOfSpeech: word.partOfSpeech,
-        cefrLevel: word.cefrLevel,
-        meaningVi: word.meaningVi.trim(),
-        definitionEn: word.definitionEn.trim() || undefined,
-        ipa: word.ipa.trim() || undefined,
-        examplesEn: word.exampleEn.trim() ? [word.exampleEn.trim()] : undefined,
-        examplesVi: word.exampleVi.trim() ? [word.exampleVi.trim()] : undefined,
-        sourceId,
-      });
+      return createWordDraft(wordCreatePayload(word, sourceId));
     }
     if (contentType === "DECK") {
       return createDeckDraft({
@@ -147,121 +135,24 @@ export function useCreateContent({
     if (contentType === "GRAMMAR_TOPIC") {
       return createGrammarTopicDraft({
         sourceIds: [sourceId],
-        data: {
-          slug: grammarTopic.slug.trim(),
-          name: grammarTopic.name.trim(),
-          description: grammarTopic.description.trim() || null,
-          difficulty: grammarTopic.difficulty,
-          sort_order: grammarTopic.sortOrder,
-        },
+        data: topicData(grammarTopic),
       });
     }
     if (contentType === "GRAMMAR_LESSON") {
-      const blocks: Record<string, unknown>[] = [];
-      if (grammarLesson.heading.trim())
-        blocks.push({ type: "heading", text: grammarLesson.heading.trim() });
-      blocks.push({ type: "paragraph", text: grammarLesson.paragraph.trim() });
-      if (grammarLesson.exampleEn.trim())
-        blocks.push({
-          type: "example",
-          example_en: grammarLesson.exampleEn.trim(),
-          example_vi: grammarLesson.exampleVi.trim() || null,
-        });
-      if (grammarLesson.note.trim())
-        blocks.push({ type: "note", text: grammarLesson.note.trim() });
-      return createGrammarLessonDraft({
-        sourceIds: [sourceId],
-        data: {
-          topic_id: grammarLesson.topicId.trim(),
-          slug: grammarLesson.slug.trim(),
-          title: grammarLesson.title.trim(),
-          estimated_minutes: grammarLesson.estimatedMinutes,
-          sort_order: grammarLesson.sortOrder,
-          body: { blocks },
-        },
-      });
+      return createGrammarLessonDraft({ sourceIds: [sourceId], data: lessonData(grammarLesson) });
     }
     if (contentType === "QUESTION") {
-      const opts = [
-        question.optionA,
-        question.optionB,
-        question.optionC,
-        question.optionD,
-      ].map((body, idx) => ({
-        id: crypto.randomUUID(),
-        position: idx + 1,
-        body: body.trim(),
-      }));
       return createQuestionDraft({
         sourceIds: [sourceId],
-        data: {
-          category: question.category,
-          part_number: question.partNumber ? Number(question.partNumber) : null,
-          question_type_code: "SINGLE_CHOICE",
-          practice_mode: "STANDARD",
-          difficulty: question.difficulty,
-          prompt: question.prompt.trim(),
-          options: opts,
-          answer_key: { correctOptionId: opts[question.correctIndex].id },
-          explanation: question.explanation.trim() || null,
-          materials: [],
-          topic_ids: question.topicId.trim() ? [question.topicId.trim()] : [],
-          word_sense_ids: [],
-        },
+        data: buildQuestionData(question),
       });
     }
     if (contentType === "QUESTION_GROUP") {
-      const materials: Record<string, unknown>[] = [];
-      if (questionGroup.passageText.trim()) {
-        materials.push({
-          material_key: "passage",
-          material_type: "RICH_TEXT",
-          visibility: "BEFORE_SUBMIT",
-          position: 1,
-          body: {
-            document_kind: "ARTICLE",
-            blocks: [
-              {
-                type: "paragraph",
-                inlines: [{ type: "text", text: questionGroup.passageText.trim() }],
-              },
-            ],
-          },
-        });
-      }
-      if (questionGroup.transcriptText.trim()) {
-        materials.push({
-          material_key: "transcript",
-          material_type: "TRANSCRIPT",
-          visibility: "AFTER_SUBMIT",
-          position: materials.length + 1,
-          body: {
-            segments: [
-              {
-                type: "speech",
-                speaker: "N",
-                text: questionGroup.transcriptText.trim(),
-              },
-            ],
-          },
-        });
-      }
       return createQuestionGroupDraft({
         sourceIds: [sourceId],
-        data: {
-          category: questionGroup.category,
-          part_number: questionGroup.partNumber,
-          group_type: questionGroup.groupType,
-          title: questionGroup.title.trim(),
-          materials,
-        },
+        data: buildGroupData(questionGroup),
       });
     }
-    const items = practiceSet.itemIdsText
-      .split(/\r?\n/)
-      .map((s) => s.trim())
-      .filter(Boolean)
-      .map((qid, i) => ({ position: i + 1, question_id: qid }));
     return createPracticeSetDraft({
       sourceIds: [sourceId],
       data: {
@@ -278,16 +169,14 @@ export function useCreateContent({
         time_limit_seconds: practiceSet.timeLimitMinutes
           ? Number(practiceSet.timeLimitMinutes) * 60
           : null,
-        items,
+        items: practiceSet.selectionMode === "FIXED" ? buildSetItems(practiceSet.items) : [],
       },
     });
   }
 
   return {
     contentType,
-    setContentType: (type: ContentType) => {
-      if (type !== "DECK" || canCreateDeck) setSelectedType(type);
-    },
+    setContentType,
     word,
     patchWord,
     deck,

@@ -1,4 +1,5 @@
 import type { MediaAssetView } from "../lib/admin-media-client";
+import { MediaPreview } from "./content/media-preview";
 
 export function MediaCard({
   asset,
@@ -28,6 +29,10 @@ export function MediaCard({
           ? ` · ${new Date(asset.createdAt).toLocaleDateString("vi-VN")}`
           : ""}
       </p>
+      {/* Chỉ tệp đã xử lý xong mới có bản để xem. */}
+      {(asset.status === "READY" || asset.status === "ARCHIVED") && asset.mediaType && (
+        <MediaPreview id={asset.id} mediaType={asset.mediaType} alt={asset.originalFilename ?? undefined} />
+      )}
       <p className="admin-modal-note">
         Mã: <code className="admin-code">{asset.id}</code>
       </p>

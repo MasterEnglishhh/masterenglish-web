@@ -61,9 +61,19 @@ export interface CreateWordDraftPayload {
   definitionEn?: string;
   ipa?: string;
   examplesEn?: string[];
-  examplesVi?: string[];
+  /** null: ví dụ cùng vị trí không có bản dịch. */
+  examplesVi?: (string | null)[];
   changeSummary?: string;
   sourceId?: string;
+  /** Nghĩa thứ 2 trở đi; các trường phẳng ở trên là nghĩa đầu tiên. */
+  extraSenses?: {
+    partOfSpeech: string;
+    cefrLevel: string;
+    meaningVi: string;
+    definitionEn?: string;
+    examplesEn?: string[];
+    examplesVi?: (string | null)[];
+  }[];
 }
 
 export interface CreateDeckDraftPayload {

@@ -40,7 +40,6 @@ export function useContentReview(
     null
   );
   const [editingDraft, setEditingDraft] = useState(false);
-  const [draftJson, setDraftJson] = useState("");
   const [changeSummary, setChangeSummary] = useState("");
   const revisionId = detail?.revisionId ?? item.latestRevisionId;
 
@@ -54,7 +53,6 @@ export function useContentReview(
     ]);
     if (dRes.success) {
       setDetail(dRes.data);
-      setDraftJson(JSON.stringify(dRes.data.data, null, 2));
       setChangeSummary(dRes.data.changeSummary ?? "");
     } else {
       setError(`Không tải được nội dung chi tiết. ${dRes.error.message}`);
@@ -109,30 +107,24 @@ export function useContentReview(
     else setError(res.error.message);
   }
 
-  async function saveDraftEdit() {
+  /** Lưu dữ liệu đã dựng từ form hoặc JSON; lỗi máy chủ giữ nguyên chế độ sửa. */
+  async function saveDraft(data: Record<string, unknown>) {
     if (!detail || !revisionId) return;
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(draftJson);
-    } catch {
-      setError("JSON dữ liệu bản nháp không hợp lệ.");
-      return;
-    }
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      setError("Dữ liệu bản nháp phải là JSON object.");
-      return;
-    }
+    let saved = false;
     await run(
-      () =>
-        updateDraftRevision(revisionId, {
+      async () => {
+        const res = await updateDraftRevision(revisionId, {
           expectedVersion: detail.version,
-          data: parsed as Record<string, unknown>,
+          data,
           sourceIds: detail.sourceIds,
           changeSummary: changeSummary.trim() || undefined,
-        }),
+        });
+        saved = res.success;
+        return res;
+      },
       false
     );
-    setEditingDraft(false);
+    if (saved) setEditingDraft(false);
   }
 
   return {
@@ -148,12 +140,10 @@ export function useContentReview(
     validation,
     editingDraft,
     setEditingDraft,
-    draftJson,
-    setDraftJson,
     changeSummary,
     setChangeSummary,
     runValidate,
-    saveDraftEdit,
+    saveDraft,
     createNewRevision: () =>
       void run(
         () =>
