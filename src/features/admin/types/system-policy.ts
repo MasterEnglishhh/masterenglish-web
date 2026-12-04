@@ -5,6 +5,8 @@ export interface FeatureFlag {
   enabled: boolean;
   category: string;
   updatedAt: string;
+  /** `false`: máy chủ chỉ cho xem cờ này. Bản API cũ không gửi field. */
+  controllable?: boolean;
 }
 
 export interface StorageQuota {

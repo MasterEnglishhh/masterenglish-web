@@ -139,7 +139,8 @@ export function isFeatureFlag(value: unknown): value is FeatureFlag {
     [value.key, value.name, value.description].every(isString) &&
     typeof value.enabled === "boolean" &&
     isString(value.category) &&
-    isDate(value.updatedAt)
+    isDate(value.updatedAt) &&
+    (value.controllable === undefined || typeof value.controllable === "boolean")
   );
 }
 

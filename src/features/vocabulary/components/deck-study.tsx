@@ -49,13 +49,17 @@ function DeckQuizzes({ deckId }: { deckId: string }) {
   const { data, error, isLoading, reload } = useApiResource(load);
   const { start, pending, failure } = useStartAttempt();
   return (
-    <section aria-labelledby="deck-quiz-title">
-      <h2 id="deck-quiz-title">Quiz của bộ thẻ</h2>
+    <section className="study-section" aria-labelledby="deck-quiz-title">
+      <div className="study-heading-row">
+        <h2 id="deck-quiz-title">Quiz của bộ thẻ</h2>
+      </div>
       {isLoading && <p role="status">Đang tải quiz...</p>}
       {error && (
         <ErrorState message={error} onRetry={reload} idSuffix="-quiz-error" />
       )}
-      {data && !isLoading && !error &&
+      {data &&
+        !isLoading &&
+        !error &&
         (data.items.length === 0 ? (
           <EmptyState title="Bộ thẻ này chưa có quiz">
             Quiz sẽ xuất hiện khi bộ thẻ có bộ đề từ vựng.
@@ -66,7 +70,7 @@ function DeckQuizzes({ deckId }: { deckId: string }) {
               <li key={set.id} className="glass-card study-card">
                 <div>
                   <strong>{set.title}</strong>
-                  {set.questionCount ? <span>{set.questionCount} câu</span> : null}
+                  {set.questionCount ? <p>{set.questionCount} câu</p> : null}
                 </div>
                 <button
                   type="button"
@@ -102,7 +106,10 @@ function DeckBatch({
   changePage: (page: number) => void;
 }) {
   const { data, error } = useDeckBatch(deckId, page);
-  if (error) return <ErrorState message={error} onRetry={reload} idSuffix="-study-error" />;
+  if (error)
+    return (
+      <ErrorState message={error} onRetry={reload} idSuffix="-study-error" />
+    );
   if (!data) return <VocabularyLoading />;
   return (
     <>

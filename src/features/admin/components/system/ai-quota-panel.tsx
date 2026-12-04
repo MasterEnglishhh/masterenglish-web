@@ -21,11 +21,13 @@ const FIELDS: { key: keyof AiQuotaPolicy; label: string }[] = [
   { key: "globalDailyTokens", label: "Token toàn hệ thống mỗi ngày" },
   {
     key: "userDailyCostMicros",
-    label: "Chi phí mỗi người mỗi ngày (micro-USD; 1 000 000 micro-USD = 1 USD)",
+    label:
+      "Chi phí mỗi người mỗi ngày (micro-USD; 1 000 000 micro-USD = 1 USD)",
   },
   {
     key: "globalDailyCostMicros",
-    label: "Chi phí toàn hệ thống mỗi ngày (micro-USD; 1 000 000 micro-USD = 1 USD)",
+    label:
+      "Chi phí toàn hệ thống mỗi ngày (micro-USD; 1 000 000 micro-USD = 1 USD)",
   },
   { key: "userConcurrency", label: "Yêu cầu đồng thời mỗi người" },
   { key: "globalConcurrency", label: "Yêu cầu đồng thời toàn hệ thống" },
@@ -46,7 +48,9 @@ export function AiQuotaPanel() {
         setPolicy(p.data);
         setLoadError(null);
       } else {
-        setLoadError(!c.success ? c.error.message : !p.success ? p.error.message : null);
+        setLoadError(
+          !c.success ? c.error.message : !p.success ? p.error.message : null
+        );
       }
     });
     return () => {
@@ -55,28 +59,37 @@ export function AiQuotaPanel() {
   }, [attempt]);
 
   return (
-    <section className="glass-card" aria-labelledby="ai-quota-title">
-      <h2 id="ai-quota-title">Hạn mức AI Tutor</h2>
-      {loadError && (
-        <ErrorState
-          message={loadError}
-          onRetry={() => setAttempt((n) => n + 1)}
-          variant="inline"
-        />
-      )}
-      {config && (
-        <>
-          <p>AI Tutor chỉ hoạt động khi đủ bốn điều kiện:</p>
-          <ul>
-            {CONDITIONS.map(({ key, label }) => (
-              <li key={key}>
-                {label}: <strong>{config[key] ? "Đạt" : "Chưa đạt"}</strong>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {policy && <AiQuotaForm initial={policy} />}
+    <section className="glass-card admin-card" aria-labelledby="ai-quota-title">
+      <div className="admin-card-head">
+        <div>
+          <span className="admin-kicker">TRỢ LÝ AI</span>
+          <h2 id="ai-quota-title">Hạn mức AI Tutor</h2>
+        </div>
+      </div>
+      <div className="admin-form">
+        {loadError && (
+          <ErrorState
+            message={loadError}
+            onRetry={() => setAttempt((n) => n + 1)}
+            variant="inline"
+          />
+        )}
+        {config && (
+          <>
+            <p>AI Tutor chỉ hoạt động khi đủ bốn điều kiện:</p>
+            <ul className="admin-list">
+              {CONDITIONS.map(({ key, label }) => (
+                <li key={key} className="admin-list-item">
+                  <span className="admin-list-body">
+                    {label}: <strong>{config[key] ? "Đạt" : "Chưa đạt"}</strong>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {policy && <AiQuotaForm initial={policy} />}
+      </div>
     </section>
   );
 }
@@ -84,7 +97,9 @@ export function AiQuotaPanel() {
 function AiQuotaForm({ initial }: { initial: AiQuotaPolicy }) {
   const [values, setValues] = useState(initial);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(
+    null
+  );
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -100,26 +115,34 @@ function AiQuotaForm({ initial }: { initial: AiQuotaPolicy }) {
   }
 
   return (
-    <form onSubmit={save} aria-busy={busy}>
-      {FIELDS.map(({ key, label }) => (
-        <label key={key}>
-          <span>{label}</span>
-          <input
-            type="number"
-            inputMode="numeric"
-            min={0}
-            max={1000000000000}
-            step={1}
-            value={Number.isNaN(values[key]) ? "" : values[key]}
-            onChange={(event) =>
-              setValues((current) => ({ ...current, [key]: event.target.valueAsNumber }))
-            }
-          />
-        </label>
-      ))}
-      <button type="submit" className="btn-primary" disabled={busy}>
-        {busy ? "Đang lưu..." : "Lưu hạn mức AI"}
-      </button>
+    <form className="admin-form" onSubmit={save} aria-busy={busy}>
+      <div className="admin-form-grid">
+        {FIELDS.map(({ key, label }) => (
+          <label key={key} className="draft-field">
+            <span className="field-label">{label}</span>
+            <input
+              className="field-input"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={1000000000000}
+              step={1}
+              value={Number.isNaN(values[key]) ? "" : values[key]}
+              onChange={(event) =>
+                setValues((current) => ({
+                  ...current,
+                  [key]: event.target.valueAsNumber,
+                }))
+              }
+            />
+          </label>
+        ))}
+      </div>
+      <div className="admin-form-actions">
+        <button type="submit" className="btn-primary" disabled={busy}>
+          {busy ? "Đang lưu..." : "Lưu hạn mức AI"}
+        </button>
+      </div>
       {message && <p role={message.ok ? "status" : "alert"}>{message.text}</p>}
     </form>
   );

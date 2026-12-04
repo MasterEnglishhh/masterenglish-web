@@ -441,3 +441,23 @@ test("AI quota config and policy GET read the contract shapes", async () => {
     }
   );
 });
+
+test("danh sách người dùng gửi thứ tự sắp xếp chỉ khi được chọn", async () => {
+  const original = globalThis.fetch;
+  const urls: string[] = [];
+  globalThis.fetch = async (input) => {
+    urls.push(String(input));
+    return Response.json({ items: [], page: 0, size: 10, totalItems: 0, totalPages: 0, hasNext: false });
+  };
+  const filter = { search: "", role: "ALL" as const, status: "ALL" as const, page: 1, pageSize: 10 };
+  try {
+    await fetchAdminUsers({ ...filter, sort: "email,desc" });
+    await fetchAdminUsers(filter);
+    const sorted = new URL(urls[0], "http://x").searchParams;
+    assert.equal(sorted.get("sortBy"), "email");
+    assert.equal(sorted.get("sortDirection"), "desc");
+    assert.equal(new URL(urls[1], "http://x").searchParams.has("sortBy"), false);
+  } finally {
+    globalThis.fetch = original;
+  }
+});

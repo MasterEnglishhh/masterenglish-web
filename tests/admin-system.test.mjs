@@ -126,3 +126,40 @@ test("mỗi cờ chỉ gửi một thay đổi và phản hồi máy chủ quy�
     "2026-11-29T00:00:00Z"
   );
 });
+
+test("cờ máy chủ không điều khiển được thì khóa công tắc và nói rõ", async (t) => {
+  const React = (await import("react")).default;
+  const { create } = await import("react-test-renderer");
+  const { loadModule } = await import("./helpers/load-module.mjs");
+  const { FeatureFlagsPanel } = loadModule(
+    "src/features/admin/components/system/feature-flags-panel.tsx",
+    {
+      "@/components/empty-state": { EmptyState: () => null },
+      "@/components/error-state": { ErrorState: () => null },
+      "./system-section-status": { SystemSectionStatus: () => null },
+    }
+  );
+  const flags = {
+    data: [
+      { ...flag, key: "ai_tutor_chat", controllable: true },
+      { ...flag, key: "r2_direct_upload", controllable: false },
+    ],
+    isLoading: false,
+  };
+  let renderer;
+  await act(async () => {
+    renderer = create(
+      React.createElement(FeatureFlagsPanel, {
+        flags,
+        pendingFlags: new Set(),
+        flagErrors: new Map(),
+        onToggle: () => {},
+      })
+    );
+  });
+  t.after(() => act(async () => renderer.unmount()));
+  const switches = renderer.root.findAllByType("button");
+  assert.equal(switches[0].props.disabled, false);
+  assert.equal(switches[1].props.disabled, true);
+  assert.match(JSON.stringify(renderer.toJSON()), /Chỉ xem/);
+});

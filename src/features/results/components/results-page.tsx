@@ -15,6 +15,7 @@ import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
 import { Pagination } from "@/components/pagination";
 import { StatisticsPanel } from "./statistics-panel";
+import { dateRange } from "../lib/date-range";
 import { MistakesView } from "./mistakes-view";
 
 function ResultDetail({ id }: { id: string }) {
@@ -46,10 +47,10 @@ function ResultDetail({ id }: { id: string }) {
   );
 }
 
-function GrammarStatistics() {
+function GrammarStatistics({ from, to }: { from?: string; to?: string }) {
   const load = useCallback(
-    (signal: AbortSignal) => fetchTopicStatistics(signal),
-    []
+    (signal: AbortSignal) => fetchTopicStatistics(signal, from && to ? { from, to } : undefined),
+    [from, to]
   );
   const { data, error, reload } = useApiResource(load);
   return (
@@ -95,9 +96,15 @@ function History() {
   const page = /^\d+$/.test(params.get("page") ?? "")
     ? Math.min(Number(params.get("page")), 100000)
     : 0;
+  const fromDraft = params.get("from") ?? "";
+  const toDraft = params.get("to") ?? "";
+  const today = new Date().toLocaleDateString("en-CA");
+  const picked = dateRange(fromDraft, toDraft, today);
+  const from = picked.range?.from;
+  const to = picked.range?.to;
   const load = useCallback(
-    (signal: AbortSignal) => fetchHistory({ category, status, page }, signal),
-    [category, status, page]
+    (signal: AbortSignal) => fetchHistory({ category, status, page, from, to }, signal),
+    [category, status, page, from, to]
   );
   const { data, error, isLoading, reload } = useApiResource(load);
   function update(key: string, value: string) {
@@ -138,7 +145,16 @@ function History() {
             <option value="ABANDONED">Đã đóng</option>
           </select>
         </label>
+        <label>
+          Từ ngày
+          <input type="date" max={today} value={fromDraft} onChange={(e) => update("from", e.target.value)} />
+        </label>
+        <label>
+          Đến ngày
+          <input type="date" max={today} value={toDraft} onChange={(e) => update("to", e.target.value)} />
+        </label>
       </div>
+      {picked.error && <p role="status">{picked.error}</p>}
       {error && <ErrorState message={error} onRetry={reload} />}
       {isLoading && <p role="status">Đang tải lịch sử...</p>}
       {data && !isLoading && !error && (
@@ -213,8 +229,8 @@ function History() {
           />
         </>
       )}
-      <StatisticsPanel category={category} />
-      {category === "GRAMMAR" && <GrammarStatistics />}
+      <StatisticsPanel category={category} from={from} to={to} />
+      {category === "GRAMMAR" && <GrammarStatistics from={from} to={to} />}
     </>
   );
 }

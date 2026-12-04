@@ -100,6 +100,23 @@ export function UserTable({
           <option value="LOCKED">Đã khóa (Locked)</option>
           <option value="PENDING_VERIFICATION">Chờ OTP</option>
         </select>
+        <select
+          className="admin-select"
+          aria-label="Sắp xếp danh sách"
+          value={filters.sort ?? ""}
+          onChange={(e) =>
+            onFilterChange({
+              ...filters,
+              sort: (e.target.value || undefined) as UserFilterState["sort"],
+            })
+          }
+        >
+          <option value="">Thứ tự mặc định</option>
+          <option value="createdAt,desc">Mới đăng ký trước</option>
+          <option value="createdAt,asc">Đăng ký lâu nhất trước</option>
+          <option value="email,asc">Email A → Z</option>
+          <option value="email,desc">Email Z → A</option>
+        </select>
       </AdminFilterBar>
 
       {isLoading && (

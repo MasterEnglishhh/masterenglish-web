@@ -36,7 +36,7 @@ export function useAdminUsers() {
 
   const setFilters = useCallback((next: UserFilterState) => {
     const current = currentFilters.current;
-    if (next.search !== current.search || next.role !== current.role || next.status !== current.status || next.pageSize !== current.pageSize) {
+    if (next.search !== current.search || next.role !== current.role || next.status !== current.status || next.pageSize !== current.pageSize || next.sort !== current.sort) {
       next = { ...next, page: 1 };
     }
     requests.current.invalidate();

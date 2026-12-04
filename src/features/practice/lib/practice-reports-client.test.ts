@@ -73,3 +73,27 @@ test("practice reports client calls overview, parts, trends, and availability en
     globalThis.fetch = original;
   }
 });
+
+test("statistics clients add the chosen date range", async () => {
+  const original = globalThis.fetch;
+  const urls: string[] = [];
+  globalThis.fetch = mock.fn(async (input: RequestInfo | URL) => {
+    urls.push(String(input));
+    return new Response("{}", { status: 200 });
+  });
+  const range = { from: "2026-11-01", to: "2026-11-30" };
+  try {
+    await fetchStatisticsOverview(undefined, undefined, range);
+    await fetchStatisticsOverview("GRAMMAR", undefined, range);
+    await fetchPartStatistics(undefined, range);
+    await fetchStatisticsTrends("DAY", undefined, range);
+    assert.deepEqual(urls, [
+      "/api/v1/attempts/statistics/overview?from=2026-11-01&to=2026-11-30",
+      "/api/v1/attempts/statistics/overview?category=GRAMMAR&from=2026-11-01&to=2026-11-30",
+      "/api/v1/attempts/statistics/parts?category=TOEIC&from=2026-11-01&to=2026-11-30",
+      "/api/v1/attempts/statistics/trends?granularity=DAY&from=2026-11-01&to=2026-11-30",
+    ]);
+  } finally {
+    globalThis.fetch = original;
+  }
+});

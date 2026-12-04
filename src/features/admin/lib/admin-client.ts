@@ -150,6 +150,11 @@ export function fetchAdminUsers(
   const page0 = Math.max(0, (filter.page || 1) - 1);
   params.set("page", page0.toString());
   params.set("size", (filter.pageSize || 10).toString());
+  if (filter.sort) {
+    const [field, direction] = filter.sort.split(",");
+    params.set("sortBy", field);
+    params.set("sortDirection", direction);
+  }
 
   return requestWithAuth<PageResponse<AdminUser>>(
     `/api/v1/admin/users?${params.toString()}`,

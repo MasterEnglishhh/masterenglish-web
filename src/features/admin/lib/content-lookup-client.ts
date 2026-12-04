@@ -19,11 +19,13 @@ export interface ContentSource {
 
 export interface CreateSourcePayload {
   title: string;
-  sourceType: "EXTERNAL";
+  sourceType: "SELF_AUTHORED" | "EXTERNAL";
   sourceUrl?: string;
   author?: string;
-  licenseCode: string;
-  attribution: string;
+  licenseCode?: string;
+  licenseUrl?: string;
+  attribution?: string;
+  permissionNote?: string;
 }
 
 export interface UpdateSourcePayload {
@@ -42,19 +44,46 @@ export interface SourceDraft {
   title: string;
   licenseCode: string;
   attribution: string;
+  sourceType?: "SELF_AUTHORED" | "EXTERNAL";
+  sourceUrl?: string;
+  author?: string;
+  licenseUrl?: string;
+  permissionNote?: string;
 }
+
+/** Chỉ gửi trường có giá trị; loại mặc định là nguồn bên ngoài. */
+export function toCreatePayload(draft: SourceDraft): CreateSourcePayload {
+  const filled = (["sourceUrl", "author", "licenseCode", "licenseUrl", "attribution", "permissionNote"] as const)
+    .flatMap((key) => (draft[key]?.trim() ? [[key, draft[key]!.trim()]] : []));
+  return { title: draft.title.trim(), sourceType: draft.sourceType ?? "EXTERNAL", ...Object.fromEntries(filled) };
+}
+
+/** Khi thêm mới, theo đúng điều kiện máy chủ cho xuất bản; khi sửa, không ép bổ sung nguồn cũ. */
+export function sourceDraftError(draft: SourceDraft, mode: "add" | "edit"): string | null {
+  if (!draft.title.trim()) return "Vui lòng nhập tên nguồn.";
+  if ([draft.sourceUrl, draft.licenseUrl].some((url) => url?.trim() && !/^https?:\/\/\S+$/i.test(url.trim())))
+    return "URL phải bắt đầu bằng http:// hoặc https://.";
+  if (mode === "edit") return null;
+  if (!draft.licenseCode.trim() && !draft.permissionNote?.trim()) return "Nhập giấy phép hoặc ghi chú cấp phép.";
+  if (draft.sourceType !== "SELF_AUTHORED" && !draft.attribution.trim()) return "Nguồn bên ngoài cần dòng ghi công.";
+  return null;
+}
+
+/** Trường người dùng không đụng tới giữ giá trị cũ; để trống thì xóa. */
+const edited = (draft: string | undefined, current: string | null | undefined) =>
+  draft === undefined ? current ?? null : draft.trim() || null;
 
 /** Gửi lại mọi metadata đang có: API thay thế toàn bộ, trường thiếu sẽ thành null. */
 export function toUpdatePayload(source: ContentSource, draft: SourceDraft): UpdateSourcePayload {
   return {
     title: draft.title.trim(),
-    sourceType: source.sourceType as UpdateSourcePayload["sourceType"],
-    sourceUrl: source.sourceUrl ?? null,
-    author: source.author ?? null,
+    sourceType: draft.sourceType ?? (source.sourceType as UpdateSourcePayload["sourceType"]),
+    sourceUrl: edited(draft.sourceUrl, source.sourceUrl),
+    author: edited(draft.author, source.author),
     licenseCode: draft.licenseCode.trim() || null,
-    licenseUrl: source.licenseUrl ?? null,
+    licenseUrl: edited(draft.licenseUrl, source.licenseUrl),
     attribution: draft.attribution.trim() || null,
-    permissionNote: source.permissionNote ?? null,
+    permissionNote: edited(draft.permissionNote, source.permissionNote),
     status: source.status as UpdateSourcePayload["status"],
   };
 }
