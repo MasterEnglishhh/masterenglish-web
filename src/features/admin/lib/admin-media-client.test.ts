@@ -4,6 +4,7 @@ import {
   archiveMediaAsset,
   completeMediaUpload,
   fetchMediaAsset,
+  fetchMediaAssets,
   fetchMediaUploadStatus,
   mediaFileProblem,
   mediaSizeLimit,
@@ -140,4 +141,20 @@ test("mediaFileProblem chặn tệp sai loại hoặc quá cỡ trước khi đ�
   assert.equal(mediaFileProblem({ type: "audio/mpeg", size: 20971520 }), null);
   assert.match(mediaFileProblem({ type: "audio/mpeg", size: 20971521 }) ?? "", /20 MiB/);
   assert.match(mediaFileProblem({ type: "text/plain", size: 10 }) ?? "", /ảnh hoặc âm thanh/);
+});
+
+test("thư viện media gọi đúng trang và từ chối phần tử sai hợp đồng", async () => {
+  const original = globalThis.fetch;
+  let url = "";
+  globalThis.fetch = mock.fn(async (input: RequestInfo | URL) => {
+    url = String(input);
+    return Response.json({ items: [{ id: ASSET }], page: 0, size: 12, totalItems: 1, totalPages: 1, hasNext: false });
+  });
+  try {
+    const result = await fetchMediaAssets();
+    assert.equal(url, "/api/v1/admin/media/assets?page=0&size=12");
+    assert.equal(result.success, false);
+  } finally {
+    globalThis.fetch = original;
+  }
 });

@@ -121,6 +121,16 @@ export function createImportJob(input: {
   });
 }
 
+export function fetchImportJobs(
+  page = 0,
+  size = 10
+): Promise<AdminResult<PageResponse<ImportJobView>>> {
+  return requestWithAuth<PageResponse<ImportJobView>>(
+    `/api/v1/admin/import/jobs?page=${page}&size=${size}`,
+    { validate: (d) => isPageResponse(d, isImportJob) }
+  );
+}
+
 export function fetchImportJob(
   jobId: string
 ): Promise<AdminResult<ImportJobView>> {

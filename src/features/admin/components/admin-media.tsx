@@ -1,12 +1,17 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Upload } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
+import { ErrorState } from "@/components/error-state";
+import { Pagination } from "@/components/pagination";
 import { useAuthSession } from "@/features/auth";
+import type { PageResponse } from "@/lib/http";
 import {
   archiveMediaAsset,
   completeMediaUpload,
   fetchMediaAsset,
+  fetchMediaAssets,
   fetchMediaUploadStatus,
   mediaFileProblem,
   reserveMediaUpload,
@@ -14,6 +19,7 @@ import {
   type MediaAssetView,
   type UploadStatusView,
 } from "../lib/admin-media-client";
+import { MediaCard } from "./media-card";
 
 export function AdminMedia() {
   const { user } = useAuthSession();
@@ -27,6 +33,27 @@ export function AdminMedia() {
   );
   const [lookupId, setLookupId] = useState("");
   const [asset, setAsset] = useState<MediaAssetView | null>(null);
+  // Lưu id đang chờ xác nhận: đổi sang asset khác thì phải xác nhận lại.
+  const [confirmArchiveId, setConfirmArchiveId] = useState<string | null>(null);
+
+  const [page, setPage] = useState(1);
+  const [library, setLibrary] = useState<PageResponse<MediaAssetView> | null>(
+    null
+  );
+  const [libraryError, setLibraryError] = useState<string | null>(null);
+
+  const loadLibrary = useCallback(async () => {
+    const res = await fetchMediaAssets(page - 1);
+    if (res.success) {
+      setLibrary(res.data);
+      setLibraryError(null);
+    } else setLibraryError(res.error.message);
+  }, [page]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- tải thư viện khi đổi trang
+    if (isContentAdmin) void loadLibrary();
+  }, [isContentAdmin, loadLibrary]);
 
   if (!isContentAdmin) {
     return (
@@ -82,6 +109,7 @@ export function AdminMedia() {
       const aRes = await fetchMediaAsset(res3.data.mediaId);
       if (aRes.success) setAsset(aRes.data);
     }
+    await loadLibrary();
   }
 
   async function refreshUpload() {
@@ -104,14 +132,16 @@ export function AdminMedia() {
     else setError(res.error.message);
   }
 
-  async function handleArchive() {
-    if (!asset) return;
+  async function handleArchive(target: MediaAssetView) {
+    if (confirmArchiveId !== target.id) return setConfirmArchiveId(target.id);
+    setConfirmArchiveId(null);
     setBusy(true);
     setError(null);
-    const res = await archiveMediaAsset(asset.id);
+    const res = await archiveMediaAsset(target.id);
     setBusy(false);
-    if (res.success) setAsset(res.data);
-    else setError(res.error.message);
+    if (!res.success) return setError(res.error.message);
+    if (asset?.id === target.id) setAsset(res.data);
+    await loadLibrary();
   }
 
   return (
@@ -187,6 +217,44 @@ export function AdminMedia() {
         </section>
       )}
 
+      <section
+        className="glass-card admin-card admin-section-gap"
+        aria-labelledby="media-library"
+      >
+        <div className="admin-card-head">
+          <h2 id="media-library">Tệp của bạn</h2>
+        </div>
+        {libraryError && (
+          <ErrorState
+            variant="inline"
+            message={libraryError}
+            onRetry={loadLibrary}
+          />
+        )}
+        {!library && !libraryError && <p role="status">Đang tải thư viện...</p>}
+        {library?.items.length === 0 && (
+          <EmptyState className="admin-empty" title="Chưa có tệp nào" />
+        )}
+        <div className="admin-media-grid">
+          {library?.items.map((item) => (
+            <MediaCard
+              key={item.id}
+              asset={item}
+              busy={busy}
+              confirming={confirmArchiveId === item.id}
+              onArchive={(target) => void handleArchive(target)}
+            />
+          ))}
+        </div>
+        <Pagination
+          className="admin-pagination"
+          label="Phân trang thư viện media"
+          page={page}
+          totalPages={library?.totalPages ?? 1}
+          onChange={setPage}
+        />
+      </section>
+
       <form
         onSubmit={handleLookup}
         className="glass-card admin-form"
@@ -205,26 +273,12 @@ export function AdminMedia() {
           </button>
         </div>
         {asset && (
-          <div className="admin-preview-meta">
-            <p>
-              <strong>{asset.originalFilename ?? asset.id}</strong> ·{" "}
-              <span className="admin-badge">{asset.status}</span>
-            </p>
-            <p className="admin-modal-note">
-              Loại: {asset.mediaType ?? "—"} · MIME: {asset.mimeType ?? "—"} ·
-              Dung lượng: {asset.fileSizeBytes ?? 0} bytes
-            </p>
-            {asset.status !== "ARCHIVED" && (
-              <button
-                type="button"
-                className="btn-danger-soft btn-sm"
-                disabled={busy}
-                onClick={() => void handleArchive()}
-              >
-                Lưu trữ Media (Archive)
-              </button>
-            )}
-          </div>
+          <MediaCard
+            asset={asset}
+            busy={busy}
+            confirming={confirmArchiveId === asset.id}
+            onArchive={(target) => void handleArchive(target)}
+          />
         )}
       </form>
     </div>

@@ -1,14 +1,18 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useAuthSession } from "@/features/auth";
 import { ErrorState } from "@/components/error-state";
 import { EmptyState } from "@/components/empty-state";
 import { Pagination } from "@/components/pagination";
 import { useApiResource } from "@/lib/use-api-resource";
+import { isUuid } from "@/lib/api-validation";
+import { useUserEmails } from "../hooks/use-user-emails";
 import {
   fetchAdminDeliveries,
   fetchAdminReminderHistory,
+  fetchReminderRules,
 } from "../lib/notification-client";
 import {
   NotificationFiltersForm,
@@ -36,9 +40,13 @@ export function AdminNotifications() {
     );
   return <AdminContent key={user.id} />;
 }
+const loadRules = (signal: AbortSignal) => fetchReminderRules(signal);
+
 function AdminContent() {
+  const requested = useSearchParams().get("userId");
+  const userId = requested && isUuid(requested) ? requested : undefined;
   const [view, setView] = useState<"deliveries" | "rules" | "history" | "quota">(
-    "deliveries"
+    userId ? "history" : "deliveries"
   );
   return (
     <div className="notification-page">
@@ -95,7 +103,7 @@ function AdminContent() {
       ) : view === "quota" ? (
         <AdminQuota />
       ) : (
-        <AdminHistory />
+        <AdminHistory initialUserId={userId} />
       )}
     </div>
   );
@@ -109,6 +117,7 @@ function AdminDeliveries() {
     [filters]
   );
   const { data, error, isLoading, reload } = useApiResource(load);
+  const emails = useUserEmails(data?.items.map((item) => item.userId) ?? []);
   return (
     <section aria-labelledby="admin-deliveries-title" aria-busy={isLoading}>
       <div className="notification-toolbar">
@@ -149,7 +158,7 @@ function AdminDeliveries() {
                   <dl className="notification-facts">
                     <div>
                       <dt>Người dùng</dt>
-                      <dd>{item.userId}</dd>
+                      <dd>{emails[item.userId] ?? item.userId}</dd>
                     </div>
                     <div>
                       <dt>Thông báo</dt>
@@ -214,14 +223,19 @@ function AdminDeliveries() {
   );
 }
 
-function AdminHistory() {
-  const [filters, setFilters] = useState<NotificationFilters>({ page: 0 });
+function AdminHistory({ initialUserId }: { initialUserId?: string }) {
+  const [filters, setFilters] = useState<NotificationFilters>({
+    page: 0,
+    userId: initialUserId,
+  });
+  const { data: rules } = useApiResource(loadRules);
   const load = useCallback(
     (signal: AbortSignal) =>
       fetchAdminReminderHistory({ ...filters, size: 20 }, signal),
     [filters]
   );
   const { data, error, isLoading, reload } = useApiResource(load);
+  const emails = useUserEmails(data?.items.map((item) => item.userId) ?? []);
   return (
     <section
       aria-labelledby="admin-reminder-history-title"
@@ -241,6 +255,8 @@ function AdminHistory() {
       <NotificationFiltersForm
         mode="adminHistory"
         busy={isLoading}
+        rules={rules ?? []}
+        initialUserId={initialUserId}
         onApply={setFilters}
       />
       {error && (
@@ -267,7 +283,7 @@ function AdminHistory() {
                   <dl className="notification-facts">
                     <div>
                       <dt>Người dùng</dt>
-                      <dd>{item.userId}</dd>
+                      <dd>{emails[item.userId] ?? item.userId}</dd>
                     </div>
                     <div>
                       <dt>Thông báo</dt>
@@ -277,12 +293,6 @@ function AdminHistory() {
                       <div>
                         <dt>Quy tắc</dt>
                         <dd>{item.reminderRuleCode}</dd>
-                      </div>
-                    )}
-                    {item.reminderRuleId && (
-                      <div>
-                        <dt>UUID quy tắc</dt>
-                        <dd>{item.reminderRuleId}</dd>
                       </div>
                     )}
                   </dl>

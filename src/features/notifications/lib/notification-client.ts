@@ -3,7 +3,11 @@ import {
   type HttpOutcome,
   type PageResponse,
 } from "../../../lib/http.ts";
-import { isPageResponse, isUuid } from "../../../lib/api-validation.ts";
+import {
+  isPageResponse,
+  isRecord,
+  isUuid,
+} from "../../../lib/api-validation.ts";
 import {
   isAdminDelivery,
   isAdminHistory,
@@ -152,6 +156,32 @@ export function fetchAdminReminderHistory(
   return requestJson<PageResponse<AdminReminderHistory>>(
     `${admin}/history${query(filters, [...range, "userId", "ruleId"])}`,
     { signal, validate: (data) => isPageResponse(data, isAdminHistory) }
+  );
+}
+const users = "/api/v1/admin/users";
+const isUserRef = (data: unknown): data is { id: string; email: string } =>
+  isRecord(data) && isUuid(data.id) && typeof data.email === "string";
+
+/** `data: null` khi không có tài khoản trùng đúng email. */
+export async function findUserIdByEmail(
+  email: string,
+  signal?: AbortSignal
+): Promise<HttpOutcome<string | null>> {
+  const wanted = email.trim().toLowerCase();
+  const result = await requestJson<PageResponse<{ id: string; email: string }>>(
+    `${users}?${new URLSearchParams({ search: wanted, size: "20" })}`,
+    { signal, validate: (data) => isPageResponse(data, isUserRef) }
+  );
+  if (!result.ok) return result;
+  const match = result.data.items.find(
+    (user) => user.email.toLowerCase() === wanted
+  );
+  return { ...result, data: match?.id ?? null };
+}
+export function fetchUserEmail(id: string, signal?: AbortSignal) {
+  return requestJson<{ id: string; email: string }>(
+    `${users}/${encodeURIComponent(id)}`,
+    { signal, validate: isUserRef }
   );
 }
 export function fetchReminderRules(signal?: AbortSignal) {

@@ -23,16 +23,15 @@ import type {
   ContentItem,
 } from "../types/content-ops";
 
-const DEFAULT_ARCHIVE_REASON = "Thu hồi bản quyền hoặc nội dung cũ";
-
 export function useContentReview(
   item: ContentItem,
   onReload: () => void,
   onClose: () => void
 ) {
   const [reviewNote, setReviewNote] = useState("");
-  const [archiveReason, setArchiveReason] = useState(DEFAULT_ARCHIVE_REASON);
+  const [archiveReason, setArchiveReason] = useState("");
   const [isArchiving, setIsArchiving] = useState(false);
+  const [isUnpublishing, setIsUnpublishing] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [detail, setDetail] = useState<AdminContentDetail | null>(null);
@@ -57,6 +56,8 @@ export function useContentReview(
       setDetail(dRes.data);
       setDraftJson(JSON.stringify(dRes.data.data, null, 2));
       setChangeSummary(dRes.data.changeSummary ?? "");
+    } else {
+      setError(`Không tải được nội dung chi tiết. ${dRes.error.message}`);
     }
     if (rRes.success) setRevisions(rRes.data.items);
   }, [item.id]);
@@ -163,10 +164,16 @@ export function useContentReview(
           }),
         false
       ),
-    unpublish: () =>
+    isUnpublishing,
+    unpublish: () => {
+      if (!isUnpublishing) {
+        setIsUnpublishing(true);
+        return;
+      }
       void run(() =>
         unpublishContentItem(item.id, reviewNote.trim() || "Ngừng xuất bản")
-      ),
+      );
+    },
     submitForReview: () => onRevision(submitContentRevision),
     approve: () =>
       onRevision((id) =>

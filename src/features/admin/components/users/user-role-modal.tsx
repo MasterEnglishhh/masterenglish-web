@@ -128,6 +128,10 @@ export function UserRoleModal({
           })}
         </div>
       )}
+      <p className="admin-modal-note">
+        Lưu vai trò sẽ hủy mọi phiên đăng nhập của tài khoản này; người dùng
+        phải đăng nhập lại.
+      </p>
       <div className="admin-form-actions">
         <button
           type="button"

@@ -6,6 +6,7 @@ import {
   createImportJob,
   fetchImportJob,
   fetchImportJobRows,
+  fetchImportJobs,
   rowErrors,
 } from "./admin-import-client.ts";
 
@@ -145,6 +146,22 @@ test("fetchImportJob từ chối response theo hình dạng cũ (validRows/error
   );
   try {
     assert.equal((await fetchImportJob(JOB_OLD_SHAPE)).success, false);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("lịch sử import gọi đúng trang và từ chối phần tử sai hợp đồng", async () => {
+  const original = globalThis.fetch;
+  let url = "";
+  globalThis.fetch = mock.fn(async (input: RequestInfo | URL) => {
+    url = String(input);
+    return Response.json({ items: [{ id: "x" }], page: 1, size: 10, totalItems: 1, totalPages: 1, hasNext: false });
+  });
+  try {
+    const result = await fetchImportJobs(1);
+    assert.equal(url, "/api/v1/admin/import/jobs?page=1&size=10");
+    assert.equal(result.success, false);
   } finally {
     globalThis.fetch = original;
   }

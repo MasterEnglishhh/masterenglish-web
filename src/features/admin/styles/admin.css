@@ -1082,3 +1082,20 @@
 .source-permissions .draft-field {
   align-content: start;
 }
+
+.admin-content-preview { font-size: 0.9rem; }
+.admin-content-preview dl { margin: 6px 0 0; display: grid; gap: 6px; }
+.admin-content-preview dt { font-size: 0.75rem; opacity: 0.7; }
+.admin-content-preview dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.admin-content-preview ol { margin: 4px 0 0; padding-left: 20px; display: grid; gap: 8px; list-style: decimal; }
+.admin-preview-correct { display: block; font-size: 0.75rem; color: var(--indigo); }
+.admin-section-gap { margin-top: 20px; }
+.admin-row-actions.admin-row-actions-wrap { flex-wrap: wrap; min-width: 190px; }
+.admin-back-link { margin-bottom: 14px; }
+.admin-text-link { display: inline-block; text-decoration: underline; text-underline-offset: 3px; }
+
+.admin-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 0 0 18px; }
+.admin-facts dt { color: var(--text-muted); font-size: 0.75rem; }
+.admin-facts dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.admin-media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 12px; margin: 12px 0; }
+.admin-media-grid p, .admin-media-name { overflow-wrap: anywhere; }

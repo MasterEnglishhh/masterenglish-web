@@ -36,7 +36,7 @@ export function AdminOverview() {
 
       <div className="admin-kpi-grid">
         {isLoading && kpis.length === 0
-          ? Array.from({ length: 4 }).map((_, i) => (
+          ? Array.from({ length: 3 }).map((_, i) => (
               <div key={i} className="admin-kpi-card" aria-hidden="true">
                 <Skeleton />
                 <Skeleton />

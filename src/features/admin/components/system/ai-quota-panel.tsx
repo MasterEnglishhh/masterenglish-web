@@ -14,20 +14,23 @@ const CONDITIONS: { key: keyof AiQuotaConfig; label: string }[] = [
   { key: "flagEnabled", label: "Cờ ai_tutor_chat đang bật" },
 ];
 
-const FIELDS: { key: keyof AiQuotaPolicy; label: string }[] = [
+/** API lưu chi phí bằng micro-USD; form nhập bằng USD. */
+const MICROS = 1_000_000;
+
+const FIELDS: { key: keyof AiQuotaPolicy; label: string; usd?: true }[] = [
   { key: "userDailyRequests", label: "Lượt hỏi mỗi người mỗi ngày" },
   { key: "globalDailyRequests", label: "Lượt hỏi toàn hệ thống mỗi ngày" },
   { key: "userDailyTokens", label: "Token mỗi người mỗi ngày" },
   { key: "globalDailyTokens", label: "Token toàn hệ thống mỗi ngày" },
   {
     key: "userDailyCostMicros",
-    label:
-      "Chi phí mỗi người mỗi ngày (micro-USD; 1 000 000 micro-USD = 1 USD)",
+    label: "Chi phí mỗi người mỗi ngày (USD)",
+    usd: true,
   },
   {
     key: "globalDailyCostMicros",
-    label:
-      "Chi phí toàn hệ thống mỗi ngày (micro-USD; 1 000 000 micro-USD = 1 USD)",
+    label: "Chi phí toàn hệ thống mỗi ngày (USD)",
+    usd: true,
   },
   { key: "userConcurrency", label: "Yêu cầu đồng thời mỗi người" },
   { key: "globalConcurrency", label: "Yêu cầu đồng thời toàn hệ thống" },
@@ -117,26 +120,30 @@ function AiQuotaForm({ initial }: { initial: AiQuotaPolicy }) {
   return (
     <form className="admin-form" onSubmit={save} aria-busy={busy}>
       <div className="admin-form-grid">
-        {FIELDS.map(({ key, label }) => (
-          <label key={key} className="draft-field">
-            <span className="field-label">{label}</span>
-            <input
-              className="field-input"
-              type="number"
-              inputMode="numeric"
-              min={0}
-              max={1000000000000}
-              step={1}
-              value={Number.isNaN(values[key]) ? "" : values[key]}
-              onChange={(event) =>
-                setValues((current) => ({
-                  ...current,
-                  [key]: event.target.valueAsNumber,
-                }))
-              }
-            />
-          </label>
-        ))}
+        {FIELDS.map(({ key, label, usd }) => {
+          const unit = usd ? MICROS : 1;
+          return (
+            <label key={key} className="draft-field">
+              <span className="field-label">{label}</span>
+              <input
+                className="field-input"
+                type="number"
+                name={key}
+                inputMode={usd ? "decimal" : "numeric"}
+                min={0}
+                max={1000000000000 / unit}
+                step={1 / unit}
+                value={Number.isNaN(values[key]) ? "" : values[key] / unit}
+                onChange={(event) =>
+                  setValues((current) => ({
+                    ...current,
+                    [key]: Math.round(event.target.valueAsNumber * unit),
+                  }))
+                }
+              />
+            </label>
+          );
+        })}
       </div>
       <div className="admin-form-actions">
         <button type="submit" className="btn-primary" disabled={busy}>

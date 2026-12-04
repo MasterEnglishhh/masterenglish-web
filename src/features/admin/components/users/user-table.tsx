@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Key, LogOut, ShieldAlert } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { Pagination } from "@/components/pagination";
@@ -11,6 +12,7 @@ import type {
   UserRole,
   UserStatus,
 } from "../../types/user-management";
+import { RevokeSessionsDialog } from "./revoke-sessions-dialog";
 import { UserLockModal } from "./user-lock-modal";
 import { UserRoleModal } from "./user-role-modal";
 
@@ -59,6 +61,7 @@ export function UserTable({
 }: UserTableProps) {
   const [roleModalUser, setRoleModalUser] = useState<AdminUser | null>(null);
   const [lockModalUser, setLockModalUser] = useState<AdminUser | null>(null);
+  const [revokeUser, setRevokeUser] = useState<AdminUser | null>(null);
 
   return (
     <div>
@@ -153,8 +156,19 @@ export function UserTable({
                 {users.map((u) => (
                   <tr key={u.id}>
                     <td>
-                      <div className="cell-name">{u.displayName}</div>
+                      <Link
+                        className="cell-name admin-text-link"
+                        href={`/admin/users/detail?id=${u.id}`}
+                      >
+                        {u.displayName}
+                      </Link>
                       <div className="cell-sub">{u.email}</div>
+                      <Link
+                        className="cell-sub admin-text-link"
+                        href={`/admin/notifications?userId=${u.id}`}
+                      >
+                        Xem thông báo
+                      </Link>
                     </td>
                     <td>
                       <div className="admin-chip-row">
@@ -174,9 +188,13 @@ export function UserTable({
                     <td>
                       <strong>{u.activeSessionsCount}</strong> phiên
                     </td>
-                    <td className="cell-sub">{u.lastLoginAt || "Chưa có"}</td>
+                    <td className="cell-sub">
+                      {u.lastLoginAt
+                        ? new Date(u.lastLoginAt).toLocaleString("vi-VN")
+                        : "Chưa có"}
+                    </td>
                     <td className="cell-right">
-                      <div className="admin-row-actions">
+                      <div className="admin-row-actions admin-row-actions-wrap">
                         <button
                           type="button"
                           className="btn-ghost btn-sm"
@@ -192,7 +210,7 @@ export function UserTable({
                             className="btn-ghost btn-sm"
                             title="Thu hồi phiên (Revoke Session)"
                             disabled={isLoading || hasLoadError}
-                            onClick={() => onRevokeSessions(u.id)}
+                            onClick={() => setRevokeUser(u)}
                           >
                             <LogOut size={13} aria-hidden="true" /> Hủy phiên
                           </button>
@@ -246,6 +264,13 @@ export function UserTable({
           onClose={() => setRoleModalUser(null)}
           onSave={onUpdateRoles}
           mutationError={mutationError}
+        />
+      )}
+      {revokeUser && (
+        <RevokeSessionsDialog
+          user={revokeUser}
+          onClose={() => setRevokeUser(null)}
+          onConfirm={onRevokeSessions}
         />
       )}
       {lockModalUser && (

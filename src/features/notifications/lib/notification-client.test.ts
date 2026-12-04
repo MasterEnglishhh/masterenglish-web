@@ -9,6 +9,7 @@ import {
   fetchReminderHistory,
   fetchReminderRules,
   fetchUnreadCount,
+  findUserIdByEmail,
   markAllNotificationsRead,
   markNotificationRead,
   updateNotificationPreferences,
@@ -375,4 +376,26 @@ test("quota policy GET accepts the stored policy and rejects out-of-range values
       assert.equal((await fetchQuotaPolicy()).ok, false);
     }
   );
+});
+
+test("tra người dùng theo email chỉ nhận email trùng đúng, không phân biệt hoa thường", async () => {
+  const original = globalThis.fetch;
+  const id = "123e4567-e89b-42d3-a456-426614174000";
+  globalThis.fetch = async () =>
+    Response.json({
+      items: [{ id, email: "An@Example.com" }],
+      page: 0,
+      size: 20,
+      totalItems: 1,
+      totalPages: 1,
+      hasNext: false,
+    });
+  try {
+    const exact = await findUserIdByEmail(" an@example.com ");
+    assert.equal(exact.ok && exact.data, id);
+    const partial = await findUserIdByEmail("an@example.co");
+    assert.equal(partial.ok && partial.data, null);
+  } finally {
+    globalThis.fetch = original;
+  }
 });

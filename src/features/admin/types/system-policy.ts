@@ -28,7 +28,8 @@ export interface AiQuotaMetric {
   resetHours: number;
 }
 
-export type AuditEntityFilter = "ALL" | "USER" | "WORD" | "DECK" | "CONTENT_REVISION" | "FEATURE_FLAG";
+/** "ALL" hoặc một khóa của AUDIT_ENTITY_LABELS. */
+export type AuditEntityFilter = string;
 
 export interface AuditLogEntry {
   id: string;

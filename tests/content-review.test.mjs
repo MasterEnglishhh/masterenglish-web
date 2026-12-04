@@ -19,6 +19,7 @@ async function setup({ item = { id: "item-1", latestRevisionId: "rev-1" }, resul
     rejectContentRevision: record("reject"),
     publishContentRevision: record("publish"),
     archiveContentItem: record("archive"),
+    unpublishContentItem: record("unpublish"),
   };
   const useContentReview = loadHook("src/features/admin/hooks/use-content-review.ts", "useContentReview", mocks);
   return { calls, useContentReview, item };
@@ -78,6 +79,14 @@ test("lưu trữ cần hai lần bấm và bắt buộc có lý do", async () =>
   await run((h) => h.archive());
   assert.deepEqual(calls, [["archive", "item-1", "Hết bản quyền"]]);
   assert.deepEqual(events, ["reload", "close"]);
+});
+
+test("ngừng xuất bản cần hai lần bấm", async () => {
+  const { calls, run } = await mount();
+  await run((h) => h.unpublish());
+  assert.equal(calls.length, 0);
+  await run((h) => h.unpublish());
+  assert.deepEqual(calls, [["unpublish", "item-1", "Ngừng xuất bản"]]);
 });
 
 test("máy chủ từ chối: hiện thông báo của máy chủ, không đóng hộp thoại", async () => {

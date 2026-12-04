@@ -11,7 +11,10 @@ import { getAdminNavItems, isAdminRouteActive } from "../data/navigation";
 export function AdminMobileNav() {
   const pathname = usePathname();
   const { user } = useAuthSession();
-  const navItems = getAdminNavItems(user?.roles.includes("SYSTEM_ADMIN") ?? false);
+  const navItems = getAdminNavItems(
+    user?.roles.includes("SYSTEM_ADMIN") ?? false,
+    user?.roles.includes("CONTENT_ADMIN") ?? false
+  );
   const navRef = useRef<HTMLElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
   useSlidingIndicator(navRef, indicatorRef, pathname, { scrollIntoView: true });

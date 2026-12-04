@@ -4,6 +4,7 @@ import { useId } from "react";
 import { Dialog } from "@/components/dialog";
 import { useContentReview } from "../../hooks/use-content-review";
 import type { ContentItem } from "../../types/content-ops";
+import { ContentDataPreview } from "./content-data-preview";
 import { ContentStatusBadge } from "./content-status-badge";
 
 interface ContentPreviewModalProps {
@@ -57,6 +58,15 @@ export function ContentPreviewModal({
           </span>
         </div>
       </div>
+
+      {!review.detail && !review.error && (
+        <p role="status" className="admin-modal-note">
+          Đang tải nội dung chi tiết...
+        </p>
+      )}
+      {review.detail && !review.editingDraft && (
+        <ContentDataPreview data={review.detail.data} />
+      )}
 
       {review.validation && (
         <div
@@ -214,7 +224,9 @@ export function ContentPreviewModal({
                 className="btn-danger-soft btn-sm"
                 onClick={review.unpublish}
               >
-                Ngừng xuất bản (Unpublish)
+                {review.isUnpublishing
+                  ? "Xác nhận ngừng xuất bản"
+                  : "Ngừng xuất bản (Unpublish)"}
               </button>
             </>
           )}
@@ -229,6 +241,11 @@ export function ContentPreviewModal({
             </button>
           )}
         </div>
+        {review.isUnpublishing && (
+          <p role="status" className="admin-modal-note">
+            Người học sẽ không còn thấy nội dung này. Bấm lần nữa để xác nhận.
+          </p>
+        )}
         {review.isArchiving && (
           <div>
             <label htmlFor={reasonId} className="field-label">
@@ -239,6 +256,7 @@ export function ContentPreviewModal({
               type="text"
               className="field-input"
               value={review.archiveReason}
+              placeholder="Bắt buộc, được ghi vào nhật ký"
               onChange={(e) => review.setArchiveReason(e.target.value)}
             />
           </div>

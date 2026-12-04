@@ -1,8 +1,10 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Upload } from "lucide-react";
+import { Pagination } from "@/components/pagination";
 import { useAuthSession } from "@/features/auth";
+import { isUuid } from "@/lib/api-validation";
 import {
   canConfirmImport,
   confirmImportJob,
@@ -14,6 +16,7 @@ import {
   type ImportJobRowView,
   type ImportJobView,
 } from "../lib/admin-import-client";
+import { ImportHistory } from "./import-history";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
@@ -36,8 +39,48 @@ export function AdminImport() {
   const [job, setJob] = useState<ImportJobView | null>(null);
   const [rows, setRows] = useState<ImportJobRowView[]>([]);
   const [rowStatus, setRowStatus] = useState("ALL");
+  const [rowPage, setRowPage] = useState(1);
+  const [rowPages, setRowPages] = useState(1);
   const [confirmResult, setConfirmResult] =
     useState<ConfirmImportJobResult | null>(null);
+
+  async function loadRows(jobId: string, status = rowStatus, page = rowPage) {
+    const res = await fetchImportJobRows(jobId, {
+      status,
+      page: page - 1,
+      size: 50,
+    });
+    if (!res.success) return setError(res.error.message);
+    setRows(res.data.items);
+    setRowPages(Math.max(1, res.data.totalPages));
+    setRowPage(page);
+  }
+
+  /** Ghi mã job lên URL để tải lại trang không mất lượt import đang xem. */
+  function showJob(next: ImportJobView) {
+    setJob(next);
+    window.history.replaceState(null, "", `?job=${next.id}`);
+  }
+
+  async function openJob(jobId: string) {
+    setBusy(true);
+    setError(null);
+    setConfirmResult(null);
+    const res = await fetchImportJob(jobId);
+    setBusy(false);
+    if (!res.success) return setError(res.error.message);
+    showJob(res.data);
+    setRowStatus("ALL");
+    await loadRows(jobId, "ALL", 1);
+  }
+
+  useEffect(() => {
+    if (!isContentAdmin) return;
+    const requested = new URLSearchParams(window.location.search).get("job");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- khôi phục lượt import từ URL
+    if (requested && isUuid(requested)) void openJob(requested);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ đọc URL một lần sau khi có quyền
+  }, [isContentAdmin]);
 
   if (!isContentAdmin) {
     return (
@@ -50,11 +93,6 @@ export function AdminImport() {
         </p>
       </div>
     );
-  }
-
-  async function loadRows(jobId: string, status = rowStatus) {
-    const res = await fetchImportJobRows(jobId, { status, page: 0, size: 50 });
-    if (res.success) setRows(res.data.items);
   }
 
   async function handleUpload(e: FormEvent) {
@@ -74,8 +112,9 @@ export function AdminImport() {
     });
     setBusy(false);
     if (!res.success) return setError(res.error.message);
-    setJob(res.data);
-    await loadRows(res.data.id, "ALL");
+    showJob(res.data);
+    setRowStatus("ALL");
+    await loadRows(res.data.id, "ALL", 1);
   }
 
   async function refreshJob() {
@@ -231,7 +270,7 @@ export function AdminImport() {
               value={rowStatus}
               onChange={(e) => {
                 setRowStatus(e.target.value);
-                void loadRows(job.id, e.target.value);
+                void loadRows(job.id, e.target.value, 1);
               }}
             >
               <option value="ALL">Tất cả dòng</option>
@@ -272,8 +311,24 @@ export function AdminImport() {
               </table>
             </div>
           )}
+          {rowPages > 1 && (
+            <Pagination
+              className="admin-pagination"
+              label="Phân trang dòng import"
+              page={rowPage}
+              totalPages={rowPages}
+              busy={busy}
+              onChange={(page) => void loadRows(job.id, rowStatus, page)}
+            />
+          )}
         </section>
       )}
+
+      <ImportHistory
+        version={job ? `${job.id}:${job.status}` : ""}
+        busy={busy}
+        onOpen={(jobId) => void openJob(jobId)}
+      />
     </div>
   );
 }

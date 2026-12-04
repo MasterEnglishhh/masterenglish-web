@@ -20,11 +20,7 @@ export function UserLockModal({
   mutationError,
 }: UserLockModalProps) {
   const reasonId = useId();
-  const [reason, setReason] = useState(
-    user.status === "LOCKED"
-      ? ""
-      : "Vi phạm quy tắc hệ thống / Nghi vấn bảo mật OTP"
-  );
+  const [reason, setReason] = useState("");
   const isLocking = user.status !== "LOCKED";
   const { busy, failed, save } = useUserModalSave(onClose);
 
@@ -52,7 +48,7 @@ export function UserLockModal({
       {isLocking ? (
         <div>
           <label htmlFor={reasonId} className="field-label">
-            Lý do khóa tài khoản:
+            Lý do khóa tài khoản (bắt buộc, được ghi vào nhật ký):
           </label>
           <textarea
             id={reasonId}
@@ -86,7 +82,7 @@ export function UserLockModal({
         <button
           type="button"
           className={isLocking ? "btn-danger-soft btn-sm" : "btn-lime btn-sm"}
-          disabled={busy}
+          disabled={busy || (isLocking && !reason.trim())}
           onClick={() => save(() => onConfirm(user, reason))}
         >
           {busy

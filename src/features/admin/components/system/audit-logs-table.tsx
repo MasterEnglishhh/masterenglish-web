@@ -3,6 +3,7 @@
 import { AlertTriangle, Info, Search, ShieldAlert } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { Pagination } from "@/components/pagination";
+import { AUDIT_ACTION_LABELS, AUDIT_ENTITY_LABELS } from "../../data/audit-labels";
 import type { PageResponse } from "../../lib/admin-client";
 import type {
   AuditEntityFilter,
@@ -60,8 +61,8 @@ export function AuditLogsTable({
             Sổ cái kiểm toán hệ thống <em>(Audit Ledger)</em>
           </h2>
           <p className="admin-card-note">
-            Lưu trữ bất biến hành vi quản trị, phân quyền, đăng nhập và thay đổi
-            dữ liệu phục vụ bảo mật.
+            Ghi lại thao tác quản trị: phân quyền, khóa tài khoản, cấu hình và
+            vòng đời nội dung. Đăng nhập của người dùng không được ghi ở đây.
           </p>
         </div>
       </div>
@@ -84,13 +85,11 @@ export function AuditLogsTable({
           onChange={(e) => onEntityChange(e.target.value as AuditEntityFilter)}
         >
           <option value="ALL">Tất cả đối tượng tác động</option>
-          <option value="USER">Người dùng (USER)</option>
-          <option value="WORD">Từ vựng (WORD)</option>
-          <option value="DECK">Bộ thẻ (DECK)</option>
-          <option value="CONTENT_REVISION">
-            Phiên bản nội dung (CONTENT_REVISION)
-          </option>
-          <option value="FEATURE_FLAG">Cờ tính năng (FEATURE_FLAG)</option>
+          {Object.entries(AUDIT_ENTITY_LABELS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label} ({value})
+            </option>
+          ))}
         </select>
       </div>
       <SystemSectionStatus
@@ -142,12 +141,12 @@ export function AuditLogsTable({
                       </td>
                       <td className="cell-name">{log.actorEmail}</td>
                       <td>
-                        <code className="admin-badge admin-code">
-                          {log.action}
-                        </code>
+                        <span className="admin-badge" title={log.action}>
+                          {AUDIT_ACTION_LABELS[log.action] ?? log.action}
+                        </span>
                       </td>
                       <td className="cell-name">
-                        {log.entityType}
+                        {AUDIT_ENTITY_LABELS[log.entityType] ?? log.entityType}
                         {log.entityId && ` · ${log.entityId}`}
                       </td>
                       <td className="cell-sub">{log.details}</td>

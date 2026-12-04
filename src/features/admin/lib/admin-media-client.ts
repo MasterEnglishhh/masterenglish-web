@@ -1,4 +1,9 @@
-import { isRecord, isUuid } from "../../../lib/api-validation.ts";
+import {
+  isPageResponse,
+  isRecord,
+  isUuid,
+} from "../../../lib/api-validation.ts";
+import type { PageResponse } from "../../../lib/http.ts";
 import { requestWithAuth, type AdminResult } from "./admin-client.ts";
 
 const MiB = 1024 * 1024;
@@ -44,6 +49,10 @@ export interface MediaAssetView {
   mimeType?: string;
   originalFilename?: string;
   fileSizeBytes?: number;
+  width?: number | null;
+  height?: number | null;
+  durationMs?: number | null;
+  createdAt?: string;
   status: string;
 }
 
@@ -136,6 +145,16 @@ export function fetchMediaUploadStatus(
         isUuid(v.uploadRequestId) &&
         typeof v.status === "string",
     }
+  );
+}
+
+export function fetchMediaAssets(
+  page = 0,
+  size = 12
+): Promise<AdminResult<PageResponse<MediaAssetView>>> {
+  return requestWithAuth<PageResponse<MediaAssetView>>(
+    `/api/v1/admin/media/assets?page=${page}&size=${size}`,
+    { validate: (d) => isPageResponse(d, isMediaAsset) }
   );
 }
 
