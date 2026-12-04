@@ -111,9 +111,26 @@ function badId<T>(): Promise<HttpOutcome<T>> {
     retryAfterSeconds: null,
   });
 }
-export function fetchTopics(page = 0, signal?: AbortSignal) {
+export const GRAMMAR_DIFFICULTIES = [
+  "BASIC",
+  "INTERMEDIATE",
+  "ADVANCED",
+] as const;
+export interface TopicFilters {
+  q?: string;
+  difficulty?: string;
+}
+export function fetchTopics(
+  page = 0,
+  signal?: AbortSignal,
+  filters: TopicFilters = {}
+) {
+  const params = new URLSearchParams({ page: String(page), size: "12" });
+  const q = filters.q?.trim();
+  if (q) params.set("q", q.slice(0, 200));
+  if (filters.difficulty) params.set("difficulty", filters.difficulty);
   return requestJson<PageResponse<GrammarTopic>>(
-    `/api/v1/grammar/topics?page=${page}&size=12`,
+    `/api/v1/grammar/topics?${params}`,
     { signal, validate: (v) => isPageResponse(v, isTopic) }
   );
 }

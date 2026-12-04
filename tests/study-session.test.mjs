@@ -109,3 +109,77 @@ test("study tracking starts when an initially hidden lesson becomes visible", as
     globalThis.document = originalDocument;
   }
 });
+
+test("phiên học flashcard gửi wordSenseId để tính vào phút học", async () => {
+  const { loadModule } = await import("./helpers/load-module.mjs");
+  const sent = [];
+  const { startStudySession } = loadModule(
+    "src/features/learning/lib/study-session-client.ts",
+    {
+      "../../../lib/http.ts": {
+        requestJson: async (path, options) => {
+          sent.push([path, options.body]);
+          return { ok: true };
+        },
+      },
+      "../../../lib/api-validation.ts": {
+        isRecord: () => true,
+        isUuid: () => true,
+      },
+    }
+  );
+  await startStudySession("FLASHCARD", "10000000-0000-0000-0000-000000000002");
+  assert.equal(sent[0][0], "/api/v1/study-sessions");
+  assert.equal(sent[0][1].sourceType, "FLASHCARD");
+  assert.equal(sent[0][1].wordSenseId, "10000000-0000-0000-0000-000000000002");
+  assert.equal("attemptId" in sent[0][1], false);
+});
+
+test("màn flashcard ghi một phiên học cho cả lượt, dừng khi xong", async (t) => {
+  const React = (await import("react")).default;
+  const { create } = await import("react-test-renderer");
+  const { loadModule } = await import("./helpers/load-module.mjs");
+  const calls = [];
+  let state = { currentIndex: 0, isFinished: false };
+  const stub = () => null;
+  const { FlashcardView } = loadModule(
+    "src/features/vocabulary/components/flashcard-view.tsx",
+    {
+      "@/features/learning": {
+        useStudySession: (type, id, enabled) => {
+          calls.push([type, id, enabled]);
+          return { warning: null, todayActiveMinutes: null };
+        },
+      },
+      "../hooks/use-vocabulary-practice": {
+        useVocabularyPractice: ({ cards }) => ({
+          ...state,
+          totalCards: cards.length,
+          currentCard: cards[state.currentIndex] ?? null,
+          summary: {},
+        }),
+      },
+      "../hooks/use-flashcard-hotkeys": { useFlashcardHotkeys: () => {} },
+      "./flashcard-card": { FlashcardCard: stub },
+      "./flashcard-finished": { FlashcardFinished: stub },
+      "./pronunciation-player": { PronunciationPlayer: stub },
+      "@/components/empty-state": { EmptyState: stub },
+    }
+  );
+  const cards = [{ wordSenseId: "sense-1" }, { wordSenseId: "sense-2" }];
+  let renderer;
+  await act(async () => {
+    renderer = create(React.createElement(FlashcardView, { cards }));
+  });
+  t.after(() => act(async () => renderer.unmount()));
+  state = { currentIndex: 1, isFinished: false };
+  await act(async () =>
+    renderer.update(React.createElement(FlashcardView, { cards }))
+  );
+  assert.deepEqual(calls.at(-1), ["FLASHCARD", "sense-1", true]);
+  state = { currentIndex: 2, isFinished: true };
+  await act(async () =>
+    renderer.update(React.createElement(FlashcardView, { cards }))
+  );
+  assert.equal(calls.at(-1)[2], false);
+});

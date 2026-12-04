@@ -25,7 +25,8 @@ const featureDependencies = {
   grammar: ["learning", "practice"],
   practice: ["learning"],
   toeic: ["practice"],
-  vocabulary: ["practice"],
+  // learning: chỉ để ghi phút ôn flashcard bằng useStudySession, như grammar và practice.
+  vocabulary: ["practice", "learning"],
   results: ["practice", "vocabulary"],
 };
 

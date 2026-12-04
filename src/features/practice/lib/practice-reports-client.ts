@@ -85,13 +85,22 @@ const isCounts = (v: unknown): v is StatisticsCounts =>
   nullNum(v.accuracyPercent) &&
   typeof v.insufficientData === "boolean";
 
+export interface DateRange {
+  from: string;
+  to: string;
+}
+const reportUrl = (report: string, params: Record<string, string>, range?: DateRange) => {
+  const query = new URLSearchParams({ ...params, ...range }).toString();
+  return `/api/v1/attempts/statistics/${report}${query ? `?${query}` : ""}`;
+};
+
 export function fetchStatisticsOverview(
   category?: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  range?: DateRange
 ): Promise<HttpOutcome<StatisticsOverview>> {
-  const qs = category ? `?category=${encodeURIComponent(category)}` : "";
   return requestJson<StatisticsOverview>(
-    `/api/v1/attempts/statistics/overview${qs}`,
+    reportUrl("overview", category ? { category } : {}, range),
     {
       signal,
       validate: (v) =>
@@ -105,10 +114,11 @@ export function fetchStatisticsOverview(
 }
 
 export function fetchPartStatistics(
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  range?: DateRange
 ): Promise<HttpOutcome<PartStatistics>> {
   return requestJson<PartStatistics>(
-    "/api/v1/attempts/statistics/parts?category=TOEIC",
+    reportUrl("parts", { category: "TOEIC" }, range),
     {
       signal,
       validate: (v) =>
@@ -127,10 +137,11 @@ export function fetchPartStatistics(
 
 export function fetchStatisticsTrends(
   granularity: "DAY" | "WEEK" = "WEEK",
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  range?: DateRange
 ): Promise<HttpOutcome<StatisticsTrends>> {
   return requestJson<StatisticsTrends>(
-    `/api/v1/attempts/statistics/trends?granularity=${granularity}`,
+    reportUrl("trends", { granularity }, range),
     {
       signal,
       validate: (v) =>

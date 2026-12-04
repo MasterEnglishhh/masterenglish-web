@@ -190,18 +190,23 @@ export function fetchPracticeSet(id: string, signal?: AbortSignal) {
     : invalid<PracticeSetDetail>();
 }
 export function fetchHistory(
-  query: { category?: string; status?: string; page: number },
+  query: { category?: string; status?: string; page: number; from?: string; to?: string },
   signal?: AbortSignal
 ) {
   const params = new URLSearchParams({ page: String(query.page), size: "12" });
   if (query.category) params.set("category", query.category);
   if (query.status) params.set("status", query.status);
+  if (query.from && query.to) {
+    params.set("from", query.from);
+    params.set("to", query.to);
+  }
   return requestJson<PageResponse<AttemptHistory>>(
     `/api/v1/attempts?${params}`,
     { signal, validate: (v) => isPageResponse(v, isHistory) }
   );
 }
-export function fetchTopicStatistics(signal?: AbortSignal) {
+export function fetchTopicStatistics(signal?: AbortSignal, range?: { from: string; to: string }) {
+  const params = new URLSearchParams({ category: "GRAMMAR", view: "allocation", ...range });
   return requestJson<
     {
       topicId: string;
@@ -211,7 +216,7 @@ export function fetchTopicStatistics(signal?: AbortSignal) {
       accuracyPercent: number | null;
       view: "allocation";
     }[]
-  >("/api/v1/attempts/statistics/topics?category=GRAMMAR&view=allocation", {
+  >(`/api/v1/attempts/statistics/topics?${params}`, {
     signal,
     validate: (v) =>
       Array.isArray(v) &&

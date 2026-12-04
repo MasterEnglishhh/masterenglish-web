@@ -670,6 +670,8 @@
   min-width: 0;
 }
 .flag-info p {
+  /* .admin-card-note là inline-flex; trong dòng cờ ghi chú phải đứng riêng dưới mã cờ. */
+  display: block;
   margin: 0;
   color: var(--text-muted);
   font-size: 13px;
@@ -740,6 +742,9 @@
 .flag-switch:disabled {
   cursor: wait;
   opacity: 0.65;
+}
+.flag-switch[data-readonly="true"]:disabled {
+  cursor: not-allowed;
 }
 
 /* Đồng hồ đo dung lượng */

@@ -2,37 +2,58 @@
 
 import { useState } from "react";
 import { useContentSources } from "../../hooks/use-content-sources";
-import { canEditSource, toUpdatePayload } from "../../lib/content-lookup-client";
-import { DraftField } from "./draft-field";
+import {
+  canEditSource,
+  sourceDraftError,
+  toCreatePayload,
+  toUpdatePayload,
+  type SourceDraft,
+} from "../../lib/content-lookup-client";
+import { DraftField, DraftRow } from "./draft-field";
+
+const EMPTY: Required<SourceDraft> = {
+  title: "",
+  sourceType: "EXTERNAL",
+  licenseCode: "",
+  attribution: "",
+  sourceUrl: "",
+  author: "",
+  licenseUrl: "",
+  permissionNote: "",
+};
 
 /** Chọn nguồn trích dẫn của bản thảo hoặc thêm nguồn mới; nội dung không có nguồn thì không xuất bản được. */
 export function SourceSelect({ value, onChange }: { value: string; onChange: (id: string) => void }) {
   const { sources, isLoading, error, addSource, editSource } = useContentSources();
   const [mode, setMode] = useState<"idle" | "add" | "edit">("idle");
-  const [draft, setDraft] = useState({ title: "", licenseCode: "", attribution: "" });
+  const [draft, setDraft] = useState(EMPTY);
   const [addError, setAddError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const selectedSource = sources.find((s) => s.id === value);
+  const set = (field: keyof SourceDraft) => (event: { target: { value: string } }) =>
+    setDraft((previous) => ({ ...previous, [field]: event.target.value }));
 
   function openEdit() {
     const selected = sources.find((s) => s.id === value);
     if (!selected) return;
     setDraft({
       title: selected.title,
+      sourceType: selected.sourceType === "SELF_AUTHORED" ? "SELF_AUTHORED" : "EXTERNAL",
       licenseCode: selected.licenseCode ?? "",
       attribution: selected.attribution ?? "",
+      sourceUrl: selected.sourceUrl ?? "",
+      author: selected.author ?? "",
+      licenseUrl: selected.licenseUrl ?? "",
+      permissionNote: selected.permissionNote ?? "",
     });
     setAddError(null);
     setMode("edit");
   }
 
   async function save() {
-    if (!draft.title.trim()) {
-      setAddError("Vui lòng nhập tên nguồn.");
-      return;
-    }
-    if (mode === "add" && (!draft.licenseCode.trim() || !draft.attribution.trim())) {
-      setAddError("Nhập đủ tên nguồn, giấy phép và dòng ghi công.");
+    const invalid = sourceDraftError(draft, mode === "edit" ? "edit" : "add");
+    if (invalid) {
+      setAddError(invalid);
       return;
     }
     const current = sources.find((s) => s.id === value);
@@ -45,17 +66,12 @@ export function SourceSelect({ value, onChange }: { value: string; onChange: (id
     const res =
       mode === "edit" && current
         ? await editSource(value, toUpdatePayload(current, draft))
-        : await addSource({
-            title: draft.title.trim(),
-            sourceType: "EXTERNAL",
-            licenseCode: draft.licenseCode.trim(),
-            attribution: draft.attribution.trim(),
-          });
+        : await addSource(toCreatePayload(draft));
     setSaving(false);
     if (res.source) {
       onChange(res.source.id);
       setMode("idle");
-      setDraft({ title: "", licenseCode: "", attribution: "" });
+      setDraft(EMPTY);
     } else setAddError(res.error);
   }
 
@@ -97,18 +113,42 @@ export function SourceSelect({ value, onChange }: { value: string; onChange: (id
         <fieldset className="admin-source-form">
           <legend className="field-label">{mode === "edit" ? "Cập nhật nguồn" : "Nguồn mới"}</legend>
           <DraftField label="Tên nguồn *">
-            <input className="field-input" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
+            <input className="field-input" maxLength={255} value={draft.title} onChange={set("title")} />
           </DraftField>
-          <DraftField label={mode === "edit" ? "Giấy phép" : "Giấy phép *"}>
-            <input
-              className="field-input"
-              placeholder="ví dụ: CC-BY, EDITORIAL_CITATION"
-              value={draft.licenseCode}
-              onChange={(e) => setDraft({ ...draft, licenseCode: e.target.value })}
-            />
+          <DraftField label="Loại nguồn">
+            <select className="admin-select field-select" value={draft.sourceType} onChange={set("sourceType")}>
+              <option value="EXTERNAL">Nguồn bên ngoài</option>
+              <option value="SELF_AUTHORED">Tự biên soạn</option>
+            </select>
           </DraftField>
-          <DraftField label={mode === "edit" ? "Dòng ghi công" : "Dòng ghi công *"}>
-            <input className="field-input" value={draft.attribution} onChange={(e) => setDraft({ ...draft, attribution: e.target.value })} />
+          <p className="admin-card-note">Cần giấy phép hoặc ghi chú cấp phép thì nội dung mới xuất bản được.</p>
+          <DraftRow>
+            <DraftField label="Giấy phép">
+              <input
+                className="field-input"
+                maxLength={100}
+                placeholder="ví dụ: CC-BY, EDITORIAL_CITATION"
+                value={draft.licenseCode}
+                onChange={set("licenseCode")}
+              />
+            </DraftField>
+            <DraftField label="Ghi chú cấp phép">
+              <input className="field-input" value={draft.permissionNote} onChange={set("permissionNote")} />
+            </DraftField>
+          </DraftRow>
+          <DraftField label={draft.sourceType === "EXTERNAL" && mode === "add" ? "Dòng ghi công *" : "Dòng ghi công"}>
+            <input className="field-input" value={draft.attribution} onChange={set("attribution")} />
+          </DraftField>
+          <DraftRow>
+            <DraftField label="Tác giả">
+              <input className="field-input" maxLength={255} value={draft.author} onChange={set("author")} />
+            </DraftField>
+            <DraftField label="URL nguồn">
+              <input className="field-input" type="url" placeholder="https://" value={draft.sourceUrl} onChange={set("sourceUrl")} />
+            </DraftField>
+          </DraftRow>
+          <DraftField label="URL giấy phép">
+            <input className="field-input" type="url" placeholder="https://" value={draft.licenseUrl} onChange={set("licenseUrl")} />
           </DraftField>
           {addError && (
             <p role="alert" className="form-alert-error">

@@ -68,3 +68,23 @@ test("topics use API pagination and reject an invalid page body", async () => {
     globalThis.fetch = original;
   }
 });
+
+test("topic filters are sent only when chosen", async () => {
+  const original = globalThis.fetch;
+  const requested: string[] = [];
+  globalThis.fetch = async (path) => {
+    requested.push(String(path));
+    return Response.json({ items: null });
+  };
+  try {
+    await fetchTopics(1, undefined, { q: "  tense ", difficulty: "BASIC" });
+    await fetchTopics(0, undefined, { q: "   ", difficulty: "" });
+    assert.equal(
+      requested[0],
+      "/api/v1/grammar/topics?page=1&size=12&q=tense&difficulty=BASIC"
+    );
+    assert.equal(requested[1], "/api/v1/grammar/topics?page=0&size=12");
+  } finally {
+    globalThis.fetch = original;
+  }
+});

@@ -8,20 +8,38 @@ import {
 } from "@/features/practice";
 import { useApiResource } from "@/lib/use-api-resource";
 
-export function StatisticsPanel({ category }: { category: string }) {
+export function StatisticsPanel({
+  category,
+  from,
+  to,
+}: {
+  category: string;
+  from?: string;
+  to?: string;
+}) {
   const [granularity, setGranularity] = useState<"DAY" | "WEEK">("WEEK");
   const loadOverview = useCallback(
     (signal: AbortSignal) =>
-      fetchStatisticsOverview(category || undefined, signal),
-    [category]
+      fetchStatisticsOverview(
+        category || undefined,
+        signal,
+        from && to ? { from, to } : undefined
+      ),
+    [category, from, to]
   );
   const loadParts = useCallback(
-    (signal: AbortSignal) => fetchPartStatistics(signal),
-    []
+    (signal: AbortSignal) =>
+      fetchPartStatistics(signal, from && to ? { from, to } : undefined),
+    [from, to]
   );
   const loadTrends = useCallback(
-    (signal: AbortSignal) => fetchStatisticsTrends(granularity, signal),
-    [granularity]
+    (signal: AbortSignal) =>
+      fetchStatisticsTrends(
+        granularity,
+        signal,
+        from && to ? { from, to } : undefined
+      ),
+    [granularity, from, to]
   );
   const overview = useApiResource(loadOverview);
   const parts = useApiResource(loadParts);
@@ -32,6 +50,11 @@ export function StatisticsPanel({ category }: { category: string }) {
   return (
     <section className="glass-card study-card">
       <h2>Thống kê tổng quan & tiến bộ</h2>
+      <p>
+        {from && to
+          ? `Từ ${from} đến ${to}.`
+          : "Trong 30 ngày gần nhất. Chọn khoảng ngày ở trên để đổi."}
+      </p>
       {overview.data && (
         <dl className="study-facts">
           <div>

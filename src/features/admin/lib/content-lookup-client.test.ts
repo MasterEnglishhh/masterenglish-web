@@ -1,7 +1,7 @@
 import { test, mock } from "node:test";
 import assert from "node:assert/strict";
 import type { ContentSource } from "./content-lookup-client.ts";
-import { canEditSource, createContentSource, searchPublishedSenses, setContentSourceAiPermission, toUpdatePayload } from "./content-lookup-client.ts";
+import { canEditSource, createContentSource, searchPublishedSenses, setContentSourceAiPermission, sourceDraftError, toCreatePayload, toUpdatePayload } from "./content-lookup-client.ts";
 
 /** Thay `fetch`; trả lời CSRF cố định và ghi lại các yêu cầu còn lại. */
 async function withFetch(handler: (url: string, init?: RequestInit) => Response, run: (urls: string[]) => Promise<void>) {
@@ -167,4 +167,57 @@ test("lý do đúng 500 ký tự vẫn được gửi", async () => {
       assert.equal(urls.length, 1);
     }
   );
+});
+
+const fullDraft = {
+  title: " Giáo trình ",
+  sourceType: "SELF_AUTHORED" as const,
+  licenseCode: "",
+  attribution: "",
+  sourceUrl: "",
+  author: " Cô An ",
+  licenseUrl: "",
+  permissionNote: " Tự biên soạn ",
+};
+
+test("tạo nguồn tự biên soạn chỉ gửi trường có giá trị", () => {
+  assert.deepEqual(toCreatePayload(fullDraft), {
+    title: "Giáo trình",
+    sourceType: "SELF_AUTHORED",
+    author: "Cô An",
+    permissionNote: "Tự biên soạn",
+  });
+});
+
+test("form nguồn chặn đúng những gì máy chủ sẽ không cho xuất bản", () => {
+  assert.equal(sourceDraftError(fullDraft, "add"), null);
+  assert.match(sourceDraftError({ ...fullDraft, title: " " }, "add") ?? "", /tên nguồn/i);
+  assert.match(sourceDraftError({ ...fullDraft, permissionNote: "" }, "add") ?? "", /giấy phép|cấp phép/i);
+  assert.match(sourceDraftError({ ...fullDraft, sourceType: "EXTERNAL" }, "add") ?? "", /ghi công/i);
+  assert.match(sourceDraftError({ ...fullDraft, sourceUrl: "ftp://x" }, "add") ?? "", /http/i);
+  assert.match(sourceDraftError({ ...fullDraft, licenseUrl: "abc" }, "edit") ?? "", /http/i);
+  // Sửa nguồn cũ còn thiếu giấy phép vẫn được lưu.
+  assert.equal(sourceDraftError({ ...fullDraft, permissionNote: "" }, "edit"), null);
+});
+
+test("sửa nguồn ghi đè các trường người dùng đổi, để trống thì xóa", () => {
+  const source: ContentSource = {
+    id: senseId1,
+    title: "Cũ",
+    sourceType: "EXTERNAL",
+    sourceUrl: "https://a.example/x",
+    author: "Tác giả A",
+    licenseCode: "CC-BY",
+    licenseUrl: null,
+    attribution: "Ghi công A",
+    permissionNote: null,
+    status: "ACTIVE",
+  };
+  const payload = toUpdatePayload(source, { ...fullDraft, sourceUrl: "https://b.example/y" });
+  assert.equal(payload.sourceType, "SELF_AUTHORED");
+  assert.equal(payload.sourceUrl, "https://b.example/y");
+  assert.equal(payload.author, "Cô An");
+  assert.equal(payload.permissionNote, "Tự biên soạn");
+  assert.equal(payload.licenseCode, null);
+  assert.equal(payload.attribution, null);
 });

@@ -90,6 +90,16 @@
   margin: 0;
   font-variant-numeric: tabular-nums;
 }
+.study-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.study-check input {
+  width: 18px;
+  height: 18px;
+}
 .study-form {
   display: flex;
   flex-wrap: wrap;
