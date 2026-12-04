@@ -127,7 +127,7 @@ test("mỗi cờ chỉ gửi một thay đổi và phản hồi máy chủ quy�
   );
 });
 
-test("cờ máy chủ không điều khiển được thì khóa công tắc và nói rõ", async (t) => {
+test("chỉ hiện cờ điều khiển được và chỉ đổi sau khi xác nhận", async (t) => {
   const React = (await import("react")).default;
   const { create } = await import("react-test-renderer");
   const { loadModule } = await import("./helpers/load-module.mjs");
@@ -136,6 +136,7 @@ test("cờ máy chủ không điều khiển được thì khóa công tắc và
     {
       "@/components/empty-state": { EmptyState: () => null },
       "@/components/error-state": { ErrorState: () => null },
+      "@/components/dialog": { Dialog: ({ children }) => children },
       "./system-section-status": { SystemSectionStatus: () => null },
     }
   );
@@ -146,6 +147,7 @@ test("cờ máy chủ không điều khiển được thì khóa công tắc và
     ],
     isLoading: false,
   };
+  const toggled = [];
   let renderer;
   await act(async () => {
     renderer = create(
@@ -153,13 +155,23 @@ test("cờ máy chủ không điều khiển được thì khóa công tắc và
         flags,
         pendingFlags: new Set(),
         flagErrors: new Map(),
-        onToggle: () => {},
+        onToggle: (key) => toggled.push(key),
       })
     );
   });
   t.after(() => act(async () => renderer.unmount()));
-  const switches = renderer.root.findAllByType("button");
-  assert.equal(switches[0].props.disabled, false);
-  assert.equal(switches[1].props.disabled, true);
-  assert.match(JSON.stringify(renderer.toJSON()), /Chỉ xem/);
+  const buttons = () => renderer.root.findAllByType("button");
+  assert.equal(buttons().length, 1);
+  assert.doesNotMatch(JSON.stringify(renderer.toJSON()), /r2_direct_upload/);
+
+  await act(async () => buttons()[0].props.onClick());
+  assert.deepEqual(toggled, []);
+  await act(async () => buttons()[1].props.onClick()); // Hủy bỏ
+  assert.deepEqual(toggled, []);
+  assert.equal(buttons().length, 1);
+
+  await act(async () => buttons()[0].props.onClick());
+  await act(async () => buttons()[2].props.onClick()); // Xác nhận
+  assert.deepEqual(toggled, ["ai_tutor_chat"]);
+  assert.equal(buttons().length, 1);
 });

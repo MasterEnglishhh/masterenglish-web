@@ -658,6 +658,7 @@
 }
 .flag-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
@@ -666,7 +667,7 @@
   background: var(--glass-bg);
 }
 .flag-info {
-  flex: 1;
+  flex: 1 1 240px;
   min-width: 0;
 }
 .flag-info p {
@@ -718,7 +719,7 @@
   background: #cfd2dc;
   transition: background 0.25s;
 }
-.flag-switch[aria-pressed="true"] .flag-switch-track {
+.flag-switch[aria-checked="true"] .flag-switch-track {
   background: var(--indigo);
 }
 .flag-switch-thumb {
@@ -735,7 +736,7 @@
   color: #8d90a0;
   transition: transform var(--dur-base) var(--spring), color var(--dur-fast);
 }
-.flag-switch[aria-pressed="true"] .flag-switch-thumb {
+.flag-switch[aria-checked="true"] .flag-switch-thumb {
   transform: translateX(24px);
   color: var(--indigo);
 }
@@ -743,8 +744,11 @@
   cursor: wait;
   opacity: 0.65;
 }
-.flag-switch[data-readonly="true"]:disabled {
-  cursor: not-allowed;
+.flag-state {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 800;
 }
 
 /* Đồng hồ đo dung lượng */

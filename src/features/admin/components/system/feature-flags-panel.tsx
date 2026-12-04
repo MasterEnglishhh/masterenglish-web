@@ -1,6 +1,8 @@
 "use client";
 
 import { Check, X } from "lucide-react";
+import { useState } from "react";
+import { Dialog } from "@/components/dialog";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
 import type { FeatureFlag, SystemResource } from "../../types/system-policy";
@@ -19,6 +21,11 @@ export function FeatureFlagsPanel({
   flagErrors,
   onToggle,
 }: FeatureFlagsPanelProps) {
+  const [confirming, setConfirming] = useState<FeatureFlag | null>(null);
+  // Cờ chỉ-đọc không đổi được hành vi nào, hiện ra chỉ gây hiểu nhầm.
+  const controllable = flags.data?.filter((flag) => flag.controllable !== false);
+  const action = confirming?.enabled ? "Tắt" : "Bật";
+
   return (
     <section className="glass-card admin-card">
       <div className="admin-card-head">
@@ -27,7 +34,9 @@ export function FeatureFlagsPanel({
           <h2>
             Cờ tính năng hệ thống <em>(Feature Flags)</em>
           </h2>
-          <p className="admin-card-note">Trạng thái cờ do máy chủ xác nhận.</p>
+          <p className="admin-card-note">
+            Thay đổi áp dụng cho toàn hệ thống và được ghi vào sổ kiểm toán.
+          </p>
         </div>
       </div>
       <SystemSectionStatus
@@ -35,13 +44,12 @@ export function FeatureFlagsPanel({
         loadingLabel="Đang tải cờ tính năng..."
         retryDisabled={pendingFlags.size > 0}
       />
-      {flags.data?.length === 0 && (
-        <EmptyState className="admin-empty" title="Chưa có cờ tính năng" />
+      {controllable?.length === 0 && (
+        <EmptyState className="admin-empty" title="Chưa có cờ nào bật tắt được" />
       )}
       <div className="admin-list">
-        {flags.data?.map((flag) => {
+        {controllable?.map((flag) => {
           const error = flagErrors.get(flag.key);
-          const readOnly = flag.controllable === false;
           return (
             <div key={flag.key} className="flag-row">
               <div className="flag-info">
@@ -51,33 +59,23 @@ export function FeatureFlagsPanel({
                 </div>
                 <p>{flag.description}</p>
                 <span className="flag-key">
-                  Mã cờ: <code className="admin-code">{flag.key}</code>
+                  Mã cờ: <code className="admin-code">{flag.key}</code> · Cập nhật{" "}
+                  {new Date(flag.updatedAt).toLocaleDateString("vi-VN")}
                 </span>
-                {readOnly && (
-                  <p className="admin-card-note">
-                    Chỉ xem: máy chủ chưa hỗ trợ bật tắt cờ này.
-                  </p>
-                )}
                 {error && <ErrorState variant="inline" message={error} />}
               </div>
+              <span className="flag-state" aria-hidden="true">
+                {flag.enabled ? "Đang bật" : "Đang tắt"}
+              </span>
               <button
                 type="button"
+                role="switch"
                 className="flag-switch"
-                data-readonly={readOnly}
-                onClick={() => onToggle(flag.key)}
-                aria-pressed={flag.enabled}
+                onClick={() => setConfirming(flag)}
+                aria-checked={flag.enabled}
                 aria-busy={pendingFlags.has(flag.key)}
-                disabled={
-                  readOnly || flags.isLoading || pendingFlags.has(flag.key)
-                }
-                title={
-                  readOnly
-                    ? "Cờ này chỉ xem"
-                    : flag.enabled
-                      ? "Bấm để tắt"
-                      : "Bấm để bật"
-                }
-                aria-label={`Bật/tắt ${flag.name}`}
+                disabled={flags.isLoading || pendingFlags.has(flag.key)}
+                aria-label={flag.name}
               >
                 <span className="flag-switch-track">
                   <span className="flag-switch-thumb">
@@ -93,6 +91,38 @@ export function FeatureFlagsPanel({
           );
         })}
       </div>
+      {confirming && (
+        <Dialog
+          kicker="XÁC NHẬN THAY ĐỔI"
+          title={`${action} ${confirming.name}?`}
+          description={
+            <p className="admin-modal-note">
+              {confirming.description} Thay đổi áp dụng cho toàn hệ thống.
+            </p>
+          }
+          onClose={() => setConfirming(null)}
+        >
+          <div className="admin-form-actions">
+            <button
+              type="button"
+              className="btn-ghost btn-sm"
+              onClick={() => setConfirming(null)}
+            >
+              Hủy bỏ
+            </button>
+            <button
+              type="button"
+              className={confirming.enabled ? "btn-danger-soft btn-sm" : "btn-primary btn-sm"}
+              onClick={() => {
+                onToggle(confirming.key);
+                setConfirming(null);
+              }}
+            >
+              {action} tính năng
+            </button>
+          </div>
+        </Dialog>
+      )}
     </section>
   );
 }
