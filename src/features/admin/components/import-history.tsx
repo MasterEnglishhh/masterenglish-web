@@ -43,7 +43,7 @@ export function ImportHistory({
       aria-labelledby="import-history"
     >
       <div className="admin-card-head">
-        <h2 id="import-history">Lượt import của bạn</h2>
+        <h2 id="import-history">Các đợt import</h2>
       </div>
       {error && <ErrorState variant="inline" message={error} onRetry={load} />}
       {!data && !error && <p role="status">Đang tải lịch sử import...</p>}
@@ -85,7 +85,7 @@ export function ImportHistory({
                       disabled={busy}
                       onClick={() => onOpen(job.id)}
                     >
-                      Mở
+                      Mở đợt
                     </button>
                   </td>
                 </tr>

@@ -161,7 +161,7 @@ export interface BundleResult {
   issues: BundleIssue[];
 }
 
-const isBundleResult = (value: unknown): value is BundleResult =>
+export const isBundleResult = (value: unknown): value is BundleResult =>
   isRecord(value) &&
   typeof value.success === "boolean" &&
   typeof value.processed === "number" &&
