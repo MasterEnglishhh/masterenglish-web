@@ -1,15 +1,10 @@
 "use client";
 
 import { Mascot, type MascotExpression } from "@/components/mascot";
-import { Brain, CloudSun, Infinity as InfinityIcon, Rocket, Shuffle, Sparkles, Zap } from "lucide-react";
+import { Brain, Infinity as InfinityIcon, Zap } from "lucide-react";
 import type { ReactNode } from "react";
 import type { TypingSessionSummaryDto } from "../../lib/typing-shooter-client";
-import { SHOOTER_THEMES } from "../../lib/typing-shooter-themes";
-import type {
-  ShooterDifficulty,
-  ShooterMode,
-  ShooterThemeChoice,
-} from "../../types/typing-shooter";
+import type { ShooterDifficulty, ShooterMode } from "../../types/typing-shooter";
 import type { DeckDto } from "../../types/vocabulary";
 import styles from "./typing-shooter.module.css";
 
@@ -21,8 +16,6 @@ interface ShooterLobbyProps {
   onSelectMode: (mode: ShooterMode) => void;
   difficulty: ShooterDifficulty;
   onSelectDifficulty: (diff: ShooterDifficulty) => void;
-  themeChoice: ShooterThemeChoice;
-  onSelectTheme: (choice: ShooterThemeChoice) => void;
   wordCount: number;
   isLoadingWords: boolean;
   error: string | null;
@@ -34,7 +27,7 @@ const MODES: { id: ShooterMode; title: string; desc: string; expression: MascotE
   {
     id: "SPEED_STRIKE",
     title: "Speed Strike",
-    desc: "Hiện sẵn từ + nghĩa Việt. Rèn phản xạ gõ nhanh.",
+    desc: "Hiện sẵn từ + nghĩa Việt. Tốc độ tăng dần theo thời gian.",
     expression: "happy",
     icon: <Zap size={16} />,
   },
@@ -60,33 +53,6 @@ const DIFFICULTIES: { id: ShooterDifficulty; title: string }[] = [
   { id: "HARD", title: "Áp lực" },
 ];
 
-const THEME_OPTIONS: { id: ShooterThemeChoice; title: string; swatch: string; icon: ReactNode }[] = [
-  {
-    id: "AUTO",
-    title: "Ngẫu nhiên mỗi ván",
-    swatch: "linear-gradient(135deg, #5a54e8 0%, #0284c7 50%, #f59e0b 100%)",
-    icon: <Shuffle size={15} />,
-  },
-  {
-    id: "STAR_GUARDIAN",
-    title: SHOOTER_THEMES.STAR_GUARDIAN.label,
-    swatch: SHOOTER_THEMES.STAR_GUARDIAN.previewGradient,
-    icon: <Sparkles size={15} />,
-  },
-  {
-    id: "COSMIC_ARCADE",
-    title: SHOOTER_THEMES.COSMIC_ARCADE.label,
-    swatch: SHOOTER_THEMES.COSMIC_ARCADE.previewGradient,
-    icon: <Rocket size={15} />,
-  },
-  {
-    id: "SKY_BALLOON",
-    title: SHOOTER_THEMES.SKY_BALLOON.label,
-    swatch: SHOOTER_THEMES.SKY_BALLOON.previewGradient,
-    icon: <CloudSun size={15} />,
-  },
-];
-
 export function ShooterLobby({
   decks,
   selectedDeckId,
@@ -95,8 +61,6 @@ export function ShooterLobby({
   onSelectMode,
   difficulty,
   onSelectDifficulty,
-  themeChoice,
-  onSelectTheme,
   wordCount,
   isLoadingWords,
   error,
@@ -195,26 +159,6 @@ export function ShooterLobby({
         </div>
       </div>
 
-      <div>
-        <div className={styles.sectionLabel}>4. Giao diện sân chơi</div>
-        <div className={styles.themeGrid}>
-          {THEME_OPTIONS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => onSelectTheme(t.id)}
-              className={`${styles.optionCard} ${themeChoice === t.id ? styles.optionCardActive : ""}`}
-            >
-              <div className={styles.themeSwatch} style={{ background: t.swatch }} />
-              <div className={styles.optionHeader}>
-                <span className={styles.optionIcon}>{t.icon}</span>
-                <span className={styles.optionTitle}>{t.title}</span>
-              </div>
-            </button>
-          ))}
-        </div>
-      </div>
-
       <div className={styles.actionsRow}>
         <button
           type="button"
@@ -225,7 +169,7 @@ export function ShooterLobby({
           {isLoadingWords ? "Đang nạp từ vựng..." : `Bắt đầu bắn (${wordCount} từ sẵn sàng)`}
         </button>
         <span style={{ fontSize: "0.84rem", color: "var(--ink-muted, #55597a)" }}>
-          Mẹo: <strong>Esc</strong> nhả khóa • <strong>Enter</strong> bắn EMP khi đầy
+          Giao diện tự đổi mỗi ván • <strong>Esc</strong> nhả khóa • <strong>Enter</strong> bắn EMP
         </span>
       </div>
     </div>

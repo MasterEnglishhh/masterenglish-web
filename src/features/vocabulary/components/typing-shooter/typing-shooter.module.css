@@ -304,12 +304,6 @@
   color: var(--indigo);
 }
 
-.themeSwatch {
-  height: 8px;
-  border-radius: 999px;
-  margin-bottom: 10px;
-}
-
 .hudBar {
   display: flex;
   align-items: center;
@@ -437,27 +431,6 @@
 .hudIconBtnActive {
   color: #d8ff66;
   border-color: rgba(216, 255, 102, 0.45);
-}
-
-.themeGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-  gap: 10px;
-}
-
-.arenaMascotOverlay {
-  position: absolute;
-  left: 16px;
-  bottom: 8px;
-  width: 62px;
-  height: 62px;
-  pointer-events: none;
-  opacity: 0.92;
-}
-
-.arenaMascot {
-  width: 100%;
-  height: 100%;
 }
 
 .bannerOverlay {

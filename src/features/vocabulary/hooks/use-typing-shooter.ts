@@ -15,6 +15,7 @@ import type {
   ShooterMode,
   ShooterPhase,
   ShooterSessionSummary,
+  ShooterThemeId,
   ShooterWordItem,
 } from "../types/typing-shooter";
 
@@ -285,6 +286,7 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
     pauseSession,
     resumeSession,
     returnToLobby,
+    setAudioTheme: (themeId: ShooterThemeId) => audioRef.current?.setTheme(themeId),
     playPronunciation: (url: string | null) => audioRef.current?.playPronunciation(url),
   };
 }

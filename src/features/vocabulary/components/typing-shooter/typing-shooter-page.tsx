@@ -1,16 +1,14 @@
 "use client";
 
-import { Mascot } from "@/components/mascot";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { useDeckLibrary } from "../../hooks/use-deck-library";
 import { useShooterDeckSource } from "../../hooks/use-shooter-deck-source";
 import { useTypingShooter } from "../../hooks/use-typing-shooter";
-import { pickNextTheme, SHOOTER_THEMES } from "../../lib/typing-shooter-themes";
+import { createThemeQueue } from "../../lib/shooter-themes";
 import type {
   ShooterDifficulty,
   ShooterMode,
-  ShooterThemeChoice,
   ShooterThemeId,
   ShooterWordItem,
 } from "../../types/typing-shooter";
@@ -29,11 +27,10 @@ export function TypingShooterPage() {
   const [selectedDeckId, setSelectedDeckId] = useState("");
   const [mode, setMode] = useState<ShooterMode>("SPEED_STRIKE");
   const [difficulty, setDifficulty] = useState<ShooterDifficulty>("STANDARD");
-  const [themeChoice, setThemeChoice] = useState<ShooterThemeChoice>("AUTO");
-  const [activeTheme, setActiveTheme] = useState<ShooterThemeId>("STAR_GUARDIAN");
+  const themeQueueRef = useRef<ShooterThemeId[]>([]);
+  const [activeTheme, setActiveTheme] = useState<ShooterThemeId>("FISH_CATCH");
 
   const activeDeckId = selectedDeckId || decks[0]?.id || "";
-
   const { words, isLoading: isLoadingWords, error: wordsError } =
     useShooterDeckSource(activeDeckId || null);
 
@@ -53,6 +50,7 @@ export function TypingShooterPage() {
     pauseSession,
     resumeSession,
     returnToLobby,
+    setAudioTheme,
     playPronunciation,
   } = useTypingShooter({
     onShot: (x, y, isOverdrive) => canvasHandleRef.current?.spawnShot(x, y, isOverdrive),
@@ -61,10 +59,19 @@ export function TypingShooterPage() {
     onEmpWave: () => canvasHandleRef.current?.spawnEmpWave(),
   });
 
+  const pickRotatingTheme = (prev: ShooterThemeId): ShooterThemeId => {
+    if (themeQueueRef.current.length === 0) {
+      themeQueueRef.current = createThemeQueue(prev);
+    }
+    return themeQueueRef.current.shift() ?? "FISH_CATCH";
+  };
+
   const handleStart = (customWords?: ShooterWordItem[]) => {
     const pool = customWords && customWords.length > 0 ? customWords : words;
     if (pool.length === 0) return;
-    setActiveTheme((prev) => pickNextTheme(themeChoice, prev));
+    const nextTheme = pickRotatingTheme(activeTheme);
+    setActiveTheme(nextTheme);
+    setAudioTheme(nextTheme);
     startSession(pool, mode, difficulty, activeDeckId || undefined);
   };
 
@@ -91,8 +98,6 @@ export function TypingShooterPage() {
           onSelectMode={setMode}
           difficulty={difficulty}
           onSelectDifficulty={setDifficulty}
-          themeChoice={themeChoice}
-          onSelectTheme={setThemeChoice}
           wordCount={words.length}
           isLoadingWords={isLoadingWords}
           error={libraryError ?? wordsError}
@@ -118,16 +123,6 @@ export function TypingShooterPage() {
             themeId={activeTheme}
             canvasHandleRef={canvasHandleRef}
           />
-
-          {SHOOTER_THEMES[activeTheme].showMascot && (
-            <div className={styles.arenaMascotOverlay} aria-hidden="true">
-              <Mascot
-                expression={hud.overdrive ? "celebrating" : hud.shields === 1 ? "thinking" : "happy"}
-                idSuffix="-arena"
-                className={styles.arenaMascot}
-              />
-            </div>
-          )}
 
           {hud.waveBannerText && <div className={styles.bannerOverlay}>{hud.waveBannerText}</div>}
 

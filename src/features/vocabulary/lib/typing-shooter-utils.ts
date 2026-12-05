@@ -1,6 +1,7 @@
 import type { ShooterDifficulty } from "../types/typing-shooter";
 
 export const LANES = 5;
+export const DEFENSE_LINE_X = 48;
 export const MAX_SHIELDS = 3;
 export const EMP_CHARGE_MAX = 30;
 export const OVERDRIVE_STREAK = 35;

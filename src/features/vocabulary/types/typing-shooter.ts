@@ -8,9 +8,7 @@ export type PowerUpType = "FREEZE" | "SHIELD" | "FOCUS_LENS";
 
 export type ShooterPhase = "LOBBY" | "PLAYING" | "PAUSED" | "SUMMARY";
 
-export type ShooterThemeId = "STAR_GUARDIAN" | "COSMIC_ARCADE" | "SKY_BALLOON";
-
-export type ShooterThemeChoice = "AUTO" | ShooterThemeId;
+export type ShooterThemeId = "FISH_CATCH" | "SKY_HUNT" | "RUN_AND_SHOOT";
 
 export interface ShooterWordItem {
   wordSenseId: string;
@@ -39,6 +37,7 @@ export interface ShooterEnemy {
   shakeRemainingMs: number;
   flashRemainingMs: number;
   knockbackOffset: number;
+  spawnedMinion?: boolean;
 }
 
 export interface ShooterWordOutcome {

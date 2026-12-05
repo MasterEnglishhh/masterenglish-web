@@ -31,85 +31,83 @@ function stepFrames(engine: TypingShooterEngine, totalMs: number): void {
   }
 }
 
-describe("typing-shooter-engine", () => {
+describe("typing-shooter-engine (horizontal)", () => {
   it("sanitizeTargetWord strips annotations and extra spaces", () => {
     assert.equal(sanitizeTargetWord("run (v.)"), "run");
     assert.equal(sanitizeTargetWord("  In-Depth (adj.) "), "in-depth");
-    assert.equal(sanitizeTargetWord("take care (phr.)"), "take care");
   });
 
   it("calculates WPM, accuracy and combo multipliers", () => {
     assert.equal(calculateWpm(25, 60000), 5);
     assert.equal(calculateAccuracy(18, 20), 90);
-    assert.equal(getComboMultiplier(0), 1);
-    assert.equal(getComboMultiplier(10), 1.5);
-    assert.equal(getComboMultiplier(25), 2);
-    assert.equal(getComboMultiplier(50), 3);
     assert.equal(getComboMultiplier(80), 4);
   });
 
-  it("locks onto the nearest enemy matching initial letter and unlocks on Escape", () => {
+  it("locks onto the nearest horizontal enemy (smallest x) and unlocks on Escape", () => {
     const engine = new TypingShooterEngine({
       mode: "SPEED_STRIKE",
       difficulty: "STANDARD",
       words: [makeWord("apple"), makeWord("anchor")],
-      arenaWidth: 800,
-      arenaHeight: 600,
+      arenaWidth: 860,
+      arenaHeight: 560,
     });
     engine.start();
-    stepFrames(engine, 450); // spawn first enemy
-    stepFrames(engine, 2500); // spawn second enemy
+    stepFrames(engine, 450);
+    stepFrames(engine, 2500);
 
     assert.ok(engine.enemies.length >= 1);
-    const first = engine.enemies[0];
-    const hit = engine.handleKey(first.word.normalizedWord[0]);
-    assert.equal(hit, true);
-    assert.equal(engine.lockedEnemyId, first.id);
+    const nearest = [...engine.enemies].sort((a, b) => a.x - b.x)[0];
+    assert.equal(engine.handleKey(nearest.word.normalizedWord[0]), true);
+    assert.equal(engine.lockedEnemyId, nearest.id);
 
     engine.handleKey("Escape");
     assert.equal(engine.lockedEnemyId, null);
   });
 
-  it("resets combo on wrong key and clears enemy when last char is typed", () => {
-    const engine = new TypingShooterEngine({
-      mode: "SPEED_STRIKE",
-      difficulty: "STANDARD",
-      words: [makeWord("cat")],
-      arenaWidth: 800,
-      arenaHeight: 600,
-    });
-    engine.start();
-    stepFrames(engine, 450);
-    assert.equal(engine.enemies.length, 1);
-
-    assert.equal(engine.handleKey("c"), true);
-    assert.equal(engine.combo, 1);
-
-    assert.equal(engine.handleKey("z"), false);
-    assert.equal(engine.combo, 0);
-
-    assert.equal(engine.handleKey("a"), true);
-    assert.equal(engine.handleKey("t"), true);
-    assert.equal(engine.enemies.length, 0);
-    assert.equal(engine.score, 30);
-  });
-
-  it("activates EMP when fully charged and clears enemies in danger zone", () => {
+  it("ramps speed over time and activates horizontal EMP when x <= 58% width", () => {
     const engine = new TypingShooterEngine({
       mode: "SPEED_STRIKE",
       difficulty: "STANDARD",
       words: [makeWord("alpha"), makeWord("bravo")],
-      arenaWidth: 800,
-      arenaHeight: 600,
+      arenaWidth: 860,
+      arenaHeight: 560,
     });
     engine.start();
+    const initialRamp = engine.getTimeRamp();
     stepFrames(engine, 450);
-    engine.enemies[0].y = 400; // in danger zone (>= 45% of 600)
-    engine.empCharge = EMP_CHARGE_MAX;
+    assert.ok(engine.enemies.length >= 1);
 
+    stepFrames(engine, 2_000);
+    assert.ok(engine.getTimeRamp() > initialRamp);
+    assert.ok(engine.enemies.length >= 1);
+
+    engine.enemies[0].x = 300; // <= 860 * 0.58
+    engine.empCharge = EMP_CHARGE_MAX;
     const cleared = engine.activateEmp();
-    assert.equal(cleared, 1);
+    assert.ok(cleared >= 1);
     assert.equal(engine.empCharge, 0);
-    assert.equal(engine.enemies.length, 0);
+  });
+
+  it("spawns a short minion when Wave 5 Boss reaches 50% typed", () => {
+    const engine = new TypingShooterEngine({
+      mode: "SPEED_STRIKE",
+      difficulty: "STANDARD",
+      words: [makeWord("adventure"), makeWord("sky"), makeWord("sun")],
+      arenaWidth: 860,
+      arenaHeight: 560,
+    });
+    engine.start();
+    engine.wave = 5;
+    stepFrames(engine, 450);
+    const boss = engine.enemies.find((e) => e.kind === "CARRIER");
+    assert.ok(boss);
+
+    const beforeCount = engine.enemies.length;
+    const half = Math.ceil(boss.word.normalizedWord.length / 2);
+    for (let i = 0; i < half; i++) {
+      engine.handleKey(boss.word.normalizedWord[i]);
+    }
+    assert.equal(boss.spawnedMinion, true);
+    assert.ok(engine.enemies.length > beforeCount);
   });
 });

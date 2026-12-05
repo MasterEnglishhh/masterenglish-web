@@ -1,7 +1,7 @@
 "use client";
 
 import { Headphones, Pause, Shield, Volume2, VolumeX, Zap } from "lucide-react";
-import { SHOOTER_THEMES } from "../../lib/typing-shooter-themes";
+import { SHOOTER_THEMES } from "../../lib/shooter-themes";
 import type { ShooterHudSnapshot, ShooterThemeId } from "../../types/typing-shooter";
 import styles from "./typing-shooter.module.css";
 

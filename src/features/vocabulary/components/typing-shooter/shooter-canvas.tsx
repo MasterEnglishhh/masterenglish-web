@@ -2,29 +2,22 @@
 
 import { useEffect, useRef } from "react";
 import type { MutableRefObject } from "react";
-import type { TypingShooterEngine } from "../../lib/typing-shooter-engine";
+import { DEFENSE_LINE_X, type TypingShooterEngine } from "../../lib/typing-shooter-engine";
 import {
-  createStarfield,
+  createBubbles,
+  createColorfulFishVariants,
   createThemeSprites,
   drawThemeBackground,
   drawThemeTurret,
   SHOOTER_THEMES,
-} from "../../lib/typing-shooter-themes";
+} from "../../lib/shooter-themes";
 import type { ShooterEnemy, ShooterMode, ShooterThemeId } from "../../types/typing-shooter";
 import styles from "./typing-shooter.module.css";
 
 interface Particle {
-  active: boolean;
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  life: number;
-  maxLife: number;
-  color: string;
-  size: number;
+  active: boolean; x: number; y: number; vx: number; vy: number;
+  life: number; maxLife: number; color: string; size: number;
 }
-
 interface LaserBeam {
   active: boolean;
   x1: number;
@@ -32,24 +25,15 @@ interface LaserBeam {
   x2: number;
   y2: number;
   life: number;
-  color: string;
-}
-
-interface ShockwaveRing {
-  active: boolean;
-  x: number;
-  y: number;
-  life: number;
   maxLife: number;
   color: string;
+  kind: "NET" | "ARROW" | "SHELL";
 }
-
+interface CaptureEffect {
+  active: boolean; x: number; y: number; life: number; maxLife: number; color: string; isNet: boolean;
+}
 interface FloatingScore {
-  active: boolean;
-  x: number;
-  y: number;
-  text: string;
-  life: number;
+  active: boolean; x: number; y: number; text: string; life: number;
 }
 
 export interface ShooterCanvasHandle {
@@ -65,25 +49,96 @@ interface ShooterCanvasProps {
   canvasHandleRef: MutableRefObject<ShooterCanvasHandle | null>;
 }
 
+function drawConeNetBeam(ctx: CanvasRenderingContext2D, b: LaserBeam) {
+  const dx = b.x2 - b.x1;
+  const dy = b.y2 - b.y1;
+  const dist = Math.hypot(dx, dy);
+  const baseAngle = Math.atan2(dy, dx);
+  const spread = 0.28;
+
+  ctx.save();
+  ctx.strokeStyle = "#67e8f9";
+  ctx.lineWidth = 1.6;
+  ctx.globalAlpha = 0.85;
+  for (let i = -3; i <= 3; i++) {
+    const a = baseAngle + (i / 3) * spread;
+    ctx.beginPath();
+    ctx.moveTo(b.x1, b.y1);
+    ctx.lineTo(b.x1 + Math.cos(a) * dist, b.y1 + Math.sin(a) * dist);
+    ctx.stroke();
+  }
+  for (let r = 0.25; r <= 1; r += 0.25) {
+    ctx.beginPath();
+    ctx.arc(b.x1, b.y1, dist * r, baseAngle - spread, baseAngle + spread);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawArrowBeam(ctx: CanvasRenderingContext2D, b: LaserBeam) {
+  const progress = 1 - b.life / b.maxLife;
+  const px = b.x1 + (b.x2 - b.x1) * progress;
+  const py = b.y1 + (b.y2 - b.y1) * progress;
+  const angle = Math.atan2(b.y2 - b.y1, b.x2 - b.x1);
+
+  ctx.save();
+  ctx.globalAlpha = 0.35;
+  ctx.strokeStyle = "#fde047";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(b.x1, b.y1);
+  ctx.lineTo(px, py);
+  ctx.stroke();
+
+  ctx.globalAlpha = 1;
+  ctx.translate(px, py);
+  ctx.rotate(angle);
+  ctx.strokeStyle = "#fef08a";
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(-24, 0);
+  ctx.lineTo(6, 0);
+  ctx.stroke();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.moveTo(11, 0);
+  ctx.lineTo(2, -4.5);
+  ctx.lineTo(2, 4.5);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = "#f8fafc";
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(-22, 0); ctx.lineTo(-27, -4);
+  ctx.moveTo(-22, 0); ctx.lineTo(-27, 4);
+  ctx.stroke();
+  ctx.restore();
+}
+
 export function ShooterCanvas({ engineRef, mode, themeId, canvasHandleRef }: ShooterCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const turretAngleRef = useRef(-Math.PI / 2);
+  const turretXRef = useRef(220);
+  const turretAngleRef = useRef(-Math.PI / 4);
+  const movePhaseRef = useRef(0);
+  const recoilRef = useRef(0);
   const muzzleFlashRef = useRef(0);
   const empWaveRef = useRef(0);
 
   const particlesRef = useRef<Particle[]>(
-    Array.from({ length: 160 }, () => ({
-      active: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, maxLife: 0.4, color: "#5a54e8", size: 3,
+    Array.from({ length: 140 }, () => ({
+      active: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, maxLife: 0.42, color: "#7dd3fc", size: 3,
     })),
   );
   const lasersRef = useRef<LaserBeam[]>(
-    Array.from({ length: 32 }, () => ({
-      active: false, x1: 0, y1: 0, x2: 0, y2: 0, life: 0, color: "#38bdf8",
+    Array.from({ length: 24 }, () => ({
+      active: false, x1: 0, y1: 0, x2: 0, y2: 0, life: 0, maxLife: 0.1, color: "#2dd4bf", kind: "SHELL",
     })),
   );
-  const ringsRef = useRef<ShockwaveRing[]>(
+  const capturesRef = useRef<CaptureEffect[]>(
     Array.from({ length: 12 }, () => ({
-      active: false, x: 0, y: 0, life: 0, maxLife: 0.28, color: "#34d399",
+      active: false, x: 0, y: 0, life: 0, maxLife: 0.42, color: "#fde047", isNet: true,
     })),
   );
   const scoresRef = useRef<FloatingScore[]>(
@@ -92,26 +147,30 @@ export function ShooterCanvas({ engineRef, mode, themeId, canvasHandleRef }: Sho
 
   useEffect(() => {
     const reducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const theme = SHOOTER_THEMES[themeId];
 
     canvasHandleRef.current = {
       spawnShot: (targetX, targetY, isOverdrive) => {
         const canvas = canvasRef.current;
         if (!canvas) return;
-        const w = canvas.clientWidth || 860;
-        const h = canvas.clientHeight || 520;
-        muzzleFlashRef.current = 0.06;
+        const h = canvas.clientHeight || 560;
+        const tx = turretXRef.current;
+        const ty = h - 46;
+        recoilRef.current = 6;
+        muzzleFlashRef.current = 0.065;
         const beam = lasersRef.current.find((b) => !b.active);
         if (beam) {
+          const angle = Math.atan2(targetY - 10 - ty, targetX - tx);
           beam.active = true;
-          beam.x1 = w / 2;
-          beam.y1 = h - 38;
+          beam.x1 = tx + Math.cos(angle) * 30;
+          beam.y1 = ty - 10 + Math.sin(angle) * 30;
           beam.x2 = targetX;
-          beam.y2 = targetY - 12;
-          beam.life = 0.085;
+          beam.y2 = targetY - 10;
+          beam.life = theme.useCaptureNet ? 0.14 : themeId === "SKY_HUNT" ? 0.12 : 0.09;
+          beam.maxLife = beam.life;
           beam.color = isOverdrive ? theme.overdriveBeamColor : theme.beamColor;
+          beam.kind = theme.useCaptureNet ? "NET" : themeId === "SKY_HUNT" ? "ARROW" : "SHELL";
         }
       },
       spawnExplosion: (x, y, points, isPowerUp) => {
@@ -120,45 +179,31 @@ export function ShooterCanvas({ engineRef, mode, themeId, canvasHandleRef }: Sho
         for (const p of particlesRef.current) {
           if (p.active) continue;
           const angle = (Math.PI * 2 * spawned) / count + Math.random() * 0.3;
-          const speed = 70 + Math.random() * 140;
-          p.active = true;
-          p.x = x;
-          p.y = y - 16;
-          p.vx = Math.cos(angle) * speed;
-          p.vy = Math.sin(angle) * speed;
-          p.life = 0.42;
-          p.maxLife = 0.42;
-          p.color = isPowerUp ? "#fbbf24" : "#34d399";
+          const speed = 65 + Math.random() * 130;
+          p.active = true; p.x = x; p.y = y - 10;
+          p.vx = Math.cos(angle) * speed; p.vy = Math.sin(angle) * speed;
+          p.life = 0.44; p.maxLife = 0.44;
+          p.color = isPowerUp ? "#fbbf24" : theme.useCaptureNet ? "#bae6fd" : "#fef08a";
           p.size = isPowerUp ? 4 : 3;
           spawned += 1;
           if (spawned >= count) break;
         }
-        const ring = ringsRef.current.find((r) => !r.active);
-        if (ring && !reducedMotion) {
-          ring.active = true;
-          ring.x = x;
-          ring.y = y - 16;
-          ring.life = 0.28;
-          ring.maxLife = 0.28;
-          ring.color = isPowerUp ? "#fbbf24" : theme.beamColor;
+        const cap = capturesRef.current.find((c) => !c.active);
+        if (cap && !reducedMotion) {
+          cap.active = true; cap.x = x; cap.y = y - 10;
+          cap.life = 0.42; cap.maxLife = 0.42;
+          cap.color = isPowerUp ? "#fbbf24" : theme.beamColor;
+          cap.isNet = theme.useCaptureNet;
         }
         const scoreItem = scoresRef.current.find((s) => !s.active);
         if (scoreItem) {
-          scoreItem.active = true;
-          scoreItem.x = x;
-          scoreItem.y = y - 24;
-          scoreItem.text = `+${points}`;
-          scoreItem.life = 0.55;
+          scoreItem.active = true; scoreItem.x = x; scoreItem.y = y - 24;
+          scoreItem.text = `+${points}`; scoreItem.life = 0.65;
         }
       },
-      spawnEmpWave: () => {
-        empWaveRef.current = 0.45;
-      },
+      spawnEmpWave: () => { empWaveRef.current = 0.48; },
     };
-
-    return () => {
-      canvasHandleRef.current = null;
-    };
+    return () => { canvasHandleRef.current = null; };
   }, [canvasHandleRef, themeId]);
 
   useEffect(() => {
@@ -170,12 +215,16 @@ export function ShooterCanvas({ engineRef, mode, themeId, canvasHandleRef }: Sho
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const theme = SHOOTER_THEMES[themeId];
     const sprites = createThemeSprites(themeId);
-    const stars = createStarfield(54);
+    const colorfulFish = themeId === "FISH_CATCH" ? createColorfulFishVariants() : null;
+    const bubbles = createBubbles(48);
+
+    const bgImg = new Image();
+    bgImg.src = theme.bgImagePath;
 
     const resizeCanvas = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = canvas.clientWidth || 860;
-      const h = canvas.clientHeight || 520;
+      const h = canvas.clientHeight || 560;
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -189,10 +238,10 @@ export function ShooterCanvas({ engineRef, mode, themeId, canvasHandleRef }: Sho
     let lastTime = performance.now();
 
     const drawReticle = (cx: number, cy: number, pulse: number) => {
-      const r = 24 + Math.sin(pulse * 6) * 2;
-      const arm = 7;
-      ctx.strokeStyle = "#d8ff66";
-      ctx.lineWidth = 2;
+      const r = 27 + Math.sin(pulse * 6) * 2;
+      const arm = 8;
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.moveTo(cx - r, cy - r + arm); ctx.lineTo(cx - r, cy - r); ctx.lineTo(cx - r + arm, cy - r);
       ctx.moveTo(cx + r - arm, cy - r); ctx.lineTo(cx + r, cy - r); ctx.lineTo(cx + r, cy - r + arm);
@@ -203,30 +252,47 @@ export function ShooterCanvas({ engineRef, mode, themeId, canvasHandleRef }: Sho
 
     const drawEnemy = (enemy: ShooterEnemy, isLocked: boolean, w: number, timeSec: number) => {
       const word = enemy.word.normalizedWord;
-      const swayX =
-        themeId === "SKY_BALLOON" && !reducedMotion ? Math.sin(timeSec * 2.2 + enemy.id) * 6 : 0;
+      const swimAmp = reducedMotion ? 0 : themeId === "FISH_CATCH" ? 6.5 : 3.5;
+      const swimFreq = themeId === "FISH_CATCH" ? 3.2 : 2.4;
+      const swimY = Math.sin(timeSec * swimFreq + enemy.id) * swimAmp;
+      const tilt = reducedMotion ? 0 : Math.cos(timeSec * swimFreq + enemy.id) * 0.12;
       const shakeX = enemy.shakeRemainingMs > 0 ? Math.sin(enemy.shakeRemainingMs * 0.25) * 4 : 0;
-      const drawY = enemy.y - enemy.knockbackOffset;
 
-      const tileW = 17;
+      const tileW = 18;
       const gap = 3;
       const totalTilesW = word.length * (tileW + gap) - gap;
-      const cardW = Math.max(totalTilesW + 16, 86);
-      const clampedBoxX = Math.max(8, Math.min(enemy.x + swayX - cardW / 2, w - cardW - 8));
-      const centerX = clampedBoxX + cardW / 2;
+      const cardW = Math.max(totalTilesW + 14, 84);
+      const centerX = Math.max(DEFENSE_LINE_X + cardW / 2 + 6, Math.min(enemy.x + enemy.knockbackOffset, w - cardW / 2 - 8));
+      const spriteY = enemy.y - 12 + swimY;
 
-      const sprite = sprites[enemy.kind];
-      const spriteY = drawY - 26;
+      ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
+      ctx.beginPath();
+      ctx.ellipse(centerX, spriteY + 19, enemy.kind === "CARRIER" ? 30 : 20, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const frameIdx = reducedMotion ? 0 : Math.floor(timeSec * 6.5 + enemy.id) % 2;
+      const sprite =
+        colorfulFish && enemy.kind === "SCOUT"
+          ? colorfulFish.scout[enemy.id % colorfulFish.scout.length][frameIdx]
+          : colorfulFish && enemy.kind === "CRUISER"
+            ? colorfulFish.cruiser[enemy.id % colorfulFish.cruiser.length][frameIdx]
+            : sprites[enemy.kind][frameIdx];
+      const drawSize = enemy.kind === "CARRIER" ? 86 : 64;
+
+      ctx.save();
+      ctx.translate(centerX, spriteY);
+      ctx.rotate(tilt);
       if (enemy.flashRemainingMs > 0) ctx.globalAlpha = 0.65;
-      ctx.drawImage(sprite, centerX - 24, spriteY - 24, 48, 48);
+      ctx.drawImage(sprite, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
+      ctx.restore();
       ctx.globalAlpha = 1;
 
       if (isLocked) drawReticle(centerX, spriteY, timeSec);
 
-      // Letter Tiles
+      // Cream-colored wooden Letter Tiles
       const tilesStartX = centerX - totalTilesW / 2;
-      const tileY = drawY + 2;
-      ctx.font = "700 13.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+      const tileY = enemy.y + 15;
+      ctx.font = "800 13.5px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
@@ -237,48 +303,31 @@ export function ShooterCanvas({ engineRef, mode, themeId, canvasHandleRef }: Sho
         const tx = tilesStartX + i * (tileW + gap) + (isErrorShake ? shakeX : 0);
 
         ctx.fillStyle = isTyped
-          ? "rgba(16, 185, 129, 0.28)"
+          ? "#6ee7b7"
           : isErrorShake
-            ? "rgba(239, 68, 68, 0.42)"
+            ? "#fca5a5"
             : isNext
-              ? "rgba(90, 84, 232, 0.35)"
-              : "rgba(15, 23, 42, 0.85)";
-        ctx.beginPath();
-        ctx.roundRect(tx, tileY, tileW, 21, 5);
-        ctx.fill();
-
-        ctx.lineWidth = isNext ? 1.6 : 1;
-        ctx.strokeStyle = isTyped
-          ? "#34d399"
-          : isErrorShake
-            ? "#f87171"
-            : isNext
-              ? "#d8ff66"
-              : "rgba(148, 163, 184, 0.32)";
+              ? "#fde047"
+              : "#fef3c7";
+        ctx.beginPath(); ctx.roundRect(tx, tileY, tileW, 21, 5); ctx.fill();
+        ctx.lineWidth = isNext ? 2 : 1.5;
+        ctx.strokeStyle = isTyped ? "#047857" : isErrorShake ? "#b91c1c" : isNext ? "#b45309" : "#78350f";
         ctx.stroke();
 
         const ch =
           i < enemy.typedIndex || i < enemy.revealedCount
             ? word[i]
-            : mode === "RECALL_RAIN" || enemy.kind === "CIPHER"
-              ? "_"
-              : word[i];
-        ctx.fillStyle = isTyped ? "#6ee7b7" : isNext ? "#d8ff66" : "#f8fafc";
+            : mode === "RECALL_RAIN" || enemy.kind === "CIPHER" ? "_" : word[i];
+        ctx.fillStyle = isTyped ? "#064e3b" : "#1e293b";
         ctx.fillText(ch, tx + tileW / 2, tileY + 11);
       }
 
-      // Meaning pill
-      ctx.font = "600 11px system-ui, -apple-system, sans-serif";
-      const meaning =
-        enemy.word.meaningVi.length > 24
-          ? `${enemy.word.meaningVi.slice(0, 23)}…`
-          : enemy.word.meaningVi;
-      const mW = Math.min(ctx.measureText(meaning).width + 14, cardW + 24);
-      ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
-      ctx.beginPath();
-      ctx.roundRect(centerX - mW / 2, tileY + 24, mW, 17, 6);
-      ctx.fill();
-      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "700 11.5px system-ui, -apple-system, sans-serif";
+      const meaning = enemy.word.meaningVi.length > 24 ? `${enemy.word.meaningVi.slice(0, 23)}…` : enemy.word.meaningVi;
+      const mW = Math.min(ctx.measureText(meaning).width + 14, cardW + 26);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+      ctx.beginPath(); ctx.roundRect(centerX - mW / 2, tileY + 24, mW, 17, 6); ctx.fill();
+      ctx.fillStyle = "#f8fafc";
       ctx.fillText(meaning, centerX, tileY + 32.5);
     };
 
@@ -287,86 +336,75 @@ export function ShooterCanvas({ engineRef, mode, themeId, canvasHandleRef }: Sho
       lastTime = now;
       const timeSec = now / 1000;
       const w = canvas.clientWidth || 860;
-      const h = canvas.clientHeight || 520;
+      const h = canvas.clientHeight || 560;
       const engine = engineRef.current;
-      const wave = engine?.wave ?? 1;
-      const isOverdrive = (engine?.combo ?? 0) >= 25;
 
-      drawThemeBackground(ctx, theme, w, h, wave, stars, dt, timeSec, isOverdrive, reducedMotion);
+      drawThemeBackground(ctx, theme, w, h, engine?.wave ?? 1, bubbles, dt, timeSec, (engine?.combo ?? 0) >= 25, reducedMotion, bgImg);
 
       if (engine && engine.freezeRemainingMs > 0) {
-        ctx.fillStyle = "rgba(56, 189, 248, 0.1)";
+        ctx.fillStyle = "rgba(56, 189, 248, 0.15)";
         ctx.fillRect(0, 0, w, h);
       }
 
-      // Energy Dome shield line + localized danger glow
-      const dangerEnemies = engine?.enemies.filter((e) => e.y > h * 0.68) ?? [];
-      ctx.strokeStyle = dangerEnemies.length > 0 ? "rgba(251, 146, 60, 0.72)" : "rgba(129, 140, 248, 0.28)";
-      ctx.lineWidth = dangerEnemies.length > 0 ? 2.4 : 1.5;
-      ctx.beginPath();
-      ctx.moveTo(0, h - 54);
-      ctx.quadraticCurveTo(w / 2, h - 82, w, h - 54);
-      ctx.stroke();
-
-      for (const de of dangerEnemies) {
-        const intensity = Math.min(1, (de.y - h * 0.68) / (h * 0.25));
-        const glow = ctx.createRadialGradient(de.x, h - 62, 4, de.x, h - 62, 68);
-        glow.addColorStop(0, `rgba(239, 68, 68, ${0.42 * intensity})`);
-        glow.addColorStop(1, "rgba(239, 68, 68, 0)");
-        ctx.fillStyle = glow;
-        ctx.fillRect(de.x - 68, h - 130, 136, 120);
-      }
+      // Vertical Escape Line on the left
+      const dangerEnemies = engine?.enemies.filter((e) => e.x < 220) ?? [];
+      ctx.strokeStyle = dangerEnemies.length > 0 ? "rgba(239, 68, 68, 0.8)" : "rgba(255, 255, 255, 0.22)";
+      ctx.lineWidth = dangerEnemies.length > 0 ? 2.5 : 1.5;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath(); ctx.moveTo(DEFENSE_LINE_X, 16); ctx.lineTo(DEFENSE_LINE_X, h - 16); ctx.stroke();
+      ctx.setLineDash([]);
 
       if (empWaveRef.current > 0) {
         empWaveRef.current = Math.max(0, empWaveRef.current - dt);
-        const progress = 1 - empWaveRef.current / 0.45;
-        ctx.strokeStyle = `rgba(216, 255, 102, ${1 - progress})`;
+        const p = 1 - empWaveRef.current / 0.48;
+        ctx.strokeStyle = `rgba(216, 255, 102, ${1 - p})`;
         ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(w / 2, h - 36, progress * w * 0.75, Math.PI, 0);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(DEFENSE_LINE_X + p * w * 0.6, 0); ctx.lineTo(DEFENSE_LINE_X + p * w * 0.6, h); ctx.stroke();
       }
 
+      // Smooth Left-Right Movement for Tank/Submarine along the bottom
       const locked = engine?.enemies.find((e) => e.id === engine.lockedEnemyId) ?? null;
-      const targetAngle = locked ? Math.atan2(locked.y - 26 - (h - 36), locked.x - w / 2) : -Math.PI / 2;
-      turretAngleRef.current += (targetAngle - turretAngleRef.current) * (1 - Math.exp(-20 * dt));
+      const patrolX = w * 0.36 + Math.sin(timeSec * 0.7) * (w * 0.14);
+      const targetX = themeId === "SKY_HUNT"
+        ? w * 0.24
+        : locked
+          ? Math.max(115, Math.min(locked.x - 140, w - 140))
+          : patrolX;
+      const prevX = turretXRef.current;
+      turretXRef.current += (targetX - prevX) * (1 - Math.exp(-4.5 * dt));
+      movePhaseRef.current += (turretXRef.current - prevX) * 0.12;
 
-      if (locked) {
-        ctx.strokeStyle = "rgba(216, 255, 102, 0.22)";
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([5, 5]);
-        ctx.beginPath();
-        ctx.moveTo(w / 2, h - 36);
-        ctx.lineTo(locked.x, locked.y - 24);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
+      const turretX = turretXRef.current;
+      const turretY = h - 46;
+      const targetAngle = locked ? Math.atan2(locked.y - 10 - (turretY - 10), locked.x - turretX) : -Math.PI / 4;
+      turretAngleRef.current += (targetAngle - turretAngleRef.current) * (1 - Math.exp(-26 * dt));
 
       for (const beam of lasersRef.current) {
         if (!beam.active) continue;
         beam.life -= dt;
         if (beam.life <= 0) { beam.active = false; continue; }
-        ctx.globalAlpha = 0.35;
-        ctx.strokeStyle = beam.color;
-        ctx.lineWidth = 7;
-        ctx.beginPath(); ctx.moveTo(beam.x1, beam.y1); ctx.lineTo(beam.x2, beam.y2); ctx.stroke();
-        ctx.globalAlpha = 1;
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(beam.x1, beam.y1); ctx.lineTo(beam.x2, beam.y2); ctx.stroke();
+        if (beam.kind === "NET") {
+          drawConeNetBeam(ctx, beam);
+        } else if (beam.kind === "ARROW") {
+          drawArrowBeam(ctx, beam);
+        } else {
+          ctx.globalAlpha = 0.4; ctx.strokeStyle = beam.color; ctx.lineWidth = 7;
+          ctx.beginPath(); ctx.moveTo(beam.x1, beam.y1); ctx.lineTo(beam.x2, beam.y2); ctx.stroke();
+          ctx.globalAlpha = 1; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(beam.x1, beam.y1); ctx.lineTo(beam.x2, beam.y2); ctx.stroke();
+        }
       }
 
-      for (const ring of ringsRef.current) {
-        if (!ring.active) continue;
-        ring.life -= dt;
-        if (ring.life <= 0) { ring.active = false; continue; }
-        const p = 1 - ring.life / ring.maxLife;
-        ctx.strokeStyle = ring.color;
+      for (const cap of capturesRef.current) {
+        if (!cap.active) continue;
+        cap.life -= dt;
+        if (cap.life <= 0) { cap.active = false; continue; }
+        const p = 1 - cap.life / cap.maxLife;
+        const rad = cap.isNet ? 38 - p * 22 : 12 + p * 44;
         ctx.globalAlpha = 1 - p;
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(ring.x, ring.y, 10 + p * 46, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.strokeStyle = cap.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cap.x, cap.y, rad, 0, Math.PI * 2); ctx.stroke();
         ctx.globalAlpha = 1;
       }
 
@@ -385,21 +423,25 @@ export function ShooterCanvas({ engineRef, mode, themeId, canvasHandleRef }: Sho
         ctx.globalAlpha = 1;
       }
 
-      ctx.font = "800 14px system-ui, sans-serif";
+      ctx.font = "900 16px system-ui, sans-serif";
       ctx.textAlign = "center";
       for (const s of scoresRef.current) {
         if (!s.active) continue;
         s.life -= dt;
         if (s.life <= 0) { s.active = false; continue; }
-        s.y -= 28 * dt;
+        s.y -= 30 * dt;
         ctx.globalAlpha = Math.min(1, s.life * 2);
-        ctx.fillStyle = "#d8ff66";
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#78350f";
+        ctx.strokeText(s.text, s.x, s.y);
+        ctx.fillStyle = "#fde047";
         ctx.fillText(s.text, s.x, s.y);
         ctx.globalAlpha = 1;
       }
 
+      recoilRef.current *= Math.exp(-32 * dt);
       if (muzzleFlashRef.current > 0) muzzleFlashRef.current = Math.max(0, muzzleFlashRef.current - dt);
-      drawThemeTurret(ctx, themeId, w / 2, h - 30, turretAngleRef.current, muzzleFlashRef.current, timeSec);
+      drawThemeTurret(ctx, themeId, turretX, turretY, turretAngleRef.current, recoilRef.current, muzzleFlashRef.current, movePhaseRef.current, timeSec);
 
       rafId = requestAnimationFrame(render);
     };

@@ -72,9 +72,9 @@ export function VocabularyView() {
             {label}
           </button>
         ))}
-        <Link href="/learn/vocabulary/games" className={styles.tab}>
+        <Link href="/learn/vocabulary/shooter" className={styles.tab}>
           <Crosshair size={17} />
-          Vocab Arcade
+          Word Strike
         </Link>
       </nav>
       <RouteTransition transitionKey={view} order={VIEWS.indexOf(view)}>
