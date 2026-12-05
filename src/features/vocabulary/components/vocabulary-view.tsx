@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRef } from "react";
-import { BookOpen, Bookmark, LibraryBig, Search } from "lucide-react";
+import { BookOpen, Bookmark, Crosshair, LibraryBig, Search } from "lucide-react";
 import { RouteTransition } from "@/components/route-transition";
 import { useSlidingIndicator } from "@/lib/use-sliding-indicator";
 import styles from "./vocabulary.module.css";
@@ -71,6 +72,10 @@ export function VocabularyView() {
             {label}
           </button>
         ))}
+        <Link href="/learn/vocabulary/shooter" className={styles.tab}>
+          <Crosshair size={17} />
+          Word Strike
+        </Link>
       </nav>
       <RouteTransition transitionKey={view} order={VIEWS.indexOf(view)}>
         {view === "words" || view === "saved" ? (
