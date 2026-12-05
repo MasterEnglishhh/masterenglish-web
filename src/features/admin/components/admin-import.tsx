@@ -11,12 +11,14 @@ import {
   createImportJob,
   fetchImportJob,
   fetchImportJobRows,
-  rowErrors,
+  reviewImportJob,
   type ConfirmImportJobResult,
+  type ImportReviewAction,
   type ImportJobRowView,
   type ImportJobView,
 } from "../lib/admin-import-client";
 import { ImportHistory } from "./import-history";
+import { ImportRowsTable } from "./import-rows-table";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
@@ -29,6 +31,7 @@ function failureText(code: string | null): string {
 export function AdminImport() {
   const { user } = useAuthSession();
   const isContentAdmin = Boolean(user?.roles?.includes("CONTENT_ADMIN"));
+  const isSystemAdmin = Boolean(user?.roles?.includes("SYSTEM_ADMIN"));
   const [moduleType, setModuleType] = useState<"VOCABULARY" | "QUESTION_BANK">(
     "VOCABULARY"
   );
@@ -41,8 +44,10 @@ export function AdminImport() {
   const [rowStatus, setRowStatus] = useState("ALL");
   const [rowPage, setRowPage] = useState(1);
   const [rowPages, setRowPages] = useState(1);
-  const [confirmResult, setConfirmResult] =
-    useState<ConfirmImportJobResult | null>(null);
+  const [confirmResult, setConfirmResult] = useState<ConfirmImportJobResult | null>(null);
+  const [reviewMessage, setReviewMessage] = useState<string | null>(null);
+  const ownsJob = Boolean(job && (!job.createdBy || job.createdBy === user?.id));
+  const reviewable = job?.status === "COMPLETED" || job?.status === "PARTIAL_SUCCESS";
 
   async function loadRows(jobId: string, status = rowStatus, page = rowPage) {
     const res = await fetchImportJobRows(jobId, {
@@ -66,12 +71,16 @@ export function AdminImport() {
     setBusy(true);
     setError(null);
     setConfirmResult(null);
+    setReviewMessage(null);
     const res = await fetchImportJob(jobId);
-    setBusy(false);
-    if (!res.success) return setError(res.error.message);
+    if (!res.success) {
+      setBusy(false);
+      return setError(res.error.message);
+    }
     showJob(res.data);
     setRowStatus("ALL");
     await loadRows(jobId, "ALL", 1);
+    setBusy(false);
   }
 
   useEffect(() => {
@@ -99,6 +108,7 @@ export function AdminImport() {
     e.preventDefault();
     setError(null);
     setConfirmResult(null);
+    setReviewMessage(null);
     if (!file) return setError("Vui lòng chọn tệp CSV, JSON hoặc Excel.");
     if (file.size > MAX_BYTES)
       return setError("Kích thước tệp vượt quá giới hạn 5 MiB.");
@@ -144,6 +154,32 @@ export function AdminImport() {
           ? "Lượt import đang được xử lý, thử lại sau."
           : res.error.message
       );
+  }
+
+  async function handleReview(action: ImportReviewAction) {
+    if (!job || busy) return;
+    setBusy(true);
+    setError(null);
+    setReviewMessage(null);
+    const result = await reviewImportJob(job.id, action);
+    if (!result.success) {
+      setError(result.error.message);
+    } else if (!result.data.success) {
+      setError(result.data.issues.map((issue) => `${issue.code} — ${issue.message}`).join(" "));
+    } else {
+      const { processed } = result.data;
+      setReviewMessage(
+        processed > 0
+          ? action === "submit"
+            ? `Đã gửi duyệt ${processed} nội dung trong đợt.`
+            : `Đã duyệt ${processed} nội dung trong đợt.`
+          : action === "submit"
+            ? "Đợt này không còn bản nháp để gửi duyệt."
+            : "Đợt này không có nội dung nào đang chờ duyệt."
+      );
+      await loadRows(job.id);
+    }
+    setBusy(false);
   }
 
   return (
@@ -211,16 +247,17 @@ export function AdminImport() {
         <div className="admin-form-actions">
           <button type="submit" disabled={busy} className="btn-lime btn-sm">
             <Upload size={14} aria-hidden="true" />{" "}
-            {busy ? "Đang tải lên..." : "Tạo lượt Import"}
+            Tạo lượt Import
           </button>
         </div>
       </form>
 
       {job && (
-        <section className="glass-card admin-form" style={{ marginTop: 20 }}>
+        <section className="glass-card admin-form" style={{ marginTop: 20 }} aria-busy={busy}>
           <div className="admin-pagination">
             <div>
-              <strong>Mã Job: </strong>
+              <h2>{job.originalFilename}</h2>
+              <strong>Mã đợt </strong>
               <code className="admin-code">{job.id}</code> ·{" "}
               <span className="admin-badge">{job.status}</span>
             </div>
@@ -233,14 +270,28 @@ export function AdminImport() {
               >
                 Làm mới
               </button>
-              <button
-                type="button"
-                className="btn-lime btn-sm"
-                disabled={busy || !canConfirmImport(job.status)}
-                onClick={() => void handleConfirm()}
-              >
-                Xác nhận Import
-              </button>
+              {ownsJob && !reviewable && (
+                <button
+                  type="button"
+                  className="btn-lime btn-sm"
+                  disabled={busy || !canConfirmImport(job.status)}
+                  onClick={() => void handleConfirm()}
+                >
+                  Xác nhận Import
+                </button>
+              )}
+              {reviewable && (ownsJob || isSystemAdmin) && (
+                <button type="button" className="btn-ghost btn-sm" disabled={busy}
+                  onClick={() => void handleReview("submit")}>
+                  Gửi duyệt cả đợt
+                </button>
+              )}
+              {reviewable && (!ownsJob || isSystemAdmin) && (
+                <button type="button" className="btn-lime btn-sm" disabled={busy}
+                  onClick={() => void handleReview("approve")}>
+                  Duyệt cả đợt
+                </button>
+              )}
             </div>
           </div>
           <p className="admin-modal-note">
@@ -267,14 +318,22 @@ export function AdminImport() {
           )}
           {confirmResult && (
             <p role="status" className="admin-card-note">
-              Đã xác nhận job ({confirmResult.status ?? "OK"}).
+              Đã xác nhận import. Các nội dung đã tạo nằm trong đợt này.
             </p>
           )}
-          <div>
+          {reviewMessage && <p role="status" className="admin-card-note">{reviewMessage}</p>}
+          {reviewable && (
+            <p className="admin-modal-note">
+              Thao tác áp dụng cho cả đợt, kể cả các dòng ở trang khác. Duyệt xong, nội dung vẫn cần bước xuất bản.
+              {ownsJob && !isSystemAdmin && " Một admin khác có thể mở đợt này để duyệt."}
+            </p>
+          )}
+          {ownsJob && <div>
             <select
               className="admin-select"
               aria-label="Lọc trạng thái dòng"
               value={rowStatus}
+              disabled={busy}
               onChange={(e) => {
                 setRowStatus(e.target.value);
                 void loadRows(job.id, e.target.value, 1);
@@ -287,37 +346,8 @@ export function AdminImport() {
               <option value="FAILED">Thất bại (FAILED)</option>
               <option value="SKIPPED">Bỏ qua (SKIPPED)</option>
             </select>
-          </div>
-          {rows.length > 0 && (
-            <div className="admin-table-wrap">
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Dòng</th>
-                    <th>Khóa ngoài</th>
-                    <th>Trạng thái</th>
-                    <th>Chi tiết lỗi</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((r) => (
-                    <tr key={r.rowNumber}>
-                      <td>{r.rowNumber}</td>
-                      <td className="admin-code">{r.externalKey ?? "—"}</td>
-                      <td>
-                        <span className="admin-badge">{r.status}</span>
-                      </td>
-                      <td className="cell-sub">
-                        {rowErrors(r.errors)
-                          .map((e) => `${e.field}: ${e.message}`)
-                          .join("; ") || "—"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          </div>}
+          <ImportRowsTable rows={rows} />
           {rowPages > 1 && (
             <Pagination
               className="admin-pagination"

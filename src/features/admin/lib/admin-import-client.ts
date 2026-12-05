@@ -5,6 +5,7 @@ import {
   isUuid,
 } from "../../../lib/api-validation.ts";
 import { requestWithAuth, type AdminResult } from "./admin-client.ts";
+import { isBundleResult, type BundleResult } from "./admin-content-client.ts";
 
 const JOB_STATUSES = [
   "UPLOADING",
@@ -28,6 +29,7 @@ export type ImportRowStatus =
 
 export interface ImportJobView {
   id: string;
+  createdBy?: string;
   importType: string;
   importNamespace: string;
   originalFilename: string;
@@ -45,7 +47,15 @@ export interface ImportJobRowView {
   externalKey: string | null;
   status: ImportRowStatus;
   errors: string | null;
+  preview?: Record<string, unknown> | null;
+  reviewItems?: {
+    itemId: string;
+    status: string;
+    data: Record<string, unknown>;
+  }[];
 }
+
+export type ImportReviewAction = "submit" | "approve";
 
 export interface ConfirmImportJobResult {
   jobId: string;
@@ -160,5 +170,15 @@ export function confirmImportJob(
   return requestWithAuth<ConfirmImportJobResult>(
     `/api/v1/admin/import/jobs/${encodeURIComponent(jobId)}/confirm`,
     { method: "POST", validate: isConfirmResult }
+  );
+}
+
+export function reviewImportJob(
+  jobId: string,
+  action: ImportReviewAction
+): Promise<AdminResult<BundleResult>> {
+  return requestWithAuth<BundleResult>(
+    `/api/v1/admin/import/jobs/${encodeURIComponent(jobId)}/review/${action}`,
+    { method: "POST", validate: isBundleResult }
   );
 }
