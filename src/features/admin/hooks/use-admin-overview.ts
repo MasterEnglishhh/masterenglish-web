@@ -5,19 +5,19 @@ import { createLatestRequestTracker } from "@/lib/latest-request";
 import { fetchAdminKpis, fetchRecentActivities } from "../lib/admin-client";
 import type { AdminKPI, RecentActivity } from "../types/admin";
 
-export function useAdminOverview() {
+export function useAdminOverview(options?: { enabled?: boolean }) {
+  const enabled = options?.enabled ?? true;
   const [kpis, setKpis] = useState<AdminKPI[]>([]);
   const [activities, setActivities] = useState<RecentActivity[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [resolvedToken, setResolvedToken] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
   const tracker = useRef(createLatestRequestTracker());
 
   useEffect(() => {
+    if (!enabled) return;
     const requests = tracker.current;
     const ticket = requests.begin();
-    // Không gọi setState đồng bộ trong effect: trạng thái đang tải ban đầu là
-    // `true`, còn lần tải lại do `refreshOverview` đặt trước khi tăng token.
     void (async () => {
       let message: string | null = null;
       let nextKpis: AdminKPI[] | null = null;
@@ -38,16 +38,18 @@ export function useAdminOverview() {
       if (nextKpis) setKpis(nextKpis);
       if (nextActivities) setActivities(nextActivities);
       setError(message);
-      setIsLoading(false);
+      setResolvedToken(reloadToken);
     })();
     return () => requests.invalidate();
-  }, [reloadToken]);
+  }, [enabled, reloadToken]);
 
   const refreshOverview = useCallback(() => {
-    setIsLoading(true);
     setError(null);
+    setResolvedToken(null);
     setReloadToken((value) => value + 1);
   }, []);
+
+  const isLoading = enabled && resolvedToken !== reloadToken;
 
   return {
     kpis,

@@ -92,3 +92,27 @@ test("bộ đề gửi đúng question_id hoặc group_id, đếm theo Part và 
   assert.deepEqual(moveItem(items, 1, -1).map((i) => i.id), ["g", "q"]);
   assert.equal(moveItem(items, 0, -1), items);
 });
+
+test("nhóm Part 7 hỗ trợ 1-3 văn bản và đính kèm ảnh tùy chọn kèm mô tả", () => {
+  const image = { id: "img-1", filename: "chart.png", durationMs: null };
+  const group = {
+    partNumber: 7,
+    difficulty: "MEDIUM",
+    title: "Memo + Schedule",
+    audio: null,
+    image,
+    imageAlt: "Lịch trình hội thảo",
+    transcriptText: "",
+    passageText: "Đoạn 1\n\n---\n\nĐoạn 2",
+    children: [choice, choice],
+  };
+  assert.equal(groupError(group), null);
+  assert.match(groupError({ ...group, imageAlt: "   " }), /mô tả ảnh/);
+  const data = buildGroupData(group);
+  assert.equal(data.materials.length, 3);
+  assert.equal(data.materials[0].material_type, "RICH_TEXT");
+  assert.equal(data.materials[1].material_type, "RICH_TEXT");
+  assert.equal(data.materials[2].material_type, "IMAGE");
+  assert.equal(data.materials[2].media_asset_id, "img-1");
+  assert.equal(data.materials[2].body.alt_text, "Lịch trình hội thảo");
+});

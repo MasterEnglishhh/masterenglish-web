@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useAuthSession } from "@/features/auth";
 import { ErrorState } from "@/components/error-state";
@@ -31,13 +32,19 @@ export function AdminNotifications() {
   if (isLoading)
     return <p role="status">Đang kiểm tra quyền quản trị thông báo...</p>;
   if (error) return <ErrorState message={error} onRetry={refreshSession} />;
-  if (!user?.roles.includes("SYSTEM_ADMIN"))
+  if (!user?.roles.includes("SYSTEM_ADMIN")) {
+    const backHref = user?.roles.includes("CONTENT_ADMIN") ? "/admin/content" : "/learn";
+    const backLabel = user?.roles.includes("CONTENT_ADMIN") ? "Về Quản trị nội dung" : "Về trang học";
     return (
       <div className="glass-card notification-card" role="alert">
         <h1>Quản trị thông báo</h1>
         <p>Chỉ tài khoản có quyền SYSTEM_ADMIN được truy cập chức năng này.</p>
+        <Link href={backHref} className="btn-primary btn-sm">
+          {backLabel}
+        </Link>
       </div>
     );
+  }
   return <AdminContent key={user.id} />;
 }
 const loadRules = (signal: AbortSignal) => fetchReminderRules(signal);
@@ -50,6 +57,9 @@ function AdminContent() {
   );
   return (
     <div className="notification-page">
+      <Link href="/admin/users" className="admin-back-link">
+        ← Về Quản trị người dùng
+      </Link>
       <header className="admin-heading">
         <span className="admin-kicker">GIÁM SÁT & NHẮC HỌC</span>
         <h1 className="admin-title">

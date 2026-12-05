@@ -1119,3 +1119,182 @@
 .admin-media-grid p, .admin-media-name { overflow-wrap: anywhere; }
 .admin-media-preview { display: block; max-width: 100%; max-height: 240px; margin: 6px 0; border-radius: 8px; }
 audio.admin-media-preview { width: 100%; max-height: none; }
+
+/* Tách 2 khu vực quản trị & nút chuyển khu */
+.admin-breadcrumb-area {
+  color: var(--text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.admin-breadcrumb-area:hover {
+  color: var(--indigo-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.admin-area-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--indigo-deep);
+  font-size: 13px;
+  font-weight: 800;
+  transition: border-color var(--dur-fast), background var(--dur-fast);
+}
+.admin-area-switch:hover {
+  border-color: var(--indigo);
+  background: var(--lavender);
+}
+.admin-mobile-nav a.admin-mobile-switch {
+  border-style: dashed;
+  border-color: rgba(90, 84, 232, 0.45);
+  color: var(--indigo-deep);
+}
+.admin-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Giao diện chuẩn bị, xem trước & chẩn đoán import */
+.admin-import-rules {
+  margin: 4px 0 6px;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}
+.admin-import-inline-form {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.72);
+}
+.admin-import-rows-wrap,
+.admin-import-cell,
+.admin-import-review-actions {
+  display: grid;
+  gap: 10px;
+}
+.admin-import-preview,
+.admin-import-review-block {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.72);
+}
+.admin-import-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.admin-import-prompt {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.admin-import-doc {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--indigo);
+  border-radius: var(--radius-sm);
+  background: rgba(222, 219, 253, 0.35);
+}
+.admin-import-doc-title,
+.admin-import-doc-p,
+.admin-import-explanation {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.admin-blank-chip {
+  display: inline-block;
+  margin: 0 3px;
+  padding: 1px 7px;
+  border: 1px solid var(--indigo);
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: var(--indigo-deep);
+  font-size: 12px;
+  font-weight: 800;
+}
+.admin-import-options {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.admin-import-options li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.admin-import-options li.is-correct {
+  font-weight: 800;
+  color: var(--indigo-deep);
+}
+.admin-import-opt-letter {
+  font-weight: 800;
+  min-width: 18px;
+}
+.admin-correct-badge {
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+}
+.admin-import-children {
+  display: grid;
+  gap: 8px;
+  padding-left: 10px;
+  border-left: 2px solid var(--border-subtle);
+}
+.admin-import-diagnostics {
+  display: grid;
+  gap: 8px;
+  min-width: 220px;
+}
+.admin-import-issue-box,
+.admin-import-warning-box {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+.admin-import-issue-box {
+  border: 1px solid rgba(209, 54, 72, 0.35);
+  background: rgba(255, 228, 232, 0.55);
+}
+.admin-import-warning-box {
+  border: 1px solid rgba(196, 128, 0, 0.35);
+  background: rgba(255, 246, 214, 0.72);
+}
+.admin-import-box-title {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.admin-import-issue-list,
+.admin-import-warning-list {
+  margin: 0;
+  padding-left: 16px;
+  display: grid;
+  gap: 6px;
+}

@@ -42,20 +42,32 @@ export interface ImportJobView {
   createdAt: string;
 }
 
+export interface ImportRowIssue {
+  field: string;
+  message: string;
+  hint?: string;
+}
+
+export interface ImportReviewItem {
+  itemId: string;
+  contentType?: string | null;
+  title?: string | null;
+  status: string;
+  data: Record<string, unknown>;
+}
+
 export interface ImportJobRowView {
   rowNumber: number;
   externalKey: string | null;
   status: ImportRowStatus;
+  resultContentItemId?: string | null;
   errors: string | null;
   preview?: Record<string, unknown> | null;
-  reviewItems?: {
-    itemId: string;
-    status: string;
-    data: Record<string, unknown>;
-  }[];
+  reviewItems?: ImportReviewItem[];
+  publishIssues?: ImportRowIssue[];
 }
 
-export type ImportReviewAction = "submit" | "approve";
+export type ImportReviewAction = "submit" | "approve" | "publish";
 
 export interface ConfirmImportJobResult {
   jobId: string;
@@ -118,12 +130,14 @@ export function createImportJob(input: {
   module: "VOCABULARY" | "QUESTION_BANK";
   requestId: string;
   namespace?: string;
+  sourceId?: string;
 }): Promise<AdminResult<ImportJobView>> {
   const form = new FormData();
   form.append("file", input.file, input.filename);
   form.append("module", input.module);
   form.append("requestId", input.requestId);
   form.append("namespace", (input.namespace || "default").trim() || "default");
+  if (input.sourceId?.trim()) form.append("sourceId", input.sourceId.trim());
   return requestWithAuth<ImportJobView>("/api/v1/admin/import/jobs", {
     method: "POST",
     body: form,

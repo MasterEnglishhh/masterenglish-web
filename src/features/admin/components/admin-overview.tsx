@@ -1,14 +1,38 @@
 "use client";
 
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { RotateCw } from "lucide-react";
 import { Skeleton } from "@/components/skeleton";
+import { useAuthSession } from "@/features/auth";
 import { useAdminOverview } from "../hooks/use-admin-overview";
 import { ActivityStream } from "./overview/activity-stream";
 import { KpiCard } from "./overview/kpi-card";
 import { QuickActions } from "./overview/quick-actions";
 
 export function AdminOverview() {
-  const { kpis, activities, isLoading, error, refreshOverview } = useAdminOverview();
+  const { user, isLoading: sessionLoading } = useAuthSession();
+  const router = useRouter();
+  const roles = user?.roles ?? [];
+  const isContentAdmin = roles.includes("CONTENT_ADMIN");
+  const isSystemAdmin = roles.includes("SYSTEM_ADMIN");
+  const isDualAdmin = isContentAdmin && isSystemAdmin;
+  const shouldRedirectSingleRole = !sessionLoading && Boolean(user) && !isDualAdmin && (isContentAdmin || isSystemAdmin);
+
+  useEffect(() => {
+    if (!shouldRedirectSingleRole) return;
+    router.replace(isContentAdmin ? "/admin/content" : "/admin/users");
+  }, [isContentAdmin, router, shouldRedirectSingleRole]);
+
+  const { kpis, activities, isLoading, error, refreshOverview } = useAdminOverview({ enabled: isDualAdmin });
+
+  if (sessionLoading || shouldRedirectSingleRole) {
+    return (
+      <div role="status" className="glass-card admin-card">
+        <p className="admin-description">Đang chuyển tới khu vực quản trị phù hợp...</p>
+      </div>
+    );
+  }
 
   return (
     <div>

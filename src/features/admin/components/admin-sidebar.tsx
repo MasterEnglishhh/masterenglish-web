@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import {
   ArrowLeft,
+  ArrowLeftRight,
   Bell,
   BookOpenCheck,
   Image,
@@ -17,7 +18,12 @@ import { Brand } from "@/components/brand";
 import { Mascot } from "@/components/mascot";
 import { useAuthSession } from "@/features/auth";
 import { useSlidingIndicator } from "@/lib/use-sliding-indicator";
-import { getAdminNavItems, isAdminRouteActive } from "../data/navigation";
+import {
+  getAdminAreaMeta,
+  getAdminAreaNavItems,
+  getAdminAreaSwitch,
+  isAdminRouteActive,
+} from "../data/navigation";
 
 const iconMap = {
   LayoutDashboard,
@@ -29,7 +35,7 @@ const iconMap = {
   Image,
 };
 
-/** Thanh bên cổng quản trị. Chỉ SYSTEM_ADMIN thấy mục Người dùng và Hệ thống; backend vẫn là nơi phân quyền thật. */
+/** Thanh bên cổng quản trị: điều hướng và nhãn theo khu vực (Quản trị nội dung vs Quản trị người dùng). */
 export function AdminSidebar() {
   const pathname = usePathname();
   const { user } = useAuthSession();
@@ -39,7 +45,20 @@ export function AdminSidebar() {
   const indicatorRef = useRef<HTMLSpanElement>(null);
   useSlidingIndicator(navRef, indicatorRef, pathname);
 
-  const navItems = getAdminNavItems(isSystemAdmin, isContentAdmin);
+  const navItems = getAdminAreaNavItems(pathname, isSystemAdmin, isContentAdmin);
+  const meta = getAdminAreaMeta(pathname, isSystemAdmin, isContentAdmin);
+  const areaSwitch = getAdminAreaSwitch(pathname, isSystemAdmin, isContentAdmin);
+  const onAccount = isAdminRouteActive(pathname, "/admin/account");
+  const backHref = onAccount
+    ? meta.homeHref
+    : user?.roles?.includes("LEARNER")
+      ? "/learn"
+      : "/";
+  const backLabel = onAccount
+    ? `Về ${meta.label}`
+    : user?.roles?.includes("LEARNER")
+      ? "Không gian học tập"
+      : "Trang chủ";
 
   return (
     <aside
@@ -48,14 +67,10 @@ export function AdminSidebar() {
     >
       <div className="admin-sidebar-brand">
         <Brand />
-        <span className="admin-brand-badge">
-          {isSystemAdmin ? "ADMIN" : "GIẢNG VIÊN"}
-        </span>
+        <span className="admin-brand-badge">{meta.badge}</span>
       </div>
 
-      <span className="admin-sidebar-caption">
-        {isSystemAdmin ? "CỔNG QUẢN TRỊ HỆ THỐNG" : "CỔNG BIÊN SOẠN HỌC LIỆU"}
-      </span>
+      <span className="admin-sidebar-caption">{meta.kicker}</span>
 
       <nav ref={navRef} className="admin-nav">
         <span
@@ -84,6 +99,13 @@ export function AdminSidebar() {
         })}
       </nav>
 
+      {areaSwitch && (
+        <Link href={areaSwitch.href} className="btn-ghost btn-sm admin-area-switch">
+          <ArrowLeftRight size={15} aria-hidden="true" />
+          <span>{areaSwitch.label}</span>
+        </Link>
+      )}
+
       <div className="admin-sidebar-bottom">
         <div className="admin-role-card">
           <Mascot
@@ -91,17 +113,11 @@ export function AdminSidebar() {
             idSuffix="-admin"
             className="side-mascot"
           />
-          <strong>
-            {isSystemAdmin ? "Quản trị hệ thống" : "Biên soạn và thẩm định"}
-          </strong>
-          <p>
-            {isSystemAdmin
-              ? "Quản lý người dùng, nội dung, cờ tính năng và nhật ký kiểm toán."
-              : "Soạn từ vựng, bộ thẻ và duyệt nội dung chờ xuất bản."}
-          </p>
+          <strong>{meta.roleTitle}</strong>
+          <p>{meta.roleDescription}</p>
         </div>
-        <Link href="/" className="admin-back-link">
-          <ArrowLeft size={14} aria-hidden="true" /> Trang chủ
+        <Link href={backHref} className="admin-back-link">
+          <ArrowLeft size={14} aria-hidden="true" /> {backLabel}
         </Link>
       </div>
     </aside>

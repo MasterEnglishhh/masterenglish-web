@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "external_key": "gram-01",
+      "category": "GRAMMAR",
+      "difficulty": "EASY",
+      "prompt": "If it _______ tomorrow, we will cancel the outdoor picnic.",
+      "options": [
+        "rains",
+        "rained",
+        "will rain",
+        "is raining tomorrow"
+      ],
+      "correct": "A",
+      "explanation": "Câu điều kiện loại 1 dùng thì hiện tại đơn ở mệnh đề if (If + S + V(s/es))."
+    },
+    {
+      "external_key": "gram-02",
+      "category": "GRAMMAR",
+      "difficulty": "MEDIUM",
+      "prompt": "Not only _______ the project on time, but the team also reduced costs by 12%.",
+      "options": [
+        "they finished",
+        "did they finish",
+        "they did finish",
+        "have finished they"
+      ],
+      "correct": "B",
+      "explanation": "Cấu trúc đảo ngữ với 'Not only' đứng đầu câu: Not only + trợ động từ + S + V."
+    },
+    {
+      "external_key": "gram-03",
+      "category": "GRAMMAR",
+      "difficulty": "MEDIUM",
+      "prompt": "The quarterly report _______ by the finance director before Friday's meeting.",
+      "options": [
+        "must review",
+        "must be reviewed",
+        "reviewing",
+        "has reviewed"
+      ],
+      "correct": "B",
+      "explanation": "Chủ ngữ 'The quarterly report' mang nghĩa bị động nên dùng động từ khuyết thiếu dạng bị động: must be + V3/ed."
+    }
+  ]
+}

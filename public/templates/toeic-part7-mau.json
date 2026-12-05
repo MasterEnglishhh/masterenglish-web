@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "external_key": "toeic-p7-single-01",
+      "part": 7,
+      "title": "Part 7 - Thông báo bảo trì hệ thống",
+      "documents": [
+        {
+          "kind": "NOTICE",
+          "title": "Scheduled Server Maintenance",
+          "text": "Please be advised that the internal HR portal will undergo scheduled maintenance this Saturday from 10:00 P.M. to 2:00 A.M.\n\nDuring this window, staff will not be able to submit leave requests or download pay statements. Please complete any urgent submissions before 9:30 P.M. on Saturday."
+        }
+      ],
+      "children": [
+        {
+          "prompt": "What is the purpose of the notice?",
+          "options": [
+            "To announce a change in pay dates",
+            "To inform employees of a system outage window",
+            "To introduce a new leave request policy",
+            "To schedule an all-staff meeting on Saturday"
+          ],
+          "correct": "B",
+          "explanation": "Thông báo nêu rõ cổng HR nội bộ sẽ bảo trì và tạm gián đoạn từ 10:00 P.M. đến 2:00 A.M. thứ Bảy."
+        },
+        {
+          "prompt": "What are employees advised to do before 9:30 P.M. on Saturday?",
+          "options": [
+            "Back up personal files",
+            "Update their passwords",
+            "Finish urgent HR submissions",
+            "Contact the IT help desk"
+          ],
+          "correct": "C",
+          "explanation": "Đoạn cuối yêu cầu hoàn tất các hồ sơ gấp trước 9:30 P.M. thứ Bảy."
+        }
+      ]
+    },
+    {
+      "external_key": "toeic-p7-double-01",
+      "part": 7,
+      "title": "Part 7 - Email và lịch giao hàng",
+      "documents": [
+        {
+          "kind": "EMAIL",
+          "title": "Re: Office Chair Delivery #4820",
+          "text": "Dear Ms. Tran,\n\nThank you for ordering 15 ergonomic chairs from Harbor Office Supply. Your shipment is scheduled to arrive at your District 3 warehouse on Tuesday afternoon.\n\nPlease note that assembly service is not included in the standard package unless requested at least 24 hours ahead."
+        },
+        {
+          "kind": "MEMO",
+          "title": "Receiving Team Note",
+          "text": "From: Linh Tran\nTo: Facilities Team\n\nPlease clear Bay B before noon on Tuesday for the Harbor Office Supply delivery. Also, I have just called Harbor to add on-site assembly for all 15 chairs."
+        }
+      ],
+      "children": [
+        {
+          "prompt": "How many chairs did Ms. Tran order?",
+          "options": [
+            "12",
+            "15",
+            "20",
+            "24"
+          ],
+          "correct": "B",
+          "explanation": "Email cảm ơn xác nhận đơn hàng gồm '15 ergonomic chairs'."
+        },
+        {
+          "prompt": "According to the memo, what did Ms. Tran arrange by phone?",
+          "options": [
+            "Express morning delivery",
+            "A discount on shipping",
+            "On-site chair assembly",
+            "Delivery to a different address"
+          ],
+          "correct": "C",
+          "explanation": "Trong memo, Linh Tran viết đã gọi cho Harbor để đặt thêm dịch vụ lắp ráp tại chỗ."
+        }
+      ]
+    }
+  ]
+}

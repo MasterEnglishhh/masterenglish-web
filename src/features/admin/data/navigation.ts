@@ -1,5 +1,29 @@
 import type { NavItem } from "../types/admin";
 
+export type AdminArea = "content" | "users" | "overview" | "account";
+
+export interface AdminAreaMeta {
+  area: AdminArea;
+  homeHref: string;
+  label: string;
+  kicker: string;
+  badge: string;
+  roleTitle: string;
+  roleDescription: string;
+}
+
+export const CONTENT_ROUTES = [
+  "/admin/content",
+  "/admin/import",
+  "/admin/media",
+] as const;
+
+export const USERS_ROUTES = [
+  "/admin/users",
+  "/admin/system",
+  "/admin/notifications",
+] as const;
+
 export const adminNavItems: NavItem[] = [
   {
     href: "/admin",
@@ -65,6 +89,114 @@ export function isAdminRouteActive(pathname: string, href: string): boolean {
   return href === "/admin"
     ? pathname === "/admin"
     : pathname === href || pathname.startsWith(`${href}/`);
+}
+
+export function getAdminArea(pathname: string): AdminArea {
+  if (CONTENT_ROUTES.some((route) => isAdminRouteActive(pathname, route)))
+    return "content";
+  if (USERS_ROUTES.some((route) => isAdminRouteActive(pathname, route)))
+    return "users";
+  if (isAdminRouteActive(pathname, "/admin/account")) return "account";
+  return "overview";
+}
+
+function resolveArea(
+  pathname: string,
+  isSystemAdmin: boolean,
+  isContentAdmin: boolean
+): "content" | "users" | "overview" {
+  const area = getAdminArea(pathname);
+  if (area === "content" || area === "users") return area;
+  if (isContentAdmin && !isSystemAdmin) return "content";
+  if (isSystemAdmin && !isContentAdmin) return "users";
+  return "overview";
+}
+
+export function getAdminAreaNavItems(
+  pathname: string,
+  isSystemAdmin: boolean,
+  isContentAdmin: boolean
+): NavItem[] {
+  const area = resolveArea(pathname, isSystemAdmin, isContentAdmin);
+  const permitted = getAdminNavItems(isSystemAdmin, isContentAdmin);
+  if (area === "content") {
+    return permitted.filter(({ href }) =>
+      (CONTENT_ROUTES as readonly string[]).includes(href)
+    );
+  }
+  if (area === "users") {
+    return permitted.filter(({ href }) =>
+      (USERS_ROUTES as readonly string[]).includes(href)
+    );
+  }
+  return permitted.filter(({ href }) =>
+    ["/admin", "/admin/content", "/admin/users"].includes(href)
+  );
+}
+
+export function getAdminAreaSwitch(
+  pathname: string,
+  isSystemAdmin: boolean,
+  isContentAdmin: boolean
+): { href: string; label: string; shortLabel: string } | null {
+  const area = resolveArea(pathname, isSystemAdmin, isContentAdmin);
+  if (area === "content" && isSystemAdmin) {
+    return {
+      href: "/admin/users",
+      label: "Sang Quản trị người dùng",
+      shortLabel: "Người dùng",
+    };
+  }
+  if (area === "users" && isContentAdmin) {
+    return {
+      href: "/admin/content",
+      label: "Sang Quản trị nội dung",
+      shortLabel: "Nội dung",
+    };
+  }
+  return null;
+}
+
+export function getAdminAreaMeta(
+  pathname: string,
+  isSystemAdmin: boolean,
+  isContentAdmin: boolean
+): AdminAreaMeta {
+  const area = resolveArea(pathname, isSystemAdmin, isContentAdmin);
+  if (area === "content") {
+    return {
+      area: "content",
+      homeHref: "/admin/content",
+      label: "Quản trị nội dung",
+      kicker: "QUẢN TRỊ NỘI DUNG",
+      badge: "NỘI DUNG",
+      roleTitle: "Biên soạn & Thẩm định",
+      roleDescription:
+        "Soạn câu hỏi, từ vựng, bộ đề, quản lý media, import hàng loạt và xuất bản học liệu.",
+    };
+  }
+  if (area === "users") {
+    return {
+      area: "users",
+      homeHref: "/admin/users",
+      label: "Quản trị người dùng",
+      kicker: "QUẢN TRỊ NGƯỜI DÙNG",
+      badge: "HỆ THỐNG",
+      roleTitle: "Quản trị người dùng & Hệ thống",
+      roleDescription:
+        "Quản lý tài khoản, vai trò, khóa phiên, cấu hình hệ thống, audit và thông báo.",
+    };
+  }
+  return {
+    area: "overview",
+    homeHref: "/admin",
+    label: "Tổng quan quản trị",
+    kicker: "CỔNG QUẢN TRỊ",
+    badge: isSystemAdmin ? "ADMIN" : "GIẢNG VIÊN",
+    roleTitle: "Quản trị toàn hệ thống",
+    roleDescription:
+      "Chuyển nhanh giữa khu vực Quản trị nội dung và Quản trị người dùng trên cùng phiên đăng nhập.",
+  };
 }
 
 export function getAdminSectionLabel(pathname: string): string {

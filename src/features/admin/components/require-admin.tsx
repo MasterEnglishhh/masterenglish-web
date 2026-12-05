@@ -130,12 +130,15 @@ export function RequireSystemAdmin({ children }: { children: ReactNode }) {
         định học liệu ở phần Quản trị nội dung.
       </p>
       <div className="admin-denied-actions">
-        <Link href="/admin/content" className="btn-lime">
-          ← Chuyển đến Quản trị Nội dung
-        </Link>
-        <Link href="/admin" className="btn-ghost">
-          Về Tổng quan
-        </Link>
+        {user.roles.includes("CONTENT_ADMIN") ? (
+          <Link href="/admin/content" className="btn-lime">
+            ← Chuyển đến Quản trị Nội dung
+          </Link>
+        ) : (
+          <Link href="/learn" className="btn-ghost">
+            ← Về Không gian học tập
+          </Link>
+        )}
       </div>
     </div>
   );

@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useCallback, useState, type FormEvent } from "react";
 import { ErrorState } from "@/components/error-state";
 import { EmptyState } from "@/components/empty-state";
 import { useApiResource } from "@/lib/use-api-resource";
 import { useNotificationSave } from "../hooks/use-notification-save";
 import {
+  fetchReminderRule,
   fetchReminderRules,
   updateReminderRule,
 } from "../lib/notification-client";
@@ -15,6 +16,7 @@ const loadRules = (signal: AbortSignal) => fetchReminderRules(signal);
 
 export function ReminderRules() {
   const { data, error, isLoading, reload } = useApiResource(loadRules);
+  const [editingId, setEditingId] = useState<string | null>(null);
   return (
     <section aria-label="Quy tắc nhắc học" aria-busy={isLoading}>
       <div className="notification-toolbar">
@@ -35,25 +37,45 @@ export function ReminderRules() {
       {error && (
         <ErrorState message={error} onRetry={reload} variant="inline" />
       )}
-      {isLoading ? (
+      {isLoading && !data ? (
         <p role="status">Đang tải quy tắc...</p>
       ) : data?.length === 0 ? (
         <EmptyState title="Chưa có quy tắc nhắc học" />
       ) : (
         <div className="notification-rule-grid">
-          {data?.map((rule) => (
-            <RuleForm
-              key={`${rule.id}:${rule.enabled}:${rule.minimumGapMinutes}`}
-              rule={rule}
-            />
-          ))}
+          {data?.map((rule) =>
+            editingId === rule.id ? (
+              <RuleEditor key={rule.id} id={rule.id} onClose={() => setEditingId(null)} onSaved={reload} />
+            ) : (
+              <div key={rule.id} className="glass-card notification-card">
+                <strong>{rule.code}</strong>
+                <p>{rule.enabled ? "Đang bật" : "Đã tắt"} · Tối thiểu {rule.minimumGapMinutes} phút</p>
+                <button type="button" className="btn-ghost btn-sm" onClick={() => setEditingId(rule.id)}>
+                  Chỉnh sửa {rule.code}
+                </button>
+              </div>
+            )
+          )}
         </div>
       )}
     </section>
   );
 }
 
-function RuleForm({ rule }: { rule: ReminderRule }) {
+function RuleEditor({ id, onClose, onSaved }: { id: string; onClose: () => void; onSaved: () => void }) {
+  const load = useCallback((signal: AbortSignal) => fetchReminderRule(id, signal), [id]);
+  const { data, error, isLoading, reload } = useApiResource(load);
+  return (
+    <div className="glass-card notification-card">
+      <button type="button" className="btn-ghost btn-sm" onClick={onClose}>Đóng chỉnh sửa</button>
+      {isLoading && <p role="status">Đang tải chi tiết quy tắc...</p>}
+      {error && <ErrorState message={error} onRetry={reload} variant="inline" />}
+      {data && <RuleForm rule={data} onSaved={onSaved} />}
+    </div>
+  );
+}
+
+function RuleForm({ rule, onSaved }: { rule: ReminderRule; onSaved: () => void }) {
   const [enabled, setEnabled] = useState(rule.enabled);
   const [gap, setGap] = useState(String(rule.minimumGapMinutes));
   const [validation, setValidation] = useState<string | null>(null);
@@ -75,11 +97,11 @@ function RuleForm({ rule }: { rule: ReminderRule }) {
       setEnabled(saved.enabled);
       setGap(String(saved.minimumGapMinutes));
       setNotice("Đã lưu quy tắc.");
+      onSaved();
     }
   };
   return (
     <form
-      className="glass-card notification-card"
       onSubmit={submit}
       aria-busy={isSaving}
       noValidate

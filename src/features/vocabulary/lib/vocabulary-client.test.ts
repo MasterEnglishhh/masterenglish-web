@@ -86,6 +86,24 @@ test("pronunciation ticket refreshes an expired session before issuing a playbac
   }
 });
 
+test("pronunciation ticket preserves the backend's senseId in the query string", async () => {
+  const originalFetch = globalThis.fetch;
+  const revision = "/api/v1/vocabulary/pronunciations/10000000-0000-0000-0000-000000000001";
+  const senseId = "10000000-0000-0000-0000-000000000002";
+  const fetcher = mock.fn(async (input: RequestInfo | URL) => {
+    assert.equal(String(input), `${revision}/ticket?senseId=${senseId}`);
+    return Response.json({ url: "https://media.example.com/sense.mp3" });
+  });
+  globalThis.fetch = fetcher;
+  try {
+    assert.equal((await fetchPronunciationTicket(`${revision}?senseId=${senseId}`)).success, true);
+    assert.equal((await fetchPronunciationTicket(`${revision}?senseId=${senseId}&other=value`)).success, false);
+    assert.equal(fetcher.mock.callCount(), 1);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("pronunciation requests never send authentication to an external URL", async () => {
   const originalFetch = globalThis.fetch;
   let calls = 0;

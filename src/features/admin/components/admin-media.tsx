@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { Upload } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
@@ -58,6 +59,8 @@ export function AdminMedia() {
   }, [isContentAdmin, loadLibrary]);
 
   if (!isContentAdmin) {
+    const backHref = user?.roles?.includes("SYSTEM_ADMIN") ? "/admin/users" : "/learn";
+    const backLabel = user?.roles?.includes("SYSTEM_ADMIN") ? "Về Quản trị người dùng" : "Về trang học";
     return (
       <div className="glass-card admin-denied-card">
         <span className="admin-kicker">403 / QUYỀN BIÊN SOẠN</span>
@@ -66,6 +69,11 @@ export function AdminMedia() {
           Tính năng Quản lý Media chỉ dành cho tài khoản có quyền CONTENT_ADMIN
           theo cấu hình backend.
         </p>
+        <div className="admin-actions-row">
+          <Link href={backHref} className="btn-primary">
+            {backLabel}
+          </Link>
+        </div>
       </div>
     );
   }
@@ -152,6 +160,9 @@ export function AdminMedia() {
 
   return (
     <div>
+      <Link href="/admin/content" className="admin-back-link">
+        ← Về Quản trị nội dung
+      </Link>
       <div className="admin-heading">
         <span className="admin-kicker">THƯ VIỆN MEDIA</span>
         <h1 className="admin-title">

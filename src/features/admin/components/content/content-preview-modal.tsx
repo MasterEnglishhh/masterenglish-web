@@ -8,6 +8,7 @@ import { ContentDataPreview } from "./content-data-preview";
 import { ContentStatusBadge } from "./content-status-badge";
 import { DraftEditor } from "./draft-editor";
 import { DraftField } from "./draft-field";
+import { SourceSelect } from "./source-select";
 
 interface ContentPreviewModalProps {
   item: ContentItem;
@@ -96,6 +97,10 @@ export function ContentPreviewModal({
 
       {review.editingDraft && review.detail && (
         <>
+          <SourceSelect
+            value={review.draftSourceIds[0] ?? ""}
+            onChange={(id) => review.setDraftSourceIds(id ? [id] : [])}
+          />
           <DraftField label="Tóm tắt thay đổi">
             <input
               className="field-input"
