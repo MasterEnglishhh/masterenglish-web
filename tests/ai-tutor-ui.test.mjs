@@ -167,3 +167,179 @@ test("AiExplain cập nhật số lượt còn lại sau mỗi lần hỏi", asy
   });
   assert.match(collectText(renderer.toJSON()), /Còn 2\/5 lượt hôm nay/);
 });
+
+test("AiExplain hiển thị thông báo tiếng Việt cho AI_PROVIDER_RATE_LIMITED, không retry và giữ nguyên câu hỏi/đáp án", async (t) => {
+  let explainCalls = 0;
+  const original = globalThis.fetch;
+  t.after(() => {
+    globalThis.fetch = original;
+  });
+  globalThis.fetch = async (url) => {
+    const path = String(url);
+    if (path.endsWith("/auth/csrf")) {
+      return Response.json({ headerName: "X-XSRF-TOKEN", token: "csrf" });
+    }
+    if (path.endsWith("/ai/explain-question")) {
+      explainCalls += 1;
+      return Response.json({
+        id: ATTEMPT,
+        status: "FAILED",
+        answer: null,
+        errorCode: "AI_PROVIDER_RATE_LIMITED",
+        relatedLessons: [],
+        relatedDecks: [],
+      });
+    }
+    return Response.json({
+      enabled: true,
+      remainingRequests: 9,
+      dailyRequestLimit: 10,
+    });
+  };
+  const { AttemptReview } = loadModule(
+    "src/features/practice/components/attempt-review.tsx"
+  );
+  const optA = "e5000000-0123-4000-8000-000000000001";
+  const optB = "e5000000-0124-4000-8000-000000000002";
+  const attempt = {
+    id: ATTEMPT,
+    category: "GRAMMAR",
+    attemptMode: "PRACTICE",
+    status: "SUBMITTED",
+    source: { type: "GRAMMAR_TOPIC", practiceSetId: null, topicIds: [] },
+    result: {
+      totalCount: 1,
+      correctCount: 0,
+      wrongCount: 1,
+      unansweredCount: 0,
+      accuracyPercent: 0,
+      listeningCorrect: null,
+      readingCorrect: null,
+      partBreakdown: [],
+      submittedAt: "2026-12-05T16:00:00Z",
+      effectiveFinishedAt: "2026-12-05T16:00:00Z",
+      submitReason: "MANUAL",
+      durationSeconds: 30,
+    },
+    groups: [],
+    questions: [
+      {
+        snapshotId: SNAPSHOT,
+        ordinal: 1,
+        displayNumber: 1,
+        groupSnapshotId: null,
+        partNumber: null,
+        questionKind: "MULTIPLE_CHOICE",
+        optionDisplay: "TEXT",
+        prompt: "Each of the students ___ ready.",
+        blankKey: null,
+        insertSentence: null,
+        refs: [],
+        materials: [],
+        options: [
+          { optionId: optA, label: "A", body: "are" },
+          { optionId: optB, label: "B", body: "is" },
+        ],
+        answer: { selectedOptionId: optA, isCorrect: false },
+        review: {
+          correctOptionId: optB,
+          correctOptionLabel: "B",
+          explanation: "Subject Each takes singular verb is.",
+          evidence: [],
+          optionTranscripts: [],
+          promptTranscript: null,
+        },
+      },
+    ],
+  };
+
+  const renderer = await mount(
+    t,
+    React.createElement(AttemptReview, { attempt })
+  );
+  const button = renderer.root
+    .findAll((node) => node.type === "button")
+    .find((node) => node.props.children === "Vì sao tôi sai?");
+  await act(async () => {
+    button.props.onClick();
+    await new Promise((resolve) => setTimeout(resolve, 30));
+  });
+
+  const text = collectText(renderer.toJSON());
+  assert.equal(explainCalls, 1);
+  assert.match(text, /Chưa thể tạo giải thích AI/);
+  assert.match(
+    text,
+    /Dịch vụ AI đang nhận quá nhiều yêu cầu\. Vui lòng thử lại sau ít phút\./
+  );
+  assert.match(
+    text,
+    /Lời giải chuẩn vẫn hiển thị trong phần đánh giá bên dưới\./
+  );
+  assert.match(text, /Each of the students ___ ready\./);
+  assert.match(text, /Subject Each takes singular verb is\./);
+});
+
+test("AiExplain giữ nguyên thông báo tiếng Việt cho các mã lỗi hiện tại", async (t) => {
+  const cases = [
+    ["AI_QUOTA_EXCEEDED", "Bạn đã dùng hết lượt hỏi AI hôm nay."],
+    ["AI_DISABLED", "AI Tutor đang tạm tắt."],
+    ["AI_PROVIDER_UNAVAILABLE", "Dịch vụ AI đang bận. Hãy thử lại sau."],
+    ["AI_PROVIDER_TIMEOUT", "AI phản hồi quá lâu. Hãy thử lại sau."],
+    [
+      "AI_CONTENT_NOT_ALLOWED",
+      "Nội dung của câu này chưa được phép dùng cho AI.",
+    ],
+    ["AI_CONTEXT_UNAVAILABLE", "Chưa đủ ngữ cảnh để giải thích câu này."],
+    ["AI_INVALID_OUTPUT", "AI trả về kết quả không hợp lệ. Hãy thử lại sau."],
+  ];
+  for (const [code, expected] of cases) {
+    let calls = 0;
+    const original = globalThis.fetch;
+    globalThis.fetch = async (url) => {
+      const path = String(url);
+      if (path.endsWith("/auth/csrf")) {
+        return Response.json({ headerName: "X-XSRF-TOKEN", token: "csrf" });
+      }
+      if (path.endsWith("/ai/explain-question")) {
+        calls += 1;
+        return Response.json({
+          id: ATTEMPT,
+          status: "FAILED",
+          answer: null,
+          errorCode: code,
+          relatedLessons: [],
+          relatedDecks: [],
+        });
+      }
+      return Response.json({
+        enabled: true,
+        remainingRequests: 3,
+        dailyRequestLimit: 5,
+      });
+    };
+    try {
+      const { AiExplain } = loadModule(
+        "src/features/practice/components/ai-explain.tsx"
+      );
+      const renderer = await mount(
+        t,
+        React.createElement(AiExplain, {
+          attemptId: ATTEMPT,
+          questions: [QUESTION],
+        })
+      );
+      const button = renderer.root
+        .findAll((node) => node.type === "button")
+        .find((node) => node.props.children === "Vì sao đáp án đúng?");
+      await act(async () => {
+        button.props.onClick();
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      });
+      assert.equal(calls, 1);
+      assert.ok(collectText(renderer.toJSON()).includes(expected));
+    } finally {
+      globalThis.fetch = original;
+    }
+  }
+});

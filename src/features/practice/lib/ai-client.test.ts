@@ -81,6 +81,10 @@ test("isTutorResult từ chối SUCCEEDED không có answer và chấp nhận kh
     isTutorResult({ id: REQ, status: "FAILED", answer: null, errorCode: "AI_PROVIDER_TIMEOUT", relatedLessons: [], relatedDecks: [] }),
     true
   );
+  assert.equal(
+    isTutorResult({ id: REQ, status: "FAILED", answer: null, errorCode: "AI_PROVIDER_RATE_LIMITED", relatedLessons: [], relatedDecks: [] }),
+    true
+  );
 });
 
 test("AI_POLL_DELAYS_MS là 1, 2, 4, 8, 15 giây", () => {
