@@ -28,6 +28,7 @@ export function TypingShooterPage() {
   const [mode, setMode] = useState<ShooterMode>("SPEED_STRIKE");
   const [difficulty, setDifficulty] = useState<ShooterDifficulty>("STANDARD");
   const themeQueueRef = useRef<ShooterThemeId[]>([]);
+  const hasPlayedRef = useRef(false);
   const [activeTheme, setActiveTheme] = useState<ShooterThemeId>("FISH_CATCH");
 
   const activeDeckId = selectedDeckId || decks[0]?.id || "";
@@ -61,8 +62,9 @@ export function TypingShooterPage() {
 
   const pickRotatingTheme = (prev: ShooterThemeId): ShooterThemeId => {
     if (themeQueueRef.current.length === 0) {
-      themeQueueRef.current = createThemeQueue(prev);
+      themeQueueRef.current = createThemeQueue(hasPlayedRef.current ? prev : undefined);
     }
+    hasPlayedRef.current = true;
     return themeQueueRef.current.shift() ?? "FISH_CATCH";
   };
 
