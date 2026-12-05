@@ -26,6 +26,28 @@ export interface QuestionDraft extends ChoiceDraft {
   imageAlt: string;
 }
 
+export type Part7DocMode = "TEXT" | "IMAGE" | "IMAGE_TEXT";
+
+export interface Part7DocumentDraft {
+  id?: string;
+  mode: Part7DocMode;
+  title: string;
+  documentKind: string;
+  text: string;
+  image: MediaPick | null;
+  imageAlt: string;
+}
+
+export const emptyPart7Doc = (): Part7DocumentDraft => ({
+  id: crypto.randomUUID(),
+  mode: "TEXT",
+  title: "",
+  documentKind: "NOTICE",
+  text: "",
+  image: null,
+  imageAlt: "",
+});
+
 export interface QuestionGroupDraft {
   partNumber: 3 | 4 | 6 | 7;
   difficulty: "EASY" | "MEDIUM" | "HARD";
@@ -37,6 +59,8 @@ export interface QuestionGroupDraft {
   transcriptText: string;
   /** Part 6/7. Nhiều văn bản cách nhau bằng một dòng "---"; ô trống viết {{blank:b1}}. */
   passageText: string;
+  /** Part 7 có cấu trúc nhiều tài liệu (Text / Ảnh / Ảnh kèm text). */
+  documents?: Part7DocumentDraft[];
   children: ChoiceDraft[];
 }
 
@@ -194,11 +218,26 @@ export function groupError(draft: QuestionGroupDraft): string | null {
     if (draft.image && !draft.imageAlt.trim()) return "Vui lòng mô tả ảnh.";
     return null;
   }
+  if (part === 7 && Array.isArray(draft.documents)) {
+    if (draft.documents.length < 1 || draft.documents.length > 3)
+      return "Cần 1–3 tài liệu đọc hiểu.";
+    for (let i = 0; i < draft.documents.length; i += 1) {
+      const doc = draft.documents[i];
+      if ((doc.mode === "TEXT" || doc.mode === "IMAGE_TEXT") && !doc.text.trim())
+        return `Tài liệu ${i + 1} cần nội dung văn bản.`;
+      if (doc.mode === "IMAGE" || doc.mode === "IMAGE_TEXT") {
+        if (!doc.image) return `Tài liệu ${i + 1} cần chọn hoặc tải lên tệp ảnh.`;
+        if (!doc.imageAlt.trim()) return `Tài liệu ${i + 1} cần mô tả ảnh.`;
+      }
+    }
+    if (draft.image && !draft.imageAlt.trim()) return "Vui lòng mô tả ảnh.";
+    return null;
+  }
   const docs = documents(draft.passageText);
   if (docs.length < 1 || docs.length > 3) return "Cần 1–3 văn bản, cách nhau bằng dòng ---.";
   if (part === 6 && new Set(blankKeys(draft.passageText)).size !== draft.children.length)
     return "Part 6 cần đúng 4 ô trống khác nhau, ví dụ {{blank:b1}} đến {{blank:b4}}.";
-  if (part === 7 && draft.image && !draft.imageAlt.trim()) return "Vui lòng mô tả ảnh.";
+  if (draft.image && !draft.imageAlt.trim()) return "Vui lòng mô tả ảnh.";
   return null;
 }
 
@@ -217,15 +256,67 @@ export function buildGroupData(draft: QuestionGroupDraft): Record<string, unknow
     materials.push(
       material("transcript", "TRANSCRIPT", materials.length + 1, { segments: segments(draft.transcriptText) }),
     );
+  } else if (part === 7 && Array.isArray(draft.documents) && draft.documents.length > 0) {
+    draft.documents.forEach((doc, index) => {
+      const baseKey = `doc${index + 1}`;
+      const hasText = doc.mode === "TEXT" || doc.mode === "IMAGE_TEXT";
+      const hasImage = doc.mode === "IMAGE" || doc.mode === "IMAGE_TEXT";
+      const kind = doc.documentKind || "NOTICE";
+      const titleField = doc.title.trim() ? { title: doc.title.trim() } : {};
+      if (hasText && doc.text.trim()) {
+        materials.push(
+          material(baseKey, "RICH_TEXT", materials.length + 1, {
+            document_kind: kind,
+            ...titleField,
+            blocks: paragraphs(doc.text),
+          }),
+        );
+      }
+      if (hasImage && doc.image) {
+        materials.push(
+          material(
+            hasText ? `${baseKey}_img` : baseKey,
+            "IMAGE",
+            materials.length + 1,
+            {
+              alt_text: doc.imageAlt.trim(),
+              document_role: "READING_DOCUMENT",
+              document_kind: kind,
+              ...titleField,
+            },
+            doc.image.id,
+          ),
+        );
+      }
+    });
+    if (draft.image)
+      materials.push(
+        material(
+          "graphic",
+          "IMAGE",
+          materials.length + 1,
+          { alt_text: draft.imageAlt.trim(), document_role: "ILLUSTRATION" },
+          draft.image.id,
+        ),
+      );
   } else {
     documents(draft.passageText).forEach((text, index) =>
       materials.push(
         material(`doc${index + 1}`, "RICH_TEXT", index + 1, { document_kind: "ARTICLE", blocks: paragraphs(text) }),
       ),
     );
-    if (part === 7 && draft.image)
+    if (draft.image)
       materials.push(
-        material("graphic", "IMAGE", materials.length + 1, { alt_text: draft.imageAlt.trim() }, draft.image.id),
+        material(
+          "graphic",
+          "IMAGE",
+          materials.length + 1,
+          {
+            alt_text: draft.imageAlt.trim(),
+            ...(part === 6 ? { document_role: "ILLUSTRATION" } : {}),
+          },
+          draft.image.id,
+        ),
       );
   }
   const keys = blankKeys(draft.passageText);

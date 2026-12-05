@@ -53,7 +53,7 @@ function RichTextMaterial({ body }: { body: Record<string, unknown> }) {
   );
 }
 
-function MaterialBlock({ material }: { material: Record<string, unknown> }) {
+export function MaterialBlock({ material }: { material: Record<string, unknown> }) {
   const matType = txt(material.material_type);
   const mediaId = txt(material.media_asset_id) || txt(material.media_id);
   const bodyObj = isRecord(material.body) ? material.body : null;
@@ -97,8 +97,16 @@ function MaterialBlock({ material }: { material: Record<string, unknown> }) {
 
   if ((matType === "IMAGE" || matType === "AUDIO") && mediaId) {
     const alt = bodyObj ? txt(bodyObj.alt_text) : undefined;
+    const title = bodyObj ? txt(bodyObj.title) : "";
+    const kind = bodyObj ? txt(bodyObj.document_kind) : "";
     return (
       <div className="admin-import-media">
+        {(kind || title) && (
+          <p className="admin-import-doc-title">
+            {kind ? <span className="admin-badge">{kind}</span> : null}{" "}
+            {title ? <strong>{title}</strong> : null}
+          </p>
+        )}
         <MediaPreview id={mediaId} mediaType={matType} alt={alt || undefined} />
         {alt && <p className="cell-sub">Mô tả ảnh: {alt}</p>}
       </div>

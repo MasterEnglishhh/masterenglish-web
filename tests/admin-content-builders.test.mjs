@@ -6,6 +6,7 @@ import {
   buildSetItems,
   countByPart,
   emptyChoice,
+  emptyPart7Doc,
   groupError,
   moveItem,
   questionError,
@@ -115,4 +116,57 @@ test("nhóm Part 7 hỗ trợ 1-3 văn bản và đính kèm ảnh tùy chọn k
   assert.equal(data.materials[2].material_type, "IMAGE");
   assert.equal(data.materials[2].media_asset_id, "img-1");
   assert.equal(data.materials[2].body.alt_text, "Lịch trình hội thảo");
+});
+
+test("nhóm Part 6 đính kèm ảnh minh họa giữ nguyên b1..b4 và Part 7 hỗ trợ ảnh READING_DOCUMENT nhiều tài liệu", () => {
+  const image = { id: "img-inv", filename: "invoice.png", durationMs: null };
+  const p6WithImg = {
+    partNumber: 6,
+    difficulty: "MEDIUM",
+    title: "P6 Memo + Diagram",
+    audio: null,
+    image,
+    imageAlt: "Sơ đồ tầng",
+    transcriptText: "",
+    passageText: "A {{blank:b1}} B {{blank:b2}}\n\n{{blank:b3}} C {{blank:b4}}",
+    children: Array.from({ length: 4 }, () => ({ ...choice, prompt: "" })),
+  };
+  assert.equal(groupError(p6WithImg), null);
+  const builtP6 = buildGroupData(p6WithImg);
+  assert.equal(builtP6.materials.length, 2);
+  assert.equal(builtP6.materials[1].body.document_role, "ILLUSTRATION");
+  assert.deepEqual(builtP6.children.map((c) => c.blank_key), ["b1", "b2", "b3", "b4"]);
+
+  const p7Docs = {
+    partNumber: 7,
+    difficulty: "MEDIUM",
+    title: "P7 Invoice + Reply",
+    audio: null,
+    image: null,
+    imageAlt: "",
+    transcriptText: "",
+    passageText: "",
+    documents: [
+      { ...emptyPart7Doc(), mode: "IMAGE", documentKind: "INVOICE", title: "Invoice #2026", image, imageAlt: "Vendor invoice scan" },
+      { ...emptyPart7Doc(), mode: "IMAGE_TEXT", documentKind: "EMAIL", title: "Reply Email", text: "Please pay today.", image: { id: "img-2", filename: "stamp.png" }, imageAlt: "Paid stamp" },
+    ],
+    children: [choice, choice],
+  };
+  assert.equal(groupError(p7Docs), null);
+  const builtP7 = buildGroupData(p7Docs);
+  assert.deepEqual(
+    builtP7.materials.map((m) => [m.material_key, m.material_type, m.body.document_role ?? null]),
+    [
+      ["doc1", "IMAGE", "READING_DOCUMENT"],
+      ["doc2", "RICH_TEXT", null],
+      ["doc2_img", "IMAGE", "READING_DOCUMENT"],
+    ],
+  );
+  assert.match(
+    groupError({
+      ...p7Docs,
+      documents: [{ ...emptyPart7Doc(), mode: "IMAGE", image, imageAlt: " " }],
+    }) ?? "",
+    /mô tả ảnh/,
+  );
 });

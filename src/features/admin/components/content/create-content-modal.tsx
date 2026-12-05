@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Dialog } from "@/components/dialog";
 import { useCreateContent } from "../../hooks/use-create-content";
 import type { ContentType } from "../../types/content-ops";
@@ -14,6 +15,7 @@ import {
   QuestionDraftFields,
   QuestionGroupDraftFields,
 } from "./practice-draft-fields";
+import { MediaUploadCountContext } from "./media-upload-count";
 import { SourceSelect } from "./source-select";
 import { WordDraftFields } from "./word-draft-fields";
 
@@ -36,6 +38,7 @@ export function CreateContentModal({
   onClose,
   onCreated,
 }: CreateContentModalProps) {
+  const [pendingUploads, setPendingUploads] = useState(0);
   const create = useCreateContent({ onCreated, onClose });
 
   return (
@@ -74,7 +77,16 @@ export function CreateContentModal({
           </button>
         ))}
       </div>
-      <form onSubmit={create.submit} className="admin-form">
+      <form
+        onSubmit={(event) => {
+          if (pendingUploads > 0) {
+            event.preventDefault();
+            return;
+          }
+          void create.submit(event);
+        }}
+        className="admin-form"
+      >
         {create.contentType === "WORD" && (
           <WordDraftFields value={create.word} onChange={create.patchWord} />
         )}
@@ -100,18 +112,20 @@ export function CreateContentModal({
             onChange={create.patchGrammarLesson}
           />
         )}
-        {create.contentType === "QUESTION" && (
-          <QuestionDraftFields
-            value={create.question}
-            onChange={create.patchQuestion}
-          />
-        )}
-        {create.contentType === "QUESTION_GROUP" && (
-          <QuestionGroupDraftFields
-            value={create.questionGroup}
-            onChange={create.patchQuestionGroup}
-          />
-        )}
+        <MediaUploadCountContext.Provider value={setPendingUploads}>
+          {create.contentType === "QUESTION" && (
+            <QuestionDraftFields
+              value={create.question}
+              onChange={create.patchQuestion}
+            />
+          )}
+          {create.contentType === "QUESTION_GROUP" && (
+            <QuestionGroupDraftFields
+              value={create.questionGroup}
+              onChange={create.patchQuestionGroup}
+            />
+          )}
+        </MediaUploadCountContext.Provider>
         {create.contentType === "PRACTICE_SET" && (
           <PracticeSetDraftFields
             value={create.practiceSet}
@@ -130,7 +144,7 @@ export function CreateContentModal({
           </button>
           <button
             type="submit"
-            disabled={create.isSubmitting}
+            disabled={create.isSubmitting || pendingUploads > 0}
             className="btn-lime btn-sm"
           >
             {create.isSubmitting ? "Đang lưu..." : "Lưu Bản Thảo (Draft)"}
