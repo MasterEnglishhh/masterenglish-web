@@ -292,21 +292,30 @@ export function ShooterCanvas({ engineRef, mode, themeId, canvasHandleRef }: Sho
       const wave = engine?.wave ?? 1;
       const isOverdrive = (engine?.combo ?? 0) >= 25;
 
-      drawThemeBackground(ctx, theme, w, h, wave, stars, dt, isOverdrive, reducedMotion);
+      drawThemeBackground(ctx, theme, w, h, wave, stars, dt, timeSec, isOverdrive, reducedMotion);
 
       if (engine && engine.freezeRemainingMs > 0) {
         ctx.fillStyle = "rgba(56, 189, 248, 0.1)";
         ctx.fillRect(0, 0, w, h);
       }
 
-      // Energy Dome shield line
-      const dangerEnemies = engine?.enemies.filter((e) => e.y > h * 0.72) ?? [];
-      ctx.strokeStyle = dangerEnemies.length > 0 ? "rgba(251, 146, 60, 0.75)" : "rgba(129, 140, 248, 0.28)";
-      ctx.lineWidth = dangerEnemies.length > 0 ? 2.5 : 1.5;
+      // Energy Dome shield line + localized danger glow
+      const dangerEnemies = engine?.enemies.filter((e) => e.y > h * 0.68) ?? [];
+      ctx.strokeStyle = dangerEnemies.length > 0 ? "rgba(251, 146, 60, 0.72)" : "rgba(129, 140, 248, 0.28)";
+      ctx.lineWidth = dangerEnemies.length > 0 ? 2.4 : 1.5;
       ctx.beginPath();
       ctx.moveTo(0, h - 54);
       ctx.quadraticCurveTo(w / 2, h - 82, w, h - 54);
       ctx.stroke();
+
+      for (const de of dangerEnemies) {
+        const intensity = Math.min(1, (de.y - h * 0.68) / (h * 0.25));
+        const glow = ctx.createRadialGradient(de.x, h - 62, 4, de.x, h - 62, 68);
+        glow.addColorStop(0, `rgba(239, 68, 68, ${0.42 * intensity})`);
+        glow.addColorStop(1, "rgba(239, 68, 68, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(de.x - 68, h - 130, 136, 120);
+      }
 
       if (empWaveRef.current > 0) {
         empWaveRef.current = Math.max(0, empWaveRef.current - dt);
@@ -337,17 +346,14 @@ export function ShooterCanvas({ engineRef, mode, themeId, canvasHandleRef }: Sho
         if (!beam.active) continue;
         beam.life -= dt;
         if (beam.life <= 0) { beam.active = false; continue; }
-        ctx.save();
-        ctx.shadowBlur = 8;
-        ctx.shadowColor = beam.color;
+        ctx.globalAlpha = 0.35;
         ctx.strokeStyle = beam.color;
-        ctx.lineWidth = 6;
+        ctx.lineWidth = 7;
         ctx.beginPath(); ctx.moveTo(beam.x1, beam.y1); ctx.lineTo(beam.x2, beam.y2); ctx.stroke();
-        ctx.shadowBlur = 0;
+        ctx.globalAlpha = 1;
         ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(beam.x1, beam.y1); ctx.lineTo(beam.x2, beam.y2); ctx.stroke();
-        ctx.restore();
       }
 
       for (const ring of ringsRef.current) {
