@@ -1,0 +1,109 @@
+"use client";
+
+import { useEffect } from "react";
+import type { ShooterSessionSummary, ShooterWordItem } from "../../types/typing-shooter";
+import styles from "./typing-shooter.module.css";
+
+interface ShooterSummaryProps {
+  summary: ShooterSessionSummary;
+  onReplay: () => void;
+  onPracticeMissed: (words: ShooterWordItem[]) => void;
+  onBackToLobby: () => void;
+  onPlayPronunciation: (url: string | null) => void;
+}
+
+export function ShooterSummary({
+  summary,
+  onReplay,
+  onPracticeMissed,
+  onBackToLobby,
+  onPlayPronunciation,
+}: ShooterSummaryProps) {
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Enter" && document.activeElement?.tagName !== "BUTTON") {
+        e.preventDefault();
+        onReplay();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onReplay]);
+
+  return (
+    <div className={styles.summaryCard}>
+      <div>
+        <div className={styles.sectionLabel}>Tổng kết ván đấu</div>
+        <h2 style={{ margin: 0, fontSize: "1.4rem", color: "var(--ink)" }}>
+          Đạt Wave {summary.waveReached} • {summary.score.toLocaleString()} điểm
+        </h2>
+      </div>
+
+      <div className={styles.statsGrid}>
+        <div className={styles.statBox}>
+          <div className={styles.statValue}>{summary.wpm}</div>
+          <div className={styles.statLabel}>WPM trung bình</div>
+        </div>
+        <div className={styles.statBox}>
+          <div className={styles.statValue}>{summary.accuracy}%</div>
+          <div className={styles.statLabel}>Độ chính xác</div>
+        </div>
+        <div className={styles.statBox}>
+          <div className={styles.statValue}>{summary.maxCombo}x</div>
+          <div className={styles.statLabel}>Combo cao nhất</div>
+        </div>
+        <div className={styles.statBox}>
+          <div className={styles.statValue}>{summary.missedWords.length}</div>
+          <div className={styles.statLabel}>Từ vừa trượt</div>
+        </div>
+      </div>
+
+      {summary.missedWords.length > 0 && (
+        <div>
+          <div className={styles.sectionLabel}>Từ vừa trượt cần ôn lại</div>
+          <div className={styles.missedList}>
+            {summary.missedWords.map((w) => (
+              <div key={w.wordSenseId} className={styles.missedRow}>
+                <div>
+                  <strong>{w.headword}</strong>{" "}
+                  {w.ipa && <span style={{ color: "var(--ink-muted, #55597a)" }}>{w.ipa}</span>}
+                  <div style={{ fontSize: "0.85rem", color: "var(--ink-muted, #55597a)" }}>
+                    {w.meaningVi}
+                  </div>
+                </div>
+                {w.audioUrl && (
+                  <button
+                    type="button"
+                    className="button button-light"
+                    style={{ minHeight: 36, padding: "0 14px" }}
+                    onClick={() => onPlayPronunciation(w.audioUrl)}
+                  >
+                    Nghe lại
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className={styles.actionsRow}>
+        <button type="button" className="button button-dark" onClick={onReplay}>
+          Chơi lại ngay
+        </button>
+        {summary.missedWords.length >= 2 && (
+          <button
+            type="button"
+            className="button button-lime"
+            onClick={() => onPracticeMissed(summary.missedWords)}
+          >
+            Bắn lại riêng {summary.missedWords.length} từ vừa trượt
+          </button>
+        )}
+        <button type="button" className="button button-light" onClick={onBackToLobby}>
+          Đổi bộ thẻ / chế độ
+        </button>
+      </div>
+    </div>
+  );
+}
