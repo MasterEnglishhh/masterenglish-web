@@ -205,6 +205,7 @@ test("quản trị nội dung tạo được bộ thẻ mà không cần vai tr�
       ...dependencies,
       useCreateContent: () => ({ contentType: "WORD", isSubmitting: false }),
       WordDraftFields: () => null,
+      MediaUploadCountContext: React.createContext(null),
       SourceSelect: () => null,
     }
   );

@@ -10,6 +10,7 @@ import {
   mediaSizeLimit,
   reserveMediaUpload,
   stageMediaBytes,
+  uploadMediaAsset,
 } from "./admin-media-client.ts";
 
 const UP = "e5000000-0080-4000-8000-000000000001";
@@ -154,6 +155,57 @@ test("thư viện media gọi đúng trang và từ chối phần tử sai hợp
     const result = await fetchMediaAssets();
     assert.equal(url, "/api/v1/admin/media/assets?page=0&size=12");
     assert.equal(result.success, false);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("uploadMediaAsset thực hiện đủ 3 bước và trả asset READY", async () => {
+  const original = globalThis.fetch;
+  const steps: string[] = [];
+  globalThis.fetch = mock.fn(async (input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url.includes("/auth/csrf"))
+      return Response.json({ headerName: "X-XSRF-TOKEN", token: "csrf-ok" });
+    if (url.endsWith(`/assets/${ASSET}`))
+      return Response.json({
+        id: ASSET,
+        mediaType: "AUDIO",
+        originalFilename: "part3.mp3",
+        durationMs: 42000,
+        status: "READY",
+      });
+    if (url.endsWith("/bytes"))
+      return Response.json({
+        uploadRequestId: UP,
+        mediaId: ASSET,
+        sizeBytes: 3,
+        sha256Checksum: SHA,
+        status: "STAGED",
+      });
+    return Response.json({
+      uploadRequestId: UP,
+      mediaId: ASSET,
+      status: "READY",
+      failureCode: null,
+    });
+  });
+  try {
+    const file = new File([new Uint8Array([1, 2, 3])], "part3.mp3", {
+      type: "audio/mpeg",
+    });
+    const wrongType = await uploadMediaAsset(file, { expectedType: "IMAGE" });
+    assert.equal(wrongType.success, false);
+    const res = await uploadMediaAsset(file, {
+      expectedType: "AUDIO",
+      onStep: (label) => steps.push(label),
+    });
+    assert.equal(res.success, true);
+    if (res.success) {
+      assert.equal(res.data.id, ASSET);
+      assert.equal(res.data.durationMs, 42000);
+    }
+    assert.equal(steps.length, 3);
   } finally {
     globalThis.fetch = original;
   }

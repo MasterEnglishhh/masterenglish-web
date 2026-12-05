@@ -225,9 +225,11 @@ test("createImportJob gửi sourceId tùy chọn trong FormData và fetchImportJ
       module: "QUESTION_BANK",
       requestId: REQ,
       sourceId: "src-123",
+      defaultTopicId: "top-456",
     });
     assert.equal(created.success, true);
     assert.equal(capturedForm?.get("sourceId"), "src-123");
+    assert.equal(capturedForm?.get("defaultTopicId"), "top-456");
 
     const rows = await fetchImportJobRows(JOB);
     assert.equal(rows.success, true);

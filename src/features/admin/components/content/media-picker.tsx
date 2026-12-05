@@ -1,12 +1,17 @@
 "use client";
 
-import { useState } from "react";
-import { fetchMediaAssets, type MediaAssetView } from "../../lib/admin-media-client";
+import { useContext, useEffect, useId, useRef, useState } from "react";
+import {
+  fetchMediaAssets,
+  uploadMediaAsset,
+  type MediaAssetView,
+} from "../../lib/admin-media-client";
 import type { MediaPick } from "../../lib/content-payloads";
 import { DraftField } from "./draft-field";
 import { MediaPreview } from "./media-preview";
+import { MediaUploadCountContext } from "./media-upload-count";
 
-/** Tìm học liệu đã tải lên theo tên file rồi chọn một tệp. */
+/** Chọn học liệu từ thư viện hoặc tải tệp mới trực tiếp ngay trong form. */
 export function MediaPicker({
   label,
   mediaType,
@@ -18,10 +23,33 @@ export function MediaPicker({
   value: MediaPick | null;
   onChange: (media: MediaPick | null) => void;
 }) {
+  const inputId = useId();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const onChangeRef = useRef(onChange);
+  const mounted = useRef(false);
+  const setPendingUploads = useContext(MediaUploadCountContext);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<MediaAssetView[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [uploadStep, setUploadStep] = useState<string | null>(null);
+  const uploading = uploadStep !== null;
+  useEffect(() => {
+    if (!uploading || !setPendingUploads) return;
+    setPendingUploads((count) => count + 1);
+    return () => setPendingUploads((count) => count - 1);
+  }, [uploading, setPendingUploads]);
+  const [lastFile, setLastFile] = useState<File | null>(null);
+  const accept = mediaType === "AUDIO" ? "audio/*" : "image/*";
 
   async function search() {
     setBusy(true);
@@ -32,16 +60,104 @@ export function MediaPicker({
     setResults(res.data.items.filter((item) => item.status === "READY"));
   }
 
+  async function handleUpload(file: File) {
+    setLastFile(file);
+    setBusy(true);
+    setError(null);
+    setUploadStep("Đang chuẩn bị tải lên...");
+    try {
+      const res = await uploadMediaAsset(file, {
+        expectedType: mediaType,
+        onStep: setUploadStep,
+      });
+      if (!mounted.current) return;
+      if (!res.success) return setError(res.error.message);
+      onChangeRef.current({
+        id: res.data.id,
+        filename: res.data.originalFilename ?? file.name,
+        durationMs: res.data.durationMs,
+      });
+      setResults(null);
+      setLastFile(null);
+      if (fileRef.current) fileRef.current.value = "";
+    } catch {
+      if (mounted.current) setError("Không thể tải tệp lên. Vui lòng thử lại.");
+    } finally {
+      setBusy(false);
+      setUploadStep(null);
+    }
+  }
+
+  const uploadControl = (
+    <>
+      <input
+        ref={fileRef}
+        id={inputId}
+        type="file"
+        accept={accept}
+        disabled={busy}
+        style={{ display: "none" }}
+        onChange={(event) => {
+          const picked = event.target.files?.[0];
+          if (picked) void handleUpload(picked);
+        }}
+      />
+      <button
+        type="button"
+        className="btn-ghost btn-sm"
+        disabled={busy}
+        onClick={() => fileRef.current?.click()}
+      >
+        {value ? "Tải tệp khác" : "Tải tệp mới"}
+      </button>
+    </>
+  );
+
+  const feedback = (
+    <>
+      {uploadStep && (
+        <p role="status" className="admin-modal-note">
+          {uploadStep}
+        </p>
+      )}
+      {error && (
+        <div role="alert" className="form-alert-error">
+          <span>{error}</span>
+          {lastFile && (
+            <>
+              {" "}
+              <button
+                type="button"
+                className="btn-ghost btn-sm"
+                disabled={busy}
+                onClick={() => void handleUpload(lastFile)}
+              >
+                Thử lại
+              </button>
+            </>
+          )}
+        </div>
+      )}
+    </>
+  );
+
   if (value)
     return (
       <div>
         <span className="field-label">{label}</span>
         <p className="admin-modal-note">
           {value.filename}{" "}
-          <button type="button" className="btn-ghost btn-sm" onClick={() => onChange(null)}>
-            Đổi tệp
-          </button>
+          <button
+            type="button"
+            className="btn-ghost btn-sm"
+            disabled={busy}
+            onClick={() => onChange(null)}
+          >
+            Chọn từ thư viện
+          </button>{" "}
+          {uploadControl}
         </p>
+        {feedback}
         <MediaPreview id={value.id} mediaType={mediaType} alt={value.filename} />
       </div>
     );
@@ -52,7 +168,7 @@ export function MediaPicker({
         <input
           type="search"
           className="field-input"
-          placeholder="Gõ một phần tên file rồi bấm Tìm"
+          placeholder="Gõ một phần tên file để tìm từ thư viện"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={(event) => {
@@ -63,17 +179,23 @@ export function MediaPicker({
           }}
         />
       </DraftField>
-      <button type="button" className="btn-ghost btn-sm" disabled={busy} onClick={() => void search()}>
-        {busy ? "Đang tìm..." : "Tìm"}
-      </button>
-      {error && (
-        <p role="alert" className="form-alert-error">
-          {error}
-        </p>
-      )}
+      <div className="admin-tabs">
+        <button
+          type="button"
+          className="btn-ghost btn-sm"
+          disabled={busy}
+          onClick={() => void search()}
+        >
+          {busy && !uploadStep ? "Đang tìm..." : "Chọn từ thư viện"}
+        </button>
+        {uploadControl}
+      </div>
+      {feedback}
       {results && (
         <ul className="admin-sense-list" aria-label={`Kết quả tìm ${label}`}>
-          {results.length === 0 && <li>Không thấy tệp. Hãy tải lên ở màn Media.</li>}
+          {results.length === 0 && (
+            <li>Không thấy tệp sẵn sàng. Bấm &quot;Tải tệp mới&quot; để thêm ngay tại đây.</li>
+          )}
           {results.map((item) => (
             <li key={item.id}>
               <span>
