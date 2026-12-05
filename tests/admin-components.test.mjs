@@ -212,3 +212,25 @@ test("quản trị nội dung tạo được bộ thẻ mà không cần vai tr�
   assert.equal(button(root, "Bộ thẻ (Flashcard Deck)").props.disabled, false);
   assert.equal(button(root, "Từ vựng (Word)").props.disabled, false);
 });
+
+test("RequireSystemAdmin đưa người giữ CONTENT_ADMIN quay về /admin/content khi bị 403", async (t) => {
+  const imports = {
+    ...dependencies,
+    useAuthSession: () => ({
+      user: { ...account, roles: ["CONTENT_ADMIN", "LEARNER"] },
+      isLoading: false,
+      error: null,
+      refreshSession: async () => {},
+    }),
+    Mascot: () => null,
+    default: ({ children, href }) => React.createElement("a", { href }, children),
+    __esModule: true,
+  };
+  const RequireSystemAdmin = loadComponent("require-admin", "RequireSystemAdmin", imports);
+  const root = await render(t, RequireSystemAdmin, {
+    children: React.createElement("div", { id: "users-only" }),
+  });
+  assert.equal(root.findAllByProps({ id: "users-only" }).length, 0);
+  const backLink = root.find((node) => node.type === "a" && node.props.href === "/admin/content");
+  assert.ok(backLink);
+});

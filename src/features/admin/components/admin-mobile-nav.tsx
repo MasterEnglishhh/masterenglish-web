@@ -5,16 +5,20 @@ import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { useSlidingIndicator } from "@/lib/use-sliding-indicator";
 import { useAuthSession } from "@/features/auth";
-import { getAdminNavItems, isAdminRouteActive } from "../data/navigation";
+import {
+  getAdminAreaNavItems,
+  getAdminAreaSwitch,
+  isAdminRouteActive,
+} from "../data/navigation";
 
-/** Điều hướng quản trị trên màn hẹp: thanh cuộn ngang, khối nền mục đang chọn trượt và tự cuộn vào vùng nhìn. */
+/** Điều hướng quản trị trên màn hẹp theo khu vực hiện tại, kèm lối chuyển khu vực khi đủ quyền. */
 export function AdminMobileNav() {
   const pathname = usePathname();
   const { user } = useAuthSession();
-  const navItems = getAdminNavItems(
-    user?.roles.includes("SYSTEM_ADMIN") ?? false,
-    user?.roles.includes("CONTENT_ADMIN") ?? false
-  );
+  const isSystemAdmin = user?.roles.includes("SYSTEM_ADMIN") ?? false;
+  const isContentAdmin = user?.roles.includes("CONTENT_ADMIN") ?? false;
+  const navItems = getAdminAreaNavItems(pathname, isSystemAdmin, isContentAdmin);
+  const areaSwitch = getAdminAreaSwitch(pathname, isSystemAdmin, isContentAdmin);
   const navRef = useRef<HTMLElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
   useSlidingIndicator(navRef, indicatorRef, pathname, { scrollIntoView: true });
@@ -35,6 +39,11 @@ export function AdminMobileNav() {
           </Link>
         );
       })}
+      {areaSwitch && (
+        <Link href={areaSwitch.href} className="admin-mobile-switch">
+          ⇄ {areaSwitch.shortLabel}
+        </Link>
+      )}
     </nav>
   );
 }

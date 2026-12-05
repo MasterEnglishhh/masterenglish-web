@@ -190,6 +190,14 @@ export function fetchReminderRules(signal?: AbortSignal) {
     validate: (data) => Array.isArray(data) && data.every(isReminderRule),
   });
 }
+export function fetchReminderRule(id: string, signal?: AbortSignal) {
+  if (!isUuid(id)) return Promise.resolve(invalid("Mã quy tắc không hợp lệ."));
+  return requestJson<ReminderRule>(`${admin}/rules/${encodeURIComponent(id)}`, {
+    signal,
+    validate: isReminderRule,
+  });
+}
+
 export function updateReminderRule(
   id: string,
   body: Pick<ReminderRule, "enabled" | "minimumGapMinutes">,

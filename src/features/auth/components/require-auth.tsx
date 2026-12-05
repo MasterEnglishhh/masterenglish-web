@@ -37,7 +37,7 @@ function AuthGate({ children }: { children: ReactNode }) {
       router.replace(`/login?redirect=${encodeURIComponent(target)}`);
     } else if (!canLearn) {
       const home = getRoleHome(user.roles);
-      router.replace(home === "/admin" && pathname === "/learn/account" ? "/admin/account" : home);
+      router.replace(home.startsWith("/admin") && pathname === "/learn/account" ? "/admin/account" : home);
     }
   }, [user, isLoading, error, canLearn, pathname, query, router]);
 

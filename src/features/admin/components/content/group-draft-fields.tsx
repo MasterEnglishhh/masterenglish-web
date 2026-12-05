@@ -96,19 +96,40 @@ export function QuestionGroupDraftFields({
           </DraftField>
         </>
       ) : (
-        <DraftField
-          label={
-            part === 6
-              ? "Đoạn văn * (đánh dấu 4 chỗ trống: {{blank:b1}} … {{blank:b4}})"
-              : "Văn bản * (1–3 văn bản, cách nhau bằng một dòng ---)"
-          }
-        >
-          <textarea
-            className="admin-textarea"
-            value={value.passageText}
-            onChange={(e) => onChange({ passageText: e.target.value })}
-          />
-        </DraftField>
+        <>
+          <DraftField
+            label={
+              part === 6
+                ? "Đoạn văn * (đánh dấu 4 chỗ trống: {{blank:b1}} … {{blank:b4}})"
+                : "Văn bản * (1–3 văn bản, cách nhau bằng một dòng ---)"
+            }
+          >
+            <textarea
+              className="admin-textarea"
+              value={value.passageText}
+              onChange={(e) => onChange({ passageText: e.target.value })}
+            />
+          </DraftField>
+          {part === 7 && (
+            <>
+              <MediaPicker
+                label="Ảnh/biểu đồ đính kèm (tùy chọn)"
+                mediaType="IMAGE"
+                value={value.image}
+                onChange={(image) => onChange({ image })}
+              />
+              {value.image && (
+                <DraftField label="Mô tả ảnh *">
+                  <input
+                    className="field-input"
+                    value={value.imageAlt}
+                    onChange={(e) => onChange({ imageAlt: e.target.value })}
+                  />
+                </DraftField>
+              )}
+            </>
+          )}
+        </>
       )}
       {value.children.map((child, index) => (
         <fieldset key={index} className="admin-preview-meta">

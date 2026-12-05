@@ -198,6 +198,7 @@ export function groupError(draft: QuestionGroupDraft): string | null {
   if (docs.length < 1 || docs.length > 3) return "Cần 1–3 văn bản, cách nhau bằng dòng ---.";
   if (part === 6 && new Set(blankKeys(draft.passageText)).size !== draft.children.length)
     return "Part 6 cần đúng 4 ô trống khác nhau, ví dụ {{blank:b1}} đến {{blank:b4}}.";
+  if (part === 7 && draft.image && !draft.imageAlt.trim()) return "Vui lòng mô tả ảnh.";
   return null;
 }
 
@@ -222,6 +223,10 @@ export function buildGroupData(draft: QuestionGroupDraft): Record<string, unknow
         material(`doc${index + 1}`, "RICH_TEXT", index + 1, { document_kind: "ARTICLE", blocks: paragraphs(text) }),
       ),
     );
+    if (part === 7 && draft.image)
+      materials.push(
+        material("graphic", "IMAGE", materials.length + 1, { alt_text: draft.imageAlt.trim() }, draft.image.id),
+      );
   }
   const keys = blankKeys(draft.passageText);
   return {

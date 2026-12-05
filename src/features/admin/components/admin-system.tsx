@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useAdminSystem } from "../hooks/use-admin-system";
 import { FeatureFlagsPanel } from "./system/feature-flags-panel";
 import { AiQuotaPanel } from "./system/ai-quota-panel";
@@ -34,6 +35,9 @@ function AdminSystemContent() {
 
   return (
     <div>
+      <Link href="/admin/users" className="admin-back-link">
+        ← Về Quản trị người dùng
+      </Link>
       <div className="admin-heading">
         <span className="admin-kicker">CHÍNH SÁCH, QUOTA & AN TOÀN</span>
         <h1 className="admin-title">

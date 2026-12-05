@@ -123,3 +123,11 @@ test("lỗi do máy chủ chỉ ra theo trường được gắn vào đúng tr�
   await send();
   assert.equal(fixture.current().errors.email, "Email không tồn tại.");
 });
+
+test("getRoleHome điều hướng đúng khu vực theo từng vai trò quản trị và học viên", () => {
+  assert.equal(getRoleHome(["CONTENT_ADMIN"]), "/admin/content");
+  assert.equal(getRoleHome(["SYSTEM_ADMIN"]), "/admin/users");
+  assert.equal(getRoleHome(["CONTENT_ADMIN", "SYSTEM_ADMIN"]), "/admin");
+  assert.equal(getRoleHome(["LEARNER"]), "/learn");
+  assert.equal(getRoleHome(["LEARNER", "CONTENT_ADMIN"]), "/admin/content");
+});

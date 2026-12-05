@@ -222,11 +222,16 @@ test("content admins cannot mount notification monitoring or start its API reque
 
 test("reminder rule rejects gaps outside backend bounds and only applies confirmed updates", async (t) => {
   const sent = [];
+  const opened = [];
   const Component = loadComponent(
     "reminder-rules",
     "ReminderRules",
     {
       fetchReminderRules: async () => ok([rule]),
+      fetchReminderRule: async (id) => {
+        opened.push(id);
+        return ok({ ...rule, minimumGapMinutes: 45 });
+      },
       updateReminderRule: async (id, body) => {
         sent.push({ id, body });
         return ok({ ...rule, ...body });
@@ -235,6 +240,12 @@ test("reminder rule rejects gaps outside backend bounds and only applies confirm
     ["SYSTEM_ADMIN"]
   );
   const renderer = await render(t, Component);
+  const edit = renderer.root.findAllByType("button").find((button) =>
+    button.children.join("").startsWith("Chỉnh sửa")
+  );
+  await act(async () => edit.props.onClick());
+  assert.deepEqual(opened, [rule.id]);
+  assert.equal(input(renderer, "minimumGapMinutes").props.value, "45");
   await act(async () =>
     input(renderer, "minimumGapMinutes").props.onChange({
       target: { value: "43201" },

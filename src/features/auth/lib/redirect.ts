@@ -1,5 +1,9 @@
 export function getRoleHome(roles: string[]): string {
-  if (roles.includes("SYSTEM_ADMIN") || roles.includes("CONTENT_ADMIN")) return "/admin";
+  const isSystemAdmin = roles.includes("SYSTEM_ADMIN");
+  const isContentAdmin = roles.includes("CONTENT_ADMIN");
+  if (isContentAdmin && !isSystemAdmin) return "/admin/content";
+  if (isSystemAdmin && !isContentAdmin) return "/admin/users";
+  if (isSystemAdmin && isContentAdmin) return "/admin";
   return roles.includes("LEARNER") ? "/learn" : "/";
 }
 

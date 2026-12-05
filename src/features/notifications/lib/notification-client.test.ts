@@ -7,6 +7,7 @@ import {
   fetchQuotaPolicy,
   fetchQuotaUsage,
   fetchReminderHistory,
+  fetchReminderRule,
   fetchReminderRules,
   fetchUnreadCount,
   findUserIdByEmail,
@@ -160,6 +161,25 @@ test("read endpoints require UUID and POST with a bodyless 204 response", async 
       assert.equal((await markNotificationRead(id)).ok, true);
       assert.equal((await markAllNotificationsRead()).ok, true);
       assert.equal(calls, 2);
+    }
+  );
+});
+
+test("editing can load the latest data for a single reminder rule", async () => {
+  let calls = 0;
+  await withFetch(
+    (path, init) => {
+      calls++;
+      assert.equal(path, `/api/v1/admin/notifications/rules/${id}`);
+      assert.equal(init?.method ?? "GET", "GET");
+      return Response.json(rule);
+    },
+    async () => {
+      assert.equal((await fetchReminderRule("bad-id")).ok, false);
+      const result = await fetchReminderRule(id);
+      assert.ok(result.ok);
+      assert.deepEqual(result.data, rule);
+      assert.equal(calls, 1);
     }
   );
 });

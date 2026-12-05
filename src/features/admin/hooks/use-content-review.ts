@@ -41,6 +41,7 @@ export function useContentReview(
   );
   const [editingDraft, setEditingDraft] = useState(false);
   const [changeSummary, setChangeSummary] = useState("");
+  const [draftSourceIds, setDraftSourceIds] = useState<string[]>([]);
   const revisionId = detail?.revisionId ?? item.latestRevisionId;
 
   const loadDetail = useCallback(async () => {
@@ -54,6 +55,7 @@ export function useContentReview(
     if (dRes.success) {
       setDetail(dRes.data);
       setChangeSummary(dRes.data.changeSummary ?? "");
+      setDraftSourceIds(dRes.data.sourceIds ?? []);
     } else {
       setError(`Không tải được nội dung chi tiết. ${dRes.error.message}`);
     }
@@ -116,7 +118,7 @@ export function useContentReview(
         const res = await updateDraftRevision(revisionId, {
           expectedVersion: detail.version,
           data,
-          sourceIds: detail.sourceIds,
+          sourceIds: draftSourceIds,
           changeSummary: changeSummary.trim() || undefined,
         });
         saved = res.success;
@@ -142,6 +144,8 @@ export function useContentReview(
     setEditingDraft,
     changeSummary,
     setChangeSummary,
+    draftSourceIds,
+    setDraftSourceIds,
     runValidate,
     saveDraft,
     createNewRevision: () =>

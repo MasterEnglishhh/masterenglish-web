@@ -199,6 +199,62 @@ test("AdminTopbar, AdminSidebar, AdminMobileNav, and AdminContentTransition shar
   );
 });
 
+test("Admin areas tách riêng Quản trị nội dung và Quản trị người dùng cùng nút chuyển khu theo vai trò", async (t) => {
+  const nav = loadModule("src/features/admin/data/navigation.ts");
+  assert.equal(nav.getAdminArea("/admin/content"), "content");
+  assert.equal(nav.getAdminArea("/admin/import"), "content");
+  assert.equal(nav.getAdminArea("/admin/media"), "content");
+  assert.equal(nav.getAdminArea("/admin/users"), "users");
+  assert.equal(nav.getAdminArea("/admin/system"), "users");
+  assert.equal(nav.getAdminArea("/admin/notifications"), "users");
+  assert.equal(nav.getAdminArea("/admin"), "overview");
+
+  const contentHrefs = nav.getAdminAreaNavItems("/admin/content", false, true).map((i) => i.href);
+  assert.deepEqual(contentHrefs, ["/admin/content", "/admin/import", "/admin/media"]);
+
+  const usersHrefs = nav.getAdminAreaNavItems("/admin/users", true, false).map((i) => i.href);
+  assert.deepEqual(usersHrefs, ["/admin/users", "/admin/system", "/admin/notifications"]);
+
+  assert.equal(nav.getAdminAreaSwitch("/admin/content", false, true), null);
+  assert.equal(nav.getAdminAreaSwitch("/admin/content", true, true)?.href, "/admin/users");
+  assert.equal(nav.getAdminAreaSwitch("/admin/users", true, true)?.href, "/admin/content");
+  assert.equal(nav.getAdminAreaSwitch("/admin/content", true, false)?.href, "/admin/users");
+
+  const makeMocks = (pathname, roles) => ({
+    "next/navigation": { usePathname: () => pathname },
+    "@/features/auth": {
+      useAuthSession: () => ({ user: { roles } }),
+      AccountActions: () => React.createElement("div", null, "AccountActions"),
+    },
+    "@/components/brand": { Brand: () => React.createElement("span", null, "Brand") },
+    "@/components/mascot": { Mascot: () => React.createElement("span", null, "Mascot") },
+    "@/lib/use-sliding-indicator": { useSlidingIndicator: () => {} },
+  });
+
+  const { AdminTopbar } = loadModule("src/features/admin/components/admin-topbar.tsx", makeMocks("/admin/notifications", ["SYSTEM_ADMIN"]));
+  const topbar = await render(t, React.createElement(AdminTopbar));
+  const areaBreadcrumb = topbar.root.find((node) => node.type === "a" && node.props.href === "/admin/users");
+  assert.match(collectText(areaBreadcrumb.children), /QUẢN TRỊ NGƯỜI DÙNG/);
+
+  const { AdminSidebar: ContentOnlySidebar } = loadModule(
+    "src/features/admin/components/admin-sidebar.tsx",
+    makeMocks("/admin/content", ["CONTENT_ADMIN"])
+  );
+  const contentOnly = await render(t, React.createElement(ContentOnlySidebar));
+  const contentLinks = contentOnly.root.findAll((node) => node.type === "a").map((node) => node.props.href);
+  assert.equal(contentLinks.includes("/admin/users"), false);
+  assert.equal(contentLinks.includes("/admin/system"), false);
+  assert.equal(contentLinks.includes("/admin/import"), true);
+
+  const { AdminSidebar: DualSidebar } = loadModule(
+    "src/features/admin/components/admin-sidebar.tsx",
+    makeMocks("/admin/content", ["CONTENT_ADMIN", "SYSTEM_ADMIN"])
+  );
+  const dual = await render(t, React.createElement(DualSidebar));
+  const switchLink = dual.root.find((node) => node.type === "a" && node.props.href === "/admin/users");
+  assert.match(collectText(switchLink.children), /Quản trị người dùng/);
+});
+
 test("PracticePage blocks invalid ?attempt UUID before fetchAttempt and provides link back to /learn/results", async (t) => {
   let fetched = 0;
   const { PracticePage } = loadModule(
