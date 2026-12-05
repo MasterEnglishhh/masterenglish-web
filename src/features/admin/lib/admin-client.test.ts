@@ -11,6 +11,11 @@ import {
   updateAdminUserRoles,
   updateFeatureFlag,
 } from "./admin-client.ts";
+import {
+  fetchAiQuotaConfig,
+  fetchAiQuotaPolicy,
+  updateAiQuotaPolicy,
+} from "./admin-quota-client.ts";
 
 interface Call {
   url: string;
@@ -131,6 +136,114 @@ test("content list filters by contentType (WORD | DECK) and never sends a module
       assert.equal(second.get("contentType"), null);
       assert.equal(second.get("status"), null);
       assert.equal(second.get("module"), null);
+    }
+  ));
+
+test("content list accepts VOCABULARY, GRAMMAR, and PRACTICE items and rejects unknown types", () =>
+  withFetch(
+    () =>
+      ok({
+        ...emptyPage,
+        totalItems: 3,
+        items: [
+          {
+            id: "e5000000-0040-4000-8000-000000000001",
+            title: "resilient",
+            code: "WORD-e5000000",
+            module: "VOCABULARY",
+            type: "WORD",
+            status: "PUBLISHED",
+            versionNo: 1,
+            summary: "kiên cường",
+            author: "M05 Seed",
+            reviewer: null,
+            updatedAt: "2026-11-26T00:00:00Z",
+            level: "B2",
+            latestRevisionId: "e5000000-0041-4000-8000-000000000001",
+          },
+          {
+            id: "e5000000-0050-4000-8000-000000000001",
+            title: "Prepositions of time",
+            code: "GRAMMAR_TOPIC-e5000000",
+            module: "GRAMMAR",
+            type: "GRAMMAR_TOPIC",
+            status: "PUBLISHED",
+            versionNo: 1,
+            summary: "at, on, in",
+            author: "M05 Seed",
+            reviewer: null,
+            updatedAt: "2026-11-26T00:00:00Z",
+            level: "BASIC",
+            latestRevisionId: "e5000000-0051-4000-8000-000000000001",
+          },
+          {
+            id: "e5000000-0030-4000-8000-000000000001",
+            title: "Seed TOEIC mixed (P1-P7)",
+            code: "PRACTICE_SET-e5000000",
+            module: "PRACTICE",
+            type: "PRACTICE_SET",
+            status: "PUBLISHED",
+            versionNo: 1,
+            summary: "",
+            author: "M05 Seed",
+            reviewer: null,
+            updatedAt: "2026-11-26T00:00:00Z",
+            level: "B1",
+            latestRevisionId: "e5000000-0031-4000-8000-000000000001",
+          },
+        ],
+      }),
+    async () => {
+      const result = await fetchContentItems({
+        search: "",
+        contentType: "ALL",
+        status: "ALL",
+        page: 1,
+        pageSize: 10,
+      });
+      assert.equal(result.success, true);
+      if (result.success) {
+        assert.equal(result.data.items.length, 3);
+      }
+    }
+  ));
+
+test("content list rejects unknown module or contentType as INVALID_RESPONSE", () =>
+  withFetch(
+    () =>
+      ok({
+        ...emptyPage,
+        totalItems: 1,
+        items: [
+          {
+            id: "e5000000-0030-4000-8000-000000000099",
+            title: "Unknown",
+            code: "UNKNOWN-1",
+            module: "UNKNOWN_MODULE",
+            type: "UNKNOWN_TYPE",
+            status: "DRAFT",
+            versionNo: 1,
+            summary: "",
+            author: "Admin",
+            reviewer: null,
+            updatedAt: "2026-11-26T00:00:00Z",
+            level: null,
+            latestRevisionId: null,
+          },
+        ],
+      }),
+    async () => {
+      const result = await fetchContentItems({
+        search: "",
+        contentType: "ALL",
+        status: "ALL",
+        page: 1,
+        pageSize: 10,
+      });
+      assert.equal(result.success, false);
+      if (!result.success) {
+        assert.equal(result.error.code, "INVALID_RESPONSE");
+      }
     }
   ));
 
@@ -269,6 +382,81 @@ test("a 401 that persists after a successful refresh is reported as an expired s
     assert.equal(result.error.status, 401);
     assert.equal(refreshes, 1, "refresh exactly once, never a loop");
     assert.equal(resourceCalls, 2, "the request is retried only once");
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+const aiPolicy = {
+  userDailyRequests: 10,
+  globalDailyRequests: 1000,
+  userDailyTokens: 200000,
+  globalDailyTokens: 5000000,
+  userDailyCostMicros: 0,
+  globalDailyCostMicros: 0,
+  userConcurrency: 2,
+  globalConcurrency: 20,
+};
+
+test("AI quota PUT sends all eight policy keys to the policy path", () =>
+  withFetch(
+    () => ok(aiPolicy),
+    async (calls) => {
+      const result = await updateAiQuotaPolicy(aiPolicy);
+      assert.equal(result.success, true);
+      assert.equal(calls[0].url, "/api/v1/admin/system/quotas/ai/policy");
+      assert.equal(calls[0].method, "PUT");
+      assert.deepEqual(calls[0].body, aiPolicy);
+    }
+  ));
+
+test("AI quota blocks an empty or negative value before any request", () =>
+  withFetch(
+    () => ok(aiPolicy),
+    async (calls) => {
+      const empty = await updateAiQuotaPolicy({ ...aiPolicy, userDailyRequests: NaN });
+      const negative = await updateAiQuotaPolicy({ ...aiPolicy, globalDailyTokens: -1 });
+      assert.equal(empty.success, false);
+      assert.equal(negative.success, false);
+      assert.equal(calls.length, 0);
+    }
+  ));
+
+test("AI quota config and policy GET read the contract shapes", async () => {
+  await withFetch(
+    () =>
+      ok({ masterEnabled: true, providerAvailable: false, budgetConfigured: true, flagEnabled: false }),
+    async (calls) => {
+      const config = await fetchAiQuotaConfig();
+      assert.equal(calls[0].url, "/api/v1/admin/system/quotas/ai/config");
+      assert.equal(config.success, true);
+    }
+  );
+  await withFetch(
+    () => ok({ ...aiPolicy, globalConcurrency: undefined }),
+    async () => {
+      const result = await fetchAiQuotaPolicy();
+      assert.equal(result.success, false);
+      if (!result.success) assert.equal(result.error.code, "INVALID_RESPONSE");
+    }
+  );
+});
+
+test("danh sách người dùng gửi thứ tự sắp xếp chỉ khi được chọn", async () => {
+  const original = globalThis.fetch;
+  const urls: string[] = [];
+  globalThis.fetch = async (input) => {
+    urls.push(String(input));
+    return Response.json({ items: [], page: 0, size: 10, totalItems: 0, totalPages: 0, hasNext: false });
+  };
+  const filter = { search: "", role: "ALL" as const, status: "ALL" as const, page: 1, pageSize: 10 };
+  try {
+    await fetchAdminUsers({ ...filter, sort: "email,desc" });
+    await fetchAdminUsers(filter);
+    const sorted = new URL(urls[0], "http://x").searchParams;
+    assert.equal(sorted.get("sortBy"), "email");
+    assert.equal(sorted.get("sortDirection"), "desc");
+    assert.equal(new URL(urls[1], "http://x").searchParams.has("sortBy"), false);
   } finally {
     globalThis.fetch = original;
   }

@@ -3,11 +3,24 @@ interface ProxyContext {
   env: { BACKEND_URL?: string };
 }
 
-const MAX_BODY_BYTES = 2 * 1024 * 1024;
+const MiB = 1024 * 1024;
+const MEDIA_BYTES_PATH =
+  /^\/api\/v1\/admin\/media\/upload-requests\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/bytes$/i;
 
-async function readBody(request: Request): Promise<ArrayBuffer | null> {
+/** Chỉ nới đúng hai route upload của admin; mọi route khác giữ 2 MiB. */
+function maxBodyBytes(method: string, pathname: string): number {
+  if (method === "POST" && pathname === "/api/v1/admin/import/jobs")
+    return 6 * MiB;
+  if (method === "PUT" && MEDIA_BYTES_PATH.test(pathname)) return 20 * MiB;
+  return 2 * MiB;
+}
+
+async function readBody(
+  request: Request,
+  limit: number
+): Promise<ArrayBuffer | null> {
   const declared = Number(request.headers.get("Content-Length"));
-  if (declared > MAX_BODY_BYTES) return null;
+  if (declared > limit) return null;
   if (!request.body) return new ArrayBuffer(0);
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
@@ -17,7 +30,7 @@ async function readBody(request: Request): Promise<ArrayBuffer | null> {
       const { done, value } = await reader.read();
       if (done) break;
       length += value.byteLength;
-      if (length > MAX_BODY_BYTES) {
+      if (length > limit) {
         await reader.cancel();
         return null;
       }
@@ -96,11 +109,12 @@ export async function onRequest({
   headers.set("X-Forwarded-Proto", "https");
   // Preserve Origin: Spring still checks its exact CORS allowlist and CSRF token.
   try {
+    const limit = maxBodyBytes(request.method, incoming.pathname);
     const body = ["GET", "HEAD"].includes(request.method)
       ? undefined
-      : await readBody(request);
+      : await readBody(request, limit);
     if (body === null)
-      return problem(413, "Dữ liệu gửi lên vượt giới hạn 2 MiB.");
+      return problem(413, `Dữ liệu gửi lên vượt giới hạn ${limit / MiB} MiB.`);
     const response = await fetch(upstream, {
       method: request.method,
       headers,

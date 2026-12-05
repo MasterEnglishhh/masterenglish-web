@@ -44,10 +44,13 @@ test("tải danh sách sau khoảng chờ và ghi tổng số, số trang", asyn
   assert.equal(fixture.current().isLoading, false);
 });
 
-test("khóa tài khoản đang hoạt động: dùng lý do mặc định rồi tải lại danh sách", async () => {
-  const { calls, run } = await setup();
-  await run((h) => h.toggleLockUser(h.users[0]));
-  assert.deepEqual(calls.slice(1, 3), [["lock", "a1", "Khóa thủ công bởi quản trị viên"], ["fetch", "", 1]]);
+test("khóa tài khoản đang hoạt động: bắt buộc lý do, gửi đúng lý do rồi tải lại danh sách", async () => {
+  const { fixture, calls, run } = await setup();
+  await run((h) => h.toggleLockUser(h.users[0], "   "));
+  assert.equal(calls.length, 1);
+  assert.match(fixture.current().mutationError, /lý do khóa/i);
+  await run((h) => h.toggleLockUser(h.users[0], " Spam đăng ký "));
+  assert.deepEqual(calls.slice(1, 3), [["lock", "a1", "Spam đăng ký"], ["fetch", "", 1]]);
 });
 
 test("tài khoản đang khóa thì bấm sẽ mở khóa", async () => {
@@ -60,7 +63,7 @@ test("khóa thất bại trả false với lý do lỗi và giữ danh sách", a
   const { fixture, calls, run } = await setup({
     lockAdminUser: async () => ({ success: false, error: { message: "Không đủ quyền." } }),
   });
-  await run(async (h) => assert.equal(await h.toggleLockUser(h.users[0]), false));
+  await run(async (h) => assert.equal(await h.toggleLockUser(h.users[0], "Spam"), false));
   assert.equal(fixture.current().mutationError, "Khóa tài khoản thất bại. Không đủ quyền.");
   assert.equal(calls.length, 1);
 });

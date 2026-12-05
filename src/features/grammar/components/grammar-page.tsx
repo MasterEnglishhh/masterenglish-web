@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { isUuid } from "@/lib/api-validation";
@@ -13,17 +13,93 @@ import {
   fetchTopics,
   fetchLessons,
   fetchLessonProgress,
+  fetchTopicProgress,
+  GRAMMAR_DIFFICULTIES,
+  type TopicFilters,
 } from "../lib/grammar-client";
+import {
+  useMixedPractice,
+  MIXED_MAX_TOPICS,
+} from "../hooks/use-mixed-practice";
+import { MixedPracticeLauncher } from "./mixed-practice-launcher";
 import { LessonView } from "./lesson-view";
 import { GrammarPracticeLauncher } from "./grammar-practice-launcher";
 
-function Topics({ page }: { page: number }) {
+const topicsHref = ({ q, difficulty }: TopicFilters, page = 0) => {
+  const params = new URLSearchParams();
+  if (q) params.set("q", q);
+  if (difficulty) params.set("difficulty", difficulty);
+  if (page) params.set("page", String(page));
+  return params.size ? `/learn/grammar?${params}` : "/learn/grammar";
+};
+
+function TopicFilterForm({ q = "", difficulty = "" }: TopicFilters) {
+  const router = useRouter();
+  const [draft, setDraft] = useState({ q, difficulty });
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    router.push(
+      topicsHref({ q: draft.q.trim(), difficulty: draft.difficulty })
+    );
+  }
+  return (
+    <form className="study-form" onSubmit={submit} role="search">
+      <label>
+        Tìm chủ điểm
+        <input
+          type="search"
+          maxLength={200}
+          value={draft.q}
+          onChange={(event) => setDraft({ ...draft, q: event.target.value })}
+        />
+      </label>
+      <label>
+        Độ khó
+        <select
+          value={draft.difficulty}
+          onChange={(event) =>
+            setDraft({ ...draft, difficulty: event.target.value })
+          }
+        >
+          <option value="">Tất cả</option>
+          {GRAMMAR_DIFFICULTIES.map((level) => (
+            <option key={level} value={level}>
+              {level}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button className="btn-ghost" type="submit">
+        Lọc
+      </button>
+    </form>
+  );
+}
+
+function Topics({
+  page,
+  q,
+  difficulty,
+}: {
+  page: number;
+  q: string;
+  difficulty: string;
+}) {
   const router = useRouter();
   const load = useCallback(
-    (signal: AbortSignal) => fetchTopics(page, signal),
-    [page]
+    (signal: AbortSignal) => fetchTopics(page, signal, { q, difficulty }),
+    [page, q, difficulty]
+  );
+  const mixed = useMixedPractice();
+  const progressLoad = useCallback(
+    (signal: AbortSignal) => fetchTopicProgress(signal),
+    []
   );
   const { data, error, reload, isLoading } = useApiResource(load);
+  const topicProgress = useApiResource(progressLoad);
+  const progressByTopic = new Map(
+    (topicProgress.data ?? []).map((p) => [p.topicId, p])
+  );
   if (!data)
     return error ? (
       <ErrorState message={error} onRetry={reload} />
@@ -35,25 +111,63 @@ function Topics({ page }: { page: number }) {
       {error && (
         <ErrorState message={error} onRetry={reload} variant="inline" />
       )}
+      <TopicFilterForm
+        key={`${q}|${difficulty}`}
+        q={q}
+        difficulty={difficulty}
+      />
+      {(data.totalItems > 1 || mixed.topicIds.length > 0) && (
+        <MixedPracticeLauncher mixed={mixed} />
+      )}
       {data.items.length === 0 ? (
-        <EmptyState title="Chưa có chủ điểm ngữ pháp">
-          Bài học đã xuất bản sẽ xuất hiện tại đây.
+        <EmptyState
+          title={
+            q || difficulty
+              ? "Không có chủ điểm khớp bộ lọc"
+              : "Chưa có chủ điểm ngữ pháp"
+          }
+        >
+          {q || difficulty
+            ? "Thử từ khóa khác hoặc bỏ lọc độ khó."
+            : "Bài học đã xuất bản sẽ xuất hiện tại đây."}
         </EmptyState>
       ) : (
         <div className="study-grid study-grid-two">
-          {data.items.map((topic) => (
-            <article key={topic.id} className="glass-card study-card">
-              <h2>{topic.name}</h2>
-              <p>{topic.description}</p>
-              <p>{topic.difficulty}</p>
-              <Link
-                className="btn-primary"
-                href={`/learn/grammar?topic=${encodeURIComponent(topic.id)}`}
-              >
-                Xem bài học
-              </Link>
-            </article>
-          ))}
+          {data.items.map((topic) => {
+            const prog = progressByTopic.get(topic.id);
+            return (
+              <article key={topic.id} className="glass-card study-card">
+                <h2>{topic.name}</h2>
+                <p>{topic.description}</p>
+                <p>
+                  {topic.difficulty}
+                  {prog
+                    ? ` · ${prog.completedLessonCount}/${prog.totalLessonCount} bài đã học`
+                    : ""}
+                  {prog?.hasUpdate ? " · Có bản cập nhật mới" : ""}
+                </p>
+                <label className="study-check">
+                  <input
+                    type="checkbox"
+                    checked={mixed.topicIds.includes(topic.id)}
+                    disabled={
+                      mixed.locked ||
+                      (!mixed.topicIds.includes(topic.id) &&
+                        mixed.topicIds.length >= MIXED_MAX_TOPICS)
+                    }
+                    onChange={() => mixed.toggle(topic.id)}
+                  />
+                  Chọn để luyện trộn
+                </label>
+                <Link
+                  className="btn-primary"
+                  href={`/learn/grammar?topic=${encodeURIComponent(topic.id)}`}
+                >
+                  Xem bài học
+                </Link>
+              </article>
+            );
+          })}
         </div>
       )}
       <Pagination
@@ -61,7 +175,9 @@ function Topics({ page }: { page: number }) {
         totalPages={data.totalPages}
         hasNext={data.hasNext}
         busy={isLoading}
-        onChange={(next) => router.push(`/learn/grammar?page=${next - 1}`)}
+        onChange={(next) =>
+          router.push(topicsHref({ q, difficulty }, next - 1))
+        }
         label="Phân trang chủ điểm ngữ pháp"
       />
     </>
@@ -178,7 +294,15 @@ export function GrammarPageView() {
           practice={params.get("mode") === "practice"}
         />
       ) : (
-        <Topics page={pageFromQuery(params.get("page"))} />
+        <Topics
+          page={pageFromQuery(params.get("page"))}
+          q={params.get("q")?.slice(0, 200) ?? ""}
+          difficulty={
+            GRAMMAR_DIFFICULTIES.find(
+              (level) => level === params.get("difficulty")
+            ) ?? ""
+          }
+        />
       )}
     </main>
   );

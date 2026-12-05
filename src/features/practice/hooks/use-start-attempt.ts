@@ -37,7 +37,7 @@ export function useStartAttempt() {
       if (!mounted.current) return;
       if (result.ok) {
         router.push(
-          `/learn/${result.data.status === "SUBMITTED" ? "results" : "practice"}?${result.data.status === "SUBMITTED" && current.body.source.type === "GRAMMAR_TOPIC" ? "view=grammar&" : ""}attempt=${encodeURIComponent(result.data.id)}`
+          `/learn/${result.data.status === "SUBMITTED" ? "results" : "practice"}?${result.data.status === "SUBMITTED" && ["GRAMMAR_TOPIC", "MIXED_GRAMMAR"].includes(current.body.source.type) ? "view=grammar&" : ""}attempt=${encodeURIComponent(result.data.id)}`
         );
       } else {
         const code = result.problem?.code;

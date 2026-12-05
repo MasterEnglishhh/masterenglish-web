@@ -1,19 +1,26 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Brand } from "@/components/brand";
-import { AccountActions } from "@/features/auth";
-
-function sectionLabel(pathname: string) {
-  if (pathname.includes("/users")) return "TÀI KHOẢN & PHÂN QUYỀN";
-  if (pathname.includes("/content")) return "QUẢN TRỊ NỘI DUNG";
-  if (pathname.includes("/system")) return "CHÍNH SÁCH & NHẬT KÝ";
-  if (pathname === "/admin/account") return "TÀI KHOẢN CÁ NHÂN";
-  return "TỔNG QUAN";
-}
+import { AccountActions, useAuthSession } from "@/features/auth";
+import {
+  getAdminArea,
+  getAdminAreaMeta,
+  getAdminSectionLabel,
+} from "../data/navigation";
 
 export function AdminTopbar() {
   const pathname = usePathname();
+  const { user } = useAuthSession();
+  const isSystemAdmin = Boolean(user?.roles?.includes("SYSTEM_ADMIN"));
+  const isContentAdmin = Boolean(user?.roles?.includes("CONTENT_ADMIN"));
+  const area = getAdminArea(pathname);
+  const meta = getAdminAreaMeta(pathname, isSystemAdmin, isContentAdmin);
+  const sectionLabel = getAdminSectionLabel(pathname);
+  const showAreaCrumb =
+    (area === "content" || area === "users") && pathname !== meta.homeHref;
+
   return (
     <header className="admin-topbar glass-card">
       <div className="admin-topbar-brand">
@@ -21,7 +28,17 @@ export function AdminTopbar() {
       </div>
       <div className="admin-topbar-breadcrumb">
         <span aria-hidden="true">✳</span>
-        <span>{sectionLabel(pathname)}</span>
+        {showAreaCrumb ? (
+          <>
+            <Link href={meta.homeHref} className="admin-breadcrumb-area">
+              {meta.kicker}
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span>{sectionLabel}</span>
+          </>
+        ) : (
+          <span>{sectionLabel}</span>
+        )}
       </div>
       <AccountActions />
     </header>

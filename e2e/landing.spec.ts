@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { mockSession } from "./helpers";
+import { mockSession, mockRoute, realBackend } from "./helpers";
 
 const viewports = [
   { width: 1440, height: 900 },
@@ -60,15 +60,16 @@ test("thẻ từ mẫu: chỉ chấm được sau khi lật, phím 1/2/3 hoạt 
 test("nút chính: khách thấy Bắt đầu miễn phí → /register, đã đăng nhập thấy Vào không gian học → /learn", async ({
   page,
 }) => {
+  test.skip(realBackend, "cần mock trạng thái đã đăng nhập; chế độ backend thật bỏ qua");
   await skipIntro(page);
-  await page.route("**/api/v1/users/me", (route) => route.fulfill({ status: 401, json: {} }));
-  await page.route("**/api/v1/auth/refresh", (route) => route.fulfill({ status: 401, json: {} }));
+  await mockRoute(page, "**/api/v1/users/me", (route) => route.fulfill({ status: 401, json: {} }));
+  await mockRoute(page, "**/api/v1/auth/refresh", (route) => route.fulfill({ status: 401, json: {} }));
   await page.goto("/");
   const hero = page.locator(".lp-hero").getByRole("link", { name: /Bắt đầu miễn phí/ });
   await expect(hero).toHaveAttribute("href", "/register");
 
   await page.unroute("**/api/v1/users/me");
-  await page.route("**/api/v1/users/me", (route) =>
+  await mockRoute(page, "**/api/v1/users/me", (route) =>
     route.fulfill({
       json: {
         id: "u1", email: "hoc.vien@example.com", displayName: "Học viên mẫu", firstName: null,

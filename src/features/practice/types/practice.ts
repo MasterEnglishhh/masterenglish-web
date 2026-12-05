@@ -4,12 +4,13 @@ export type StartAttemptInput = {
   source:
     | { type: "PRACTICE_SET"; practiceSetId: string }
     | { type: "GRAMMAR_TOPIC"; topicId: string }
-    | { type: "MIXED_GRAMMAR"; topicIds: string[] };
+    | { type: "MIXED_GRAMMAR"; topicIds: string[] }
+    | { type: "MISTAKES"; mistakeIds: string[] };
   questionCount?: number;
   mode?: "PRACTICE";
 };
 export interface Source {
-  type: "GRAMMAR_TOPIC" | "MIXED_GRAMMAR" | "PRACTICE_SET";
+  type: "GRAMMAR_TOPIC" | "MIXED_GRAMMAR" | "PRACTICE_SET" | "MISTAKES";
   practiceSetId: string | null;
   topicIds: string[];
 }

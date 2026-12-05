@@ -3,16 +3,23 @@ import {
   type HttpOutcome,
   type PageResponse,
 } from "../../../lib/http.ts";
-import { isPageResponse, isUuid } from "../../../lib/api-validation.ts";
+import {
+  isPageResponse,
+  isRecord,
+  isUuid,
+} from "../../../lib/api-validation.ts";
 import {
   isAdminDelivery,
   isAdminHistory,
   isNotification,
   isPreferences,
+  isQuotaPolicy,
+  isQuotaUsage,
   isReminderHistory,
   isReminderRule,
   isUnreadCount,
   validatePreferences,
+  validateQuotaPolicy,
 } from "./notification-validation.ts";
 import type {
   AdminDelivery,
@@ -21,6 +28,8 @@ import type {
   NotificationItem,
   NotificationPreferences,
   NotificationPreferencesInput,
+  QuotaPolicy,
+  QuotaUsage,
   ReminderHistory,
   ReminderRule,
 } from "../types/notification.ts";
@@ -149,12 +158,46 @@ export function fetchAdminReminderHistory(
     { signal, validate: (data) => isPageResponse(data, isAdminHistory) }
   );
 }
+const users = "/api/v1/admin/users";
+const isUserRef = (data: unknown): data is { id: string; email: string } =>
+  isRecord(data) && isUuid(data.id) && typeof data.email === "string";
+
+/** `data: null` khi không có tài khoản trùng đúng email. */
+export async function findUserIdByEmail(
+  email: string,
+  signal?: AbortSignal
+): Promise<HttpOutcome<string | null>> {
+  const wanted = email.trim().toLowerCase();
+  const result = await requestJson<PageResponse<{ id: string; email: string }>>(
+    `${users}?${new URLSearchParams({ search: wanted, size: "20" })}`,
+    { signal, validate: (data) => isPageResponse(data, isUserRef) }
+  );
+  if (!result.ok) return result;
+  const match = result.data.items.find(
+    (user) => user.email.toLowerCase() === wanted
+  );
+  return { ...result, data: match?.id ?? null };
+}
+export function fetchUserEmail(id: string, signal?: AbortSignal) {
+  return requestJson<{ id: string; email: string }>(
+    `${users}/${encodeURIComponent(id)}`,
+    { signal, validate: isUserRef }
+  );
+}
 export function fetchReminderRules(signal?: AbortSignal) {
   return requestJson<ReminderRule[]>(`${admin}/rules`, {
     signal,
     validate: (data) => Array.isArray(data) && data.every(isReminderRule),
   });
 }
+export function fetchReminderRule(id: string, signal?: AbortSignal) {
+  if (!isUuid(id)) return Promise.resolve(invalid("Mã quy tắc không hợp lệ."));
+  return requestJson<ReminderRule>(`${admin}/rules/${encodeURIComponent(id)}`, {
+    signal,
+    validate: isReminderRule,
+  });
+}
+
 export function updateReminderRule(
   id: string,
   body: Pick<ReminderRule, "enabled" | "minimumGapMinutes">,
@@ -175,5 +218,29 @@ export function updateReminderRule(
     body: { enabled: body.enabled, minimumGapMinutes: body.minimumGapMinutes },
     signal,
     validate: isReminderRule,
+  });
+}
+export function fetchQuotaPolicy(signal?: AbortSignal) {
+  return requestJson<QuotaPolicy>(`${admin}/policy`, {
+    signal,
+    validate: isQuotaPolicy,
+  });
+}
+export function updateQuotaPolicy(body: QuotaPolicy, signal?: AbortSignal) {
+  const error = validateQuotaPolicy(body);
+  if (error) return Promise.resolve(invalid(error));
+  const { userDailyEmailLimit, userDailyInAppLimit, globalDailyEmailLimit } =
+    body;
+  return requestJson<QuotaPolicy>(`${admin}/policy`, {
+    method: "PUT",
+    body: { userDailyEmailLimit, userDailyInAppLimit, globalDailyEmailLimit },
+    signal,
+    validate: isQuotaPolicy,
+  });
+}
+export function fetchQuotaUsage(signal?: AbortSignal) {
+  return requestJson<QuotaUsage>(`${admin}/usage`, {
+    signal,
+    validate: isQuotaUsage,
   });
 }

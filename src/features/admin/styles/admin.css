@@ -498,6 +498,7 @@
   outline: none;
 }
 .admin-select {
+  max-width: 100%;
   min-height: 46px;
   padding: 0 16px;
   border: 1.5px solid var(--border-subtle);
@@ -520,6 +521,24 @@
 }
 .admin-table-scroll {
   overflow-x: auto;
+}
+
+.admin-import-details summary {
+  cursor: pointer;
+  min-block-size: 44px;
+  align-content: center;
+}
+
+.admin-import-preview {
+  max-inline-size: min(33rem, 65vw);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  padding-block: 0.5rem;
+}
+
+.admin-import-preview ol {
+  list-style-type: upper-alpha;
+  padding-inline-start: 1.75rem;
 }
 .admin-table-scroll:focus-visible {
   outline-offset: -2px;
@@ -657,6 +676,7 @@
 }
 .flag-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
@@ -665,10 +685,12 @@
   background: var(--glass-bg);
 }
 .flag-info {
-  flex: 1;
+  flex: 1 1 240px;
   min-width: 0;
 }
 .flag-info p {
+  /* .admin-card-note là inline-flex; trong dòng cờ ghi chú phải đứng riêng dưới mã cờ. */
+  display: block;
   margin: 0;
   color: var(--text-muted);
   font-size: 13px;
@@ -715,7 +737,7 @@
   background: #cfd2dc;
   transition: background 0.25s;
 }
-.flag-switch[aria-pressed="true"] .flag-switch-track {
+.flag-switch[aria-checked="true"] .flag-switch-track {
   background: var(--indigo);
 }
 .flag-switch-thumb {
@@ -732,13 +754,19 @@
   color: #8d90a0;
   transition: transform var(--dur-base) var(--spring), color var(--dur-fast);
 }
-.flag-switch[aria-pressed="true"] .flag-switch-thumb {
+.flag-switch[aria-checked="true"] .flag-switch-thumb {
   transform: translateX(24px);
   color: var(--indigo);
 }
 .flag-switch:disabled {
   cursor: wait;
   opacity: 0.65;
+}
+.flag-state {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 800;
 }
 
 /* Đồng hồ đo dung lượng */
@@ -877,14 +905,23 @@
   flex-direction: column;
   gap: 14px;
 }
-.admin-form-row {
+.glass-card.admin-form {
+  padding: 24px;
+}
+.admin-form-row,
+.admin-form-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
+.admin-form-row > *,
+.admin-form-grid > * {
+  min-width: 0;
+}
 @media (min-width: 520px) {
-  .admin-form-row {
-    grid-template-columns: 1fr 1fr;
+  .admin-form-row,
+  .admin-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 .admin-form-actions {
@@ -991,13 +1028,13 @@
 }
 .admin-tabs {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
   margin-bottom: 14px;
-  padding-bottom: 4px;
-  overflow-x: auto;
 }
 .admin-tabs > * {
-  flex: none;
+  flex: 0 0 auto;
 }
 @media (max-width: 899px) {
 .admin-topbar-breadcrumb { display: none; }
@@ -1055,4 +1092,209 @@
 .admin-sense-list li span {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.source-permissions {
+  margin-top: 28px;
+}
+.source-permissions .draft-field {
+  align-content: start;
+}
+
+.admin-content-preview { font-size: 0.9rem; }
+.admin-content-preview dl { margin: 6px 0 0; display: grid; gap: 6px; }
+.admin-content-preview dt { font-size: 0.75rem; opacity: 0.7; }
+.admin-content-preview dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.admin-content-preview ol { margin: 4px 0 0; padding-left: 20px; display: grid; gap: 8px; list-style: decimal; }
+.admin-preview-correct { display: block; font-size: 0.75rem; color: var(--indigo); }
+.admin-section-gap { margin-top: 20px; }
+.admin-row-actions.admin-row-actions-wrap { flex-wrap: wrap; min-width: 190px; }
+.admin-back-link { margin-bottom: 14px; }
+.admin-text-link { display: inline-block; text-decoration: underline; text-underline-offset: 3px; }
+
+.admin-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 0 0 18px; }
+.admin-facts dt { color: var(--text-muted); font-size: 0.75rem; }
+.admin-facts dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.admin-media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 12px; margin: 12px 0; }
+.admin-media-grid p, .admin-media-name { overflow-wrap: anywhere; }
+.admin-media-preview { display: block; max-width: 100%; max-height: 240px; margin: 6px 0; border-radius: 8px; }
+audio.admin-media-preview { width: 100%; max-height: none; }
+
+/* Tách 2 khu vực quản trị & nút chuyển khu */
+.admin-breadcrumb-area {
+  color: var(--text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.admin-breadcrumb-area:hover {
+  color: var(--indigo-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.admin-area-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--indigo-deep);
+  font-size: 13px;
+  font-weight: 800;
+  transition: border-color var(--dur-fast), background var(--dur-fast);
+}
+.admin-area-switch:hover {
+  border-color: var(--indigo);
+  background: var(--lavender);
+}
+.admin-mobile-nav a.admin-mobile-switch {
+  border-style: dashed;
+  border-color: rgba(90, 84, 232, 0.45);
+  color: var(--indigo-deep);
+}
+.admin-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Giao diện chuẩn bị, xem trước & chẩn đoán import */
+.admin-import-rules {
+  margin: 4px 0 6px;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}
+.admin-import-inline-form {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.72);
+}
+.admin-import-rows-wrap,
+.admin-import-cell,
+.admin-import-review-actions {
+  display: grid;
+  gap: 10px;
+}
+.admin-import-preview,
+.admin-import-review-block {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.72);
+}
+.admin-import-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.admin-import-prompt {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.admin-import-doc {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--indigo);
+  border-radius: var(--radius-sm);
+  background: rgba(222, 219, 253, 0.35);
+}
+.admin-import-doc-title,
+.admin-import-doc-p,
+.admin-import-explanation {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.admin-blank-chip {
+  display: inline-block;
+  margin: 0 3px;
+  padding: 1px 7px;
+  border: 1px solid var(--indigo);
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: var(--indigo-deep);
+  font-size: 12px;
+  font-weight: 800;
+}
+.admin-import-options {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.admin-import-options li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.admin-import-options li.is-correct {
+  font-weight: 800;
+  color: var(--indigo-deep);
+}
+.admin-import-opt-letter {
+  font-weight: 800;
+  min-width: 18px;
+}
+.admin-correct-badge {
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+}
+.admin-import-children {
+  display: grid;
+  gap: 8px;
+  padding-left: 10px;
+  border-left: 2px solid var(--border-subtle);
+}
+.admin-import-diagnostics {
+  display: grid;
+  gap: 8px;
+  min-width: 220px;
+}
+.admin-import-issue-box,
+.admin-import-warning-box {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+.admin-import-issue-box {
+  border: 1px solid rgba(209, 54, 72, 0.35);
+  background: rgba(255, 228, 232, 0.55);
+}
+.admin-import-warning-box {
+  border: 1px solid rgba(196, 128, 0, 0.35);
+  background: rgba(255, 246, 214, 0.72);
+}
+.admin-import-box-title {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.admin-import-issue-list,
+.admin-import-warning-list {
+  margin: 0;
+  padding-left: 16px;
+  display: grid;
+  gap: 6px;
 }

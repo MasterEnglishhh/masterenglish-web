@@ -37,6 +37,13 @@ export interface LessonProgress {
   completedAt: string | null;
   lastCompletedRevisionId: string | null;
 }
+export interface TopicProgress {
+  topicId: string;
+  name: string;
+  completedLessonCount: number;
+  totalLessonCount: number;
+  hasUpdate: boolean;
+}
 const nullableString = (v: unknown) => v === null || typeof v === "string";
 const nullableNumber = (v: unknown) =>
   v === null || (typeof v === "number" && Number.isFinite(v));
@@ -104,9 +111,26 @@ function badId<T>(): Promise<HttpOutcome<T>> {
     retryAfterSeconds: null,
   });
 }
-export function fetchTopics(page = 0, signal?: AbortSignal) {
+export const GRAMMAR_DIFFICULTIES = [
+  "BASIC",
+  "INTERMEDIATE",
+  "ADVANCED",
+] as const;
+export interface TopicFilters {
+  q?: string;
+  difficulty?: string;
+}
+export function fetchTopics(
+  page = 0,
+  signal?: AbortSignal,
+  filters: TopicFilters = {}
+) {
+  const params = new URLSearchParams({ page: String(page), size: "12" });
+  const q = filters.q?.trim();
+  if (q) params.set("q", q.slice(0, 200));
+  if (filters.difficulty) params.set("difficulty", filters.difficulty);
   return requestJson<PageResponse<GrammarTopic>>(
-    `/api/v1/grammar/topics?page=${page}&size=12`,
+    `/api/v1/grammar/topics?${params}`,
     { signal, validate: (v) => isPageResponse(v, isTopic) }
   );
 }
@@ -130,6 +154,22 @@ export function fetchLessonProgress(signal?: AbortSignal) {
   return requestJson<LessonProgress[]>("/api/v1/grammar/progress", {
     signal,
     validate: (v) => Array.isArray(v) && v.every(isProgress),
+  });
+}
+export function fetchTopicProgress(signal?: AbortSignal) {
+  return requestJson<TopicProgress[]>("/api/v1/grammar/progress/topics", {
+    signal,
+    validate: (v) =>
+      Array.isArray(v) &&
+      v.every(
+        (t) =>
+          isRecord(t) &&
+          typeof t.topicId === "string" &&
+          typeof t.name === "string" &&
+          typeof t.completedLessonCount === "number" &&
+          typeof t.totalLessonCount === "number" &&
+          typeof t.hasUpdate === "boolean"
+      ),
   });
 }
 export function updateLessonProgress(

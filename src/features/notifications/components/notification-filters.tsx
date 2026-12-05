@@ -2,8 +2,12 @@
 
 import { useState, type FormEvent } from "react";
 import { ErrorState } from "@/components/error-state";
-import { isUuid } from "@/lib/api-validation";
-import type { NotificationFilters } from "../types/notification";
+import { apiErrorMessage } from "@/lib/http";
+import { findUserIdByEmail } from "../lib/notification-client";
+import type {
+  NotificationFilters,
+  ReminderRule,
+} from "../types/notification";
 import {
   deliveryChannels,
   deliveryStatuses,
@@ -32,10 +36,16 @@ type Mode = "feed" | "learnerHistory" | "deliveries" | "adminHistory";
 export function NotificationFiltersForm({
   mode,
   busy,
+  rules = [],
+  initialUserId,
   onApply,
 }: {
   mode: Mode;
   busy: boolean;
+  /** Chỉ dùng cho adminHistory. */
+  rules?: ReminderRule[];
+  /** Người dùng được chọn sẵn từ màn Người dùng. */
+  initialUserId?: string;
   onApply: (filters: NotificationFilters) => void;
 }) {
   const [draft, setDraft] = useState({
@@ -44,25 +54,20 @@ export function NotificationFiltersForm({
     channel: "",
     ruleCode: "",
     ruleId: "",
-    userId: "",
+    userEmail: "",
     from: "",
     to: "",
     unreadOnly: false,
   });
   const [error, setError] = useState<string | null>(null);
+  const [pinnedUserId, setPinnedUserId] = useState(initialUserId);
+  const [resolving, setResolving] = useState(false);
   const update = (key: string, value: string | boolean) => {
     setDraft((current) => ({ ...current, [key]: value }));
     setError(null);
   };
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent, pinned = pinnedUserId ?? null) => {
     event.preventDefault();
-    if (
-      mode === "adminHistory" &&
-      [draft.userId, draft.ruleId].some((value) => value && !isUuid(value))
-    ) {
-      setError("Mã người dùng và quy tắc cần là UUID hợp lệ.");
-      return;
-    }
     const from = draft.from ? new Date(draft.from) : null;
     const to = draft.to ? new Date(draft.to) : null;
     if (
@@ -76,8 +81,20 @@ export function NotificationFiltersForm({
       return;
     }
     setError(null);
+    const { userEmail, ...fields } = draft;
+    let userId = pinned ?? undefined;
+    if (mode === "adminHistory" && userEmail.trim()) {
+      setResolving(true);
+      const found = await findUserIdByEmail(userEmail);
+      setResolving(false);
+      if (!found.ok) return setError(apiErrorMessage(found));
+      if (!found.data) return setError("Không tìm thấy tài khoản có email này.");
+      userId = found.data;
+      setPinnedUserId(undefined);
+    }
     onApply({
-      ...draft,
+      ...fields,
+      userId,
       page: 0,
       from: from?.toISOString(),
       to: to?.toISOString(),
@@ -90,11 +107,14 @@ export function NotificationFiltersForm({
   return (
     <form
       className="glass-card notification-card notification-filter"
-      onSubmit={submit}
+      onSubmit={(event) => submit(event)}
       noValidate
       aria-label="Bộ lọc thông báo"
     >
-      <fieldset className="notification-fields" disabled={busy}>
+      <fieldset
+        className="notification-fields"
+        disabled={busy || resolving}
+      >
         <legend>Bộ lọc</legend>
         <div className="notification-form-grid">
           <label>
@@ -159,20 +179,28 @@ export function NotificationFiltersForm({
           {mode === "adminHistory" && (
             <>
               <label>
-                UUID người dùng
+                Email người dùng
                 <input
-                  name="userId"
-                  value={draft.userId}
-                  onChange={(event) => update("userId", event.target.value)}
+                  name="userEmail"
+                  type="email"
+                  value={draft.userEmail}
+                  onChange={(event) => update("userEmail", event.target.value)}
                 />
               </label>
               <label>
-                UUID quy tắc
-                <input
+                Quy tắc
+                <select
                   name="ruleId"
                   value={draft.ruleId}
                   onChange={(event) => update("ruleId", event.target.value)}
-                />
+                >
+                  <option value="">Tất cả quy tắc</option>
+                  {rules.map((rule) => (
+                    <option key={rule.id} value={rule.id}>
+                      {rule.code}
+                    </option>
+                  ))}
+                </select>
               </label>
             </>
           )}
@@ -211,6 +239,22 @@ export function NotificationFiltersForm({
           </label>
         ) : (
           <small>Thời điểm theo múi giờ trên thiết bị của bạn.</small>
+        )}
+        {pinnedUserId && (
+          <p>
+            Đang lọc theo người dùng đã chọn.{" "}
+            <button
+              type="button"
+              className="btn-ghost btn-sm"
+              onClick={(event) => {
+                setPinnedUserId(undefined);
+                window.history.replaceState(null, "", window.location.pathname);
+                void submit(event, null);
+              }}
+            >
+              Bỏ lọc người dùng
+            </button>
+          </p>
         )}
         <button type="submit" className="btn-ghost">
           Áp dụng bộ lọc

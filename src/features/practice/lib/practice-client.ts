@@ -54,12 +54,19 @@ export function isUncertain(outcome: HttpOutcome<unknown>) {
       (outcome.status >= 200 && outcome.status < 300))
   );
 }
+const mistakeIdsValid = (ids: string[]) =>
+  ids.length >= 1 &&
+  ids.length <= 100 &&
+  ids.every(isUuid) &&
+  new Set(ids).size === ids.length;
 export function startAttempt(body: StartAttemptInput, key: string) {
   const s = body.source;
   const valid =
     isUuid(key) &&
     (body.mode === undefined || body.mode === "PRACTICE") &&
-    (s.type === "PRACTICE_SET"
+    (s.type === "MISTAKES"
+      ? body.questionCount === undefined && mistakeIdsValid(s.mistakeIds)
+      : s.type === "PRACTICE_SET"
       ? isUuid(s.practiceSetId) && body.questionCount === undefined
       : count(body.questionCount) &&
         body.questionCount! >= 1 &&
@@ -141,13 +148,18 @@ export interface CatalogQuery {
   partNumber?: string;
   difficulty?: string;
   page?: number;
+  category?: "TOEIC" | "VOCABULARY";
+  deckId?: string;
 }
 export function fetchPracticeSets(query: CatalogQuery, signal?: AbortSignal) {
+  if (query.deckId !== undefined && !isUuid(query.deckId))
+    return invalid<PageResponse<PracticeSet>>();
   const params = new URLSearchParams({
-    category: "TOEIC",
+    category: query.category ?? "TOEIC",
     page: String(query.page ?? 0),
     size: "12",
   });
+  if (query.deckId) params.set("deckId", query.deckId);
   for (const field of ["q", "partNumber", "difficulty"] as const)
     if (query[field]) params.set(field, query[field]!.trim());
   return requestJson<PageResponse<PracticeSet>>(
@@ -178,18 +190,23 @@ export function fetchPracticeSet(id: string, signal?: AbortSignal) {
     : invalid<PracticeSetDetail>();
 }
 export function fetchHistory(
-  query: { category?: string; status?: string; page: number },
+  query: { category?: string; status?: string; page: number; from?: string; to?: string },
   signal?: AbortSignal
 ) {
   const params = new URLSearchParams({ page: String(query.page), size: "12" });
   if (query.category) params.set("category", query.category);
   if (query.status) params.set("status", query.status);
+  if (query.from && query.to) {
+    params.set("from", query.from);
+    params.set("to", query.to);
+  }
   return requestJson<PageResponse<AttemptHistory>>(
     `/api/v1/attempts?${params}`,
     { signal, validate: (v) => isPageResponse(v, isHistory) }
   );
 }
-export function fetchTopicStatistics(signal?: AbortSignal) {
+export function fetchTopicStatistics(signal?: AbortSignal, range?: { from: string; to: string }) {
+  const params = new URLSearchParams({ category: "GRAMMAR", view: "allocation", ...range });
   return requestJson<
     {
       topicId: string;
@@ -199,7 +216,7 @@ export function fetchTopicStatistics(signal?: AbortSignal) {
       accuracyPercent: number | null;
       view: "allocation";
     }[]
-  >("/api/v1/attempts/statistics/topics?category=GRAMMAR&view=allocation", {
+  >(`/api/v1/attempts/statistics/topics?${params}`, {
     signal,
     validate: (v) =>
       Array.isArray(v) &&

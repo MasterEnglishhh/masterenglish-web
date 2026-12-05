@@ -15,7 +15,7 @@ const category = (v: unknown) => oneOf(v, ["GRAMMAR", "VOCABULARY", "TOEIC"]);
 const status = (v: unknown) =>
   oneOf(v, ["IN_PROGRESS", "SUBMITTED", "ABANDONED"]);
 const sourceType = (v: unknown) =>
-  oneOf(v, ["GRAMMAR_TOPIC", "MIXED_GRAMMAR", "PRACTICE_SET"]);
+  oneOf(v, ["GRAMMAR_TOPIC", "MIXED_GRAMMAR", "PRACTICE_SET", "MISTAKES"]);
 const refs = (v: unknown) =>
   Array.isArray(v) &&
   v.every((r) => isRecord(r) && text(r.materialKey) && nullableText(r.anchor));

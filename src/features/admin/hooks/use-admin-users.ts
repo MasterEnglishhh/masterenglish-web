@@ -36,7 +36,7 @@ export function useAdminUsers() {
 
   const setFilters = useCallback((next: UserFilterState) => {
     const current = currentFilters.current;
-    if (next.search !== current.search || next.role !== current.role || next.status !== current.status || next.pageSize !== current.pageSize) {
+    if (next.search !== current.search || next.role !== current.role || next.status !== current.status || next.pageSize !== current.pageSize || next.sort !== current.sort) {
       next = { ...next, page: 1 };
     }
     requests.current.invalidate();
@@ -99,12 +99,15 @@ export function useAdminUsers() {
     return false;
   };
 
-  const toggleLockUser = (user: AdminUser, reason?: string) => user.status === "LOCKED"
-    ? saveUserChange(() => unlockAdminUser(user.id), "Mở khóa thất bại")
-    : saveUserChange(
-        () => lockAdminUser(user.id, reason?.trim() || "Khóa thủ công bởi quản trị viên"),
-        "Khóa tài khoản thất bại"
-      );
+  const toggleLockUser = async (user: AdminUser, reason?: string) => {
+    if (user.status === "LOCKED") return saveUserChange(() => unlockAdminUser(user.id), "Mở khóa thất bại");
+    const note = reason?.trim();
+    if (!note) {
+      setMutationError("Nhập lý do khóa tài khoản.");
+      return false;
+    }
+    return saveUserChange(() => lockAdminUser(user.id, note), "Khóa tài khoản thất bại");
+  };
 
   const updateUserRoles = async (userId: string, newRoles: UserRole[]) => {
     if (newRoles.length === 0) {

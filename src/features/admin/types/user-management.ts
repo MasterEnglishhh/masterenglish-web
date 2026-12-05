@@ -24,4 +24,6 @@ export interface UserFilterState {
   status: UserStatus | "ALL";
   page: number;
   pageSize: number;
+  /** `trường,chiều` theo backend (createdAt|email); bỏ trống dùng thứ tự mặc định. */
+  sort?: "createdAt,desc" | "createdAt,asc" | "email,asc" | "email,desc";
 }

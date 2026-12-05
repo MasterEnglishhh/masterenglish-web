@@ -2,7 +2,7 @@
 .dialog {
   /* Reset của Tailwind đặt margin: 0 cho mọi phần tử; <dialog> cần auto để căn giữa. */
   margin: auto;
-  width: min(100% - 32px, 540px);
+  width: min(100% - 32px, 640px);
   max-width: none;
   max-height: none;
   padding: 0;

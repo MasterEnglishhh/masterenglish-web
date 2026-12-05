@@ -10,6 +10,12 @@ export {
   fetchPracticeSet,
   isUncertain,
 } from "./lib/practice-client";
+export {
+  fetchStatisticsOverview,
+  fetchPartStatistics,
+  fetchStatisticsTrends,
+  fetchPracticeSetAvailability,
+} from "./lib/practice-reports-client";
 export { useStartAttempt } from "./hooks/use-start-attempt";
 export type {
   ActiveAttempt,

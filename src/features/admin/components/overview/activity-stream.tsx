@@ -1,10 +1,6 @@
-import { CheckCircle, Info, ShieldAlert } from "lucide-react";
+import { History } from "lucide-react";
+import { AUDIT_ACTION_LABELS, AUDIT_ENTITY_LABELS } from "../../data/audit-labels";
 import type { RecentActivity } from "../../types/admin";
-
-const STATUS = {
-  WARNING: { Icon: ShieldAlert, tone: "is-warning" },
-  SUCCESS: { Icon: CheckCircle, tone: "is-success" },
-} as const;
 
 export function ActivityStream({ activities }: { activities: RecentActivity[] }) {
   return (
@@ -18,25 +14,25 @@ export function ActivityStream({ activities }: { activities: RecentActivity[] })
         </div>
       </div>
       <div className="admin-list">
-        {activities.map((act) => {
-          const { Icon, tone } = STATUS[act.status as keyof typeof STATUS] ?? { Icon: Info, tone: "" };
-          return (
-            <div key={act.id} className="admin-list-item">
-              <span className={`admin-list-icon ${tone}`}>
-                <Icon size={18} aria-hidden="true" />
-              </span>
-              <div className="admin-list-body">
-                <div className="admin-list-top">
-                  <strong>{act.action}</strong>
-                  <span className="admin-time">{act.timestamp}</span>
-                </div>
-                <p>
-                  Đối tượng: <strong>{act.target}</strong> · Thực hiện bởi: {act.actorName} ({act.actorEmail})
-                </p>
+        {activities.map((act) => (
+          <div key={act.id} className="admin-list-item">
+            <span className="admin-list-icon">
+              <History size={18} aria-hidden="true" />
+            </span>
+            <div className="admin-list-body">
+              <div className="admin-list-top">
+                <strong>{AUDIT_ACTION_LABELS[act.action] ?? act.action}</strong>
+                <time className="admin-time" dateTime={act.timestamp}>
+                  {new Date(act.timestamp).toLocaleString("vi-VN")}
+                </time>
               </div>
+              <p>
+                Đối tượng: <strong>{AUDIT_ENTITY_LABELS[act.target] ?? act.target}</strong> · Thực hiện bởi:{" "}
+                {act.actorName} ({act.actorEmail})
+              </p>
             </div>
-          );
-        })}
+          </div>
+        ))}
       </div>
     </section>
   );

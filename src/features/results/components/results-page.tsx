@@ -14,6 +14,9 @@ import { useApiResource } from "@/lib/use-api-resource";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
 import { Pagination } from "@/components/pagination";
+import { StatisticsPanel } from "./statistics-panel";
+import { dateRange } from "../lib/date-range";
+import { MistakesView } from "./mistakes-view";
 
 function ResultDetail({ id }: { id: string }) {
   const load = useCallback(
@@ -44,10 +47,10 @@ function ResultDetail({ id }: { id: string }) {
   );
 }
 
-function GrammarStatistics() {
+function GrammarStatistics({ from, to }: { from?: string; to?: string }) {
   const load = useCallback(
-    (signal: AbortSignal) => fetchTopicStatistics(signal),
-    []
+    (signal: AbortSignal) => fetchTopicStatistics(signal, from && to ? { from, to } : undefined),
+    [from, to]
   );
   const { data, error, reload } = useApiResource(load);
   return (
@@ -63,7 +66,7 @@ function GrammarStatistics() {
             {data.map((item) => (
               <li key={item.topicId}>
                 <Link href={`/learn/grammar?topic=${item.topicId}`}>
-                  <strong>Xem chủ điểm</strong>
+                  <strong>Chủ điểm · {item.topicId.slice(0, 8)}</strong>
                   <span>
                     {item.attemptCount} lượt · {item.correctCount}/
                     {item.questionCount} câu đúng ·{" "}
@@ -93,9 +96,15 @@ function History() {
   const page = /^\d+$/.test(params.get("page") ?? "")
     ? Math.min(Number(params.get("page")), 100000)
     : 0;
+  const fromDraft = params.get("from") ?? "";
+  const toDraft = params.get("to") ?? "";
+  const today = new Date().toLocaleDateString("en-CA");
+  const picked = dateRange(fromDraft, toDraft, today);
+  const from = picked.range?.from;
+  const to = picked.range?.to;
   const load = useCallback(
-    (signal: AbortSignal) => fetchHistory({ category, status, page }, signal),
-    [category, status, page]
+    (signal: AbortSignal) => fetchHistory({ category, status, page, from, to }, signal),
+    [category, status, page, from, to]
   );
   const { data, error, isLoading, reload } = useApiResource(load);
   function update(key: string, value: string) {
@@ -136,7 +145,16 @@ function History() {
             <option value="ABANDONED">Đã đóng</option>
           </select>
         </label>
+        <label>
+          Từ ngày
+          <input type="date" max={today} value={fromDraft} onChange={(e) => update("from", e.target.value)} />
+        </label>
+        <label>
+          Đến ngày
+          <input type="date" max={today} value={toDraft} onChange={(e) => update("to", e.target.value)} />
+        </label>
       </div>
+      {picked.error && <p role="status">{picked.error}</p>}
       {error && <ErrorState message={error} onRetry={reload} />}
       {isLoading && <p role="status">Đang tải lịch sử...</p>}
       {data && !isLoading && !error && (
@@ -211,7 +229,8 @@ function History() {
           />
         </>
       )}
-      {category === "GRAMMAR" && <GrammarStatistics />}
+      <StatisticsPanel category={category} from={from} to={to} />
+      {category === "GRAMMAR" && <GrammarStatistics from={from} to={to} />}
     </>
   );
 }
@@ -219,7 +238,9 @@ function History() {
 export function ResultsPage() {
   const params = useSearchParams();
   const attempt = params.get("attempt");
-  const vocabulary = params.get("view") === "vocabulary";
+  const view = params.get("view");
+  const vocabulary = view === "vocabulary";
+  const mistakes = view === "mistakes";
   return (
     <main className="learning-content inner-page">
       <div className="page-heading">
@@ -227,15 +248,22 @@ export function ResultsPage() {
         <h1>
           Mỗi lần luyện, <em>một điều hiểu thêm.</em>
         </h1>
-        <p>Lịch sử bài luyện và tiến độ học tập của bạn.</p>
+        <p>Lịch sử bài luyện, thống kê, sổ lỗi sai và tiến độ học tập của bạn.</p>
       </div>
       <nav className="study-actions" aria-label="Nhóm kết quả">
         <Link
           href="/learn/results"
-          className={vocabulary ? "btn-ghost" : "btn-primary"}
-          aria-current={!vocabulary ? "page" : undefined}
+          className={!vocabulary && !mistakes ? "btn-primary" : "btn-ghost"}
+          aria-current={!vocabulary && !mistakes ? "page" : undefined}
         >
           Ngữ pháp & TOEIC
+        </Link>
+        <Link
+          href="/learn/results?view=mistakes"
+          className={mistakes ? "btn-primary" : "btn-ghost"}
+          aria-current={mistakes ? "page" : undefined}
+        >
+          Sổ lỗi sai
         </Link>
         <Link
           href="/learn/results?view=vocabulary"
@@ -247,6 +275,8 @@ export function ResultsPage() {
       </nav>
       {attempt ? (
         <ResultDetail key={attempt} id={attempt} />
+      ) : mistakes ? (
+        <MistakesView />
       ) : vocabulary ? (
         <ProgressView />
       ) : (

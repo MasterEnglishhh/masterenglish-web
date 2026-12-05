@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { admin, learner, mockSession, overflow, viewports } from "./helpers";
+import { admin, learner, mockSession, overflow, viewports, mockRoute } from "./helpers";
 
 for (const path of ["/login", "/register", "/forgot-password"]) {
   for (const { width, height } of viewports) {
@@ -71,11 +71,11 @@ test("quản trị viên hệ thống thấy đủ bốn mục điều hướng"
 });
 
 for (const { width, height } of viewports) {
-  test(`quản trị ở ${width}px: tổng quan, người dùng và nội dung không tràn ngang`, async ({ page }) => {
+  test(`quản trị ở ${width}px: tổng quan, người dùng, nội dung và hệ thống không tràn ngang`, async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await mockSession(page, admin);
-    await page.route("**/api/v1/admin/users**", (route) =>
+    await mockRoute(page, "**/api/v1/admin/users**", (route) =>
       route.fulfill({
         json: {
           items: [{ id: "x1", displayName: "Người dùng một", email: "mot@example.com", roles: ["LEARNER"], status: "ACTIVE", activeSessionsCount: 1, lastLoginAt: null }],
@@ -83,13 +83,15 @@ for (const { width, height } of viewports) {
         },
       })
     );
-    await page.route("**/api/v1/admin/content**", (route) =>
+    await mockRoute(page, "**/api/v1/admin/content**", (route) =>
       route.fulfill({ json: { items: [], page: 0, size: 10, totalItems: 0, totalPages: 0, hasNext: false } })
     );
+    await mockRoute(page, "**/api/v1/admin/system/**", (route) => route.fulfill({ json: [] }));
     await page.setViewportSize({ width, height });
-    for (const path of ["/admin", "/admin/users", "/admin/content"]) {
+    for (const path of ["/admin", "/admin/users", "/admin/content", "/admin/system"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      if (path === "/admin/system") await expect(page.getByRole("combobox")).toBeVisible();
       expect(await overflow(page), `${path} tràn ngang`).toBeLessThanOrEqual(0);
     }
     expect(errors).toEqual([]);

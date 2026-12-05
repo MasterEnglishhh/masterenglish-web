@@ -4,12 +4,17 @@ import {
   fetchNotifications,
   fetchAdminDeliveries,
   fetchAdminReminderHistory,
+  fetchQuotaPolicy,
+  fetchQuotaUsage,
   fetchReminderHistory,
+  fetchReminderRule,
   fetchReminderRules,
   fetchUnreadCount,
+  findUserIdByEmail,
   markAllNotificationsRead,
   markNotificationRead,
   updateNotificationPreferences,
+  updateQuotaPolicy,
   updateReminderRule,
   validatePreferences,
 } from "./notification-client.ts";
@@ -160,6 +165,25 @@ test("read endpoints require UUID and POST with a bodyless 204 response", async 
   );
 });
 
+test("editing can load the latest data for a single reminder rule", async () => {
+  let calls = 0;
+  await withFetch(
+    (path, init) => {
+      calls++;
+      assert.equal(path, `/api/v1/admin/notifications/rules/${id}`);
+      assert.equal(init?.method ?? "GET", "GET");
+      return Response.json(rule);
+    },
+    async () => {
+      assert.equal((await fetchReminderRule("bad-id")).ok, false);
+      const result = await fetchReminderRule(id);
+      assert.ok(result.ok);
+      assert.deepEqual(result.data, rule);
+      assert.equal(calls, 1);
+    }
+  );
+});
+
 test("rule edits respect backend upper bound and only send supported fields", async () => {
   let calls = 0;
   await withFetch(
@@ -296,4 +320,102 @@ test("response validators reject malformed counts, rules, delivery outcomes and 
       ),
     async () => assert.equal((await fetchAdminReminderHistory()).ok, false)
   );
+});
+
+const quota = {
+  userDailyEmailLimit: 3,
+  userDailyInAppLimit: 50,
+  globalDailyEmailLimit: 10000,
+};
+
+test("quota PUT sends exactly the three policy fields and uses CSRF", () => {
+  const withExtra = { ...quota, updatedAt: "2026-12-04T00:00:00Z" };
+  return withFetch(
+    (path, init) => {
+      assert.equal(path, "/api/v1/admin/notifications/policy");
+      assert.equal(init?.method, "PUT");
+      assert.equal(new Headers(init?.headers).get("X-XSRF-TOKEN"), "csrf");
+      assert.deepEqual(JSON.parse(String(init?.body)), quota);
+      return Response.json(quota);
+    },
+    async () => {
+      const out = await updateQuotaPolicy(withExtra);
+      assert.equal(out.ok, true);
+    }
+  );
+});
+
+test("quota email above 100 per user is refused before any request", async () => {
+  let calls = 0;
+  await withFetch(
+    () => {
+      calls++;
+      return Response.json(quota);
+    },
+    async () => {
+      const out = await updateQuotaPolicy({ ...quota, userDailyEmailLimit: 101 });
+      assert.equal(out.ok, false);
+      assert.equal(calls, 0);
+    }
+  );
+});
+
+test("quota usage reads the UTC day and both counters", () =>
+  withFetch(
+    (path) => {
+      assert.equal(path, "/api/v1/admin/notifications/usage");
+      return Response.json({ utcDay: "2026-12-04", inAppCreated: 2, emailDispatches: 1 });
+    },
+    async () => {
+      const out = await fetchQuotaUsage();
+      assert.equal(out.ok, true);
+      if (out.ok)
+        assert.deepEqual(out.data, { utcDay: "2026-12-04", inAppCreated: 2, emailDispatches: 1 });
+    }
+  ));
+
+test("quota usage validator rejects a malformed UTC day", () =>
+  withFetch(
+    () => Response.json({ utcDay: "04/12/2026", inAppCreated: 2, emailDispatches: 1 }),
+    async () => {
+      assert.equal((await fetchQuotaUsage()).ok, false);
+    }
+  ));
+
+test("quota policy GET accepts the stored policy and rejects out-of-range values", async () => {
+  await withFetch(
+    () => Response.json(quota),
+    async () => {
+      const out = await fetchQuotaPolicy();
+      assert.equal(out.ok, true);
+    }
+  );
+  await withFetch(
+    () => Response.json({ ...quota, globalDailyEmailLimit: 1000001 }),
+    async () => {
+      assert.equal((await fetchQuotaPolicy()).ok, false);
+    }
+  );
+});
+
+test("tra người dùng theo email chỉ nhận email trùng đúng, không phân biệt hoa thường", async () => {
+  const original = globalThis.fetch;
+  const id = "123e4567-e89b-42d3-a456-426614174000";
+  globalThis.fetch = async () =>
+    Response.json({
+      items: [{ id, email: "An@Example.com" }],
+      page: 0,
+      size: 20,
+      totalItems: 1,
+      totalPages: 1,
+      hasNext: false,
+    });
+  try {
+    const exact = await findUserIdByEmail(" an@example.com ");
+    assert.equal(exact.ok && exact.data, id);
+    const partial = await findUserIdByEmail("an@example.co");
+    assert.equal(partial.ok && partial.data, null);
+  } finally {
+    globalThis.fetch = original;
+  }
 });

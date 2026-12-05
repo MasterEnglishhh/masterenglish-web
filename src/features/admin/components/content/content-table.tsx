@@ -14,6 +14,7 @@ import type {
 import { ContentPreviewModal } from "./content-preview-modal";
 import { ContentStatusBadge } from "./content-status-badge";
 import { CreateContentModal } from "./create-content-modal";
+import { SetBundleDialog } from "./set-bundle-dialog";
 
 interface ContentTableProps {
   items: ContentItem[];
@@ -26,11 +27,15 @@ interface ContentTableProps {
   onReload: () => void;
 }
 
-// Backend (admin/CONTRACT.md §2.3) chỉ lọc theo contentType WORD | DECK | ALL.
 const TABS: { label: string; value: ContentType | "ALL" }[] = [
   { label: "Tất cả nội dung", value: "ALL" },
   { label: "Từ vựng", value: "WORD" },
   { label: "Bộ thẻ Flashcard", value: "DECK" },
+  { label: "Chủ điểm ngữ pháp", value: "GRAMMAR_TOPIC" },
+  { label: "Bài học ngữ pháp", value: "GRAMMAR_LESSON" },
+  { label: "Câu hỏi", value: "QUESTION" },
+  { label: "Nhóm câu hỏi", value: "QUESTION_GROUP" },
+  { label: "Bộ đề luyện", value: "PRACTICE_SET" },
 ];
 
 export function ContentTable({
@@ -45,6 +50,7 @@ export function ContentTable({
 }: ContentTableProps) {
   const [previewItem, setPreviewItem] = useState<ContentItem | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [bundleItem, setBundleItem] = useState<ContentItem | null>(null);
 
   return (
     <div>
@@ -95,6 +101,7 @@ export function ContentTable({
           <option value="ALL">Tất cả trạng thái</option>
           <option value="DRAFT">Bản nháp (Draft)</option>
           <option value="IN_REVIEW">Chờ thẩm định (In Review)</option>
+          <option value="REJECTED">Bị từ chối (Rejected)</option>
           <option value="APPROVED">Đã phê duyệt (Approved)</option>
           <option value="PUBLISHED">Đã xuất bản (Published)</option>
           <option value="ARCHIVED">Đã lưu trữ (Archived)</option>
@@ -169,6 +176,15 @@ export function ContentTable({
                         >
                           <Eye size={13} aria-hidden="true" /> Thẩm định
                         </button>
+                        {it.type === "PRACTICE_SET" && it.status !== "ARCHIVED" && (
+                          <button
+                            type="button"
+                            className="btn-ghost btn-sm"
+                            onClick={() => setBundleItem(it)}
+                          >
+                            Cả bộ
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -197,6 +213,13 @@ export function ContentTable({
         <ContentPreviewModal
           item={previewItem}
           onClose={() => setPreviewItem(null)}
+          onReload={onReload}
+        />
+      )}
+      {bundleItem && (
+        <SetBundleDialog
+          item={bundleItem}
+          onClose={() => setBundleItem(null)}
           onReload={onReload}
         />
       )}

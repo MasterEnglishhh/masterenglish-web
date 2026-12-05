@@ -102,3 +102,50 @@ test("a definite grammar start rejection allows a corrected request with a new k
     await hook.close();
   }
 });
+
+test("luyện trộn cần 2–10 chủ điểm rồi gửi đúng nguồn MIXED_GRAMMAR", async (t) => {
+  const paths = [];
+  const bodies = [];
+  const useStartAttempt = loadHook(
+    "src/features/practice/hooks/use-start-attempt.ts",
+    "useStartAttempt",
+    {
+      useRouter: () => ({ push: (path) => paths.push(path) }),
+      apiErrorMessage: () => "lỗi",
+      isUncertain: () => false,
+      startAttempt: async (body) => {
+        bodies.push(body);
+        return { ok: true, data: { id: "a1", status: "SUBMITTED" } };
+      },
+    }
+  );
+  const useMixedPractice = loadHook(
+    "src/features/grammar/hooks/use-mixed-practice.ts",
+    "useMixedPractice",
+    { useStartAttempt }
+  );
+  const hook = await mountHook(() => useMixedPractice(), {});
+  t.after(() => hook.close());
+  const submit = { preventDefault() {} };
+
+  await act(async () => hook.current().toggle("t1"));
+  await act(() => hook.current().start(submit));
+  assert.equal(bodies.length, 0);
+
+  for (let i = 2; i <= 11; i++)
+    await act(async () => hook.current().toggle(`t${i}`));
+  assert.equal(hook.current().topicIds.length, 10);
+  await act(async () => hook.current().toggle("t1"));
+  assert.equal(hook.current().topicIds.includes("t1"), false);
+
+  await act(() => hook.current().start(submit));
+  assert.deepEqual(bodies[0], {
+    source: {
+      type: "MIXED_GRAMMAR",
+      topicIds: ["t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t10"],
+    },
+    questionCount: 10,
+    mode: "PRACTICE",
+  });
+  assert.equal(paths[0], "/learn/results?view=grammar&attempt=a1");
+});

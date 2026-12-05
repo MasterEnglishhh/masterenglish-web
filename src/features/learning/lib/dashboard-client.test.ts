@@ -11,9 +11,18 @@ export const dashboard = {
     toeicTarget: { configured: true, currentScore: null, targetScore: 750, targetDate: null, status: "TARGET_ONLY_BASELINE_UNAVAILABLE" },
     studySchedule: { available: false, status: "UNAVAILABLE_PENDING_MIGRATION", supportedModes: [], activeMode: null, pendingProposalCount: 0 },
     studySession: { trackingAvailable: true, todayActualMinutes: 5, plannedDailyMinutes: 30, dailyGoalCompleted: false, status: "READY", streakDays: 2, activeToday: true },
+    goalProgress: null,
   },
-  practiceStatistics: { completedGrammarLessons: 1, inProgressGrammarLessons: 1, totalVisibleGrammarLessons: 3, submittedPracticeAttempts: 2, inProgressPracticeAttempts: 0, averagePracticeScorePercent: 60, toeicPracticeAvailable: false, recentAttempts: [] },
-  weaknessAnalysis: { status: "INSUFFICIENT_DATA", minimumSampleSize: 20, periodDays: 30, weaknessThresholdPercent: 70, gradedQuestionsInPeriod: 5, weakTopics: [] },
+  practiceStatistics: {
+    completedGrammarLessons: 1, inProgressGrammarLessons: 1, totalVisibleGrammarLessons: 3, submittedPracticeAttempts: 2, inProgressPracticeAttempts: 0, averagePracticeScorePercent: 60, toeicPracticeAvailable: false, recentAttempts: [],
+    toeicListening: { status: "NO_DATA", submittedAttempts: 0, questionCount: 0, correctCount: 0, accuracyPercent: null, insufficientData: false },
+    toeicReading: { status: "INSUFFICIENT_DATA", submittedAttempts: 1, questionCount: 5, correctCount: 3, accuracyPercent: 60, insufficientData: true },
+  },
+  weaknessAnalysis: {
+    status: "INSUFFICIENT_DATA", minimumSampleSize: 20, periodDays: 30, weaknessThresholdPercent: 70, gradedQuestionsInPeriod: 5, weakTopics: [],
+    toeicListening: { available: true, status: "NO_DATA", weakToeicParts: [] },
+    toeicReading: { available: true, status: "INSUFFICIENT_DATA", weakToeicParts: [] },
+  },
   recommendations: [{ title: "Ôn tập", description: "Có thẻ đến hạn", targetUrl: "/learn/review", type: "FLASHCARD_REVIEW", skill: "VOCABULARY", reasonCode: "DUE_FLASHCARDS", priority: 1 }],
   notificationSummary: { unreadCount: 1, available: true, status: "READY" },
 };
@@ -36,4 +45,54 @@ test("dashboard rejects malformed nested data and numeric strings", () => {
   assert.equal(isDashboard({}), false);
   assert.equal(isDashboard({ ...dashboard, recommendations: [null] }), false);
   assert.equal(isDashboard({ ...dashboard, vocabularyProgress: { ...dashboard.vocabularyProgress, dueNow: "2" } }), false);
+});
+
+test("dashboard chấp nhận goalProgress là null hoặc đối tượng đầy đủ", () => {
+  assert.equal(isDashboard(dashboard), true);
+  assert.equal(
+    isDashboard({
+      ...dashboard,
+      studyPlan: {
+        ...dashboard.studyPlan,
+        goalProgress: { activityDays: 3, daysRemaining: null, completedPracticeAttempts: 2, listeningAccuracyPercent: null, readingAccuracyPercent: 60 },
+      },
+    }),
+    true
+  );
+});
+
+test("dashboard từ chối goalProgress có số đếm dạng chuỗi", () => {
+  assert.equal(
+    isDashboard({
+      ...dashboard,
+      studyPlan: {
+        ...dashboard.studyPlan,
+        goalProgress: { activityDays: "3", daysRemaining: null, completedPracticeAttempts: 2, listeningAccuracyPercent: null, readingAccuracyPercent: 60 },
+      },
+    }),
+    false
+  );
+});
+
+test("dashboard từ chối khi scope TOEIC thiếu weakToeicParts", () => {
+  assert.equal(
+    isDashboard({
+      ...dashboard,
+      weaknessAnalysis: { ...dashboard.weaknessAnalysis, toeicListening: { available: true, status: "NO_DATA" } },
+    }),
+    false
+  );
+});
+
+test("dashboard chấp nhận accuracyPercent = null ở Nghe và Đọc", () => {
+  assert.equal(
+    isDashboard({
+      ...dashboard,
+      practiceStatistics: {
+        ...dashboard.practiceStatistics,
+        toeicReading: { ...dashboard.practiceStatistics.toeicReading, accuracyPercent: null },
+      },
+    }),
+    true
+  );
 });

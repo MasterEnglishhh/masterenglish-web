@@ -5,6 +5,8 @@ export interface FeatureFlag {
   enabled: boolean;
   category: string;
   updatedAt: string;
+  /** `false`: máy chủ chỉ cho xem cờ này. Bản API cũ không gửi field. */
+  controllable?: boolean;
 }
 
 export interface StorageQuota {
@@ -26,7 +28,8 @@ export interface AiQuotaMetric {
   resetHours: number;
 }
 
-export type AuditEntityFilter = "ALL" | "USER" | "WORD" | "DECK" | "CONTENT_REVISION" | "FEATURE_FLAG";
+/** "ALL" hoặc một khóa của AUDIT_ENTITY_LABELS. */
+export type AuditEntityFilter = string;
 
 export interface AuditLogEntry {
   id: string;
@@ -44,4 +47,23 @@ export interface SystemResource<T> {
   isLoading: boolean;
   error: string | null;
   reload: () => void;
+}
+
+export interface AiQuotaConfig {
+  masterEnabled: boolean;
+  providerAvailable: boolean;
+  budgetConfigured: boolean;
+  flagEnabled: boolean;
+}
+
+/** Tám hạn mức AI; chi phí tính bằng micro-USD (1 000 000 micro-USD = 1 USD). */
+export interface AiQuotaPolicy {
+  userDailyRequests: number;
+  globalDailyRequests: number;
+  userDailyTokens: number;
+  globalDailyTokens: number;
+  userDailyCostMicros: number;
+  globalDailyCostMicros: number;
+  userConcurrency: number;
+  globalConcurrency: number;
 }

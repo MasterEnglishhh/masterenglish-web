@@ -1,0 +1,111 @@
+"use client";
+
+import type { PartSummary } from "../lib/exam-units";
+
+export function ExamHeader({
+  category,
+  answered,
+  totalCount,
+  saveStatus,
+  remaining,
+  locked,
+  submitting,
+  canSubmit,
+  activePart,
+  parts,
+  flaggedCount,
+  onSelectPart,
+  onToggleSheet,
+  onSubmitClick,
+}: {
+  category: string;
+  answered: number;
+  totalCount: number;
+  saveStatus: string;
+  remaining: number | null;
+  locked: boolean;
+  submitting: boolean;
+  canSubmit: boolean;
+  activePart: number | null;
+  parts: PartSummary[];
+  flaggedCount: number;
+  onSelectPart: (firstUnitIndex: number) => void;
+  onToggleSheet: () => void;
+  onSubmitClick: () => void;
+}) {
+  const minutes = remaining !== null ? Math.floor(remaining / 60) : 0;
+  const seconds = remaining !== null ? remaining % 60 : 0;
+  const lowTime = remaining !== null && remaining <= 300;
+
+  return (
+    <header className="glass-card exam-header">
+      <div className="exam-header-top">
+        <div className="exam-header-title">
+          <strong>
+            {category === "TOEIC" ? "Phòng thi TOEIC" : "Luyện ngữ pháp"}
+          </strong>
+          {activePart !== null && (
+            <span className="exam-part-badge">Part {activePart}</span>
+          )}
+          <span className="exam-progress-pill" aria-label="Tiến độ trả lời">
+            {answered} / {totalCount} câu
+          </span>
+        </div>
+
+        <div className="exam-header-meta">
+          <span className="exam-save-status" aria-live="polite" role="status">
+            {saveStatus}
+          </span>
+          {remaining !== null && (
+            <span
+              role="timer"
+              aria-label="Thời gian còn lại"
+              className={`exam-timer ${lowTime ? "low" : ""}`}
+            >
+              {String(minutes).padStart(2, "0")}:
+              {String(seconds).padStart(2, "0")}
+            </span>
+          )}
+          <button
+            type="button"
+            className="btn-ghost btn-sm exam-sheet-toggle"
+            onClick={onToggleSheet}
+          >
+            Phiếu trả lời{flaggedCount > 0 ? ` (${flaggedCount} cờ)` : ""}
+          </button>
+          <button
+            type="button"
+            className="btn-primary btn-sm"
+            disabled={locked || !canSubmit}
+            onClick={onSubmitClick}
+          >
+            {submitting ? "Đang nộp..." : "Nộp bài"}
+          </button>
+        </div>
+      </div>
+
+      {parts.length > 1 && (
+        <nav className="exam-part-switcher" aria-label="Chuyển phần thi">
+          {parts.map((part) => {
+            const isActive = activePart === part.partNumber;
+            const isDone = part.answered === part.total && part.total > 0;
+            return (
+              <button
+                key={part.partNumber}
+                type="button"
+                className={`exam-part-tab ${isActive ? "active" : ""} ${isDone ? "done" : ""}`}
+                aria-current={isActive ? "step" : undefined}
+                onClick={() => onSelectPart(part.firstUnitIndex)}
+              >
+                <span>{part.label}</span>
+                <small>
+                  {part.answered}/{part.total}
+                </small>
+              </button>
+            );
+          })}
+        </nav>
+      )}
+    </header>
+  );
+}

@@ -80,3 +80,16 @@ export interface NotificationFilters {
   from?: string;
   to?: string;
 }
+
+export interface QuotaPolicy {
+  userDailyEmailLimit: number;
+  userDailyInAppLimit: number;
+  globalDailyEmailLimit: number;
+}
+
+/** `utcDay` là ngày theo UTC, dạng yyyy-MM-dd; bộ đếm tính trong ngày đó. */
+export interface QuotaUsage {
+  utcDay: string;
+  inAppCreated: number;
+  emailDispatches: number;
+}

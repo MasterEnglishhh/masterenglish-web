@@ -35,13 +35,13 @@
   --dur-fast:.2s;
   --dur-base:.3s;
   --z-sticky:30;
-  --z-splash:9999;
-  --z-cursor:10000;
+  --z-cursor:9999;
+  --z-splash:10000;
 }
 * {
   box-sizing:border-box
 }
-html {
+html:has(.lp-root) {
   scroll-behavior:smooth
 }
 body {

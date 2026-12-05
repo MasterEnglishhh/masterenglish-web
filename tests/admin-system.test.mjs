@@ -126,3 +126,52 @@ test("mỗi cờ chỉ gửi một thay đổi và phản hồi máy chủ quy�
     "2026-11-29T00:00:00Z"
   );
 });
+
+test("chỉ hiện cờ điều khiển được và chỉ đổi sau khi xác nhận", async (t) => {
+  const React = (await import("react")).default;
+  const { create } = await import("react-test-renderer");
+  const { loadModule } = await import("./helpers/load-module.mjs");
+  const { FeatureFlagsPanel } = loadModule(
+    "src/features/admin/components/system/feature-flags-panel.tsx",
+    {
+      "@/components/empty-state": { EmptyState: () => null },
+      "@/components/error-state": { ErrorState: () => null },
+      "@/components/dialog": { Dialog: ({ children }) => children },
+      "./system-section-status": { SystemSectionStatus: () => null },
+    }
+  );
+  const flags = {
+    data: [
+      { ...flag, key: "ai_tutor_chat", controllable: true },
+      { ...flag, key: "r2_direct_upload", controllable: false },
+    ],
+    isLoading: false,
+  };
+  const toggled = [];
+  let renderer;
+  await act(async () => {
+    renderer = create(
+      React.createElement(FeatureFlagsPanel, {
+        flags,
+        pendingFlags: new Set(),
+        flagErrors: new Map(),
+        onToggle: (key) => toggled.push(key),
+      })
+    );
+  });
+  t.after(() => act(async () => renderer.unmount()));
+  const buttons = () => renderer.root.findAllByType("button");
+  assert.equal(buttons().length, 1);
+  assert.doesNotMatch(JSON.stringify(renderer.toJSON()), /r2_direct_upload/);
+
+  await act(async () => buttons()[0].props.onClick());
+  assert.deepEqual(toggled, []);
+  await act(async () => buttons()[1].props.onClick()); // Hủy bỏ
+  assert.deepEqual(toggled, []);
+  assert.equal(buttons().length, 1);
+
+  await act(async () => buttons()[0].props.onClick());
+  await act(async () => buttons()[2].props.onClick()); // Xác nhận
+  assert.deepEqual(toggled, ["ai_tutor_chat"]);
+  assert.equal(buttons().length, 1);
+});

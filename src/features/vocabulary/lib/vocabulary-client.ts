@@ -1,4 +1,5 @@
 import { requestJson, type HttpOutcome } from "../../../lib/http.ts";
+import { isUuid } from "../../../lib/api-validation.ts";
 import { isVocabularyResponse } from "./vocabulary-validation.ts";
 import type {
   DeckDetailDto,
@@ -269,9 +270,8 @@ export function fetchPronunciationTicket(
   audioUrl: string,
   signal?: AbortSignal
 ): Promise<VocabularyResult<{ url: string }>> {
-  if (
-    !/^\/api\/v1\/vocabulary\/pronunciations\/[0-9a-f-]{36}$/i.test(audioUrl)
-  ) {
+  const match = /^\/api\/v1\/vocabulary\/pronunciations\/([^/?#]+)(?:\?senseId=([^&?#]+))?$/.exec(audioUrl);
+  if (!match || !isUuid(match[1]) || (match[2] !== undefined && !isUuid(match[2]))) {
     return Promise.resolve({
       success: false,
       error: {
@@ -281,7 +281,12 @@ export function fetchPronunciationTicket(
       },
     });
   }
-  return requestWithAuth<{ url: string }>(`${audioUrl}/ticket`, { signal });
+  const [, revisionId, senseId] = match;
+  const query = senseId ? `?senseId=${senseId}` : "";
+  return requestWithAuth<{ url: string }>(
+    `/api/v1/vocabulary/pronunciations/${revisionId}/ticket${query}`,
+    { signal }
+  );
 }
 
 export function fetchReviewHistory(params?: {

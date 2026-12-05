@@ -2,6 +2,7 @@
 
 import { Bookmark, Check } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
+import { useStudySession } from "@/features/learning";
 import type { WordSenseCardDto } from "../types/vocabulary";
 import { useFlashcardHotkeys } from "../hooks/use-flashcard-hotkeys";
 import { useVocabularyPractice } from "../hooks/use-vocabulary-practice";
@@ -57,6 +58,8 @@ export function FlashcardView({ cards, title, onCardReviewed, onBackToDecks, onR
     nextPreview,
     rate,
   });
+  // Một phiên cho cả lượt, neo vào thẻ đầu tiên: đổi thẻ không được mở phiên mới.
+  const tracking = useStudySession("FLASHCARD", cards[0]?.wordSenseId ?? "", cards.length > 0 && !isFinished);
   if (!cards.length)
     return (
       <EmptyState
@@ -92,6 +95,7 @@ export function FlashcardView({ cards, title, onCardReviewed, onBackToDecks, onR
           Thẻ {currentIndex + 1} / {totalCards}
         </span>
       </div>
+      {tracking.warning && <p role="status">{tracking.warning}</p>}
       <div
         className={styles.progress}
         role="progressbar"

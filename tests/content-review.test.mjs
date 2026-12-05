@@ -19,6 +19,7 @@ async function setup({ item = { id: "item-1", latestRevisionId: "rev-1" }, resul
     rejectContentRevision: record("reject"),
     publishContentRevision: record("publish"),
     archiveContentItem: record("archive"),
+    unpublishContentItem: record("unpublish"),
   };
   const useContentReview = loadHook("src/features/admin/hooks/use-content-review.ts", "useContentReview", mocks);
   return { calls, useContentReview, item };
@@ -80,10 +81,45 @@ test("lưu trữ cần hai lần bấm và bắt buộc có lý do", async () =>
   assert.deepEqual(events, ["reload", "close"]);
 });
 
+test("ngừng xuất bản cần hai lần bấm", async () => {
+  const { calls, run } = await mount();
+  await run((h) => h.unpublish());
+  assert.equal(calls.length, 0);
+  await run((h) => h.unpublish());
+  assert.deepEqual(calls, [["unpublish", "item-1", "Ngừng xuất bản"]]);
+});
+
 test("máy chủ từ chối: hiện thông báo của máy chủ, không đóng hộp thoại", async () => {
   const { fixture, events, run } = await mount({ result: { success: false, error: { message: "Phiên bản đã đổi." } } });
   await run((h) => h.publish());
   assert.equal(fixture.current().error, "Phiên bản đã đổi.");
   assert.equal(fixture.current().isSubmitting, false);
   assert.deepEqual(events, []);
+});
+
+test("lưu bản nháp từ form: gửi đúng dữ liệu và phiên bản; máy chủ từ chối thì vẫn ở chế độ sửa", async () => {
+  const sent = [];
+  let accept = false;
+  const useContentReview = loadHook("src/features/admin/hooks/use-content-review.ts", "useContentReview", {
+    fetchContentItemDetail: async () => ({
+      success: true,
+      data: { revisionId: "rev-1", version: 3, sourceIds: ["src-1"], data: { lemma: "keep" }, changeSummary: null },
+    }),
+    fetchContentRevisions: async () => ({ success: true, data: { items: [] } }),
+    updateDraftRevision: async (...args) => {
+      sent.push(args);
+      return accept ? { success: true } : { success: false, error: { message: "Sai phiên bản" } };
+    },
+  });
+  const fixture = await mountHook(() => useContentReview({ id: "item-1", latestRevisionId: "rev-1" }, () => {}, () => {}), {});
+  mounted.push(fixture);
+  const run = (fn) => act(async () => fn(fixture.current()));
+  await run((h) => h.setEditingDraft(true));
+  await run((h) => h.saveDraft({ lemma: "kept" }));
+  assert.deepEqual(sent[0], ["rev-1", { expectedVersion: 3, data: { lemma: "kept" }, sourceIds: ["src-1"], changeSummary: undefined }]);
+  assert.equal(fixture.current().error, "Sai phiên bản");
+  assert.equal(fixture.current().editingDraft, true);
+  accept = true;
+  await run((h) => h.saveDraft({ lemma: "kept" }));
+  assert.equal(fixture.current().editingDraft, false);
 });

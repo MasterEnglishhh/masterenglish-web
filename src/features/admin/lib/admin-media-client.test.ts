@@ -1,0 +1,160 @@
+import { test, mock } from "node:test";
+import assert from "node:assert/strict";
+import {
+  archiveMediaAsset,
+  completeMediaUpload,
+  fetchMediaAsset,
+  fetchMediaAssets,
+  fetchMediaUploadStatus,
+  mediaFileProblem,
+  mediaSizeLimit,
+  reserveMediaUpload,
+  stageMediaBytes,
+} from "./admin-media-client.ts";
+
+const UP = "e5000000-0080-4000-8000-000000000001";
+const ASSET = "e5000000-0081-4000-8000-000000000001";
+const SHA = "a".repeat(64);
+
+test("media client calls all 6 AdminMediaController endpoints", async () => {
+  const original = globalThis.fetch;
+  const calls: { method: string; url: string; contentType: string | null }[] = [];
+  globalThis.fetch = mock.fn(
+    async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes("/auth/csrf"))
+        return new Response(
+          JSON.stringify({ headerName: "X-XSRF-TOKEN", token: "csrf-ok" }),
+          { status: 200 }
+        );
+      const headers = new Headers(init?.headers);
+      calls.push({
+        method: init?.method ?? "GET",
+        url,
+        contentType: headers.get("Content-Type"),
+      });
+      if (url.includes("/assets/"))
+        return new Response(
+          JSON.stringify({ id: ASSET, status: "READY" }),
+          { status: 200 }
+        );
+      if (url.endsWith("/bytes"))
+        return new Response(
+          JSON.stringify({
+            uploadRequestId: UP,
+            mediaId: ASSET,
+            sizeBytes: 3,
+            sha256Checksum: SHA,
+            status: "STAGED",
+          }),
+          { status: 200 }
+        );
+      return new Response(
+        JSON.stringify({
+          uploadRequestId: UP,
+          mediaId: ASSET,
+          status: "READY",
+          failureCode: null,
+        }),
+        { status: 200 }
+      );
+    }
+  );
+  try {
+    assert.equal(
+      (
+        await reserveMediaUpload({
+          fileName: "sample.mp3",
+          sizeBytes: 128,
+          mimeType: "audio/mpeg",
+        })
+      ).success,
+      true
+    );
+    assert.equal(
+      (
+        await stageMediaBytes(
+          UP,
+          new Blob([new Uint8Array([1, 2, 3])], { type: "audio/mpeg" }),
+          "audio/mpeg"
+        )
+      ).success,
+      true
+    );
+    assert.equal((await completeMediaUpload(UP, true)).success, true);
+    assert.equal((await fetchMediaUploadStatus(UP)).success, true);
+    assert.equal((await fetchMediaAsset(ASSET)).success, true);
+    assert.equal((await archiveMediaAsset(ASSET)).success, true);
+
+    assert.equal(calls[1].contentType, "audio/mpeg");
+    assert.deepEqual(
+      calls.map((c) => `${c.method} ${c.url}`),
+      [
+        "POST /api/v1/admin/media/upload-requests",
+        `PUT /api/v1/admin/media/upload-requests/${UP}/bytes`,
+        `POST /api/v1/admin/media/upload-requests/${UP}/complete?sync=true`,
+        `GET /api/v1/admin/media/upload-requests/${UP}`,
+        `GET /api/v1/admin/media/assets/${ASSET}`,
+        `POST /api/v1/admin/media/assets/${ASSET}/archive`,
+      ]
+    );
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("stageMediaBytes từ chối response theo tên field cũ (stagedSizeBytes)", async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = mock.fn(async (input: RequestInfo | URL) => {
+    if (String(input).includes("/auth/csrf"))
+      return new Response(
+        JSON.stringify({ headerName: "X-XSRF-TOKEN", token: "csrf-ok" }),
+        { status: 200 }
+      );
+    return new Response(
+      JSON.stringify({ uploadRequestId: UP, stagedSizeBytes: 3, status: "STAGED" }),
+      { status: 200 }
+    );
+  });
+  try {
+    assert.equal(
+      (
+        await stageMediaBytes(UP, new Blob([new Uint8Array([1])]), "image/png")
+      ).success,
+      false
+    );
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("mediaSizeLimit: ảnh 5 MiB, âm thanh 20 MiB, loại khác không có giới hạn", () => {
+  assert.equal(mediaSizeLimit("image/png"), 5242880);
+  assert.equal(mediaSizeLimit("audio/mpeg"), 20971520);
+  assert.equal(mediaSizeLimit("text/plain"), null);
+  assert.equal(mediaSizeLimit(""), null);
+});
+
+test("mediaFileProblem chặn tệp sai loại hoặc quá cỡ trước khi đặt chỗ upload", () => {
+  assert.equal(mediaFileProblem({ type: "image/png", size: 5242880 }), null);
+  assert.match(mediaFileProblem({ type: "image/png", size: 5242881 }) ?? "", /5 MiB/);
+  assert.equal(mediaFileProblem({ type: "audio/mpeg", size: 20971520 }), null);
+  assert.match(mediaFileProblem({ type: "audio/mpeg", size: 20971521 }) ?? "", /20 MiB/);
+  assert.match(mediaFileProblem({ type: "text/plain", size: 10 }) ?? "", /ảnh hoặc âm thanh/);
+});
+
+test("thư viện media gọi đúng trang và từ chối phần tử sai hợp đồng", async () => {
+  const original = globalThis.fetch;
+  let url = "";
+  globalThis.fetch = mock.fn(async (input: RequestInfo | URL) => {
+    url = String(input);
+    return Response.json({ items: [{ id: ASSET }], page: 0, size: 12, totalItems: 1, totalPages: 1, hasNext: false });
+  });
+  try {
+    const result = await fetchMediaAssets();
+    assert.equal(url, "/api/v1/admin/media/assets?page=0&size=12");
+    assert.equal(result.success, false);
+  } finally {
+    globalThis.fetch = original;
+  }
+});

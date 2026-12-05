@@ -212,7 +212,8 @@ h1,h2,h3,p {
 
 @media (prefers-reduced-motion:reduce) {
 
-html {
+html,
+html:has(.lp-root) {
     scroll-behavior:auto
   }
 
@@ -582,6 +583,12 @@ html {
 .field-input[aria-invalid="true"] {
   border-color: var(--danger);
 }
+/* iOS Safari tự phóng to khi focus ô nhập có chữ nhỏ hơn 16px. */
+@media (max-width: 600px) {
+  .field-input {
+    font-size: 16px;
+  }
+}
 .field-error {
   display: block;
   margin-top: 4px;
@@ -615,7 +622,7 @@ html {
   opacity: 1;
 }
 [data-slide-ready="true"] > .slide-indicator {
-  transition: transform 0.42s var(--ease), width 0.42s var(--ease), height 0.42s var(--ease), opacity var(--dur-fast);
+  transition: transform 0.36s var(--ease), opacity var(--dur-fast);
 }
 
 /* Nội dung trượt vào theo chiều chuyển mục (components/route-transition.tsx) */
@@ -630,39 +637,39 @@ html {
   flex: 1 1 auto;
 }
 .route-transition[data-direction="forward"][data-axis="x"] {
-  animation: route-in-right 0.26s var(--ease) backwards;
+  animation: route-in-right 0.18s var(--ease) backwards;
 }
 .route-transition[data-direction="back"][data-axis="x"] {
-  animation: route-in-left 0.26s var(--ease) backwards;
+  animation: route-in-left 0.18s var(--ease) backwards;
 }
 .route-transition[data-direction="forward"][data-axis="y"] {
-  animation: route-in-down 0.26s var(--ease) backwards;
+  animation: route-in-down 0.18s var(--ease) backwards;
 }
 .route-transition[data-direction="back"][data-axis="y"] {
-  animation: route-in-up 0.26s var(--ease) backwards;
+  animation: route-in-up 0.18s var(--ease) backwards;
 }
 @keyframes route-in-right {
   from {
     opacity: 0;
-    transform: translate3d(18px, 0, 0);
+    transform: translate3d(10px, 0, 0);
   }
 }
 @keyframes route-in-left {
   from {
     opacity: 0;
-    transform: translate3d(-18px, 0, 0);
+    transform: translate3d(-10px, 0, 0);
   }
 }
 @keyframes route-in-down {
   from {
     opacity: 0;
-    transform: translate3d(0, 14px, 0);
+    transform: translate3d(0, 8px, 0);
   }
 }
 @keyframes route-in-up {
   from {
     opacity: 0;
-    transform: translate3d(0, -14px, 0);
+    transform: translate3d(0, -8px, 0);
   }
 }
 @media (prefers-reduced-motion: reduce) {

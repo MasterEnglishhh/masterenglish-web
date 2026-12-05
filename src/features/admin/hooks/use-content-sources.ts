@@ -4,8 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import {
   createContentSource,
   fetchContentSources,
+  updateContentSource,
   type ContentSource,
   type CreateSourcePayload,
+  type UpdateSourcePayload,
 } from "../lib/content-lookup-client";
 
 /** Danh sách nguồn trích dẫn và thao tác thêm nguồn mới; nội dung chỉ xuất bản được khi có nguồn. */
@@ -36,5 +38,14 @@ export function useContentSources() {
     return { source: res.data, error: null };
   }
 
-  return { sources, isLoading, error, reload: load, addSource };
+  async function editSource(id: string, payload: UpdateSourcePayload) {
+    const res = await updateContentSource(id, payload);
+    if (!res.success) return { source: null, error: res.error.message };
+    setSources((previous) =>
+      previous.map((item) => (item.id === id ? res.data : item))
+    );
+    return { source: res.data, error: null };
+  }
+
+  return { sources, isLoading, error, reload: load, addSource, editSource };
 }

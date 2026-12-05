@@ -1,6 +1,6 @@
 import { isRecord, isUuid } from "../../../lib/api-validation.ts";
 import type { AdminUser } from "../types/user-management";
-import type { FeatureFlag } from "../types/system-policy";
+import type { AiQuotaPolicy, FeatureFlag } from "../types/system-policy";
 
 const isString = (value: unknown): value is string => typeof value === "string";
 const isNumber = (value: unknown) =>
@@ -96,8 +96,17 @@ export function isContentItem(value: unknown) {
     isRecord(value) &&
     isUuid(value.id) &&
     [value.title, value.code, value.summary, value.author].every(isString) &&
-    value.module === "VOCABULARY" &&
-    isOneOf(value.type, "WORD", "DECK") &&
+    isOneOf(value.module, "VOCABULARY", "GRAMMAR", "PRACTICE") &&
+    isOneOf(
+      value.type,
+      "WORD",
+      "DECK",
+      "GRAMMAR_TOPIC",
+      "GRAMMAR_LESSON",
+      "QUESTION",
+      "QUESTION_GROUP",
+      "PRACTICE_SET"
+    ) &&
     isRevisionStatus(value.status) &&
     isCount(value.versionNo) &&
     isDate(value.updatedAt) &&
@@ -130,7 +139,8 @@ export function isFeatureFlag(value: unknown): value is FeatureFlag {
     [value.key, value.name, value.description].every(isString) &&
     typeof value.enabled === "boolean" &&
     isString(value.category) &&
-    isDate(value.updatedAt)
+    isDate(value.updatedAt) &&
+    (value.controllable === undefined || typeof value.controllable === "boolean")
   );
 }
 
@@ -178,4 +188,105 @@ export function isContentSource(value: unknown) {
     ) &&
     isDate(value.createdAt)
   );
+}
+
+const isContentTypeValue = (value: unknown) =>
+  isOneOf(
+    value,
+    "WORD",
+    "DECK",
+    "GRAMMAR_TOPIC",
+    "GRAMMAR_LESSON",
+    "QUESTION",
+    "QUESTION_GROUP",
+    "PRACTICE_SET"
+  );
+
+export function isAdminContentDetail(value: unknown) {
+  return (
+    isRecord(value) &&
+    isUuid(value.id) &&
+    isUuid(value.revisionId) &&
+    isContentTypeValue(value.contentType) &&
+    isRevisionStatus(value.status) &&
+    [value.versionNo, value.version, value.itemVersion].every(isCount) &&
+    isRecord(value.data) &&
+    Array.isArray(value.sourceIds) &&
+    value.sourceIds.every(isUuid) &&
+    isNullable(value.changeSummary, isString) &&
+    isUuid(value.createdBy) &&
+    isNullable(value.reviewedBy, isUuid) &&
+    [value.reviewedAt, value.publishedAt].every((f) => isNullable(f, isDate)) &&
+    isNullable(value.reviewNote, isString) &&
+    isDate(value.createdAt) &&
+    isDate(value.updatedAt)
+  );
+}
+
+export function isAdminRevisionHistory(value: unknown) {
+  return (
+    isRecord(value) &&
+    isUuid(value.revisionId) &&
+    isUuid(value.contentItemId) &&
+    [value.versionNo, value.version].every(isCount) &&
+    isRevisionStatus(value.status) &&
+    isNullable(value.changeSummary, isString) &&
+    Array.isArray(value.sourceIds) &&
+    value.sourceIds.every(isUuid) &&
+    isUuid(value.createdBy) &&
+    isNullable(value.reviewedBy, isUuid) &&
+    [value.reviewedAt, value.publishedAt].every((f) => isNullable(f, isDate)) &&
+    isNullable(value.reviewNote, isString) &&
+    isDate(value.createdAt) &&
+    isDate(value.updatedAt)
+  );
+}
+
+export function isAdminValidationResult(value: unknown) {
+  return (
+    isRecord(value) &&
+    typeof value.valid === "boolean" &&
+    Array.isArray(value.errors) &&
+    value.errors.every(
+      (e) => isRecord(e) && isString(e.field) && isString(e.message)
+    )
+  );
+}
+
+export const AI_QUOTA_KEYS = [
+  "userDailyRequests",
+  "globalDailyRequests",
+  "userDailyTokens",
+  "globalDailyTokens",
+  "userDailyCostMicros",
+  "globalDailyCostMicros",
+  "userConcurrency",
+  "globalConcurrency",
+] as const satisfies readonly (keyof AiQuotaPolicy)[];
+
+const AI_QUOTA_MAX = 1_000_000_000_000;
+
+export function isAiQuotaLimit(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= 0 &&
+    value <= AI_QUOTA_MAX
+  );
+}
+
+export function isAiQuotaConfig(value: unknown) {
+  return (
+    isRecord(value) &&
+    [
+      value.masterEnabled,
+      value.providerAvailable,
+      value.budgetConfigured,
+      value.flagEnabled,
+    ].every((flag) => typeof flag === "boolean")
+  );
+}
+
+export function isAiQuotaPolicy(value: unknown): value is AiQuotaPolicy {
+  return isRecord(value) && AI_QUOTA_KEYS.every((key) => isAiQuotaLimit(value[key]));
 }
