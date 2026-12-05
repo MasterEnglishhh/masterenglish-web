@@ -1,72 +1,115 @@
 {
   "schema_version": 1,
-  "source_id": "00000000-0000-0000-0000-000000000000",
   "set": {
-    "title": "Đề TOEIC mẫu",
-    "time_limit_minutes": 10
+    "title": "Đề TOEIC Reading mẫu (Part 5, 6, 7)",
+    "difficulty": "MEDIUM",
+    "time_limit_minutes": 15
   },
   "items": [
     {
-      "external_key": "p5-01",
+      "external_key": "sample-p5-01",
       "part": 5,
-      "prompt": "All visitors must sign in ------- entering.",
+      "prompt": "The marketing team _______ the quarterly brochure before the trade show.",
       "options": [
-        "before",
-        "during",
-        "while",
-        "since"
+        "revised",
+        "revision",
+        "revisable",
+        "revising"
       ],
       "correct": "A",
-      "explanation": "before + V-ing."
+      "explanation": "Cần động từ chính chia ở quá khứ đơn 'revised' sau chủ ngữ 'The marketing team'."
     },
     {
-      "external_key": "p3-01",
-      "part": 3,
-      "title": "Đặt phòng họp",
-      "audio": "p3-01.mp3",
-      "transcript": [
+      "external_key": "sample-p6-01",
+      "part": 6,
+      "title": "Part 6 - Thông báo chuyển văn phòng",
+      "documents": [
         {
-          "speaker": "W-Am",
-          "text": "Did you book the meeting room?"
-        },
-        {
-          "speaker": "M-Cn",
-          "text": "Yes, for ten o'clock."
+          "kind": "NOTICE",
+          "title": "Office Move Update",
+          "text": "Our customer support division will {{blank:b1}} to the fourth floor next Monday. {{blank:b2}} Please label all desk boxes clearly before Friday at 4:00 P.M.\n\nIT technicians will reconnect every workstation over the weekend {{blank:b3}} normal operations can resume promptly on Monday morning. Thank you for your {{blank:b4}}."
         }
       ],
       "children": [
         {
-          "prompt": "What are the speakers discussing?",
+          "prompt": "Chọn từ phù hợp cho chỗ trống (1).",
           "options": [
-            "a meeting room",
-            "a train station",
-            "a restaurant",
-            "a library"
+            "relocate",
+            "relocated",
+            "relocation",
+            "relocating"
           ],
           "correct": "A",
-          "explanation": "Họ nói về việc đặt phòng họp."
+          "explanation": "Sau động từ khuyết thiếu 'will' cần động từ nguyên thể 'relocate'."
         },
         {
-          "prompt": "What did the man do?",
+          "prompt": "Chọn câu phù hợp cho chỗ trống (2).",
           "options": [
-            "Booked a room",
-            "Sent an email",
-            "Called a client",
-            "Left early"
+            "All existing phone extensions will remain unchanged.",
+            "The cafeteria closed last December.",
+            "Several applicants declined the job offer.",
+            "International shipping rates increased yesterday."
           ],
           "correct": "A",
-          "explanation": "Người đàn ông đã đặt phòng."
+          "explanation": "Câu này bổ sung thông tin liên quan trực tiếp đến việc chuyển tầng của bộ phận hỗ trợ."
         },
         {
-          "prompt": "When is the booking?",
+          "prompt": "Chọn liên từ phù hợp cho chỗ trống (3).",
           "options": [
-            "At nine",
-            "At ten",
-            "At noon",
-            "At two"
+            "so that",
+            "even though",
+            "instead of",
+            "as long"
+          ],
+          "correct": "A",
+          "explanation": "Mệnh đề sau chỉ mục đích ('để hoạt động bình thường trở lại kịp sáng thứ Hai')."
+        },
+        {
+          "prompt": "Chọn danh từ phù hợp cho chỗ trống (4).",
+          "options": [
+            "cooperation",
+            "cooperate",
+            "cooperative",
+            "cooperatively"
+          ],
+          "correct": "A",
+          "explanation": "Sau tính từ sở hữu 'your' cần danh từ 'cooperation'."
+        }
+      ]
+    },
+    {
+      "external_key": "sample-p7-01",
+      "part": 7,
+      "title": "Part 7 - Thông báo đào tạo nội bộ",
+      "documents": [
+        {
+          "kind": "MEMO",
+          "title": "Security Awareness Workshop",
+          "text": "All new hires are required to attend the 45-minute data security workshop on Wednesday in Room 3B. Materials will be distributed at the door, and attendance will be recorded automatically via staff badges."
+        }
+      ],
+      "children": [
+        {
+          "prompt": "Who must attend the Wednesday workshop?",
+          "options": [
+            "All department heads",
+            "All new hires",
+            "Only IT engineers",
+            "External contractors"
           ],
           "correct": "B",
-          "explanation": "Phòng được đặt lúc mười giờ."
+          "explanation": "Câu đầu ghi rõ 'All new hires are required to attend...'."
+        },
+        {
+          "prompt": "How will attendance be tracked?",
+          "options": [
+            "With a paper sign-in sheet",
+            "By emailing HR afterward",
+            "Via staff badges",
+            "Through an online quiz"
+          ],
+          "correct": "C",
+          "explanation": "Thông báo nêu 'attendance will be recorded automatically via staff badges'."
         }
       ]
     }

@@ -7,6 +7,7 @@ import {
   fetchImportJob,
   fetchImportJobRows,
   fetchImportJobs,
+  reviewImportJob,
   rowErrors,
 } from "./admin-import-client.ts";
 
@@ -14,7 +15,7 @@ const JOB = "e5000000-0090-4000-8000-000000000001";
 const JOB_OLD_SHAPE = "e5000000-0092-4000-8000-000000000001";
 const REQ = "e5000000-0091-4000-8000-000000000001";
 
-test("import client calls all 4 AdminImportController endpoints with FormData and CSRF", async () => {
+test("import client calls import and publish endpoints with FormData and CSRF", async () => {
   const original = globalThis.fetch;
   const calls: { method: string; url: string; isForm: boolean }[] = [];
   globalThis.fetch = mock.fn(
@@ -44,6 +45,8 @@ test("import client calls all 4 AdminImportController endpoints with FormData an
           }),
           { status: 200 }
         );
+      if (url.endsWith("/review/publish"))
+        return Response.json({ success: true, processed: 1, issues: [] });
       if (url.endsWith("/confirm"))
         return new Response(
           JSON.stringify({
@@ -92,6 +95,7 @@ test("import client calls all 4 AdminImportController endpoints with FormData an
     assert.equal((await fetchImportJob(JOB)).success, true);
     assert.equal((await fetchImportJobRows(JOB)).success, true);
     assert.equal((await confirmImportJob(JOB)).success, true);
+    assert.equal((await reviewImportJob(JOB, "publish")).success, true);
 
     assert.equal(calls[0].isForm, true);
     assert.deepEqual(
@@ -101,6 +105,7 @@ test("import client calls all 4 AdminImportController endpoints with FormData an
         `GET /api/v1/admin/import/jobs/${JOB}`,
         `GET /api/v1/admin/import/jobs/${JOB}/rows?page=0&size=20`,
         `POST /api/v1/admin/import/jobs/${JOB}/confirm`,
+        `POST /api/v1/admin/import/jobs/${JOB}/review/publish`,
       ]
     );
   } finally {
@@ -162,6 +167,75 @@ test("lịch sử import gọi đúng trang và từ chối phần tử sai hợ
     const result = await fetchImportJobs(1);
     assert.equal(url, "/api/v1/admin/import/jobs?page=1&size=10");
     assert.equal(result.success, false);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("createImportJob gửi sourceId tùy chọn trong FormData và fetchImportJobRows giữ publishIssues", async () => {
+  const original = globalThis.fetch;
+  let capturedForm: FormData | null = null;
+  globalThis.fetch = mock.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    if (url.includes("/auth/csrf")) {
+      return Response.json({ headerName: "X-XSRF-TOKEN", token: "csrf-ok" });
+    }
+    if (url.includes("/rows?")) {
+      return Response.json({
+        items: [
+          {
+            rowNumber: 1,
+            status: "SUCCESS",
+            externalKey: "g1",
+            errors: null,
+            reviewItems: [{ itemId: "item-1", contentType: "QUESTION", title: "Ngữ pháp", status: "DRAFT", data: {} }],
+            publishIssues: [{ field: "topic_ids", message: "Thiếu chủ điểm", hint: "Chọn topic" }],
+          },
+        ],
+        page: 0,
+        size: 20,
+        totalItems: 1,
+        totalPages: 1,
+        hasNext: false,
+      });
+    }
+    capturedForm = init?.body instanceof FormData ? init.body : null;
+    return Response.json(
+      {
+        id: JOB,
+        importType: "QUESTIONS_JSON",
+        importNamespace: "default",
+        originalFilename: "grammar.json",
+        status: "READY",
+        totalRows: 1,
+        successRows: 0,
+        failedRows: 0,
+        skippedRows: 0,
+        failureCode: null,
+        createdAt: "2026-12-01T00:00:00Z",
+      },
+      { status: 201 }
+    );
+  });
+  try {
+    const blob = new Blob(['{"schema_version":1,"items":[]}'], { type: "application/json" });
+    const created = await createImportJob({
+      file: blob,
+      filename: "grammar.json",
+      module: "QUESTION_BANK",
+      requestId: REQ,
+      sourceId: "src-123",
+    });
+    assert.equal(created.success, true);
+    assert.equal(capturedForm?.get("sourceId"), "src-123");
+
+    const rows = await fetchImportJobRows(JOB);
+    assert.equal(rows.success, true);
+    if (rows.success) {
+      assert.equal(rows.data.items[0].publishIssues?.[0].field, "topic_ids");
+      assert.equal(rows.data.items[0].reviewItems?.[0].contentType, "QUESTION");
+      assert.equal(rows.data.items[0].reviewItems?.[0].title, "Ngữ pháp");
+    }
   } finally {
     globalThis.fetch = original;
   }
