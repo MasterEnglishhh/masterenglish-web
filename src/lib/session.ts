@@ -10,14 +10,48 @@ export interface CsrfPayload {
 
 export const sessionIdentity: { userId: string | null } = { userId: null };
 
-export function requestOptions(signal?: AbortSignal) {
-  const deadline = AbortSignal.timeout(30_000);
+function buildTimeoutSignal(
+  signal?: AbortSignal,
+  timeoutMs = 30_000
+): AbortSignal {
+  const controller = new AbortController();
+  const timer = setTimeout(() => {
+    const timeoutError = new Error("Request timed out");
+    timeoutError.name = "TimeoutError";
+    controller.abort(timeoutError);
+  }, timeoutMs);
+  if (typeof (timer as { unref?: () => void }).unref === "function") {
+    (timer as { unref: () => void }).unref();
+  }
+  const onAbort = () => {
+    clearTimeout(timer);
+    controller.abort(signal?.reason);
+  };
+  if (signal) {
+    if (signal.aborted) {
+      onAbort();
+    } else {
+      signal.addEventListener("abort", onAbort, { once: true });
+    }
+  }
+  controller.signal.addEventListener(
+    "abort",
+    () => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", onAbort);
+    },
+    { once: true }
+  );
+  return controller.signal;
+}
+
+export function requestOptions(signal?: AbortSignal, timeoutMs = 30_000) {
   return {
     credentials: "same-origin",
     cache: "no-store",
     redirect: "error",
     headers: { Accept: "application/json, application/problem+json" },
-    signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
+    signal: buildTimeoutSignal(signal, timeoutMs),
   } satisfies RequestInit;
 }
 

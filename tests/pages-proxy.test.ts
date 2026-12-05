@@ -270,12 +270,17 @@ test("Pages proxy forwards admin import uploads up to 6 MiB and rejects one byte
   assert.equal(calls, 1);
 });
 
-test("Pages proxy forwards media bytes at exactly 20 MiB and rejects one byte more", async () => {
+test("Pages proxy forwards media bytes at exactly 20 MiB via streaming and rejects one byte more", async () => {
   let forwarded = 0;
   let calls = 0;
   globalThis.fetch = async (_url, init) => {
     calls++;
-    forwarded = (init?.body as ArrayBuffer).byteLength;
+    const body = init?.body;
+    if (body instanceof ReadableStream) {
+      forwarded = (await new Response(body).arrayBuffer()).byteLength;
+    } else {
+      forwarded = (body as ArrayBuffer).byteLength;
+    }
     return new Response("{}");
   };
   const exact = await onRequest({
@@ -286,6 +291,8 @@ test("Pages proxy forwards media bytes at exactly 20 MiB and rejects one byte mo
     }),
   });
   assert.equal(exact.status, 200);
+  assert.equal(exact.headers.get("X-Content-Type-Options"), "nosniff");
+  assert.equal(exact.headers.get("X-Frame-Options"), "DENY");
   assert.equal(forwarded, 20 * MiB);
   const over = await onRequest({
     env,
@@ -296,7 +303,22 @@ test("Pages proxy forwards media bytes at exactly 20 MiB and rejects one byte mo
   });
   assert.equal(over.status, 413);
   assert.match((await over.json()).detail, /20 MiB/);
-  assert.equal(calls, 1);
+  assert.equal(calls, 2);
+});
+
+test("Pages proxy returns 504 when upstream times out", async () => {
+  globalThis.fetch = async () => {
+    const err = new Error("Timed out");
+    err.name = "TimeoutError";
+    throw err;
+  };
+  const response = await onRequest({
+    env,
+    request: new Request(origin + "/api/v1/users/me"),
+  });
+  assert.equal(response.status, 504);
+  assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
+  assert.equal(response.headers.get("X-Frame-Options"), "DENY");
 });
 
 test("Pages proxy keeps 2 MiB for every other route, even PUT to the import path or POST to bytes", async () => {

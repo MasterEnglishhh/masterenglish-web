@@ -1,5 +1,10 @@
+import { isRecord, isUuid } from "../../../lib/api-validation.ts";
 import { requestJson, type HttpOutcome } from "../../../lib/http.ts";
-import type { ShooterDifficulty, ShooterMode, ShooterSessionSummary } from "../types/typing-shooter";
+import type {
+  ShooterDifficulty,
+  ShooterMode,
+  ShooterSessionSummary,
+} from "../types/typing-shooter";
 
 export interface StartTypingSessionRequest {
   deckId: string;
@@ -39,19 +44,69 @@ export interface TypingSessionSummaryDto {
   totalSessions: number;
 }
 
+function isNonNegativeInt(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+function isStartTypingSessionResponse(data: unknown): boolean {
+  return (
+    isRecord(data) &&
+    isUuid(data.sessionId) &&
+    typeof data.startedAt === "string" &&
+    data.startedAt.length > 0
+  );
+}
+
+function isCompleteTypingSessionResponse(data: unknown): boolean {
+  return (
+    isRecord(data) &&
+    isNonNegativeInt(data.score) &&
+    isNonNegativeInt(data.wpm) &&
+    isNonNegativeInt(data.accuracyPct) &&
+    data.accuracyPct <= 100
+  );
+}
+
+function isTypingSessionSummaryDto(data: unknown): boolean {
+  return (
+    isRecord(data) &&
+    isNonNegativeInt(data.bestScore) &&
+    isNonNegativeInt(data.bestWpm) &&
+    isNonNegativeInt(data.avgAccuracy) &&
+    data.avgAccuracy <= 100 &&
+    isNonNegativeInt(data.totalSessions)
+  );
+}
+
 export function startTypingSession(
-  body: StartTypingSessionRequest,
+  body: StartTypingSessionRequest
 ): Promise<HttpOutcome<StartTypingSessionResponse>> {
-  return requestJson<StartTypingSessionResponse>("/api/v1/vocabulary/typing-sessions", {
-    method: "POST",
-    body,
-  });
+  return requestJson<StartTypingSessionResponse>(
+    "/api/v1/vocabulary/typing-sessions",
+    {
+      method: "POST",
+      body,
+      validate: isStartTypingSessionResponse,
+    }
+  );
 }
 
 export function completeTypingSession(
   sessionId: string,
-  summary: ShooterSessionSummary,
+  summary: ShooterSessionSummary
 ): Promise<HttpOutcome<CompleteTypingSessionResponse>> {
+  if (!isUuid(sessionId)) {
+    return Promise.resolve({
+      ok: false,
+      reason: "http",
+      status: 400,
+      problem: {
+        code: "VALIDATION_ERROR",
+        detail: "Mã phiên chơi không hợp lệ.",
+      },
+      retryAfterSeconds: null,
+    });
+  }
   const payload: CompleteTypingSessionRequest = {
     durationMs: summary.durationMs,
     waveReached: summary.waveReached,
@@ -70,10 +125,18 @@ export function completeTypingSession(
     {
       method: "POST",
       body: payload,
-    },
+      validate: isCompleteTypingSessionResponse,
+    }
   );
 }
 
-export function fetchTypingSessionSummary(): Promise<HttpOutcome<TypingSessionSummaryDto>> {
-  return requestJson<TypingSessionSummaryDto>("/api/v1/vocabulary/typing-sessions/summary");
+export function fetchTypingSessionSummary(): Promise<
+  HttpOutcome<TypingSessionSummaryDto>
+> {
+  return requestJson<TypingSessionSummaryDto>(
+    "/api/v1/vocabulary/typing-sessions/summary",
+    {
+      validate: isTypingSessionSummaryDto,
+    }
+  );
 }

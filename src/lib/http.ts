@@ -93,8 +93,28 @@ interface RequestJsonOptions {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
   signal?: AbortSignal;
+  timeoutMs?: number;
   headers?: HeadersInit;
   validate?: (data: unknown) => boolean;
+}
+
+const sessionExpiredListeners = new Set<() => void>();
+
+export function onSessionExpired(listener: () => void): () => void {
+  sessionExpiredListeners.add(listener);
+  return () => {
+    sessionExpiredListeners.delete(listener);
+  };
+}
+
+function notifySessionExpired() {
+  for (const listener of sessionExpiredListeners) {
+    try {
+      listener();
+    } catch {
+      // ignore listener errors
+    }
+  }
 }
 
 /** `Retry-After` là số giây hoặc ngày giờ HTTP; trả `null` nếu không dùng được. */
@@ -121,6 +141,7 @@ export async function requestJson<T>(
     method = "GET",
     body,
     signal,
+    timeoutMs,
     headers: customHeaders,
     validate,
   }: RequestJsonOptions = {}
@@ -135,7 +156,7 @@ export async function requestJson<T>(
       return failure("http", 400, { code: "INVALID_API_PATH" });
     // 401 làm mới phiên rồi thử lại đúng một lần; token CSRF được lấy lại vì cookie đã xoay.
     for (let attempt = 0; ; attempt++) {
-      const defaults = requestOptions(signal);
+      const defaults = requestOptions(signal, timeoutMs);
       const headers = new Headers(customHeaders);
       for (const [name, value] of Object.entries(defaults.headers))
         headers.set(name, value);
@@ -154,7 +175,10 @@ export async function requestJson<T>(
       if (body !== undefined && !isFormData && !isBinary) {
         headers.set("Content-Type", "application/json");
       } else if (isBinary && !headers.has("Content-Type")) {
-        const mime = body instanceof Blob && body.type ? body.type : "application/octet-stream";
+        const mime =
+          body instanceof Blob && body.type
+            ? body.type
+            : "application/octet-stream";
         headers.set("Content-Type", mime);
       }
 
@@ -172,6 +196,7 @@ export async function requestJson<T>(
 
       if (res.status === 401) {
         if (attempt === 0 && (await refreshSession())) continue;
+        notifySessionExpired();
         return failure("session", 401);
       }
 

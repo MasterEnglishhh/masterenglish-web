@@ -23,6 +23,8 @@ function accountSettings(dependencies) {
     AuthField: (props) => React.createElement("input", props),
     StatusLine: () => null,
     PasswordChecklist: () => null,
+    ActiveSessionsCard: () => null,
+    DeactivateAccountCard: () => null,
     fieldError: () => null,
     checkPassword: () => ({ rules: [] }),
     ...dependencies,

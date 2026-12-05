@@ -17,6 +17,10 @@ import { AuthField } from "./auth-field";
 import { PasswordChecklist } from "./password-checklist";
 import { checkPassword } from "../lib/password-rules";
 import { changePassword, updateProfile } from "../lib/account-client";
+import {
+  ActiveSessionsCard,
+  DeactivateAccountCard,
+} from "./account-security-cards";
 import type { AuthUser } from "../types/auth";
 import "../styles/auth.css";
 
@@ -30,6 +34,8 @@ export function AccountSettings({ children }: { children?: ReactNode }) {
     <div className="account-settings">
       <ProfileForm key={user.id} user={user} />
       <PasswordForm />
+      <ActiveSessionsCard />
+      <DeactivateAccountCard />
       {children}
     </div>
   );
