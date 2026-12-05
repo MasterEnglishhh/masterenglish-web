@@ -125,6 +125,7 @@ export function AdminImport() {
     module: "VOCABULARY" | "QUESTION_BANK";
     namespace: string;
     sourceId?: string;
+    defaultTopicId?: string;
   }): Promise<boolean> {
     setBusy(true);
     setError(null);

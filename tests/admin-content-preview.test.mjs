@@ -63,3 +63,39 @@ test("bản đọc hiện tên mục liên kết thay cho mã, và phát đượ
   assert.equal(audio.props.src, "/api/v1/admin/media/assets/m1/content");
   await act(async () => renderer.unmount());
 });
+
+test("QUESTION_GROUP hiện khối học liệu chung lên đầu và bật được xem trước học viên", async () => {
+  const { ContentDataPreview } = loadModule(
+    "src/features/admin/components/content/content-data-preview.tsx",
+    { "../../hooks/use-content-refs": { useContentRefs: () => new Map() } }
+  );
+  const data = {
+    category: "TOEIC",
+    part_number: 3,
+    title: "P3 - Airport desk",
+    materials: [
+      { material_key: "audio", material_type: "AUDIO", media_asset_id: "m1" },
+      {
+        material_key: "transcript",
+        material_type: "TRANSCRIPT",
+        body: { segments: [{ type: "speech", speaker: "W-Am", text: "Gate B4?" }] },
+      },
+    ],
+    children: [],
+  };
+  let renderer;
+  await act(async () => {
+    renderer = create(React.createElement(ContentDataPreview, { data }));
+  });
+  assert.equal(renderer.root.findAllByType("audio").length, 1);
+  const text = JSON.stringify(renderer.toJSON());
+  assert.match(text, /Học liệu chung/);
+  assert.match(text, /Gate B4\?/);
+  const toggleBtn = renderer.root
+    .findAllByType("button")
+    .find((b) => JSON.stringify(b.children).includes("Xem trước như học viên"));
+  assert.ok(toggleBtn);
+  await act(async () => toggleBtn.props.onClick());
+  assert.match(JSON.stringify(renderer.toJSON()), /Xem chi tiết bảng/);
+  await act(async () => renderer.unmount());
+});

@@ -16,6 +16,19 @@ interface ContentPreviewModalProps {
   onReload: () => void;
 }
 
+const FIELD_LABELS: Record<string, string> = {
+  sources: "Nguồn trích dẫn",
+  topic_ids: "Chủ điểm ngữ pháp",
+  explanation: "Giải thích đáp án",
+  materials: "Học liệu / Media",
+  members: "Danh sách thẻ từ",
+  data: "Dữ liệu nội dung",
+};
+
+function fieldLabel(field: string): string {
+  return FIELD_LABELS[field] ?? field;
+}
+
 export function ContentPreviewModal({
   item,
   onClose,
@@ -27,10 +40,33 @@ export function ContentPreviewModal({
   const busy = review.isSubmitting;
   const currentStatus = review.detail?.status ?? item.status;
 
+  const canEdit =
+    currentStatus === "DRAFT" ||
+    currentStatus === "REJECTED" ||
+    currentStatus === "APPROVED";
+  const publishReadyLabel = review.validation
+    ? review.validation.valid
+      ? "Đủ điều kiện xuất bản"
+      : "Chưa đủ điều kiện xuất bản"
+    : null;
+
   return (
     <Dialog
       kicker="THẨM ĐỊNH & XUẤT BẢN NỘI DUNG"
-      kickerAside={<ContentStatusBadge status={currentStatus} />}
+      kickerAside={
+        <div className="admin-tabs">
+          <ContentStatusBadge status={currentStatus} />
+          {publishReadyLabel && (
+            <span
+              className={`admin-badge ${
+                review.validation?.valid ? "badge-published" : "badge-locked"
+              }`}
+            >
+              {publishReadyLabel}
+            </span>
+          )}
+        </div>
+      }
       title={item.title}
       description={
         <p className="admin-modal-note">
@@ -84,19 +120,39 @@ export function ContentPreviewModal({
               : `Phát hiện ${review.validation.errors.length} lỗi cần sửa:`}
           </strong>
           {!review.validation.valid && (
-            <ul>
-              {review.validation.errors.map((err, i) => (
-                <li key={`${err.field}-${i}`}>
-                  <code>{err.field}</code>: {err.message}
-                </li>
-              ))}
-            </ul>
+            <>
+              <ul>
+                {review.validation.errors.map((err, i) => (
+                  <li key={`${err.field}-${i}`}>
+                    <strong>{fieldLabel(err.field)}</strong> (<code>{err.field}</code>):{" "}
+                    {err.message}
+                  </li>
+                ))}
+              </ul>
+              {canEdit && review.detail && !review.editingDraft && (
+                <div className="admin-tabs">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    className="btn-ghost btn-sm"
+                    onClick={() => review.setEditingDraft(true)}
+                  >
+                    Mở chỗ sửa ({currentStatus === "APPROVED" ? "đưa về Nháp" : "bản nháp"})
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       )}
 
       {review.editingDraft && review.detail && (
         <>
+          {currentStatus === "APPROVED" && (
+            <p role="status" className="admin-notice">
+              Lưu thay đổi sẽ đưa phiên bản đã duyệt về Bản nháp (DRAFT); bạn cần gửi duyệt và duyệt lại trước khi xuất bản.
+            </p>
+          )}
           <SourceSelect
             value={review.draftSourceIds[0] ?? ""}
             onChange={(id) => review.setDraftSourceIds(id ? [id] : [])}
@@ -139,7 +195,7 @@ export function ContentPreviewModal({
       <div className="admin-form">
         <span className="admin-kicker">HÀNH ĐỘNG THEO VÒNG ĐỜI HỌC LIỆU</span>
         <div className="admin-tabs">
-          {(currentStatus === "DRAFT" || currentStatus === "REJECTED") && (
+          {canEdit && (
             <>
               <button
                 type="button"
@@ -155,7 +211,7 @@ export function ContentPreviewModal({
                 className="btn-ghost btn-sm"
                 onClick={() => review.setEditingDraft(!review.editingDraft)}
               >
-                Sửa bản nháp
+                {currentStatus === "APPROVED" ? "Sửa và gửi duyệt lại" : "Sửa bản nháp"}
               </button>
             </>
           )}
@@ -198,6 +254,11 @@ export function ContentPreviewModal({
             >
               Xuất bản chính thức (Publish)
             </button>
+          )}
+          {review.publishError && (
+            <p role="alert" className="form-alert-error">
+              Không thể xuất bản: {review.publishError}
+            </p>
           )}
           {currentStatus === "PUBLISHED" && (
             <>

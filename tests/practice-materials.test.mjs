@@ -227,3 +227,75 @@ test("Materials wires audio onPlay mutual exclusion and cleans up on unmount wit
     await act(async () => renderer.unmount());
   }
 });
+
+test("Materials renders Part 7 image title, caption, accessible zoom button and lightbox close", async () => {
+  const { Materials } = load("../src/features/practice/components/materials.tsx");
+  const prevWindow = globalThis.window;
+  globalThis.window = {
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  };
+  let renderer;
+  try {
+    await act(async () => {
+      renderer = create(
+        React.createElement(Materials, {
+          scope: "p7",
+          materials: [
+            {
+              materialKey: "doc1",
+              materialType: "IMAGE",
+              position: 1,
+              mediaUrl: "/api/v1/attempts/a1/media/m-inv",
+              body: {
+                document_role: "READING_DOCUMENT",
+                document_kind: "INVOICE",
+                title: "Invoice #2026",
+                alt_text: "Scanned invoice with itemized charges",
+                caption: "Page 1 of 1",
+              },
+            },
+          ],
+        })
+      );
+    });
+    const text = renderToStaticMarkup(
+      React.createElement(Materials, {
+        scope: "p7",
+        materials: [
+          {
+            materialKey: "doc1",
+            materialType: "IMAGE",
+            position: 1,
+            mediaUrl: "/api/v1/attempts/a1/media/m-inv",
+            body: {
+              document_role: "READING_DOCUMENT",
+              title: "Invoice #2026",
+              alt_text: "Scanned invoice",
+              caption: "Page 1 of 1",
+            },
+          },
+        ],
+      })
+    );
+    assert.match(text, /Invoice #2026/);
+    assert.match(text, /Page 1 of 1/);
+    assert.match(text, /Phóng to ảnh/);
+
+    const zoomBtn = renderer.root
+      .findAllByType("button")
+      .find((b) => JSON.stringify(b.children).includes("Phóng to ảnh"));
+    assert.ok(zoomBtn);
+    await act(async () => zoomBtn.props.onClick());
+    assert.ok(renderer.root.findByProps({ role: "dialog" }));
+    const closeBtn = renderer.root
+      .findAllByType("button")
+      .find((b) => JSON.stringify(b.children).includes("Đóng"));
+    assert.ok(closeBtn);
+    await act(async () => closeBtn.props.onClick());
+    assert.equal(renderer.root.findAllByProps({ role: "dialog" }).length, 0);
+  } finally {
+    globalThis.window = prevWindow;
+    if (renderer) await act(async () => renderer.unmount());
+  }
+});

@@ -131,6 +131,7 @@ export function createImportJob(input: {
   requestId: string;
   namespace?: string;
   sourceId?: string;
+  defaultTopicId?: string;
 }): Promise<AdminResult<ImportJobView>> {
   const form = new FormData();
   form.append("file", input.file, input.filename);
@@ -138,6 +139,9 @@ export function createImportJob(input: {
   form.append("requestId", input.requestId);
   form.append("namespace", (input.namespace || "default").trim() || "default");
   if (input.sourceId?.trim()) form.append("sourceId", input.sourceId.trim());
+  if (input.defaultTopicId?.trim()) {
+    form.append("defaultTopicId", input.defaultTopicId.trim());
+  }
   return requestWithAuth<ImportJobView>("/api/v1/admin/import/jobs", {
     method: "POST",
     body: form,

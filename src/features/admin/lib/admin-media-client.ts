@@ -179,3 +179,79 @@ export function archiveMediaAsset(
     { method: "POST", validate: isMediaAsset }
   );
 }
+
+export interface UploadMediaOptions {
+  expectedType?: "IMAGE" | "AUDIO";
+  sourceId?: string | null;
+  onStep?: (stepLabel: string) => void;
+}
+
+const mediaClientError = (
+  code: string,
+  message: string,
+  status = 0,
+  retryable = false
+): AdminResult<MediaAssetView> => ({
+  success: false,
+  error: { code, message, status, retryable },
+});
+
+/** Đặt chỗ, đẩy byte và hoàn tất đồng bộ một tệp media để dùng ngay trong form. */
+export async function uploadMediaAsset(
+  file: File,
+  options: UploadMediaOptions = {}
+): Promise<AdminResult<MediaAssetView>> {
+  const problem = mediaFileProblem(file);
+  if (problem) return mediaClientError("CLIENT_VALIDATION", problem);
+  if (options.expectedType === "IMAGE" && !file.type.startsWith("image/"))
+    return mediaClientError("CLIENT_VALIDATION", "Vui lòng chọn tệp ảnh.");
+  if (options.expectedType === "AUDIO" && !file.type.startsWith("audio/"))
+    return mediaClientError("CLIENT_VALIDATION", "Vui lòng chọn tệp âm thanh.");
+
+  options.onStep?.("1/3 Đang khởi tạo tải lên...");
+  const reserved = await reserveMediaUpload({
+    fileName: file.name,
+    sizeBytes: file.size,
+    mimeType: file.type,
+    ...(options.sourceId ? { sourceId: options.sourceId } : {}),
+  });
+  if (!reserved.success) return reserved;
+
+  const uploadId = reserved.data.uploadRequestId;
+  options.onStep?.("2/3 Đang tải tệp lên...");
+  const staged = await stageMediaBytes(uploadId, file, file.type);
+  if (!staged.success) return staged;
+
+  options.onStep?.("3/3 Đang hoàn tất và kiểm tra...");
+  const completed = await completeMediaUpload(uploadId, true);
+  if (!completed.success) return completed;
+
+  const statusRes = await fetchMediaUploadStatus(uploadId);
+  if (statusRes.success && statusRes.data.status !== "READY")
+    return mediaClientError(
+      statusRes.data.failureCode ?? "UPLOAD_FAILED",
+      statusRes.data.failureCode
+        ? `Tải lên thất bại (${statusRes.data.failureCode}).`
+        : `Tệp chưa sẵn sàng (${statusRes.data.status}).`,
+      422,
+      true
+    );
+
+  const mediaId =
+    (statusRes.success ? statusRes.data.mediaId : null) ??
+    completed.data.mediaId ??
+    reserved.data.mediaId;
+  if (!mediaId)
+    return mediaClientError("UPLOAD_FAILED", "Không nhận được mã tệp sau khi tải lên.", 500, true);
+
+  const asset = await fetchMediaAsset(mediaId);
+  if (!asset.success) return asset;
+  if (asset.data.status !== "READY")
+    return mediaClientError(
+      "ASSET_NOT_READY",
+      `Tệp đang ở trạng thái ${asset.data.status}, chưa sẵn sàng dùng.`,
+      422,
+      true
+    );
+  return asset;
+}

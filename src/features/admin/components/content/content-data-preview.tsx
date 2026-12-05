@@ -1,6 +1,9 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useState, type ReactNode } from "react";
 import { useContentRefs } from "../../hooks/use-content-refs";
 import type { ContentRef } from "../../lib/content-lookup-client";
+import { ImportItemCard, MaterialBlock } from "../import-row-preview";
 import { MediaPreview } from "./media-preview";
 
 /** Nhãn tiếng Việt cho các trường của snapshot; trường lạ hiện nguyên tên để không giấu dữ liệu. */
@@ -129,7 +132,12 @@ function field(name: string, entry: unknown, owner: Json, refs: Map<string, Cont
   return render(entry, refs, name === "options" ? key : undefined);
 }
 
-function render(value: unknown, refs: Map<string, ContentRef>, correctId?: unknown): ReactNode {
+function render(
+  value: unknown,
+  refs: Map<string, ContentRef>,
+  correctId?: unknown,
+  hideMaterials = false,
+): ReactNode {
   if (typeof value === "boolean") return value ? "Có" : "Không";
   if (!isObject(value) && !Array.isArray(value)) return String(value);
   if (Array.isArray(value))
@@ -158,6 +166,7 @@ function render(value: unknown, refs: Map<string, ContentRef>, correctId?: unkno
           ([name, entry]) =>
             name !== "id" &&
             name !== "position" &&
+            !(hideMaterials && name === "materials") &&
             !(name === "answer_key" && marked) &&
             !isEmpty(entry)
         )
@@ -174,10 +183,43 @@ function render(value: unknown, refs: Map<string, ContentRef>, correctId?: unkno
 /** Bản đọc của nội dung đang thẩm định: mục liên kết hiện tên, ảnh và audio xem được tại chỗ. */
 export function ContentDataPreview({ data }: { data: Json }) {
   const refs = useContentRefs(collectRefIds(data));
+  const [studentPreview, setStudentPreview] = useState(false);
+  const isQuestionGroup =
+    typeof data.part_number === "number" && Array.isArray(data.materials);
+  const groupMaterials = isQuestionGroup
+    ? (data.materials as unknown[]).filter(isObject)
+    : [];
   return (
     <section className="admin-content-preview" aria-label="Nội dung chi tiết">
-      <strong>NỘI DUNG CHI TIẾT</strong>
-      {isEmpty(data) ? <p>Phiên bản này chưa có dữ liệu.</p> : render(data, refs)}
+      <div className="admin-import-card-meta">
+        <strong>NỘI DUNG CHI TIẾT</strong>
+        {isQuestionGroup && (
+          <button
+            type="button"
+            className="btn-ghost btn-sm"
+            onClick={() => setStudentPreview((open) => !open)}
+          >
+            {studentPreview ? "Xem chi tiết bảng" : "Xem trước như học viên"}
+          </button>
+        )}
+      </div>
+      {isEmpty(data) ? (
+        <p>Phiên bản này chưa có dữ liệu.</p>
+      ) : isQuestionGroup && studentPreview ? (
+        <ImportItemCard data={data} />
+      ) : (
+        <>
+          {groupMaterials.length > 0 && (
+            <div className="admin-section-gap">
+              <strong>Học liệu chung</strong>
+              {groupMaterials.map((mat, idx) => (
+                <MaterialBlock key={String(mat.material_key ?? idx)} material={mat} />
+              ))}
+            </div>
+          )}
+          {render(data, refs, undefined, groupMaterials.length > 0)}
+        </>
+      )}
     </section>
   );
 }

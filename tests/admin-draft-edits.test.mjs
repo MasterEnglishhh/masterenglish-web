@@ -197,3 +197,48 @@ test("bộ đề: thứ tự câu và nhóm đọc ra rồi ghép lại như cũ
   assert.deepEqual(wire(applySetEdit(set, edit)), { ...set, description: null });
   assert.equal(toSetEdit({ ...set, selection_mode: "DYNAMIC" }).items, null);
 });
+
+test("nhóm đã lưu: thay được audio Part 3 và ảnh hóa đơn Part 7 giữ nguyên document_role", () => {
+  const part3 = {
+    title: "P3",
+    materials: [
+      { material_key: "audio", material_type: "AUDIO", visibility: "BEFORE_SUBMIT", position: 1, media_asset_id: "a1", body: { duration_seconds: 30 } },
+      { material_key: "transcript", material_type: "TRANSCRIPT", visibility: "AFTER_SUBMIT", position: 2, body: { segments: [{ type: "speech", speaker: "W-Am", text: "Hi." }] } },
+    ],
+  };
+  const edit3 = toGroupEdit(part3);
+  assert.equal(edit3.mediaItems.length, 1);
+  assert.equal(groupEditError(part3, { ...edit3, mediaItems: [{ ...edit3.mediaItems[0], media: null }] }), "Vui lòng chọn hoặc tải lên tệp học liệu.");
+  const next3 = applyGroupEdit(part3, {
+    ...edit3,
+    mediaItems: [{ ...edit3.mediaItems[0], media: { id: "a2", filename: "new.mp3", durationMs: 44200 } }],
+  });
+  assert.equal(next3.materials[0].media_asset_id, "a2");
+  assert.equal(next3.materials[0].body.duration_seconds, 45);
+
+  const part7Inv = {
+    title: "P7 Invoice",
+    materials: [
+      {
+        material_key: "doc1",
+        material_type: "IMAGE",
+        visibility: "BEFORE_SUBMIT",
+        position: 1,
+        media_asset_id: "img1",
+        body: { alt_text: "Old scan", document_role: "READING_DOCUMENT", document_kind: "INVOICE", title: "Invoice #1" },
+      },
+    ],
+  };
+  const edit7 = toGroupEdit(part7Inv);
+  assert.match(groupEditError(part7Inv, { ...edit7, mediaItems: [{ ...edit7.mediaItems[0], altText: " " }] }) ?? "", /mô tả ảnh/);
+  const next7 = applyGroupEdit(part7Inv, {
+    ...edit7,
+    title: "P7 Updated",
+    mediaItems: [{ ...edit7.mediaItems[0], media: { id: "img2", filename: "inv2.png" }, altText: "New scan" }],
+  });
+  assert.equal(next7.title, "P7 Updated");
+  assert.equal(next7.materials[0].media_asset_id, "img2");
+  assert.equal(next7.materials[0].body.alt_text, "New scan");
+  assert.equal(next7.materials[0].body.document_role, "READING_DOCUMENT");
+  assert.equal(next7.materials[0].body.document_kind, "INVOICE");
+});

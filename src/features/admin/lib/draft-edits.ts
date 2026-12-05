@@ -8,6 +8,7 @@ import {
   paragraphs,
   segments,
   type ChoiceDraft,
+  type MediaPick,
   type SetItemDraft,
 } from "./content-payloads.ts";
 import { isJson } from "./draft-forms.ts";
@@ -64,11 +65,21 @@ export function applyQuestionEdit(data: Json, edit: QuestionEdit): Json {
 
 // ---------- Nhóm câu ----------
 
+export interface GroupMediaEdit {
+  materialIndex: number;
+  materialKey: string;
+  mediaType: "AUDIO" | "IMAGE";
+  media: MediaPick | null;
+  altText: string;
+  title: string;
+}
+
 export interface GroupEdit {
   title: string;
   /** null: transcript không sửa được bằng form (hoặc nhóm không có transcript). */
   transcriptText: string | null;
   passageText: string | null;
+  mediaItems: GroupMediaEdit[];
 }
 
 const materialsOf = (data: Json) => (Array.isArray(data.materials) ? data.materials.filter(isJson) : []);
@@ -108,12 +119,42 @@ function documentText(material: Json): string | null {
 
 const richTexts = (data: Json) => materialsOf(data).filter((m) => m.material_type === "RICH_TEXT");
 
+function extractGroupMedia(data: Json): GroupMediaEdit[] {
+  const out: GroupMediaEdit[] = [];
+  if (!Array.isArray(data.materials)) return out;
+  data.materials.forEach((material, materialIndex) => {
+    if (!isJson(material)) return;
+    const type = text(material.material_type);
+    if (type !== "AUDIO" && type !== "IMAGE") return;
+    const body = isJson(material.body) ? material.body : {};
+    const mediaId = text(material.media_asset_id) || text(material.media_id);
+    const key = text(material.material_key);
+    const durationSec = typeof body.duration_seconds === "number" ? body.duration_seconds : null;
+    out.push({
+      materialIndex,
+      materialKey: key,
+      mediaType: type,
+      media: mediaId
+        ? {
+            id: mediaId,
+            filename: text(body.title) || key || mediaId,
+            durationMs: durationSec !== null && durationSec > 0 ? durationSec * 1000 : null,
+          }
+        : null,
+      altText: text(body.alt_text),
+      title: text(body.title),
+    });
+  });
+  return out;
+}
+
 export function toGroupEdit(data: Json): GroupEdit {
   const docs = richTexts(data).map(documentText);
   return {
     title: text(data.title),
     transcriptText: transcriptText(materialsOf(data).find((m) => m.material_type === "TRANSCRIPT")),
     passageText: docs.length > 0 && !docs.includes(null) ? docs.join("\n---\n") : null,
+    mediaItems: extractGroupMedia(data),
   };
 }
 
@@ -126,19 +167,44 @@ export function groupEditError(data: Json, edit: GroupEdit): string | null {
   }
   if (edit.passageText !== null && documents(edit.passageText).length !== richTexts(data).length)
     return `Giữ đúng ${richTexts(data).length} văn bản, cách nhau bằng dòng ---.`;
+  for (const item of edit.mediaItems ?? []) {
+    if (!item.media) return "Vui lòng chọn hoặc tải lên tệp học liệu.";
+    if (item.mediaType === "IMAGE" && !item.altText.trim())
+      return "Vui lòng nhập mô tả ảnh.";
+  }
   return null;
 }
 
 export function applyGroupEdit(data: Json, edit: GroupEdit): Json {
   const docs = edit.passageText === null ? [] : documents(edit.passageText);
+  const mediaByIndex = new Map((edit.mediaItems ?? []).map((item) => [item.materialIndex, item]));
   let docIndex = 0;
   const materials = Array.isArray(data.materials)
-    ? data.materials.map((material) => {
-        if (!isJson(material) || !isJson(material.body)) return material;
-        if (material.material_type === "TRANSCRIPT" && edit.transcriptText !== null)
-          return { ...material, body: { ...material.body, segments: segments(edit.transcriptText) } };
-        if (material.material_type === "RICH_TEXT" && edit.passageText !== null)
-          return { ...material, body: { ...material.body, blocks: paragraphs(docs[docIndex++] ?? "") } };
+    ? data.materials.map((material, index) => {
+        if (!isJson(material)) return material;
+        const body = isJson(material.body) ? material.body : null;
+        if (material.material_type === "TRANSCRIPT" && edit.transcriptText !== null && body)
+          return { ...material, body: { ...body, segments: segments(edit.transcriptText) } };
+        if (material.material_type === "RICH_TEXT" && edit.passageText !== null && body)
+          return { ...material, body: { ...body, blocks: paragraphs(docs[docIndex++] ?? "") } };
+        const mediaEdit = mediaByIndex.get(index);
+        if (mediaEdit && mediaEdit.media) {
+          const nextMaterial: Json = { ...material };
+          if (typeof material.media_id === "string" && !("media_asset_id" in material))
+            nextMaterial.media_id = mediaEdit.media.id;
+          else nextMaterial.media_asset_id = mediaEdit.media.id;
+          const nextBody: Json = { ...(body ?? {}) };
+          if (mediaEdit.mediaType === "AUDIO") {
+            if (typeof mediaEdit.media.durationMs === "number" && mediaEdit.media.durationMs > 0)
+              nextBody.duration_seconds = Math.max(1, Math.ceil(mediaEdit.media.durationMs / 1000));
+          } else {
+            nextBody.alt_text = mediaEdit.altText.trim();
+            if (mediaEdit.title.trim()) nextBody.title = mediaEdit.title.trim();
+            else delete nextBody.title;
+          }
+          nextMaterial.body = nextBody;
+          return nextMaterial;
+        }
         return material;
       })
     : data.materials;
