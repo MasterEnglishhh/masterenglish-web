@@ -11,19 +11,30 @@ import {
 } from "../lib/ai-status-client";
 
 /**
- * Trang AI Tutor. Khi AI tắt hoặc chưa tải được trạng thái thì giữ bản giới thiệu;
- * khi đã bật thì dẫn người học tới kết quả luyện tập để hỏi về một câu đã nộp.
+ * Trang AI Tutor. Phân biệt rõ trạng thái đang tải, lỗi kết nối, AI tắt và AI đang bật.
  */
 export function AiTutorPreview() {
   const [status, setStatus] = useState<AiTutorStatus | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchAiTutorStatus(controller.signal).then((res) => {
-      if (res.ok) setStatus(res.data);
+    void fetchAiTutorStatus(controller.signal).then((res) => {
+      if (controller.signal.aborted) return;
+      setLoading(false);
+      if (res.ok) {
+        setStatus(res.data);
+        setErrorMessage(null);
+      } else {
+        setErrorMessage(
+          "Không thể kiểm tra trạng thái AI Tutor lúc này. Vui lòng thử lại."
+        );
+      }
     });
     return () => controller.abort();
-  }, []);
+  }, [reloadTick]);
 
   const live = status?.enabled ? status : null;
 
@@ -38,9 +49,46 @@ export function AiTutorPreview() {
           Sau khi hoàn thành bài luyện, bạn có thể hỏi thêm về một câu đã nộp và
           đọc lời giải chuẩn ngay tại đó.
         </p>
-        {!live && <StatusBadge status="soon" />}
+        {!loading && !errorMessage && !live && <StatusBadge status="soon" />}
       </div>
-      {live ? (
+      {loading ? (
+        <EmptyState
+          title="Đang kiểm tra trạng thái AI Tutor..."
+          kicker="ĐANG TẢI"
+          mascot="thinking"
+          idSuffix="-tutor-loading"
+        >
+          Vui lòng chờ trong giây lát.
+        </EmptyState>
+      ) : errorMessage ? (
+        <EmptyState
+          title="Chưa tải được trạng thái AI Tutor."
+          kicker="LỖI KẾT NỐI"
+          mascot="thinking"
+          idSuffix="-tutor-error"
+          action={
+            <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={() => {
+                  setLoading(true);
+                  setErrorMessage(null);
+                  setReloadTick((t) => t + 1);
+                }}
+              >
+                Thử lại
+              </button>
+              <Link href="/learn/toeic" className="btn-ghost">
+                Mở khu luyện TOEIC <ArrowIcon />
+              </Link>
+            </div>
+          }
+        >
+          {errorMessage} Trong lúc chờ, bạn có thể luyện các bộ đề TOEIC theo
+          từng Part để tạo bài nộp mới.
+        </EmptyState>
+      ) : live ? (
         <EmptyState
           title="AI Tutor đã sẵn sàng."
           kicker="HỎI VỀ CÂU ĐÃ NỘP"
@@ -58,17 +106,17 @@ export function AiTutorPreview() {
       ) : (
         <EmptyState
           title="Chưa có câu đã nộp để hỏi AI Tutor."
-          kicker="KHÔNG GIAN ĐANG CHỜ DỮ LIỆU"
+          kicker="SẮP RA MẮT"
           mascot="thinking"
-          idSuffix="-tutor"
+          idSuffix="-tutor-soon"
           action={
             <Link href="/learn/toeic" className="btn-primary">
               Mở khu luyện TOEIC <ArrowIcon />
             </Link>
           }
         >
-          Tính năng hỏi đáp sau khi nộp bài sẽ mở khi dữ liệu học tập được kết
-          nối. Hiện bạn có thể luyện các bộ đề TOEIC theo từng Part.
+          Bạn có thể luyện các bộ đề TOEIC theo từng Part trước, sau đó quay lại
+          đây để xem lời giải chi tiết cho từng câu.
         </EmptyState>
       )}
     </main>

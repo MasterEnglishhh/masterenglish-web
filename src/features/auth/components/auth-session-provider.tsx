@@ -10,6 +10,7 @@ import {
 } from "react";
 import { getCurrentUser, logout as apiLogout } from "../lib/auth-client";
 import type { AuthUser } from "../types/auth";
+import { onSessionExpired } from "../../../lib/http";
 import { sessionIdentity } from "../../../lib/session";
 
 interface AuthSession {
@@ -117,6 +118,14 @@ export function AuthSessionProvider({ children }: { children: ReactNode }) {
     setError(null);
     setIsLoading(false);
   }, []);
+
+  useEffect(
+    () =>
+      typeof onSessionExpired === "function"
+        ? onSessionExpired(clearSession)
+        : undefined,
+    [clearSession]
+  );
 
   return (
     <AuthSessionContext.Provider

@@ -72,7 +72,9 @@ export function PronunciationPlayer({
     } catch {
       if (!pending.signal.aborted) {
         setError(
-          "Nhấn nút phát bên dưới để nghe; nếu chưa được, chọn Nghe phát âm để thử lại."
+          compact
+            ? "Trình duyệt chặn phát tự động. Nhấn nút phát bên dưới để nghe."
+            : "Nhấn nút phát bên dưới để nghe; nếu chưa được, chọn Nghe phát âm để thử lại."
         );
       }
     }
@@ -119,8 +121,8 @@ export function PronunciationPlayer({
       )}
       <audio
         ref={audio}
-        controls={ready && !compact}
-        hidden={!ready || compact}
+        controls={ready && (!compact || error !== null)}
+        hidden={!ready || (compact && error === null)}
         preload="none"
         className={styles.audio}
         aria-label={`Phát âm từ ${lemma}`}

@@ -3,6 +3,13 @@ interface ProxyContext {
   env: { BACKEND_URL?: string };
 }
 
+class BodyLimitError extends Error {
+  constructor() {
+    super("Body exceeds limit");
+    this.name = "BodyLimitError";
+  }
+}
+
 const MiB = 1024 * 1024;
 const MEDIA_BYTES_PATH =
   /^\/api\/v1\/admin\/media\/upload-requests\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/bytes$/i;
@@ -13,6 +20,37 @@ function maxBodyBytes(method: string, pathname: string): number {
     return 6 * MiB;
   if (method === "PUT" && MEDIA_BYTES_PATH.test(pathname)) return 20 * MiB;
   return 2 * MiB;
+}
+
+function timeoutMsFor(method: string, pathname: string): number {
+  if (
+    (method === "POST" && pathname === "/api/v1/admin/import/jobs") ||
+    (method === "PUT" && MEDIA_BYTES_PATH.test(pathname))
+  ) {
+    return 120_000;
+  }
+  return 30_000;
+}
+
+function streamWithLimit(
+  request: Request,
+  limit: number
+): ReadableStream<Uint8Array> | ArrayBuffer | null {
+  const declared = Number(request.headers.get("Content-Length"));
+  if (declared > limit) return null;
+  if (!request.body) return new ArrayBuffer(0);
+  let length = 0;
+  const limiter = new TransformStream<Uint8Array, Uint8Array>({
+    transform(chunk, controller) {
+      length += chunk.byteLength;
+      if (length > limit) {
+        controller.error(new BodyLimitError());
+        return;
+      }
+      controller.enqueue(chunk);
+    },
+  });
+  return request.body.pipeThrough(limiter);
 }
 
 async function readBody(
@@ -54,6 +92,8 @@ function problem(status: number, detail: string): Response {
     headers: {
       "Content-Type": "application/problem+json",
       "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
     },
   });
 }
@@ -108,21 +148,42 @@ export async function onRequest({
   headers.set("Cache-Control", "no-store");
   headers.set("X-Forwarded-Proto", "https");
   // Preserve Origin: Spring still checks its exact CORS allowlist and CSRF token.
+  const limit = maxBodyBytes(request.method, incoming.pathname);
   try {
-    const limit = maxBodyBytes(request.method, incoming.pathname);
-    const body = ["GET", "HEAD"].includes(request.method)
-      ? undefined
-      : await readBody(request, limit);
-    if (body === null)
-      return problem(413, `Dữ liệu gửi lên vượt giới hạn ${limit / MiB} MiB.`);
-    const response = await fetch(upstream, {
+    let body: BodyInit | undefined;
+    if (!["GET", "HEAD"].includes(request.method)) {
+      if (limit > 6 * MiB) {
+        const streamed = streamWithLimit(request, limit);
+        if (streamed === null)
+          return problem(
+            413,
+            `Dữ liệu gửi lên vượt giới hạn ${limit / MiB} MiB.`
+          );
+        body = streamed;
+      } else {
+        const buffered = await readBody(request, limit);
+        if (buffered === null)
+          return problem(
+            413,
+            `Dữ liệu gửi lên vượt giới hạn ${limit / MiB} MiB.`
+          );
+        body = buffered;
+      }
+    }
+    const init: RequestInit & { duplex?: "half" } = {
       method: request.method,
       headers,
       body,
       redirect: "manual",
       cache: "no-store",
-      signal: AbortSignal.timeout(30_000),
-    });
+      signal: AbortSignal.timeout(
+        timeoutMsFor(request.method, incoming.pathname)
+      ),
+    };
+    if (body instanceof ReadableStream) {
+      init.duplex = "half";
+    }
+    const response = await fetch(upstream, init);
     const resultHeaders = new Headers(response.headers);
     // Never join Set-Cookie: access, refresh and CSRF cookies must stay separate.
     const cookies =
@@ -134,6 +195,8 @@ export async function onRequest({
     resultHeaders.delete("Set-Cookie");
     for (const cookie of cookies) resultHeaders.append("Set-Cookie", cookie);
     resultHeaders.set("Cache-Control", "no-store");
+    resultHeaders.set("X-Content-Type-Options", "nosniff");
+    resultHeaders.set("X-Frame-Options", "DENY");
     resultHeaders.delete("CDN-Cache-Control");
     resultHeaders.delete("Cloudflare-CDN-Cache-Control");
     const location = resultHeaders.get("Location");
@@ -159,7 +222,19 @@ export async function onRequest({
       statusText: response.statusText,
       headers: resultHeaders,
     });
-  } catch {
+  } catch (error) {
+    if (error instanceof BodyLimitError) {
+      return problem(413, `Dữ liệu gửi lên vượt giới hạn ${limit / MiB} MiB.`);
+    }
+    if (
+      error instanceof Error &&
+      (error.name === "TimeoutError" || error.name === "AbortError")
+    ) {
+      return problem(
+        504,
+        "Máy chủ phản hồi quá thời gian cho phép. Vui lòng thử lại."
+      );
+    }
     return problem(502, "Không thể kết nối đến máy chủ. Vui lòng thử lại.");
   }
 }

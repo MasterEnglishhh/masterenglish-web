@@ -113,6 +113,7 @@ export function stageMediaBytes(
       method: "PUT",
       body: file,
       headers: { "Content-Type": contentType },
+      timeoutMs: 120_000,
       validate: isStageResult,
     }
   );
@@ -153,7 +154,10 @@ export function fetchMediaAssets(
   size = 12,
   filter: { mediaType?: string; search?: string } = {}
 ): Promise<AdminResult<PageResponse<MediaAssetView>>> {
-  const params = new URLSearchParams({ page: String(page), size: String(size) });
+  const params = new URLSearchParams({
+    page: String(page),
+    size: String(size),
+  });
   if (filter.mediaType) params.set("mediaType", filter.mediaType);
   if (filter.search?.trim()) params.set("search", filter.search.trim());
   return requestWithAuth<PageResponse<MediaAssetView>>(

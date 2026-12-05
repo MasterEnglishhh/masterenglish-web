@@ -1,7 +1,12 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Mascot } from "@/components/mascot";
 import { ReviewView } from "@/features/vocabulary";
 import { RequireAuth } from "@/features/auth";
+
+export const metadata: Metadata = {
+  title: "Ôn tập từ vựng",
+};
 
 export default function ReviewPage() {
   return (
@@ -16,15 +21,19 @@ export default function ReviewPage() {
           </h1>
           <p>
             Những từ vựng đến hạn ôn tập sẽ xuất hiện tại đây theo tiến độ học
-            thực tế của bạn. Đánh giá lại mức độ ghi nhớ để gia hạn khoảng cách ôn
-            tiếp theo.
+            thực tế của bạn. Đánh giá lại mức độ ghi nhớ để gia hạn khoảng cách
+            ôn tiếp theo.
           </p>
         </div>
 
         <Suspense
           fallback={
             <div className="page-loading" role="status">
-              <Mascot expression="thinking" idSuffix="-review-loading" className="page-loading-mascot" />
+              <Mascot
+                expression="thinking"
+                idSuffix="-review-loading"
+                className="page-loading-mascot"
+              />
               <p>Đang tải hàng đợi thẻ đến hạn...</p>
             </div>
           }
