@@ -187,7 +187,7 @@ const common = (
   isRecord(v) &&
   isUuid(v.id) &&
   category(v.category) &&
-  v.attemptMode === "PRACTICE" &&
+  oneOf(v.attemptMode, ["PRACTICE", "EXAM"]) &&
   status(v.status) &&
   source(v.source) &&
   Array.isArray(v.questions) &&
@@ -291,6 +291,15 @@ export const isSet = (v: unknown) =>
   nullableCount(v.questionCount) &&
   count(v.groupCount) &&
   nullableCount(v.timeLimitSeconds);
+const partNumber = (v: unknown) =>
+  typeof v === "number" && Number.isSafeInteger(v) && v >= 1 && v <= 7;
+const optionalHistoryParts = (v: unknown) =>
+  v === undefined ||
+  v === null ||
+  (Array.isArray(v) &&
+    v.length <= 7 &&
+    v.every(partNumber) &&
+    new Set(v).size === v.length);
 export const isHistory = (v: unknown) =>
   isRecord(v) &&
   isUuid(v.id) &&
@@ -304,4 +313,9 @@ export const isHistory = (v: unknown) =>
   nullableCount(v.correctCount) &&
   nullableCount(v.score) &&
   date(v.startedAt) &&
-  nullableDate(v.submittedAt);
+  nullableDate(v.submittedAt) &&
+  (v.attemptMode === undefined || oneOf(v.attemptMode, ["PRACTICE", "EXAM"])) &&
+  optionalHistoryParts(v.partNumbers) &&
+  (v.listeningCorrect === undefined || nullableCount(v.listeningCorrect)) &&
+  (v.readingCorrect === undefined || nullableCount(v.readingCorrect)) &&
+  (v.durationSeconds === undefined || nullableCount(v.durationSeconds));

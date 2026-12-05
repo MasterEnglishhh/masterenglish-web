@@ -55,7 +55,9 @@ export function AttemptReview({ attempt }: { attempt: AttemptResult }) {
           </div>
           <p>
             {attempt.category === "TOEIC"
-              ? "Luyện TOEIC"
+              ? attempt.attemptMode === "EXAM"
+                ? "Thi thử TOEIC · Full Test"
+                : "Luyện TOEIC"
               : attempt.category === "VOCABULARY"
                 ? "Luyện từ vựng"
                 : "Luyện ngữ pháp"}

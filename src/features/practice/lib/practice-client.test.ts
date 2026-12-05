@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   fetchAttempt,
+  fetchHistory,
   fetchPracticeSets,
   isActiveAttempt,
   isAttemptResult,
@@ -172,4 +173,190 @@ test("structured materials reject malformed nodes instead of rendering incomplet
     }),
     false
   );
+});
+
+test("TOEIC PRACTICE_SET supports partNumbers, timeLimitSeconds, and EXAM mode rules", async () => {
+  const original = globalThis.fetch;
+  const requests: { url: string; body: unknown; key: string | null }[] = [];
+  globalThis.fetch = async (url, init) => {
+    if (String(url) === "/api/v1/auth/csrf") {
+      return Response.json({ headerName: "X-XSRF-TOKEN", token: "csrf-token" });
+    }
+    const headers = new Headers(init?.headers);
+    requests.push({
+      url: String(url),
+      body: init?.body ? JSON.parse(String(init.body)) : null,
+      key: headers.get("Idempotency-Key"),
+    });
+    return Response.json({ ...active, attemptMode: "EXAM" });
+  };
+  try {
+    // Reject partNumbers with EXAM
+    assert.equal(
+      (
+        await startAttempt(
+          {
+            source: { type: "PRACTICE_SET", practiceSetId: id, partNumbers: [1, 5] },
+            mode: "EXAM",
+          },
+          id
+        )
+      ).ok,
+      false
+    );
+    // Reject non-null timeLimitSeconds with EXAM
+    assert.equal(
+      (
+        await startAttempt(
+          {
+            source: { type: "PRACTICE_SET", practiceSetId: id },
+            mode: "EXAM",
+            timeLimitSeconds: 600,
+          },
+          id
+        )
+      ).ok,
+      false
+    );
+    // Reject invalid partNumbers (empty, duplicate, out-of-range, non-int)
+    for (const partNumbers of [[], [1, 1], [0], [8], [1.5]]) {
+      assert.equal(
+        (
+          await startAttempt(
+            {
+              source: { type: "PRACTICE_SET", practiceSetId: id, partNumbers },
+              mode: "PRACTICE",
+            },
+            id
+          )
+        ).ok,
+        false
+      );
+    }
+    // Reject invalid timeLimitSeconds (< 60, > 14400, non-int)
+    for (const timeLimitSeconds of [59, 14401, 60.5]) {
+      assert.equal(
+        (
+          await startAttempt(
+            {
+              source: { type: "PRACTICE_SET", practiceSetId: id },
+              mode: "PRACTICE",
+              timeLimitSeconds,
+            },
+            id
+          )
+        ).ok,
+        false
+      );
+    }
+    assert.equal(requests.length, 0);
+
+    // Valid PRACTICE with partNumbers and timeLimitSeconds
+    const practiceOutcome = await startAttempt(
+      {
+        source: { type: "PRACTICE_SET", practiceSetId: id, partNumbers: [1, 5, 7] },
+        mode: "PRACTICE",
+        timeLimitSeconds: 1800,
+      },
+      id
+    );
+    assert.equal(practiceOutcome.ok, true);
+
+    // Valid PRACTICE with untimed null
+    const untimedOutcome = await startAttempt(
+      {
+        source: { type: "PRACTICE_SET", practiceSetId: id, partNumbers: [2] },
+        mode: "PRACTICE",
+        timeLimitSeconds: null,
+      },
+      id
+    );
+    assert.equal(untimedOutcome.ok, true);
+
+    // Valid EXAM mode without partNumbers
+    const examOutcome = await startAttempt(
+      {
+        source: { type: "PRACTICE_SET", practiceSetId: id },
+        mode: "EXAM",
+      },
+      id
+    );
+    assert.equal(examOutcome.ok, true);
+    if (examOutcome.ok) {
+      assert.equal(examOutcome.data.attemptMode, "EXAM");
+    }
+    assert.equal(requests.length, 3);
+    assert.deepEqual(requests[0].body, {
+      source: { type: "PRACTICE_SET", practiceSetId: id, partNumbers: [1, 5, 7] },
+      mode: "PRACTICE",
+      timeLimitSeconds: 1800,
+    });
+    assert.deepEqual(requests[2].body, {
+      source: { type: "PRACTICE_SET", practiceSetId: id },
+      mode: "EXAM",
+    });
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("isActiveAttempt accepts EXAM attemptMode and fetchHistory supports sourceSetId and optional TOEIC fields", async () => {
+  assert.equal(isActiveAttempt({ ...active, attemptMode: "EXAM" }), true);
+
+  const original = globalThis.fetch;
+  const urls: string[] = [];
+  globalThis.fetch = async (url) => {
+    urls.push(String(url));
+    return Response.json({
+      items: [
+        {
+          id,
+          category: "TOEIC",
+          sourceType: "PRACTICE_SET",
+          sourceSetId: id,
+          topicIds: [],
+          status: "SUBMITTED",
+          totalCount: 200,
+          correctCount: 165,
+          score: 83,
+          startedAt: "2026-12-01T10:00:00Z",
+          submittedAt: "2026-12-01T12:00:00Z",
+          attemptMode: "EXAM",
+          partNumbers: [1, 2, 3, 4, 5, 6, 7],
+          listeningCorrect: 85,
+          readingCorrect: 80,
+          durationSeconds: 7100,
+        },
+      ],
+      page: 0,
+      size: 12,
+      totalItems: 1,
+      totalPages: 1,
+      hasNext: false,
+    });
+  };
+  try {
+    // Reject invalid sourceSetId without transport
+    assert.equal(
+      (await fetchHistory({ sourceSetId: "not-a-uuid", page: 0 })).ok,
+      false
+    );
+    assert.equal(urls.length, 0);
+
+    const res = await fetchHistory({ sourceSetId: id, page: 0 });
+    assert.equal(res.ok, true);
+    assert.equal(urls.length, 1);
+    const params = new URL(urls[0], "http://local.test").searchParams;
+    assert.equal(params.get("sourceSetId"), id);
+    assert.equal(params.get("page"), "0");
+    if (res.ok) {
+      assert.equal(res.data.items[0].attemptMode, "EXAM");
+      assert.deepEqual(res.data.items[0].partNumbers, [1, 2, 3, 4, 5, 6, 7]);
+      assert.equal(res.data.items[0].listeningCorrect, 85);
+      assert.equal(res.data.items[0].readingCorrect, 80);
+      assert.equal(res.data.items[0].durationSeconds, 7100);
+    }
+  } finally {
+    globalThis.fetch = original;
+  }
 });

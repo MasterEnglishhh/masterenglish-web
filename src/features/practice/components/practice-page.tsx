@@ -158,6 +158,7 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
 
       <ExamHeader
         category={attempt.category}
+        attemptMode={attempt.attemptMode}
         answered={answered}
         totalCount={attempt.totalCount}
         saveStatus={saveStatus}

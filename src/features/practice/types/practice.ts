@@ -1,13 +1,15 @@
 export type AttemptStatus = "IN_PROGRESS" | "SUBMITTED" | "ABANDONED";
 export type Category = "GRAMMAR" | "VOCABULARY" | "TOEIC";
+export type AttemptMode = "PRACTICE" | "EXAM";
 export type StartAttemptInput = {
   source:
-    | { type: "PRACTICE_SET"; practiceSetId: string }
+    | { type: "PRACTICE_SET"; practiceSetId: string; partNumbers?: number[] }
     | { type: "GRAMMAR_TOPIC"; topicId: string }
     | { type: "MIXED_GRAMMAR"; topicIds: string[] }
     | { type: "MISTAKES"; mistakeIds: string[] };
   questionCount?: number;
-  mode?: "PRACTICE";
+  mode?: AttemptMode;
+  timeLimitSeconds?: number | null;
 };
 export interface Source {
   type: "GRAMMAR_TOPIC" | "MIXED_GRAMMAR" | "PRACTICE_SET" | "MISTAKES";
@@ -57,7 +59,7 @@ export interface SavedAnswer {
 export interface ActiveAttempt {
   id: string;
   category: Category;
-  attemptMode: "PRACTICE";
+  attemptMode: AttemptMode;
   status: AttemptStatus;
   source: Source;
   totalCount: number;
@@ -122,7 +124,7 @@ export interface ReviewQuestion extends Question {
 export interface AttemptResult {
   id: string;
   category: Category;
-  attemptMode: "PRACTICE";
+  attemptMode: AttemptMode;
   status: "SUBMITTED";
   source: Source;
   result: ResultSummary;
@@ -163,4 +165,9 @@ export interface AttemptHistory {
   score: number | null;
   startedAt: string;
   submittedAt: string | null;
+  attemptMode?: AttemptMode;
+  partNumbers?: number[];
+  listeningCorrect?: number | null;
+  readingCorrect?: number | null;
+  durationSeconds?: number | null;
 }

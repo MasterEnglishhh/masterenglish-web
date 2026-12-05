@@ -15,10 +15,13 @@ export {
   fetchPartStatistics,
   fetchStatisticsTrends,
   fetchPracticeSetAvailability,
+  type PracticeSetAvailability,
+  type AvailabilityStatus,
 } from "./lib/practice-reports-client";
 export { useStartAttempt } from "./hooks/use-start-attempt";
 export type {
   ActiveAttempt,
+  AttemptMode,
   AttemptResult,
   AttemptHistory,
   PracticeSet,
