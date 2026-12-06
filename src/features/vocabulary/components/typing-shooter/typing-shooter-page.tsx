@@ -1,8 +1,8 @@
 "use client";
 
-import { Gamepad2 } from "lucide-react";
+import { Gamepad2, Keyboard } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type MouseEvent } from "react";
 import { useDeckLibrary } from "../../hooks/use-deck-library";
 import { useShooterDeckSource } from "../../hooks/use-shooter-deck-source";
 import { useTypingShooter } from "../../hooks/use-typing-shooter";
@@ -39,6 +39,7 @@ export function TypingShooterPage() {
     useShooterDeckSource(activeDeckId || null);
 
   const canvasHandleRef = useRef<ShooterCanvasHandle | null>(null);
+  const mobileInputRef = useRef<HTMLInputElement | null>(null);
 
   const {
     engineRef,
@@ -47,6 +48,9 @@ export function TypingShooterPage() {
     summary,
     record,
     previousRecord,
+    saveState,
+    saveError,
+    canRetrySave,
     sfxEnabled,
     setSfxEnabled,
     voiceEnabled,
@@ -55,6 +59,8 @@ export function TypingShooterPage() {
     pauseSession,
     resumeSession,
     returnToLobby,
+    retrySaveSummary,
+    handleTextInput,
     setAudioTheme,
     playPronunciation,
   } = useTypingShooter({
@@ -81,6 +87,14 @@ export function TypingShooterPage() {
     setActiveTheme(nextTheme);
     setAudioTheme(nextTheme);
     startSession(pool, mode, difficulty, activeDeckId || undefined);
+  };
+
+  const focusMobileInput = (e?: MouseEvent<HTMLElement>) => {
+    if (phase !== "PLAYING") return;
+    if (e && e.target instanceof Element && e.target.closest("button, a, input")) {
+      return;
+    }
+    mobileInputRef.current?.focus({ preventScroll: true });
   };
 
   const isInArena = phase === "PLAYING" || phase === "PAUSED";
@@ -124,7 +138,26 @@ export function TypingShooterPage() {
       )}
 
       {(phase === "PLAYING" || phase === "PAUSED") && (
-        <section className={styles.arenaShell}>
+        <section className={styles.arenaShell} onClick={focusMobileInput}>
+          <input
+            ref={mobileInputRef}
+            className={styles.mobileInput}
+            type="text"
+            inputMode="text"
+            autoCapitalize="none"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="send"
+            aria-label="Ô nhập ký tự cho Word Strike"
+            onChange={(e) => {
+              const val = e.target.value;
+              if (val) {
+                handleTextInput(val);
+                e.target.value = "";
+              }
+            }}
+          />
           <ShooterHud
             hud={hud}
             themeId={activeTheme}
@@ -175,6 +208,17 @@ export function TypingShooterPage() {
             </div>
           )}
 
+          {phase === "PLAYING" && hud.countdownRemainingMs <= 0 && (
+            <button
+              type="button"
+              className={styles.mobileKeyboardBtn}
+              onClick={() => mobileInputRef.current?.focus({ preventScroll: true })}
+            >
+              <Keyboard size={15} aria-hidden="true" />
+              <span>Mở bàn phím</span>
+            </button>
+          )}
+
           {phase === "PAUSED" && (
             <div className={styles.pauseOverlay}>
               <h2 style={{ margin: 0 }}>Đang tạm dừng</h2>
@@ -196,6 +240,10 @@ export function TypingShooterPage() {
         <ShooterSummary
           summary={summary}
           previousRecord={previousRecord}
+          saveState={saveState}
+          saveError={saveError}
+          canRetrySave={canRetrySave}
+          onRetrySave={retrySaveSummary}
           onReplay={() => handleStart()}
           onPracticeMissed={(missed) => handleStart(missed)}
           onBackToLobby={returnToLobby}

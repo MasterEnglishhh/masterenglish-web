@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { apiErrorMessage } from "../../../lib/http";
 import { TypingShooterAudio } from "../lib/typing-shooter-audio";
 import {
   completeTypingSession,
@@ -52,6 +53,8 @@ export interface VisualEffectsBridge {
   onShieldLost?: () => void;
 }
 
+export type ShooterSaveState = "IDLE" | "SAVING" | "SAVED" | "ERROR";
+
 export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
   const engineRef = useRef<TypingShooterEngine | null>(null);
   const audioRef = useRef<TypingShooterAudio | null>(null);
@@ -68,7 +71,15 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
   const [previousRecord, setPreviousRecord] = useState<TypingSessionSummaryDto | null>(null);
   const [sfxEnabled, setSfxEnabled] = useState(true);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [saveState, setSaveState] = useState<ShooterSaveState>("IDLE");
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [canRetrySave, setCanRetrySave] = useState(false);
   const sessionIdRef = useRef<string | null>(null);
+  const startPromiseRef = useRef<Promise<void> | null>(null);
+  const startErrorRef = useRef<string | null>(null);
+  const hasDeckRef = useRef(false);
+  const pendingSummaryRef = useRef<ShooterSessionSummary | null>(null);
+  const runIdRef = useRef(0);
   const recordRef = useRef<TypingSessionSummaryDto | null>(null);
 
   useEffect(() => {
@@ -102,6 +113,81 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
     audioRef.current?.setVoiceEnabled(voiceEnabled);
   }, [voiceEnabled]);
 
+  const persistSummary = useCallback(
+    async (finalSummary: ShooterSessionSummary, runId: number) => {
+      if (!hasDeckRef.current) {
+        setSaveState("IDLE");
+        setSaveError(null);
+        setCanRetrySave(false);
+        return;
+      }
+
+      setSaveState("SAVING");
+      setSaveError(null);
+      setCanRetrySave(false);
+
+      if (!sessionIdRef.current && startPromiseRef.current) {
+        await startPromiseRef.current;
+        if (runIdRef.current !== runId) return;
+      }
+
+      const sid = sessionIdRef.current;
+      if (!sid) {
+        setSaveState("ERROR");
+        setCanRetrySave(false);
+        setSaveError(
+          startErrorRef.current ??
+            "Không thể kết nối máy chủ khi bắt đầu ván nên kết quả ván này chưa được lưu.",
+        );
+        return;
+      }
+
+      const res = await completeTypingSession(sid, finalSummary);
+      if (runIdRef.current !== runId) return;
+
+      if (res.ok) {
+        sessionIdRef.current = null;
+        pendingSummaryRef.current = null;
+        setSaveState("SAVED");
+        setSaveError(null);
+        setCanRetrySave(false);
+        setSummary((prev) => (prev ? { ...prev, score: res.data.score } : prev));
+        void fetchTypingSessionSummary().then((sumRes) => {
+          if (runIdRef.current === runId && sumRes.ok) setRecord(sumRes.data);
+        });
+        return;
+      }
+
+      if (res.reason === "http" && res.status === 409) {
+        sessionIdRef.current = null;
+        pendingSummaryRef.current = null;
+        setSaveState("SAVED");
+        setSaveError(null);
+        setCanRetrySave(false);
+        void fetchTypingSessionSummary().then((sumRes) => {
+          if (runIdRef.current === runId && sumRes.ok) setRecord(sumRes.data);
+        });
+        return;
+      }
+
+      pendingSummaryRef.current = finalSummary;
+      setSaveState("ERROR");
+      setCanRetrySave(true);
+      setSaveError(
+        res.reason === "http" && res.problem?.detail
+          ? res.problem.detail
+          : apiErrorMessage(res),
+      );
+    },
+    [],
+  );
+
+  const retrySaveSummary = useCallback(() => {
+    const pending = pendingSummaryRef.current;
+    if (!pending) return;
+    void persistSummary(pending, runIdRef.current);
+  }, [persistSummary]);
+
   const startSession = useCallback(
     (
       words: ShooterWordItem[],
@@ -111,12 +197,35 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
       arenaWidth = 860,
       arenaHeight = 520,
     ) => {
+      const runId = ++runIdRef.current;
       sessionIdRef.current = null;
+      startPromiseRef.current = null;
+      startErrorRef.current = null;
+      pendingSummaryRef.current = null;
+      hasDeckRef.current = Boolean(deckId);
+      setSaveState("IDLE");
+      setSaveError(null);
+      setCanRetrySave(false);
       setPreviousRecord(recordRef.current);
       if (deckId) {
-        void startTypingSession({ deckId, mode, difficulty }).then((res) => {
-          if (res.ok) sessionIdRef.current = res.data.sessionId;
-        });
+        startPromiseRef.current = startTypingSession({ deckId, mode, difficulty })
+          .then((res) => {
+            if (runIdRef.current !== runId) return;
+            if (res.ok) {
+              sessionIdRef.current = res.data.sessionId;
+              startErrorRef.current = null;
+            } else {
+              startErrorRef.current =
+                res.reason === "http" && res.problem?.detail
+                  ? res.problem.detail
+                  : apiErrorMessage(res);
+            }
+          })
+          .finally(() => {
+            if (runIdRef.current === runId) {
+              startPromiseRef.current = null;
+            }
+          });
       }
       const shuffledWords = shuffleArray(words);
       const engine = new TypingShooterEngine({
@@ -184,7 +293,16 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
   }, []);
 
   const returnToLobby = useCallback(() => {
+    runIdRef.current += 1;
     engineRef.current = null;
+    sessionIdRef.current = null;
+    startPromiseRef.current = null;
+    startErrorRef.current = null;
+    pendingSummaryRef.current = null;
+    hasDeckRef.current = false;
+    setSaveState("IDLE");
+    setSaveError(null);
+    setCanRetrySave(false);
     setPhase("LOBBY");
     setSummary(null);
     setHud(INITIAL_HUD);
@@ -224,18 +342,8 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
           audioRef.current?.playGameOver();
           const finalSummary = engine.getSummary();
           setSummary(finalSummary);
-          const sid = sessionIdRef.current;
-          if (sid) {
-            sessionIdRef.current = null;
-            void completeTypingSession(sid, finalSummary).then((res) => {
-              if (res.ok) {
-                setSummary((prev) => (prev ? { ...prev, score: res.data.score } : prev));
-                void fetchTypingSessionSummary().then((sumRes) => {
-                  if (sumRes.ok) setRecord(sumRes.data);
-                });
-              }
-            });
-          }
+          pendingSummaryRef.current = finalSummary;
+          void persistSummary(finalSummary, runIdRef.current);
         }
         return;
       }
@@ -250,7 +358,7 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [phase]);
+  }, [phase, persistSummary]);
 
   // Tự động Pause khi chuyển tab
   useEffect(() => {
@@ -285,12 +393,19 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
 
       if (VIETNAMESE_CHAR_RE.test(e.key)) {
+        e.preventDefault();
         engine.imeWarning = true;
         setHud(engine.getHudSnapshot());
         return;
       }
 
-      if (e.key === " " || e.key === "Backspace" || e.key === "Tab" || e.key === "Enter") {
+      if (
+        e.key === " " ||
+        e.key === "Backspace" ||
+        e.key === "Tab" ||
+        e.key === "Enter" ||
+        (e.key.length === 1 && /[a-z '-]/i.test(e.key))
+      ) {
         e.preventDefault();
       }
 
@@ -327,6 +442,20 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
     };
   }, [phase, pauseSession, resumeSession]);
 
+  const handleTextInput = useCallback((rawText: string) => {
+    const engine = engineRef.current;
+    if (!engine || engine.phase !== "PLAYING" || !rawText) return;
+    for (const ch of rawText) {
+      if (VIETNAMESE_CHAR_RE.test(ch)) {
+        engine.imeWarning = true;
+      } else {
+        engine.imeWarning = false;
+        engine.handleKey(ch);
+      }
+    }
+    setHud(engine.getHudSnapshot());
+  }, []);
+
   return {
     engineRef,
     phase,
@@ -334,6 +463,9 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
     summary,
     record,
     previousRecord,
+    saveState,
+    saveError,
+    canRetrySave,
     sfxEnabled,
     setSfxEnabled,
     voiceEnabled,
@@ -342,6 +474,8 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
     pauseSession,
     resumeSession,
     returnToLobby,
+    retrySaveSummary,
+    handleTextInput,
     setAudioTheme: (themeId: ShooterThemeId) => audioRef.current?.setTheme(themeId),
     playPronunciation: (url: string | null) => audioRef.current?.playPronunciation(url),
   };

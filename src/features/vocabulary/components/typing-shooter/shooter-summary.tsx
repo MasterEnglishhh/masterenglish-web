@@ -2,6 +2,7 @@
 
 import { Trophy } from "lucide-react";
 import { useEffect, useMemo } from "react";
+import type { ShooterSaveState } from "../../hooks/use-typing-shooter";
 import type { TypingSessionSummaryDto } from "../../lib/typing-shooter-client";
 import type { ShooterSessionSummary, ShooterWordItem } from "../../types/typing-shooter";
 import styles from "./typing-shooter.module.css";
@@ -9,6 +10,10 @@ import styles from "./typing-shooter.module.css";
 interface ShooterSummaryProps {
   summary: ShooterSessionSummary;
   previousRecord: TypingSessionSummaryDto | null;
+  saveState?: ShooterSaveState;
+  saveError?: string | null;
+  canRetrySave?: boolean;
+  onRetrySave?: () => void;
   onReplay: () => void;
   onPracticeMissed: (words: ShooterWordItem[]) => void;
   onBackToLobby: () => void;
@@ -18,6 +23,10 @@ interface ShooterSummaryProps {
 export function ShooterSummary({
   summary,
   previousRecord,
+  saveState = "IDLE",
+  saveError = null,
+  canRetrySave = false,
+  onRetrySave,
   onReplay,
   onPracticeMissed,
   onBackToLobby,
@@ -75,6 +84,28 @@ export function ShooterSummary({
           </span>
         )}
       </div>
+
+      {saveState === "SAVING" && (
+        <div className={styles.saveStatusInfo} aria-live="polite">
+          Đang lưu kết quả ván đấu...
+        </div>
+      )}
+
+      {saveState === "ERROR" && saveError && (
+        <div className={styles.saveStatusError} role="alert">
+          <span>{saveError}</span>
+          {canRetrySave && onRetrySave && (
+            <button
+              type="button"
+              className="button button-light"
+              style={{ minHeight: 34, padding: "0 12px" }}
+              onClick={onRetrySave}
+            >
+              Thử lưu lại
+            </button>
+          )}
+        </div>
+      )}
 
       <div className={styles.statsGrid}>
         <div className={styles.statBox}>
