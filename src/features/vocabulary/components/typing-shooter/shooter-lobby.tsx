@@ -4,7 +4,7 @@ import { Mascot, type MascotExpression } from "@/components/mascot";
 import { Brain, Infinity as InfinityIcon, Zap } from "lucide-react";
 import type { ReactNode } from "react";
 import type { TypingSessionSummaryDto } from "../../lib/typing-shooter-client";
-import type { ShooterDifficulty, ShooterMode } from "../../types/typing-shooter";
+import type { ShooterDifficulty, ShooterMode, ShooterThemeChoice } from "../../types/typing-shooter";
 import type { DeckDto } from "../../types/vocabulary";
 import styles from "./typing-shooter.module.css";
 
@@ -16,6 +16,8 @@ interface ShooterLobbyProps {
   onSelectMode: (mode: ShooterMode) => void;
   difficulty: ShooterDifficulty;
   onSelectDifficulty: (diff: ShooterDifficulty) => void;
+  themeChoice: ShooterThemeChoice;
+  onSelectThemeChoice: (choice: ShooterThemeChoice) => void;
   wordCount: number;
   isLoadingWords: boolean;
   error: string | null;
@@ -34,7 +36,7 @@ const MODES: { id: ShooterMode; title: string; desc: string; expression: MascotE
   {
     id: "RECALL_RAIN",
     title: "Recall Rain",
-    desc: "Chỉ hiện nghĩa + ô ký tự, ép nhớ chủ động.",
+    desc: "Chỉ hiện nghĩa + ô ký tự, tốc độ đồng đều giúp tập trung nhớ từ.",
     expression: "thinking",
     icon: <Brain size={16} />,
   },
@@ -53,6 +55,13 @@ const DIFFICULTIES: { id: ShooterDifficulty; title: string }[] = [
   { id: "HARD", title: "Áp lực" },
 ];
 
+const THEMES: { id: ShooterThemeChoice; title: string }[] = [
+  { id: "AUTO", title: "Ngẫu nhiên" },
+  { id: "FISH_CATCH", title: "Đại dương Bắt cá" },
+  { id: "SKY_HUNT", title: "Bắn chim Bầu trời" },
+  { id: "RUN_AND_SHOOT", title: "Thảo nguyên Truy đuổi" },
+];
+
 export function ShooterLobby({
   decks,
   selectedDeckId,
@@ -61,6 +70,8 @@ export function ShooterLobby({
   onSelectMode,
   difficulty,
   onSelectDifficulty,
+  themeChoice,
+  onSelectThemeChoice,
   wordCount,
   isLoadingWords,
   error,
@@ -159,6 +170,22 @@ export function ShooterLobby({
         </div>
       </div>
 
+      <div>
+        <div className={styles.sectionLabel}>4. Bối cảnh bản đồ</div>
+        <div className={styles.themePills}>
+          {THEMES.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => onSelectThemeChoice(t.id)}
+              className={`${styles.themePill} ${themeChoice === t.id ? styles.themePillActive : ""}`}
+            >
+              {t.title}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className={styles.actionsRow}>
         <button
           type="button"
@@ -169,7 +196,7 @@ export function ShooterLobby({
           {isLoadingWords ? "Đang nạp từ vựng..." : `Bắt đầu bắn · ${wordCount} từ sẵn sàng`}
         </button>
         <span style={{ fontSize: "0.84rem", color: "var(--ink-muted, #55597a)" }}>
-          Giao diện tự đổi mỗi ván • <strong>Esc</strong> nhả khóa • <strong>Enter</strong> bắn EMP
+          <strong>Esc</strong> nhả khóa / tạm dừng • <strong>Tab</strong> đổi mục tiêu • <strong>Enter</strong> bắn EMP
         </span>
       </div>
     </div>

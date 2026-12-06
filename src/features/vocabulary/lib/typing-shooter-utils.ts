@@ -33,6 +33,23 @@ export function getComboMultiplier(combo: number): number {
   return 1;
 }
 
+export function getNextComboMilestone(combo: number): number | null {
+  if (combo < 10) return 10;
+  if (combo < 25) return 25;
+  if (combo < 50) return 50;
+  if (combo < 80) return 80;
+  return null;
+}
+
+export function shuffleArray<T>(items: readonly T[]): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
 export function calculateWpm(correctKeystrokes: number, elapsedMs: number): number {
   if (elapsedMs <= 0 || correctKeystrokes <= 0) return 0;
   const minutes = Math.max(elapsedMs / 60000, 1 / 60);

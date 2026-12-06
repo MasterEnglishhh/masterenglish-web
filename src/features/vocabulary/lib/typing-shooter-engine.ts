@@ -18,6 +18,7 @@ import {
   DIFFICULTY_SPEED_FACTOR,
   EMP_CHARGE_MAX,
   getComboMultiplier,
+  getNextComboMilestone,
   LANES,
   MAX_SHIELDS,
   OVERDRIVE_STREAK,
@@ -29,6 +30,7 @@ export {
   DEFENSE_LINE_X,
   EMP_CHARGE_MAX,
   getComboMultiplier,
+  getNextComboMilestone,
   LANES,
   MAX_SHIELDS,
   OVERDRIVE_STREAK,
@@ -51,6 +53,7 @@ export interface EngineConfig {
   words: ShooterWordItem[];
   arenaWidth: number;
   arenaHeight: number;
+  countdownMs?: number;
   callbacks?: EngineCallbacks;
 }
 
@@ -60,6 +63,7 @@ export class TypingShooterEngine {
   private wordPool: ShooterWordItem[];
   private arenaWidth: number;
   private arenaHeight: number;
+  private countdownMs: number;
   private callbacks: EngineCallbacks;
 
   public phase: ShooterPhase = "LOBBY";
@@ -72,8 +76,11 @@ export class TypingShooterEngine {
   public wave = 1;
   public empCharge = 0;
   public freezeRemainingMs = 0;
+  public countdownRemainingMs = 0;
   public waveBannerRemainingMs = 0;
   public waveBannerText: string | null = null;
+  public powerUpBannerRemainingMs = 0;
+  public powerUpBannerText: string | null = null;
   public lastMissedWord: ShooterWordItem | null = null;
   public lastMissedBannerMs = 0;
   public imeWarning = false;
@@ -88,6 +95,7 @@ export class TypingShooterEngine {
   private waveClearedCount = 0;
   private bossSpawnedInWave = false;
   private weakQueue: ShooterWordItem[] = [];
+  private usedBossIds = new Set<string>();
   private outcomes: ShooterWordOutcome[] = [];
   private waveHistory: ShooterWavePoint[] = [];
 
@@ -97,6 +105,7 @@ export class TypingShooterEngine {
     this.wordPool = config.words.filter((w) => w.normalizedWord.length >= 2);
     this.arenaWidth = config.arenaWidth;
     this.arenaHeight = config.arenaHeight;
+    this.countdownMs = Math.max(0, config.countdownMs ?? 0);
     this.callbacks = config.callbacks ?? {};
   }
 
@@ -111,6 +120,9 @@ export class TypingShooterEngine {
     this.wave = 1;
     this.empCharge = 0;
     this.freezeRemainingMs = 0;
+    this.countdownRemainingMs = this.countdownMs;
+    this.powerUpBannerRemainingMs = 0;
+    this.powerUpBannerText = null;
     this.totalKeystrokes = 0;
     this.correctKeystrokes = 0;
     this.elapsedMs = 0;
@@ -118,6 +130,7 @@ export class TypingShooterEngine {
     this.waveClearedCount = 0;
     this.bossSpawnedInWave = false;
     this.weakQueue = [];
+    this.usedBossIds.clear();
     this.spawnTimerMs = 350;
     this.outcomes = [];
     this.waveHistory = [];
@@ -129,7 +142,22 @@ export class TypingShooterEngine {
   public pause(): void { if (this.phase === "PLAYING") this.phase = "PAUSED"; }
   public resume(): void { if (this.phase === "PAUSED") this.phase = "PLAYING"; }
   public unlockTarget(): void { this.lockedEnemyId = null; }
-  public getTimeRamp(): number { return 1 + Math.min(this.elapsedMs / 90_000, 1.15); }
+  public cycleTarget(): boolean {
+    if (this.phase !== "PLAYING" || this.enemies.length === 0) return false;
+    const sorted = [...this.enemies].sort((a, b) => a.x - b.x);
+    if (this.lockedEnemyId === null) {
+      this.lockedEnemyId = sorted[0].id;
+      return true;
+    }
+    const idx = sorted.findIndex((e) => e.id === this.lockedEnemyId);
+    const next = sorted[(idx + 1) % sorted.length];
+    this.lockedEnemyId = next.id;
+    return true;
+  }
+  public getTimeRamp(): number {
+    if (this.mode === "RECALL_RAIN") return 1;
+    return 1 + Math.min(this.elapsedMs / 90_000, 1.15);
+  }
 
   private laneY(lane: number): number {
     const usableH = Math.max(this.arenaHeight - 160, 200);
@@ -168,7 +196,7 @@ export class TypingShooterEngine {
   }
 
   public handleKey(rawKey: string): boolean {
-    if (this.phase !== "PLAYING") return false;
+    if (this.phase !== "PLAYING" || this.countdownRemainingMs > 0) return false;
     if (rawKey === "Escape" || rawKey === "Backspace") {
       this.unlockTarget();
       return true;
@@ -177,8 +205,9 @@ export class TypingShooterEngine {
 
     const key = rawKey.toLowerCase();
     if (key.length !== 1 || !/[a-z '-]/.test(key)) return false;
-    if (key === " " && this.lockedEnemyId === null && this.empCharge >= EMP_CHARGE_MAX) {
-      return this.activateEmp() > 0;
+    if (key === " " && this.lockedEnemyId === null) {
+      if (this.empCharge >= EMP_CHARGE_MAX) return this.activateEmp() > 0;
+      return false;
     }
 
     this.totalKeystrokes += 1;
@@ -236,6 +265,10 @@ export class TypingShooterEngine {
   public update(dtMs: number): void {
     if (this.phase !== "PLAYING") return;
     const clampedDt = Math.min(Math.max(dtMs, 0), 50);
+    if (this.countdownRemainingMs > 0) {
+      this.countdownRemainingMs = Math.max(0, this.countdownRemainingMs - clampedDt);
+      return;
+    }
     const dtSec = clampedDt / 1000;
     this.elapsedMs += clampedDt;
     this.waveElapsedMs += clampedDt;
@@ -244,6 +277,10 @@ export class TypingShooterEngine {
     if (this.waveBannerRemainingMs > 0) {
       this.waveBannerRemainingMs = Math.max(0, this.waveBannerRemainingMs - clampedDt);
       if (this.waveBannerRemainingMs === 0) this.waveBannerText = null;
+    }
+    if (this.powerUpBannerRemainingMs > 0) {
+      this.powerUpBannerRemainingMs = Math.max(0, this.powerUpBannerRemainingMs - clampedDt);
+      if (this.powerUpBannerRemainingMs === 0) this.powerUpBannerText = null;
     }
     if (this.lastMissedBannerMs > 0) {
       this.lastMissedBannerMs = Math.max(0, this.lastMissedBannerMs - clampedDt);
@@ -275,15 +312,22 @@ export class TypingShooterEngine {
     if (this.waveElapsedMs >= 40000 || this.waveClearedCount >= 12) this.advanceWave();
 
     this.spawnTimerMs -= clampedDt;
-    const maxConcurrent = Math.min(3 + Math.floor(this.wave / 2), 6);
+    const isSteadyRecall = this.mode === "RECALL_RAIN";
+    const maxConcurrent = isSteadyRecall ? 4 : Math.min(3 + Math.floor(this.wave / 2), 6);
     if (this.spawnTimerMs <= 0 && this.enemies.length < maxConcurrent) {
       this.spawnEnemy();
-      const baseInterval = Math.max(820, 2150 - this.wave * 120) / this.getTimeRamp();
+      const baseInterval = isSteadyRecall
+        ? 2100
+        : Math.max(820, 2150 - this.wave * 120) / this.getTimeRamp();
       this.spawnTimerMs = baseInterval / DIFFICULTY_SPEED_FACTOR[this.difficulty];
     }
   }
 
   public getHudSnapshot(): ShooterHudSnapshot {
+    const lockedEnemy =
+      this.lockedEnemyId === null
+        ? null
+        : this.enemies.find((e) => e.id === this.lockedEnemyId) ?? null;
     return {
       phase: this.phase,
       score: this.score,
@@ -299,12 +343,27 @@ export class TypingShooterEngine {
       empCharge: Math.round((this.empCharge / EMP_CHARGE_MAX) * 100),
       freezeRemainingMs: this.freezeRemainingMs,
       waveBannerText: this.waveBannerText,
+      powerUpBannerText: this.powerUpBannerText,
+      countdownRemainingMs: this.countdownRemainingMs,
+      lockedWord: lockedEnemy ? lockedEnemy.word : null,
+      nextComboMilestone: getNextComboMilestone(this.combo),
       lastMissedWord: this.lastMissedWord,
       imeWarning: this.imeWarning,
     };
   }
 
   public getSummary(): ShooterSessionSummary {
+    const missedSeen = new Set<string>();
+    const missedWords: ShooterWordItem[] = [];
+    let clearedCount = 0;
+    for (const o of this.outcomes) {
+      if (o.outcome === "CLEARED") {
+        clearedCount += 1;
+      } else if (!missedSeen.has(o.word.wordSenseId)) {
+        missedSeen.add(o.word.wordSenseId);
+        missedWords.push(o.word);
+      }
+    }
     return {
       score: this.score,
       wpm: calculateWpm(this.correctKeystrokes, this.elapsedMs),
@@ -314,9 +373,10 @@ export class TypingShooterEngine {
       durationMs: Math.round(this.elapsedMs),
       totalKeystrokes: this.totalKeystrokes,
       correctKeystrokes: this.correctKeystrokes,
+      clearedCount,
       waveHistory: [...this.waveHistory],
       outcomes: [...this.outcomes],
-      missedWords: this.outcomes.filter((o) => o.outcome === "MISSED").map((o) => o.word),
+      missedWords,
     };
   }
 
@@ -367,11 +427,17 @@ export class TypingShooterEngine {
   }
 
   private applyPowerUp(type: PowerUpType): void {
-    if (type === "FREEZE") this.freezeRemainingMs = 5000;
-    else if (type === "SHIELD") this.shields = Math.min(MAX_SHIELDS, this.shields + 1);
-    else if (type === "FOCUS_LENS") {
-      for (const enemy of this.enemies) enemy.revealedCount = Math.max(enemy.revealedCount, 2);
+    if (type === "FREEZE") {
+      this.freezeRemainingMs = 5000;
+      this.powerUpBannerText = "Đóng băng 5 giây!";
+    } else if (type === "SHIELD") {
+      this.shields = Math.min(MAX_SHIELDS, this.shields + 1);
+      this.powerUpBannerText = "+1 Khiên bảo vệ!";
+    } else if (type === "FOCUS_LENS") {
+      for (const enemy of this.enemies) enemy.revealedCount = Math.max(enemy.revealedCount, 3);
+      this.powerUpBannerText = "Gợi ý ký tự!";
     }
+    this.powerUpBannerRemainingMs = 2000;
     this.callbacks.onPowerUpActivated?.(type);
   }
 
@@ -397,18 +463,21 @@ export class TypingShooterEngine {
           ? `Wave ${wave} — Boss xuất hiện!`
           : wave === 3
             ? "Wave 3 — Xuất hiện mục tiêu tàng hình"
-            : `Wave ${wave} — Tốc độ tăng`;
+            : this.mode === "RECALL_RAIN"
+              ? `Wave ${wave} — Tốc độ ổn định • Luyện nhớ`
+              : `Wave ${wave} — Tốc độ tăng`;
     this.waveBannerRemainingMs = 2200;
   }
 
-  private pickLane(): number {
+  private pickLane(wordLen = 6): number {
     const laneMaxX = Array.from({ length: LANES }, (_, lane) => {
       const inLane = this.enemies.filter((e) => e.lane === lane);
       return inLane.length === 0 ? 0 : Math.max(...inLane.map((e) => e.x));
     });
+    const clearance = Math.max(170, wordLen * 21 + 40);
     const safeLanes = laneMaxX
       .map((maxX, lane) => ({ lane, maxX }))
-      .filter((i) => i.maxX <= this.arenaWidth - 150);
+      .filter((i) => i.maxX <= this.arenaWidth - clearance);
     if (safeLanes.length > 0) return safeLanes[Math.floor(Math.random() * safeLanes.length)].lane;
     return laneMaxX.reduce((best, x, idx) => (x < laneMaxX[best] ? idx : best), 0);
   }
@@ -419,7 +488,16 @@ export class TypingShooterEngine {
       return this.weakQueue.shift() ?? null;
     }
     if (mode === "LONG") {
-      return [...this.wordPool].sort((a, b) => b.normalizedWord.length - a.normalizedWord.length)[0];
+      const sortedByLen = [...this.wordPool].sort(
+        (a, b) => b.normalizedWord.length - a.normalizedWord.length,
+      );
+      let bossWord = sortedByLen.find((w) => !this.usedBossIds.has(w.wordSenseId));
+      if (!bossWord) {
+        this.usedBossIds.clear();
+        bossWord = sortedByLen[0];
+      }
+      this.usedBossIds.add(bossWord.wordSenseId);
+      return bossWord;
     }
     const activeInitials = new Set(this.enemies.map((e) => e.word.normalizedWord[0]));
     if (mode === "SHORT") {
@@ -469,7 +547,7 @@ export class TypingShooterEngine {
     const word = this.pickNextWord(isBoss ? "LONG" : "NORMAL");
     if (!word) return;
 
-    const lane = this.pickLane();
+    const lane = this.pickLane(word.normalizedWord.length);
     const len = word.normalizedWord.length;
     let kind: EnemyKind = len <= 5 ? "SCOUT" : "CRUISER";
     let powerUp: PowerUpType | undefined;
@@ -482,11 +560,21 @@ export class TypingShooterEngine {
     } else if (Math.random() < 0.12) {
       kind = "SUPPLY_DRONE";
       const roll = Math.random();
-      powerUp = roll < 0.45 ? "FREEZE" : roll < 0.8 ? "SHIELD" : "FOCUS_LENS";
+      const canUseLens =
+        this.mode === "RECALL_RAIN" || this.enemies.some((e) => e.kind === "CIPHER");
+      if (canUseLens) {
+        powerUp = roll < 0.4 ? "FREEZE" : roll < 0.72 ? "SHIELD" : "FOCUS_LENS";
+      } else {
+        powerUp = this.shields < MAX_SHIELDS && roll >= 0.55 ? "SHIELD" : "FREEZE";
+      }
     }
 
-    const targetCps = (2.8 + this.wave * 0.22) * DIFFICULTY_SPEED_FACTOR[this.difficulty];
-    const minTravelSec = Math.max(isBoss ? 8.0 : 4.8, (len / targetCps) * (isBoss ? 2.1 : 1.7));
+    const isSteadyRecall = this.mode === "RECALL_RAIN";
+    const targetCps =
+      (isSteadyRecall ? 2.6 : 2.8 + this.wave * 0.22) * DIFFICULTY_SPEED_FACTOR[this.difficulty];
+    const minTravelSec = isSteadyRecall
+      ? Math.max(isBoss ? 9.5 : 6.0, (len / targetCps) * (isBoss ? 2.2 : 1.85))
+      : Math.max(isBoss ? 8.0 : 4.8, (len / targetCps) * (isBoss ? 2.1 : 1.7));
     const speed = Math.max(this.arenaWidth - DEFENSE_LINE_X, 300) / minTravelSec;
 
     this.enemies.push({

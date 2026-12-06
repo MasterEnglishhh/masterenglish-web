@@ -1,6 +1,6 @@
 "use client";
 
-import { Headphones, Pause, Shield, Volume2, VolumeX, Zap } from "lucide-react";
+import { Headphones, Pause, Shield, Snowflake, Volume2, VolumeX, Zap } from "lucide-react";
 import { SHOOTER_THEMES } from "../../lib/shooter-themes";
 import type { ShooterHudSnapshot, ShooterThemeId } from "../../types/typing-shooter";
 import styles from "./typing-shooter.module.css";
@@ -46,6 +46,13 @@ export function ShooterHud({
         {hud.combo > 1 && (
           <span className={hud.overdrive ? styles.hudOverdrive : styles.hudCombo}>
             {hud.combo}x · ×{hud.multiplier}
+            {hud.nextComboMilestone ? ` → ${hud.nextComboMilestone}x` : ""}
+          </span>
+        )}
+        {hud.freezeRemainingMs > 0 && (
+          <span className={styles.freezeChip}>
+            <Snowflake size={13} />
+            {(hud.freezeRemainingMs / 1000).toFixed(1)}s
           </span>
         )}
       </div>
@@ -63,7 +70,10 @@ export function ShooterHud({
 
         <button
           type="button"
-          onClick={onToggleSfx}
+          onClick={(e) => {
+            e.currentTarget.blur();
+            onToggleSfx();
+          }}
           aria-label={sfxEnabled ? "Tắt hiệu ứng âm thanh" : "Bật hiệu ứng âm thanh"}
           title={sfxEnabled ? "SFX: Đang bật" : "SFX: Đang tắt"}
           className={`${styles.hudIconBtn} ${sfxEnabled ? styles.hudIconBtnActive : ""}`}
@@ -73,7 +83,10 @@ export function ShooterHud({
 
         <button
           type="button"
-          onClick={onToggleVoice}
+          onClick={(e) => {
+            e.currentTarget.blur();
+            onToggleVoice();
+          }}
           aria-label={voiceEnabled ? "Tắt giọng đọc từ vựng" : "Bật giọng đọc từ vựng"}
           title={voiceEnabled ? "Giọng đọc: Đang bật" : "Giọng đọc: Đang tắt"}
           className={`${styles.hudIconBtn} ${voiceEnabled ? styles.hudIconBtnActive : ""}`}
@@ -83,7 +96,10 @@ export function ShooterHud({
 
         <button
           type="button"
-          onClick={onPause}
+          onClick={(e) => {
+            e.currentTarget.blur();
+            onPause();
+          }}
           aria-label="Tạm dừng"
           title="Tạm dừng"
           className={styles.hudIconBtn}

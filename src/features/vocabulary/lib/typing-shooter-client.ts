@@ -23,6 +23,7 @@ export interface CompleteTypingSessionRequest {
   maxCombo: number;
   totalKeystrokes: number;
   correctKeystrokes: number;
+  score: number;
   items: {
     wordSenseId: string;
     outcome: "CLEARED" | "MISSED";
@@ -113,6 +114,7 @@ export function completeTypingSession(
     maxCombo: summary.maxCombo,
     totalKeystrokes: summary.totalKeystrokes,
     correctKeystrokes: summary.correctKeystrokes,
+    score: summary.score,
     items: summary.outcomes.map((o) => ({
       wordSenseId: o.word.wordSenseId,
       outcome: o.outcome,
