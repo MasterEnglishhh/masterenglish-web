@@ -3,7 +3,7 @@ import { AccountSettings, RequireAuth } from "@/features/auth";
 import { AccountGoalForm } from "@/features/learning";
 import { NotificationPreferencesCard } from "@/features/notifications";
 
-export const metadata: Metadata = { title: "Tài khoản | MasterEnglish" };
+export const metadata: Metadata = { title: "Tài khoản" };
 
 export default function AccountPage() {
   return (

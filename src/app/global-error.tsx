@@ -1,13 +1,17 @@
 "use client";
 
-import Link from "next/link";
+import { useEffect } from "react";
 
 export default function GlobalError({
+  error,
   reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  useEffect(() => {
+    console.error("Global error boundary:", error);
+  }, [error]);
   return (
     <html lang="vi">
       <body
@@ -37,7 +41,8 @@ export default function GlobalError({
             <button type="button" onClick={reset}>
               Thử lại
             </button>
-            <Link href="/">Về trang chủ</Link>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- root layout đã lỗi, dùng <a> để reload sạch */}
+            <a href="/">Về trang chủ</a>
           </div>
         </div>
       </body>
