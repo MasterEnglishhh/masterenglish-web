@@ -127,7 +127,7 @@ function SetFields({ value, onChange }: { value: SetEdit; onChange: (patch: Part
       <DraftField label="Tiêu đề bộ đề *">
         <input className="field-input" value={value.title} onChange={(e) => onChange({ title: e.target.value })} />
       </DraftField>
-      <DraftField label="Giới hạn thời gian (phút, để trống = không giới hạn)">
+      <DraftField label="Giới hạn thời gian · phút, để trống = không giới hạn">
         <input
           type="number"
           min={1}
@@ -285,7 +285,7 @@ export function DraftEditor({
               Bản nháp này có phần form chưa thể hiện được, nên chỉ sửa bằng JSON để không làm mất dữ liệu.
             </p>
           )}
-          <DraftField label="Dữ liệu bản nháp (JSON)">
+          <DraftField label="Dữ liệu bản nháp · JSON">
             <textarea className="admin-textarea" rows={12} value={json} onChange={(e) => setJson(e.target.value)} />
           </DraftField>
         </>

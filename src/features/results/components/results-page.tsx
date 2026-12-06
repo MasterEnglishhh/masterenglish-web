@@ -155,6 +155,8 @@ function History() {
         </label>
       </div>
       {picked.error && <p role="status">{picked.error}</p>}
+      <StatisticsPanel category={category} from={from} to={to} />
+      {category === "GRAMMAR" && <GrammarStatistics from={from} to={to} />}
       {error && <ErrorState message={error} onRetry={reload} />}
       {isLoading && <p role="status">Đang tải lịch sử...</p>}
       {data && !isLoading && !error && (
@@ -229,8 +231,6 @@ function History() {
           />
         </>
       )}
-      <StatisticsPanel category={category} from={from} to={to} />
-      {category === "GRAMMAR" && <GrammarStatistics from={from} to={to} />}
     </>
   );
 }

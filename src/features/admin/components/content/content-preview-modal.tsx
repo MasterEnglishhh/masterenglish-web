@@ -25,6 +25,22 @@ const FIELD_LABELS: Record<string, string> = {
   data: "Dữ liệu nội dung",
 };
 
+const REVISION_STATUS_LABELS: Record<string, string> = {
+  DRAFT: "Bản nháp",
+  IN_REVIEW: "Chờ thẩm định",
+  APPROVED: "Đã duyệt",
+  REJECTED: "Bị từ chối",
+  PUBLISHED: "Đã xuất bản",
+  ARCHIVED: "Lưu trữ",
+};
+
+const MODULE_LABELS: Record<string, string> = {
+  VOCABULARY: "Từ vựng",
+  GRAMMAR: "Ngữ pháp",
+  PRACTICE: "Luyện tập",
+  TOEIC: "TOEIC",
+};
+
 function fieldLabel(field: string): string {
   return FIELD_LABELS[field] ?? field;
 }
@@ -70,8 +86,9 @@ export function ContentPreviewModal({
       title={item.title}
       description={
         <p className="admin-modal-note">
-          Mã: <code className="admin-code">{item.code}</code> · Module:{" "}
-          {item.module} · Phiên bản: v{review.detail?.versionNo ?? item.versionNo}
+          Mã: <code className="admin-code">{item.code}</code> · Phân hệ:{" "}
+          {MODULE_LABELS[item.module] ?? item.module} · Phiên bản: v
+          {review.detail?.versionNo ?? item.versionNo}
         </p>
       }
       busy={busy}
@@ -124,7 +141,8 @@ export function ContentPreviewModal({
               <ul>
                 {review.validation.errors.map((err, i) => (
                   <li key={`${err.field}-${i}`}>
-                    <strong>{fieldLabel(err.field)}</strong> (<code>{err.field}</code>):{" "}
+                    <strong>{fieldLabel(err.field)}</strong> ·{" "}
+                    <code className="admin-code">{err.field}</code>:{" "}
                     {err.message}
                   </li>
                 ))}
@@ -137,7 +155,9 @@ export function ContentPreviewModal({
                     className="btn-ghost btn-sm"
                     onClick={() => review.setEditingDraft(true)}
                   >
-                    Mở chỗ sửa ({currentStatus === "APPROVED" ? "đưa về Nháp" : "bản nháp"})
+                    {currentStatus === "APPROVED"
+                      ? "Mở chỗ sửa để đưa về bản nháp"
+                      : "Mở chỗ sửa bản nháp"}
                   </button>
                 </div>
               )}
@@ -150,7 +170,7 @@ export function ContentPreviewModal({
         <>
           {currentStatus === "APPROVED" && (
             <p role="status" className="admin-notice">
-              Lưu thay đổi sẽ đưa phiên bản đã duyệt về Bản nháp (DRAFT); bạn cần gửi duyệt và duyệt lại trước khi xuất bản.
+              Lưu thay đổi sẽ đưa phiên bản đã duyệt về Bản nháp; bạn cần gửi duyệt và duyệt lại trước khi xuất bản.
             </p>
           )}
           <SourceSelect
@@ -203,7 +223,7 @@ export function ContentPreviewModal({
                 className="btn-ghost btn-sm"
                 onClick={() => void review.runValidate()}
               >
-                Kiểm tra hợp lệ (Validate)
+                Kiểm tra hợp lệ
               </button>
               <button
                 type="button"
@@ -222,7 +242,7 @@ export function ContentPreviewModal({
               className="btn-lime btn-sm"
               onClick={review.submitForReview}
             >
-              Gửi Thẩm định (Submit)
+              Gửi thẩm định
             </button>
           )}
           {currentStatus === "IN_REVIEW" && (
@@ -233,7 +253,7 @@ export function ContentPreviewModal({
                 className="btn-lime btn-sm"
                 onClick={review.approve}
               >
-                Phê duyệt (Approve)
+                Phê duyệt
               </button>
               <button
                 type="button"
@@ -241,7 +261,7 @@ export function ContentPreviewModal({
                 className="btn-danger-soft btn-sm"
                 onClick={review.reject}
               >
-                Từ chối (Reject)
+                Từ chối
               </button>
             </>
           )}
@@ -252,7 +272,7 @@ export function ContentPreviewModal({
               className="btn-lime btn-sm"
               onClick={review.publish}
             >
-              Xuất bản chính thức (Publish)
+              Xuất bản chính thức
             </button>
           )}
           {review.publishError && (
@@ -278,7 +298,7 @@ export function ContentPreviewModal({
               >
                 {review.isUnpublishing
                   ? "Xác nhận ngừng xuất bản"
-                  : "Ngừng xuất bản (Unpublish)"}
+                  : "Ngừng xuất bản"}
               </button>
             </>
           )}
@@ -289,7 +309,7 @@ export function ContentPreviewModal({
               className="btn-ghost btn-sm"
               onClick={review.archive}
             >
-              {review.isArchiving ? "Xác nhận lưu trữ" : "Lưu trữ (Archive)"}
+              {review.isArchiving ? "Xác nhận lưu trữ" : "Lưu trữ"}
             </button>
           )}
         </div>
@@ -317,11 +337,12 @@ export function ContentPreviewModal({
 
       {review.revisions.length > 0 && (
         <div className="admin-preview-meta">
-          <strong>LỊCH SỬ PHIÊN BẢN ({review.revisions.length})</strong>
+          <strong>LỊCH SỬ PHIÊN BẢN · {review.revisions.length}</strong>
           <ul>
             {review.revisions.map((rev) => (
               <li key={rev.revisionId} className="admin-modal-note">
-                <strong>v{rev.versionNo}</strong> · {rev.status} ·{" "}
+                <strong>v{rev.versionNo}</strong> ·{" "}
+                {REVISION_STATUS_LABELS[rev.status] ?? rev.status} ·{" "}
                 {new Date(rev.updatedAt).toLocaleDateString("vi-VN")}
                 {rev.changeSummary ? ` — ${rev.changeSummary}` : ""}
               </li>

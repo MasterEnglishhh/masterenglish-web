@@ -44,7 +44,7 @@ export function TopicSelect({
         onChange={(e) => onChange(e.target.value)}
       >
         <option value="">{topics ? "— Chọn chủ điểm —" : "Đang tải chủ điểm..."}</option>
-        {missing && <option value={value}>Chủ điểm chưa xuất bản ({value.slice(0, 8)})</option>}
+        {missing && <option value={value}>Chủ điểm chưa xuất bản · {value.slice(0, 8)}</option>}
         {topics?.map((topic) => (
           <option key={topic.id} value={topic.id}>
             {topic.name}

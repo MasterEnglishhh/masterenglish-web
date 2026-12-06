@@ -31,15 +31,6 @@ export default function ReviewPage() {
         >
           <ReviewView />
         </Suspense>
-
-        <div className="info-line">
-          <span>✳</span>
-          <p>
-            Hệ thống sử dụng thuật toán SM-2 với 3 mức đánh giá (Quên, Khó, Đã
-            nhớ) để tự động điều chỉnh khoảng cách ôn tập, giúp củng cố trí nhớ
-            dài hạn hiệu quả.
-          </p>
-        </div>
       </main>
     </RequireAuth>
   );

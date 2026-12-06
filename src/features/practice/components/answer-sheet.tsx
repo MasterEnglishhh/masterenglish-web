@@ -68,7 +68,7 @@ export function AnswerSheet({
             [
               ["ALL", "Tất cả"],
               ["UNANSWERED", "Chưa làm"],
-              ["FLAGGED", `Gắn cờ (${flagged.size})`],
+              ["FLAGGED", `Gắn cờ · ${flagged.size}`],
             ] as const
           ).map(([key, label]) => (
             <button

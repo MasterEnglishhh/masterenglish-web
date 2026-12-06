@@ -257,6 +257,13 @@ test("AiExplain hiển thị thông báo tiếng Việt cho AI_PROVIDER_RATE_LIM
     t,
     React.createElement(AttemptReview, { attempt })
   );
+  const revealBtn = renderer.root
+    .findAll((node) => node.type === "button")
+    .find((node) => collectText(node.children).includes("Xem điểm & đáp án chi tiết"));
+  assert.ok(revealBtn);
+  await act(async () => {
+    revealBtn.props.onClick();
+  });
   const button = renderer.root
     .findAll((node) => node.type === "button")
     .find((node) => node.props.children === "Vì sao tôi sai?");

@@ -71,7 +71,7 @@ export function ExamHeader({
             className="btn-ghost btn-sm exam-sheet-toggle"
             onClick={onToggleSheet}
           >
-            Phiếu trả lời{flaggedCount > 0 ? ` (${flaggedCount} cờ)` : ""}
+            Phiếu trả lời{flaggedCount > 0 ? ` · ${flaggedCount} cờ` : ""}
           </button>
           <button
             type="button"

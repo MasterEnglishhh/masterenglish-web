@@ -29,7 +29,7 @@ export function AdminContent() {
             Kiểm duyệt <em>Học liệu</em>
           </h1>
           <p className="admin-description">
-            Quản lý vòng đời nội dung từ vựng, bộ thẻ, ngữ pháp và bài luyện TOEIC: Bản nháp, Đang thẩm định, Đã duyệt, Đã xuất bản.
+            Quản lý vòng đời nội dung từ vựng, bộ thẻ, ngữ pháp và bài luyện TOEIC.
           </p>
         </div>
         {isContentAdmin && (

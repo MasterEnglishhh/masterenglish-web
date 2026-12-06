@@ -42,7 +42,7 @@ function Inlines({ nodes }: { nodes: unknown }) {
           className="material-blank"
           aria-label={`Chỗ trống ${string(node.blank_key)}`}
         >
-          ___ ({string(node.blank_key)})
+          ___ {string(node.blank_key)}
         </span>
       );
     if (node.type === "insert")
