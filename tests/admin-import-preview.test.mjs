@@ -361,7 +361,7 @@ test("MediaPicker cho phép tải tệp mới ngay trong form và giữ nguyên 
     .find((b) => collectText(b.children).includes("Xem trước như học viên"));
   assert.ok(previewBtn);
   await act(async () => previewBtn.props.onClick());
-  assert.match(collectText(renderer.toJSON()), /AFTER_SUBMIT/);
+  assert.match(collectText(renderer.toJSON()), /sau khi nộp bài/);
 });
 
 test("QuestionGroupDraftFields Part 7 hỗ trợ thêm tài liệu và đổi chế độ Văn bản / Ảnh / Ảnh kèm văn bản", async (t) => {

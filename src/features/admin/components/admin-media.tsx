@@ -169,8 +169,7 @@ export function AdminMedia() {
           Tải lên & quản lý <em>Ảnh & Âm thanh</em>
         </h1>
         <p className="admin-description">
-          Quy trình 3 bước an toàn (khởi tạo → đẩy byte → kiểm duyệt) để lấy
-          Media UUID gắn vào câu hỏi TOEIC.
+          Quy trình 3 bước an toàn để lấy Media UUID gắn vào câu hỏi TOEIC.
         </p>
       </div>
 
@@ -182,7 +181,7 @@ export function AdminMedia() {
 
       <form onSubmit={handleUpload} className="glass-card admin-form">
         <div>
-          <label className="field-label">Chọn tệp Media (Ảnh / Audio, được chọn nhiều) *</label>
+          <label className="field-label">Chọn tệp Media *</label>
           <input
             type="file"
             multiple

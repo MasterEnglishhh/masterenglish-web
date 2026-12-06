@@ -117,7 +117,7 @@ export function MaterialBlock({ material }: { material: Record<string, unknown> 
     const segments = recs(bodyObj.segments);
     return (
       <div className="admin-import-doc">
-        <strong className="cell-sub">Lời thoại (Transcript)</strong>
+        <strong className="cell-sub">Lời thoại</strong>
         {segments.map((seg, i) => (
           <p key={i} className="admin-import-doc-p">
             <strong>{txt(seg.speaker) ? `${txt(seg.speaker)}: ` : ""}</strong>

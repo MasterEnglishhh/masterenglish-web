@@ -60,7 +60,7 @@ export function DeckSensePicker({
           ))}
         </ul>
       )}
-      <h3 className="field-label">Đã chọn ({selected.length})</h3>
+      <h3 className="field-label">Đã chọn · {selected.length}</h3>
       <ul className="admin-sense-list" aria-label="Thẻ đã chọn">
         {selected.length === 0 && <li>Chưa chọn thẻ nào.</li>}
         {selected.map((sense) => (

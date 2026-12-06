@@ -64,9 +64,9 @@ export function QuestionGroupDraftFields({
               onChange({ difficulty: e.target.value as QuestionGroupDraft["difficulty"] })
             }
           >
-            <option value="EASY">Dễ (EASY)</option>
-            <option value="MEDIUM">Vừa (MEDIUM)</option>
-            <option value="HARD">Khó (HARD)</option>
+            <option value="EASY">Dễ</option>
+            <option value="MEDIUM">Vừa</option>
+            <option value="HARD">Khó</option>
           </select>
         </DraftField>
       </div>
@@ -81,7 +81,7 @@ export function QuestionGroupDraftFields({
               onChange={(audio) => onChange({ audio })}
             />
             <MediaPicker
-              label="Ảnh/biểu đồ (nếu có)"
+              label="Ảnh hoặc biểu đồ"
               mediaType="IMAGE"
               value={value.image}
               onChange={(image) => onChange({ image })}
@@ -95,7 +95,7 @@ export function QuestionGroupDraftFields({
                 />
               </DraftField>
             )}
-            <DraftField label="Transcript * (mỗi dòng: W-Am: lời thoại)">
+            <DraftField label="Transcript * · mỗi dòng: W-Am: lời thoại">
               <textarea
                 className="admin-textarea"
                 value={value.transcriptText}
@@ -106,7 +106,7 @@ export function QuestionGroupDraftFields({
           </>
         ) : part === 6 ? (
           <>
-            <DraftField label="Đoạn văn * (đánh dấu 4 chỗ trống: {{blank:b1}} … {{blank:b4}})">
+            <DraftField label="Đoạn văn * · đánh dấu 4 chỗ trống: {{blank:b1}} … {{blank:b4}}">
               <textarea
                 className="admin-textarea"
                 value={value.passageText}
@@ -114,7 +114,7 @@ export function QuestionGroupDraftFields({
               />
             </DraftField>
             <MediaPicker
-              label="Ảnh minh họa đính kèm (tùy chọn)"
+              label="Ảnh minh họa đính kèm"
               mediaType="IMAGE"
               value={value.image}
               onChange={(image) => onChange({ image })}
@@ -145,12 +145,12 @@ export function QuestionGroupDraftFields({
           <div className="admin-section-gap">
             {part <= 4 && (
               <p className="admin-modal-note">
-                Lưu ý: Bản chép lời (transcript) và giải thích chỉ hiển thị cho học viên sau khi nộp bài (AFTER_SUBMIT).
+                Lưu ý: Bản chép lời và giải thích chỉ hiển thị cho học viên sau khi nộp bài.
               </p>
             )}
             {part >= 6 && (
               <p className="admin-modal-note">
-                Lưu ý: Giải thích đáp án chỉ hiển thị cho học viên sau khi nộp bài (AFTER_SUBMIT).
+                Lưu ý: Giải thích đáp án chỉ hiển thị cho học viên sau khi nộp bài.
               </p>
             )}
             <ImportItemCard data={buildGroupData(value)} headerLabel="Xem trước như học viên" />
@@ -163,7 +163,7 @@ export function QuestionGroupDraftFields({
           <ChoiceFields
             value={child}
             count={4}
-            promptLabel={part === 6 ? "Nội dung câu hỏi (có thể để trống)" : "Nội dung câu hỏi *"}
+            promptLabel={part === 6 ? "Nội dung câu hỏi · có thể để trống" : "Nội dung câu hỏi *"}
             onChange={(patch) =>
               onChange({
                 children: value.children.map((old, i) =>

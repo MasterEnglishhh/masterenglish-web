@@ -28,41 +28,41 @@ export const IMPORT_TRACKS: Record<ImportTrack, TrackConfig> = {
     accept: ".json,application/json,.xlsx",
     supportsForm: true,
     rules: [
-      "Mỗi câu cần đề bài (prompt), 2–6 phương án A–D, 1 đáp án đúng và giải thích.",
+      "Mỗi câu cần đề bài, 2–6 phương án A–D, 1 đáp án đúng và giải thích.",
       "Chọn Nguồn trích dẫn ở trên để tự động gắn cho tất cả câu chưa khai source_id.",
-      "Để xuất bản câu Ngữ pháp, bản nháp cần gắn ít nhất 1 chủ điểm (chọn trực tiếp trong Form hoặc bổ sung ở màn sửa bản nháp).",
+      "Để xuất bản câu Ngữ pháp, bản nháp cần gắn ít nhất 1 chủ điểm.",
     ],
     templates: [
       {
         href: "/templates/cau-hoi-ngu-phap-mau.json",
-        label: "Tải mẫu Ngữ pháp (JSON)",
+        label: "Tải mẫu Ngữ pháp",
       },
     ],
   },
   TOEIC_P5: {
-    label: "TOEIC Part 5 (Điền từ)",
+    label: "TOEIC Part 5",
     module: "QUESTION_BANK",
     accept: ".json,application/json,.xlsx",
     supportsForm: true,
     rules: [
       "Câu hỏi độc lập TOEIC Part 5: có chỗ trống trong câu, 4 đáp án A–D, đáp án đúng và giải thích.",
-      "Chọn Nguồn trích dẫn ở trên: mẫu JSON có thể tải lên chạy Dry-run ngay không cần sửa UUID.",
+      "Chọn Nguồn trích dẫn ở trên: mẫu JSON có thể tải lên chạy kiểm tra ngay không cần sửa UUID.",
     ],
     templates: [
-      { href: "/templates/toeic-part5-mau.json", label: "Tải mẫu Part 5 (JSON)" },
+      { href: "/templates/toeic-part5-mau.json", label: "Tải mẫu Part 5" },
     ],
   },
   TOEIC_P7: {
-    label: "TOEIC Part 7 (Đọc hiểu)",
+    label: "TOEIC Part 7",
     module: "QUESTION_BANK",
     accept: ".json,application/json,.xlsx",
     supportsForm: true,
     rules: [
-      "Gồm 1–3 đoạn văn đọc hiểu (cách nhau bằng dòng --- nếu soạn trực tiếp), có thể kèm 1 ảnh/biểu đồ (nếu kèm ảnh cần mô tả ảnh).",
+      "Gồm 1–3 đoạn văn đọc hiểu, có thể kèm 1 ảnh hoặc biểu đồ.",
       "Mỗi nhóm Part 7 có từ 2 đến 5 câu hỏi con, mỗi câu đủ 4 đáp án A–D và giải thích.",
     ],
     templates: [
-      { href: "/templates/toeic-part7-mau.json", label: "Tải mẫu Part 7 (JSON)" },
+      { href: "/templates/toeic-part7-mau.json", label: "Tải mẫu Part 7" },
     ],
   },
   TOEIC_ALL: {
@@ -71,17 +71,17 @@ export const IMPORT_TRACKS: Record<ImportTrack, TrackConfig> = {
     accept: ".json,application/json,.xlsx",
     supportsForm: false,
     rules: [
-      "Hỗ trợ JSON (có thể khai thêm object 'set' để tự tạo Bộ đề luyện) hoặc Excel (.xlsx) với 3 sheet SetInfo, Groups, Questions.",
+      "Hỗ trợ tệp JSON hoặc Excel với 3 sheet SetInfo, Groups, Questions.",
       "Part 6 dạng {{blank:b1}}..{{blank:b4}} phải khớp chính xác với blank_key của đúng 4 câu con.",
       "Part 1–4 cần tải tệp Audio/Ảnh lên Thư viện Media trước rồi điền đúng tên tệp gốc.",
     ],
     templates: [
-      { href: "/templates/de-toeic-mau.json", label: "Tải mẫu Bộ đề (JSON)" },
-      { href: "/templates/de-toeic-mau.xlsx", label: "Tải mẫu Bộ đề (Excel)" },
+      { href: "/templates/de-toeic-mau.json", label: "Tải mẫu Bộ đề JSON" },
+      { href: "/templates/de-toeic-mau.xlsx", label: "Tải mẫu Bộ đề Excel" },
     ],
   },
   VOCABULARY: {
-    label: "Từ vựng (CSV UTF-8)",
+    label: "Từ vựng",
     module: "VOCABULARY",
     accept: ".csv,text/csv",
     supportsForm: false,

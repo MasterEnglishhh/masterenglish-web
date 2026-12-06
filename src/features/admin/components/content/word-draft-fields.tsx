@@ -5,12 +5,12 @@ import { moveItem } from "../../lib/content-payloads";
 import { CEFR_OPTIONS, DraftField, DraftRow } from "./draft-field";
 
 const PARTS_OF_SPEECH = [
-  ["NOUN", "Danh từ (NOUN)"],
-  ["VERB", "Động từ (VERB)"],
-  ["ADJECTIVE", "Tính từ (ADJECTIVE)"],
-  ["ADVERB", "Trạng từ (ADVERB)"],
-  ["PREPOSITION", "Giới từ (PREPOSITION)"],
-  ["CONJUNCTION", "Liên từ (CONJUNCTION)"],
+  ["NOUN", "Danh từ"],
+  ["VERB", "Động từ"],
+  ["ADJECTIVE", "Tính từ"],
+  ["ADVERB", "Trạng từ"],
+  ["PREPOSITION", "Giới từ"],
+  ["CONJUNCTION", "Liên từ"],
 ] as const;
 
 function SenseFields({
@@ -130,7 +130,7 @@ export function WordDraftFields({
   return (
     <>
       <DraftRow>
-        <DraftField label="Từ vựng (Lemma) *">
+        <DraftField label="Từ vựng *">
           <input
             type="text"
             required

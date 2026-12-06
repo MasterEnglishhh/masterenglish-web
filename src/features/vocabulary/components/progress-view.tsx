@@ -76,7 +76,7 @@ function ProgressContent({ reload }: { reload: () => void }) {
 
   const stats = [
     ["Nghĩa đã học", progress.studiedSenses],
-    ["Đã thuộc (≥ 21 ngày)", progress.masteredSenses],
+    ["Đã thuộc", progress.masteredSenses],
     ["Đến hạn ôn", progress.dueNow],
     ["Đã lưu", progress.savedSenses],
     ["Lượt ôn 7 ngày qua", progress.reviewsLast7Days],

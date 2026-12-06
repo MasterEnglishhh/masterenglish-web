@@ -110,7 +110,7 @@ function ProfileForm({ user }: { user: AuthUser }) {
       <AuthField
         id="account-phone"
         name="phone"
-        label="Số điện thoại (không bắt buộc)"
+        label="Số điện thoại"
         value={phone}
         onChange={(e) => setPhone(e.target.value)}
         autoComplete="tel"

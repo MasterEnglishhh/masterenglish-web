@@ -34,11 +34,13 @@ export function useExamShortcuts({
   useEffect(() => {
     if (!enabled) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.isComposing)
+        return;
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName;
       if (
-        tag === "INPUT" ||
+        (tag === "INPUT" &&
+          !["radio", "checkbox"].includes((target as HTMLInputElement).type)) ||
         tag === "TEXTAREA" ||
         tag === "SELECT" ||
         target?.isContentEditable
@@ -56,8 +58,9 @@ export function useExamShortcuts({
         return;
       }
       const targetQuestion =
-        currentUnit?.questions.find((q) => q.snapshotId === focusedQuestionId) ??
-        currentUnit?.questions[0];
+        currentUnit?.questions.find(
+          (q) => q.snapshotId === focusedQuestionId
+        ) ?? currentUnit?.questions[0];
       if (!targetQuestion) return;
       if (e.key.toLowerCase() === "f") {
         e.preventDefault();

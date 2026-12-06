@@ -27,6 +27,8 @@ const ERROR_TEXT: Record<string, string> = {
   AI_QUOTA_EXCEEDED: "Bạn đã dùng hết lượt hỏi AI hôm nay.",
   AI_DISABLED: "AI Tutor đang tạm tắt.",
   AI_PROVIDER_UNAVAILABLE: "Dịch vụ AI đang bận. Hãy thử lại sau.",
+  AI_PROVIDER_RATE_LIMITED:
+    "Chưa thể tạo giải thích AI. Dịch vụ AI đang nhận quá nhiều yêu cầu. Vui lòng thử lại sau ít phút.",
   AI_PROVIDER_TIMEOUT: "AI phản hồi quá lâu. Hãy thử lại sau.",
   AI_CONTENT_NOT_ALLOWED: "Nội dung của câu này chưa được phép dùng cho AI.",
   AI_CONTEXT_UNAVAILABLE: "Chưa đủ ngữ cảnh để giải thích câu này.",
