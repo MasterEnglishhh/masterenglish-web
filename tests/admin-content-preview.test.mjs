@@ -40,7 +40,12 @@ test("bản đọc hiện tên mục liên kết thay cho mã, và phát đượ
   const asked = [];
   const { ContentDataPreview, collectRefIds } = loadModule(
     "src/features/admin/components/content/content-data-preview.tsx",
-    { "../../hooks/use-content-refs": { useContentRefs: (ids) => (asked.push(ids), refs) } }
+    {
+      "../../hooks/use-content-refs": { useContentRefs: (ids) => (asked.push(ids), refs) },
+      "@/lib/use-media-ticket": {
+        useMediaTicket: (mediaUrl) => ({ url: mediaUrl, loading: false, failed: false }),
+      },
+    }
   );
   const data = {
     members: [{ word_sense_id: "s1" }],
@@ -67,7 +72,12 @@ test("bản đọc hiện tên mục liên kết thay cho mã, và phát đượ
 test("QUESTION_GROUP hiện khối học liệu chung lên đầu và bật được xem trước học viên", async () => {
   const { ContentDataPreview } = loadModule(
     "src/features/admin/components/content/content-data-preview.tsx",
-    { "../../hooks/use-content-refs": { useContentRefs: () => new Map() } }
+    {
+      "../../hooks/use-content-refs": { useContentRefs: () => new Map() },
+      "@/lib/use-media-ticket": {
+        useMediaTicket: (mediaUrl) => ({ url: mediaUrl, loading: false, failed: false }),
+      },
+    }
   );
   const data = {
     category: "TOEIC",
