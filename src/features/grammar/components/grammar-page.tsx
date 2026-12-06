@@ -49,12 +49,17 @@ function TopicFilterForm({ q = "", difficulty = "" }: TopicFilters) {
     );
   }
   return (
-    <form className="study-form" onSubmit={submit} role="search">
+    <form
+      className="study-form grammar-topic-filter"
+      onSubmit={submit}
+      role="search"
+    >
       <label>
         Tìm chủ điểm
         <input
           type="search"
           maxLength={200}
+          placeholder="Ví dụ: câu bị động"
           value={draft.q}
           onChange={(event) => setDraft({ ...draft, q: event.target.value })}
         />
@@ -142,37 +147,51 @@ function Topics({
           {data.items.map((topic) => {
             const prog = progressByTopic.get(topic.id);
             return (
-              <article key={topic.id} className="glass-card study-card">
+              <article
+                key={topic.id}
+                className="glass-card study-card grammar-topic-card"
+              >
                 <h2>{topic.name}</h2>
                 <p>{topic.description}</p>
-                <p>
-                  {topic.difficulty
-                    ? (DIFFICULTY_LABELS[topic.difficulty] ?? topic.difficulty)
-                    : ""}
-                  {prog
-                    ? ` · ${prog.completedLessonCount}/${prog.totalLessonCount} bài đã học`
-                    : ""}
-                  {prog?.hasUpdate ? " · Có bản cập nhật mới" : ""}
-                </p>
-                <label className="study-check">
-                  <input
-                    type="checkbox"
-                    checked={mixed.topicIds.includes(topic.id)}
-                    disabled={
-                      mixed.locked ||
-                      (!mixed.topicIds.includes(topic.id) &&
-                        mixed.topicIds.length >= MIXED_MAX_TOPICS)
-                    }
-                    onChange={() => mixed.toggle(topic.id)}
-                  />
-                  Chọn để luyện trộn
-                </label>
-                <Link
-                  className="btn-primary"
-                  href={`/learn/grammar?topic=${encodeURIComponent(topic.id)}`}
-                >
-                  Xem bài học
-                </Link>
+                {(topic.difficulty || prog) && (
+                  <ul className="grammar-topic-meta">
+                    {topic.difficulty && (
+                      <li>
+                        {DIFFICULTY_LABELS[topic.difficulty] ??
+                          topic.difficulty}
+                      </li>
+                    )}
+                    {prog && (
+                      <li>
+                        {prog.completedLessonCount}/{prog.totalLessonCount} bài
+                        đã học
+                      </li>
+                    )}
+                    {prog?.hasUpdate && <li>Có bản cập nhật mới</li>}
+                  </ul>
+                )}
+                <div className="grammar-topic-actions">
+                  <label className="study-check">
+                    <input
+                      type="checkbox"
+                      aria-label={`Chọn ${topic.name} để luyện trộn`}
+                      checked={mixed.topicIds.includes(topic.id)}
+                      disabled={
+                        mixed.locked ||
+                        (!mixed.topicIds.includes(topic.id) &&
+                          mixed.topicIds.length >= MIXED_MAX_TOPICS)
+                      }
+                      onChange={() => mixed.toggle(topic.id)}
+                    />
+                    Chọn để luyện trộn
+                  </label>
+                  <Link
+                    className="btn-primary"
+                    href={`/learn/grammar?topic=${encodeURIComponent(topic.id)}`}
+                  >
+                    Xem bài học
+                  </Link>
+                </div>
               </article>
             );
           })}
@@ -283,9 +302,11 @@ export function GrammarPageView() {
   const invalid =
     (lesson !== null && !isUuid(lesson)) || (topic !== null && !isUuid(topic));
   return (
-    <main className="learning-content inner-page">
+    <main className="learning-content inner-page grammar-page">
       <header className="page-heading">
-        <span className="section-kicker">Ngữ pháp / Bài học &amp; luyện tập</span>
+        <span className="section-kicker">
+          Ngữ pháp / Bài học &amp; luyện tập
+        </span>
         <h1>
           Hiểu cấu trúc. <em>Dùng được trong câu.</em>
         </h1>
