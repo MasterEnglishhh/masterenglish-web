@@ -459,6 +459,52 @@
   gap: 8px;
 }
 /* Ngữ pháp */
+.learning-main:has(.grammar-page) > .learning-topbar {
+  position: relative;
+  top: auto;
+}
+.grammar-mixed-practice {
+  margin-bottom: 20px;
+}
+.grammar-mixed-practice .study-form {
+  margin-block: 12px 0;
+}
+.grammar-mixed-practice .study-form label {
+  flex: 0 1 148px;
+}
+.grammar-topic-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.grammar-topic-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+.grammar-topic-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: auto;
+}
+@media (max-width: 560px) {
+  .grammar-topic-filter > *,
+  .grammar-mixed-practice .study-form > label,
+  .grammar-mixed-practice .study-form > button {
+    flex: 1 1 100%;
+  }
+  .grammar-topic-actions a {
+    width: 100%;
+  }
+}
 .grammar-lesson {
   display: grid;
   overflow: hidden;
