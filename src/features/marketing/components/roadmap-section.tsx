@@ -10,11 +10,11 @@ export function RoadmapSection() {
         <Reveal className="lp-road-copy">
           <span className="lp-kicker">{ROADMAP.kicker}</span>
           <h2 id="lp-road-title">
-            Chưa xong, <em>nhưng nói thẳng.</em>
+            Đã có gì, <em>và sắp tới gì.</em>
           </h2>
           <p className="lp-body">{ROADMAP.body}</p>
           <div className="lp-road-mascot-wrap" data-motion="pointer" data-pause>
-            <Mascot expression="sleepy" idSuffix="-roadmap" className="lp-road-mascot" />
+            <Mascot expression="happy" idSuffix="-roadmap" className="lp-road-mascot" />
           </div>
         </Reveal>
         <ul className="lp-road-list">
