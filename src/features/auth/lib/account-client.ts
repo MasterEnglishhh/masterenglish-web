@@ -1,9 +1,20 @@
+import { isRecord, isUuid } from "../../../lib/api-validation.ts";
 import { requestJson } from "../../../lib/http.ts";
 import { toUserResult, type UserResult } from "../../../lib/user-result.ts";
 import type { AuthUser } from "../types/auth.ts";
 import { isAuthUser } from "./auth-client.ts";
 
 export type AccountResult<T> = UserResult<T>;
+
+export interface UserSessionInfo {
+  sessionId: string;
+  ipAddress: string | null;
+  userAgent: string | null;
+  createdAt: string;
+  lastActiveAt: string;
+  expiresAt: string;
+  current: boolean;
+}
 
 const fieldLabels: Record<string, string> = {
   firstName: "Tên không được để trống, tối đa 30 ký tự.",
@@ -12,6 +23,19 @@ const fieldLabels: Record<string, string> = {
   currentPassword: "Vui lòng nhập mật khẩu hiện tại.",
   newPassword: "Vui lòng nhập mật khẩu mới.",
 };
+
+function isUserSessionInfo(value: unknown): value is UserSessionInfo {
+  return (
+    isRecord(value) &&
+    isUuid(value.sessionId) &&
+    (value.ipAddress === null || typeof value.ipAddress === "string") &&
+    (value.userAgent === null || typeof value.userAgent === "string") &&
+    typeof value.createdAt === "string" &&
+    typeof value.lastActiveAt === "string" &&
+    typeof value.expiresAt === "string" &&
+    typeof value.current === "boolean"
+  );
+}
 
 async function accountRequest<T>(
   path: string,
@@ -52,5 +76,37 @@ export function changePassword(
     method: "POST",
     signal,
     body: input,
+  });
+}
+
+export function fetchActiveSessions(
+  signal?: AbortSignal
+): Promise<AccountResult<UserSessionInfo[]>> {
+  return accountRequest<UserSessionInfo[]>("/api/v1/users/me/sessions", {
+    method: "GET",
+    signal,
+    validate: (data) => Array.isArray(data) && data.every(isUserSessionInfo),
+  });
+}
+
+export function revokeAllSessions(
+  includeCurrent: boolean,
+  signal?: AbortSignal
+): Promise<AccountResult<void>> {
+  return accountRequest<void>("/api/v1/users/me/sessions/revoke-all", {
+    method: "POST",
+    signal,
+    body: { includeCurrent },
+  });
+}
+
+export function deactivateAccount(
+  currentPassword: string,
+  signal?: AbortSignal
+): Promise<AccountResult<void>> {
+  return accountRequest<void>("/api/v1/users/me", {
+    method: "DELETE",
+    signal,
+    body: { currentPassword },
   });
 }

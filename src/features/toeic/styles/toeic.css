@@ -1,14 +1,557 @@
+/* ==========================================================================
+   TOEIC Catalog & Test Detail (Study4-inspired layout on MasterEnglish glass)
+   ========================================================================== */
+
+.toeic-toolbar {
+  display: grid;
+  gap: 16px;
+  padding: 20px 24px;
+  margin-bottom: 20px;
+}
+
+.toeic-search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+
+.toeic-search-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  flex: 2 1 240px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.toeic-select-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 160px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.toeic-search-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.toeic-search-icon {
+  position: absolute;
+  left: 14px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.toeic-search-field input,
+.toeic-select-field select,
+.toeic-time-select {
+  min-height: 44px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--glass-bg-solid);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+}
+
+.toeic-search-field input {
+  padding-left: 40px;
+}
+
+.toeic-part-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.toeic-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--glass-bg-solid);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), transform var(--dur-base) var(--spring);
+}
+
+.toeic-chip:hover {
+  border-color: var(--indigo);
+  transform: translateY(-1px);
+}
+
+.toeic-chip.active {
+  background: var(--indigo);
+  border-color: var(--indigo);
+  color: #fff;
+}
+
 .toeic-catalog {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-block: 20px 28px;
+}
+
+.toeic-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  justify-content: space-between;
+}
+
+.toeic-card-head {
+  display: grid;
+  gap: 10px;
+}
+
+.toeic-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.toeic-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.toeic-badge-part {
+  background: var(--lavender-wash);
+  color: var(--indigo-deep);
+}
+
+.toeic-badge-full {
+  background: var(--indigo);
+  color: #fff;
+}
+
+.toeic-badge-easy {
+  background: var(--mint);
+  color: #16543a;
+}
+
+.toeic-badge-medium {
+  background: var(--peach);
+  color: #7c3f14;
+}
+
+.toeic-badge-hard {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.toeic-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.toeic-status-badge.in-progress {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+}
+
+.toeic-status-badge.submitted {
+  background: var(--mint);
+  color: #16543a;
+}
+
+.toeic-card h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  line-height: 1.35;
+}
+
+.toeic-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-muted);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.toeic-card-meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.toeic-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* ---------- Detail View (/learn/toeic?set=...) ---------- */
+
+.toeic-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 800;
+  color: var(--indigo-deep);
+  margin-bottom: 12px;
+}
+
+.toeic-back-link:hover {
+  text-decoration: underline;
+}
+
+.toeic-detail-stack {
+  display: grid;
   gap: 24px;
-  margin-block: 24px;
 }
-.toeic-catalog h2 {
-  font-size: 1.3rem;
+
+.toeic-detail-hero {
+  padding: clamp(20px, 4vw, 32px);
+  display: grid;
+  gap: 16px;
 }
-@media (max-width: 700px) {
+
+.toeic-detail-hero h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 3.2vw, 2.3rem);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.toeic-detail-desc {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.65;
+  max-width: 72ch;
+}
+
+.toeic-detail-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.toeic-detail-stat {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--glass-bg-solid);
+  border: 1px solid var(--border-subtle);
+  display: grid;
+  gap: 4px;
+}
+
+.toeic-detail-stat dt {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.toeic-detail-stat dd {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.toeic-resume-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 24px;
+  border: 1.5px solid #f59e0b;
+  background: linear-gradient(135deg, rgba(254, 243, 199, 0.9), rgba(255, 255, 255, 0.9));
+}
+
+.toeic-resume-copy {
+  display: grid;
+  gap: 4px;
+}
+
+.toeic-resume-copy strong {
+  font-size: 1rem;
+  color: #78350f;
+}
+
+.toeic-resume-copy span {
+  font-size: 13.5px;
+  color: #92400e;
+  font-weight: 600;
+}
+
+.toeic-results-card,
+.toeic-mode-card {
+  padding: clamp(20px, 4vw, 28px);
+  display: grid;
+  gap: 18px;
+}
+
+.toeic-results-card h2,
+.toeic-mode-card h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+
+.toeic-table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.toeic-results-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.toeic-results-table th,
+.toeic-results-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.toeic-results-table th {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.toeic-results-table td {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.toeic-score-sub {
+  display: block;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.toeic-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  background: var(--lavender-wash);
+  border: 1px solid var(--lavender-line);
+  justify-self: start;
+}
+
+.toeic-tab {
+  min-height: 44px;
+  padding: 8px 20px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 14px;
+  transition: background var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast);
+}
+
+.toeic-tab[aria-selected="true"] {
+  background: var(--indigo);
+  color: #fff;
+  box-shadow: 0 8px 18px -10px rgba(90, 84, 232, 0.75);
+}
+
+.toeic-tab-panel {
+  display: grid;
+  gap: 20px;
+}
+
+.toeic-parts-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.toeic-parts-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+
+.toeic-parts-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.toeic-parts-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.toeic-part-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-subtle);
+  background: var(--glass-bg-solid);
+  cursor: pointer;
+  transition: border-color var(--dur-fast), background var(--dur-fast);
+}
+
+.toeic-part-item:hover {
+  border-color: var(--indigo);
+}
+
+.toeic-part-item.readonly {
+  cursor: default;
+}
+
+.toeic-part-item.readonly:hover {
+  border-color: var(--border-subtle);
+}
+
+.toeic-part-item.checked {
+  border-color: var(--indigo);
+  background: var(--lavender-wash);
+}
+
+.toeic-part-item input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  flex: none;
+  accent-color: var(--indigo);
+  cursor: pointer;
+}
+
+.toeic-part-info {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.toeic-part-info strong {
+  font-size: 14.5px;
+  font-weight: 800;
+}
+
+.toeic-part-meta {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--indigo-deep);
+}
+
+.toeic-part-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.toeic-time-control {
+  display: grid;
+  gap: 8px;
+  max-width: 320px;
+}
+
+.toeic-time-control label {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.toeic-exam-notice {
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  background: var(--lavender-wash);
+  border: 1px solid var(--lavender-line);
+  display: grid;
+  gap: 10px;
+}
+
+.toeic-exam-notice p {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.toeic-exam-notice ul {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.toeic-empty-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+@media (max-width: 1024px) {
   .toeic-catalog {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .toeic-catalog,
+  .toeic-parts-list,
+  .toeic-detail-stats {
     grid-template-columns: 1fr;
+  }
+
+  .toeic-search-field input,
+  .toeic-select-field select,
+  .toeic-time-select {
+    font-size: 16px;
+  }
+
+  .toeic-toolbar {
+    padding: 16px;
   }
 }

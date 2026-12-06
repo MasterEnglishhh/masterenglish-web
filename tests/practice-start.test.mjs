@@ -32,10 +32,56 @@ test("practice start preserves the request key after an unreadable success and r
     await act(async () =>
       fixture
         .current()
-        .start({ source: { type: "PRACTICE_SET", practiceSetId: "different" } })
+        .start({ source: { type: "PRACTICE_SET", practiceSetId: "set" } })
     );
     assert.deepEqual(calls[0], calls[1]);
     assert.deepEqual(routes, ["/learn/results?attempt=attempt"]);
+  } finally {
+    await fixture.close();
+  }
+});
+
+test("practice start resets request key when body changes or reset() is called", async () => {
+  const calls = [];
+  const useStartAttempt = loadHook(
+    "src/features/practice/hooks/use-start-attempt.ts",
+    "useStartAttempt",
+    {
+      useRouter: () => ({ push() {} }),
+      apiErrorMessage: () => "retry",
+      isUncertain: (result) =>
+        !result.ok &&
+        (result.status === 0 || result.status >= 500 || result.status < 300),
+      startAttempt: async (body, key) => {
+        calls.push({ body, key });
+        return { ok: false, status: 503 };
+      },
+    }
+  );
+  const fixture = await mountHook(() => useStartAttempt(), {});
+  try {
+    await act(async () =>
+      fixture.current().start({
+        source: { type: "PRACTICE_SET", practiceSetId: "set", partNumbers: [1] },
+        mode: "PRACTICE",
+        timeLimitSeconds: 600,
+      })
+    );
+    assert.equal(fixture.current().hasRetry, true);
+
+    await act(async () =>
+      fixture.current().start({
+        source: { type: "PRACTICE_SET", practiceSetId: "set" },
+        mode: "EXAM",
+      })
+    );
+    assert.equal(calls.length, 2);
+    assert.notEqual(calls[0].key, calls[1].key);
+    assert.equal(calls[1].body.mode, "EXAM");
+
+    await act(async () => fixture.current().reset());
+    assert.equal(fixture.current().hasRetry, false);
+    assert.equal(fixture.current().failure, null);
   } finally {
     await fixture.close();
   }

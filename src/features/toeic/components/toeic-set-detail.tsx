@@ -1,0 +1,259 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { ArrowLeft, Clock, FileText, Layers, PlayCircle } from "lucide-react";
+import { ErrorState } from "@/components/error-state";
+import { apiErrorMessage } from "@/lib/http";
+import { isUuid } from "@/lib/api-validation";
+import { useApiResource } from "@/lib/use-api-resource";
+import {
+  fetchHistory,
+  fetchPracticeSet,
+  fetchPracticeSetAvailability,
+  type PracticeSetAvailability,
+  type PracticeSetDetail,
+} from "@/features/practice";
+import { ToeicModeSelector } from "./toeic-mode-selector";
+import { formatAttemptModeAndParts, ToeicSetHistory } from "./toeic-set-history";
+import "../styles/toeic.css";
+
+const difficultyLabel: Record<string, string> = {
+  EASY: "Dễ",
+  MEDIUM: "Vừa",
+  HARD: "Khó",
+};
+
+const difficultyClass: Record<string, string> = {
+  EASY: "toeic-badge-easy",
+  MEDIUM: "toeic-badge-medium",
+  HARD: "toeic-badge-hard",
+};
+
+interface AvailabilityState {
+  checking: boolean;
+  data: PracticeSetAvailability | null;
+  error: string | null;
+}
+
+function DynamicAvailabilityChecker({
+  setId,
+  onChange,
+}: {
+  setId: string;
+  onChange: (state: AvailabilityState) => void;
+}) {
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetchPracticeSetAvailability(setId, controller.signal).then((res) => {
+      if (controller.signal.aborted) return;
+      if (res.ok) {
+        onChange({ checking: false, data: res.data, error: null });
+      } else {
+        onChange({
+          checking: false,
+          data: null,
+          error: apiErrorMessage(res),
+        });
+      }
+    });
+    return () => controller.abort();
+  }, [setId, onChange]);
+  return null;
+}
+
+function SetDetailContent({
+  setId,
+  data,
+}: {
+  setId: string;
+  data: PracticeSetDetail;
+}) {
+  const isDynamic = data.selectionMode === "DYNAMIC";
+  const [availabilityState, setAvailabilityState] = useState<AvailabilityState>(
+    () => ({
+      checking: isDynamic,
+      data: null,
+      error: null,
+    })
+  );
+  const [historyPage, setHistoryPage] = useState(0);
+
+  const loadSubmittedHistory = useCallback(
+    (signal: AbortSignal) =>
+      fetchHistory(
+        { sourceSetId: setId, status: "SUBMITTED", page: historyPage },
+        signal
+      ),
+    [setId, historyPage]
+  );
+  const submittedHistory = useApiResource(loadSubmittedHistory);
+
+  const loadInProgress = useCallback(
+    (signal: AbortSignal) =>
+      fetchHistory(
+        { sourceSetId: setId, status: "IN_PROGRESS", page: 0 },
+        signal
+      ),
+    [setId]
+  );
+  const inProgressHistory = useApiResource(loadInProgress);
+
+  const inProgressAttempt = inProgressHistory.data?.items[0] ?? null;
+  const submittedAttempts = submittedHistory.data?.items ?? [];
+
+  const blocked =
+    isDynamic &&
+    (availabilityState.checking ||
+      availabilityState.error !== null ||
+      availabilityState.data === null ||
+      availabilityState.data.status !== "READY");
+
+  return (
+    <div className="toeic-detail-stack">
+      {isDynamic && (
+        <DynamicAvailabilityChecker
+          setId={data.id}
+          onChange={setAvailabilityState}
+        />
+      )}
+
+      <section className="glass-card toeic-detail-hero">
+        <div className="toeic-card-badges">
+          <span
+            className={`toeic-badge ${data.partNumber === null ? "toeic-badge-full" : "toeic-badge-part"}`}
+          >
+            {data.partNumber === null
+              ? "Full Test · Nhiều Part"
+              : `Part ${data.partNumber}`}
+          </span>
+          {data.difficulty && (
+            <span
+              className={`toeic-badge ${difficultyClass[data.difficulty] ?? ""}`}
+            >
+              {difficultyLabel[data.difficulty]}
+            </span>
+          )}
+        </div>
+
+        <h1>{data.title}</h1>
+        {data.description && (
+          <p className="toeic-detail-desc">{data.description}</p>
+        )}
+
+        <dl className="toeic-detail-stats">
+          <div className="toeic-detail-stat">
+            <dt>
+              <Clock size={12} aria-hidden /> Thời gian làm bài
+            </dt>
+            <dd>
+              {data.timeLimitSeconds === null
+                ? "Không giới hạn"
+                : `${Math.ceil(data.timeLimitSeconds / 60)} phút`}
+            </dd>
+          </div>
+          <div className="toeic-detail-stat">
+            <dt>
+              <Layers size={12} aria-hidden /> Số phần thi
+            </dt>
+            <dd>
+              {data.partBreakdown.length > 0
+                ? `${data.partBreakdown.length} phần`
+                : data.partNumber === null
+                  ? "Nhiều phần"
+                  : `Part ${data.partNumber}`}
+            </dd>
+          </div>
+          <div className="toeic-detail-stat">
+            <dt>
+              <FileText size={12} aria-hidden /> Tổng số câu
+            </dt>
+            <dd>
+              {data.questionCount === null
+                ? "Chọn khi mở đề"
+                : `${data.questionCount} câu`}
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      {inProgressAttempt && (
+        <section
+          className="glass-card toeic-resume-banner"
+          aria-label="Bài làm đang dở"
+        >
+          <div className="toeic-resume-copy">
+            <strong>Bạn đang có lượt làm dở cho bộ đề này</strong>
+            <span>
+              {formatAttemptModeAndParts(inProgressAttempt)} ·{" "}
+              {inProgressAttempt.totalCount} câu · Bắt đầu lúc{" "}
+              {new Date(inProgressAttempt.startedAt).toLocaleString("vi-VN")}
+            </span>
+          </div>
+          <Link
+            className="btn-primary"
+            href={`/learn/practice?attempt=${encodeURIComponent(inProgressAttempt.id)}`}
+          >
+            <PlayCircle size={18} aria-hidden />
+            Tiếp tục làm bài
+          </Link>
+        </section>
+      )}
+
+      <ToeicSetHistory
+        submittedAttempts={submittedAttempts}
+        isLoading={submittedHistory.isLoading}
+        hasData={Boolean(submittedHistory.data)}
+        error={submittedHistory.error}
+        onRetry={submittedHistory.reload}
+        page={historyPage + 1}
+        totalPages={submittedHistory.data?.totalPages ?? 1}
+        hasNext={submittedHistory.data?.hasNext ?? false}
+        totalItems={submittedHistory.data?.totalItems ?? submittedAttempts.length}
+        onPageChange={(nextPage) => setHistoryPage(nextPage - 1)}
+      />
+
+      <ToeicModeSelector
+        setId={setId}
+        data={data}
+        availability={availabilityState.data}
+        availabilityChecking={availabilityState.checking}
+        availabilityError={availabilityState.error}
+        blocked={blocked}
+      />
+    </div>
+  );
+}
+
+function SetDetailLoader({ setId }: { setId: string }) {
+  const loadSet = useCallback(
+    (signal: AbortSignal) => fetchPracticeSet(setId, signal),
+    [setId]
+  );
+  const { data, error, reload } = useApiResource(loadSet);
+
+  if (error) {
+    return <ErrorState message={error} onRetry={reload} />;
+  }
+  if (!data) {
+    return <p role="status">Đang tải thông tin bộ đề...</p>;
+  }
+  return <SetDetailContent key={data.id} setId={setId} data={data} />;
+}
+
+export function ToeicSetDetail({ setId }: { setId: string }) {
+  return (
+    <main className="learning-content inner-page">
+      <Link href="/learn/toeic" className="toeic-back-link">
+        <ArrowLeft size={16} aria-hidden />
+        Danh sách bộ đề
+      </Link>
+
+      {!isUuid(setId) ? (
+        <ErrorState message="Mã bộ đề không hợp lệ." />
+      ) : (
+        <SetDetailLoader setId={setId} />
+      )}
+    </main>
+  );
+}

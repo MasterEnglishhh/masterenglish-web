@@ -1,7 +1,9 @@
 import type { ShooterThemeId } from "../types/typing-shooter";
 import { fetchPronunciationTicket } from "./vocabulary-client";
 
-const PENTATONIC_FREQS = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
+const PENTATONIC_FREQS = [
+  523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51,
+];
 const CHIT_CLIP_URLS = [
   "/games/word-strike/chit-ne-1.mp3",
   "/games/word-strike/chit-ne-2.mp3",
@@ -19,7 +21,8 @@ export class TypingShooterAudio {
   private voiceEnabled = true;
   private themeId: ShooterThemeId = "FISH_CATCH";
   private currentAudio: HTMLAudioElement | null = null;
-  private ticketCache = new Map<string, string>();
+  private ticketCache = new Map<string, { url: string; expiresAt: number }>();
+  private playRequestSeq = 0;
   private noiseBuffer: AudioBuffer | null = null;
   private chitBuffers: AudioBuffer[] = [];
   private chitLoading = false;
@@ -27,6 +30,7 @@ export class TypingShooterAudio {
   private lastChitAt = 0;
   private crowBuffer: AudioBuffer | null = null;
   private crowLoading = false;
+  private crowLoadAttempted = false;
   private currentCrowSource: AudioBufferSourceNode | null = null;
 
   public setTheme(themeId: ShooterThemeId): void {
@@ -59,7 +63,8 @@ export class TypingShooterAudio {
     if (!this.ctx) {
       const AudioCtx =
         window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        (window as unknown as { webkitAudioContext: typeof AudioContext })
+          .webkitAudioContext;
       if (AudioCtx) this.ctx = new AudioCtx();
     }
     if (this.ctx && this.ctx.state === "suspended") {
@@ -80,7 +85,7 @@ export class TypingShooterAudio {
           if (!res.ok) return null;
           const arr = await res.arrayBuffer();
           return ctx.decodeAudioData(arr);
-        }),
+        })
       );
       this.chitBuffers = loaded.filter((b): b is AudioBuffer => b !== null);
     } catch {
@@ -102,17 +107,18 @@ export class TypingShooterAudio {
   }
 
   private async preloadCrowBuffer(): Promise<void> {
-    if (this.crowLoading || this.crowBuffer) return;
+    if (this.crowLoading || this.crowLoadAttempted || this.crowBuffer) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
     this.crowLoading = true;
+    this.crowLoadAttempted = true;
     try {
       const res = await fetch(CROW_CLIP_URL);
       if (!res.ok) return;
       const arr = await res.arrayBuffer();
       this.crowBuffer = await ctx.decodeAudioData(arr);
     } catch {
-      // Bỏ qua nếu trình duyệt chưa cho decode
+      // Safari/iOS không hỗ trợ Ogg Vorbis: chỉ thử 1 lần rồi dùng Web Audio synth fallback.
     } finally {
       this.crowLoading = false;
     }
@@ -185,7 +191,7 @@ export class TypingShooterAudio {
     freq: number,
     q: number,
     duration: number,
-    gainVal: number,
+    gainVal: number
   ): void {
     if (!this.noiseBuffer) {
       const len = Math.floor(ctx.sampleRate * 0.25);
@@ -403,14 +409,27 @@ export class TypingShooterAudio {
   }
 
   private async resolveAndPlay(audioUrl: string): Promise<void> {
-    let signedUrl = this.ticketCache.get(audioUrl);
+    const reqId = ++this.playRequestSeq;
+    const now = Date.now();
+    const cached = this.ticketCache.get(audioUrl);
+    let signedUrl = cached && cached.expiresAt > now ? cached.url : undefined;
     if (!signedUrl) {
+      if (cached) this.ticketCache.delete(audioUrl);
       const result = await fetchPronunciationTicket(audioUrl);
-      if (!result.success) return;
-      signedUrl = result.data.url;
-      this.ticketCache.set(audioUrl, signedUrl);
+      if (!result.success || reqId !== this.playRequestSeq) return;
+      try {
+        const parsed = new URL(result.data.url);
+        if (parsed.protocol !== "https:") return;
+        signedUrl = parsed.toString();
+      } catch {
+        return;
+      }
+      this.ticketCache.set(audioUrl, {
+        url: signedUrl,
+        expiresAt: now + 50_000,
+      });
     }
-    if (!this.voiceEnabled) return;
+    if (!this.voiceEnabled || reqId !== this.playRequestSeq) return;
     if (this.currentAudio) {
       this.currentAudio.pause();
       this.currentAudio = null;
@@ -418,7 +437,9 @@ export class TypingShooterAudio {
     const audio = new Audio(signedUrl);
     audio.volume = 0.85;
     this.currentAudio = audio;
-    void audio.play().catch(() => {});
+    void audio.play().catch(() => {
+      this.ticketCache.delete(audioUrl);
+    });
   }
 
   public dispose(): void {

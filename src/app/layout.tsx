@@ -5,11 +5,18 @@ import "./globals.css";
 import { AuthSessionProvider } from "@/features/auth";
 import { nunito, serif } from "@/lib/fonts";
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://masterenglish.app";
+
 export const metadata: Metadata = {
-  title: "MasterEnglish — Học có hướng. Tiến bộ có lý do.",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "MasterEnglish — Học có hướng. Tiến bộ có lý do.",
+    template: "%s | MasterEnglish",
+  },
   description:
     "Không gian học tiếng Anh và luyện TOEIC theo từng bước rõ ràng.",
   icons: { icon: "/icon.svg" },
+  manifest: "/manifest.webmanifest",
 };
 
 export default function RootLayout({
