@@ -24,7 +24,9 @@ function load(file) {
         ? load("../src/features/practice/components/materials.tsx")
         : name === "./material-references"
           ? load("../src/features/practice/components/material-references.tsx")
-          : require(name),
+          : name === "../lib/review-format"
+            ? load("../src/features/practice/lib/review-format.ts")
+            : require(name),
     mod,
     mod.exports
   );

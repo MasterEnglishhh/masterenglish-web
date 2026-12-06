@@ -3,29 +3,42 @@ import type { WordSenseCardDto } from "../types/vocabulary";
 import { partOfSpeechLabels } from "../lib/vocabulary-presentation";
 import styles from "./vocabulary.module.css";
 
-/** Thẻ lật 3D: mặt trước hỏi từ, mặt sau cho nghĩa và ví dụ. */
+/** Thẻ lật 3D kiểu sân khấu: có thẻ chờ phía sau, lật lò xo và hiệu ứng bay khi chấm điểm. */
 export function FlashcardCard({
   card,
+  nextCard,
   flipped,
+  flying = null,
   disabled,
   onFlip,
 }: {
   card: WordSenseCardDto;
+  nextCard?: WordSenseCardDto | null;
   flipped: boolean;
+  flying?: "AGAIN" | "HARD" | "GOOD" | null;
   disabled: boolean;
   onFlip: () => void;
 }) {
   const example = card.examples[0];
   return (
-    <button
-      type="button"
-      className={styles.flipCard}
-      data-flipped={flipped}
-      onClick={onFlip}
-      disabled={disabled}
-      aria-label={flipped ? "Xem lại mặt trước thẻ" : "Lật thẻ xem nghĩa tiếng Việt"}
-      aria-pressed={flipped}
-    >
+    <div className={styles.flipStage}>
+      {nextCard && (
+        <div className={styles.flipPeek} aria-hidden="true">
+          <span className={styles.lemma} lang="en">
+            {nextCard.lemma}
+          </span>
+        </div>
+      )}
+      <button
+        type="button"
+        className={styles.flipCard}
+        data-flipped={flipped}
+        data-fly={flying ?? undefined}
+        onClick={onFlip}
+        disabled={disabled}
+        aria-label={flipped ? "Xem lại mặt trước thẻ" : "Lật thẻ xem nghĩa tiếng Việt"}
+        aria-pressed={flipped}
+      >
       <span className={styles.flipCardInner}>
         <span className={styles.cardFace} aria-hidden={flipped}>
           <span className={styles.cardEyebrow}>BẠN CÓ NHỚ TỪ NÀY?</span>
@@ -63,5 +76,6 @@ export function FlashcardCard({
         </span>
       </span>
     </button>
+    </div>
   );
 }

@@ -112,7 +112,11 @@
   line-height: 1.7;
 }
 .practice-explanation p {
-  white-space: pre-wrap;
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+.practice-explanation p:last-child {
+  margin-bottom: 0;
 }
 .practice-materials {
   display: grid;

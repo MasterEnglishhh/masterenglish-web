@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { formatSpeakerLabel } from "../lib/review-format";
 import type { Material } from "../types/practice";
 
 let activePracticeAudio: HTMLAudioElement | null = null;
@@ -249,16 +250,14 @@ function Body({ material, scope }: { material: Material; scope: string }) {
                 <p key={i}>
                   {segment.type === "speech" ? (
                     <>
-                      <strong>{string(segment.speaker)}: </strong>
+                      {formatSpeakerLabel(string(segment.speaker)) && (
+                        <strong>{formatSpeakerLabel(string(segment.speaker))}: </strong>
+                      )}
                       {string(segment.text)}
                     </>
                   ) : segment.type === "pause" ? (
                     <em>
-                      Nghỉ{" "}
-                      {typeof segment.seconds === "number"
-                        ? segment.seconds
-                        : ""}{" "}
-                      giây
+                      Nghỉ {typeof segment.seconds === "number" ? segment.seconds : ""} giây
                     </em>
                   ) : null}
                 </p>
@@ -347,7 +346,7 @@ export function Materials({
             aria-label={`Học liệu ${m.materialKey}`}
           >
             <Body material={m} scope={scope} />
-            {typeof m.body.caption === "string" && (
+            {m.materialType !== "IMAGE" && typeof m.body.caption === "string" && (
               <p className="material-caption">{m.body.caption}</p>
             )}
           </section>

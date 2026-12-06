@@ -1,4 +1,10 @@
 import type { ShooterThemeId } from "../types/typing-shooter";
+import {
+  playBandpassNoise,
+  playDuckQuackSynth,
+  playFrequencySweep,
+  playToneNotes,
+} from "./typing-shooter-synth";
 import { fetchPronunciationTicket } from "./vocabulary-client";
 
 const PENTATONIC_FREQS = [
@@ -138,7 +144,7 @@ export class TypingShooterAudio {
   private playCrowCaw(ctx: AudioContext): void {
     if (!this.crowBuffer) {
       void this.preloadCrowBuffer();
-      this.playDuckQuack(ctx);
+      playDuckQuackSynth(ctx);
       return;
     }
     this.stopCurrentCrow();
@@ -200,59 +206,7 @@ export class TypingShooterAudio {
       for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
       this.noiseBuffer = buf;
     }
-    const now = ctx.currentTime;
-    const src = ctx.createBufferSource();
-    src.buffer = this.noiseBuffer;
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = "bandpass";
-    filter.frequency.setValueAtTime(freq, now);
-    filter.Q.setValueAtTime(q, now);
-
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(gainVal, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-    src.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-    src.start(now);
-    src.stop(now + duration + 0.01);
-  }
-
-  private playDuckQuack(ctx: AudioContext): void {
-    const start = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(260, start);
-    osc.frequency.exponentialRampToValueAtTime(145, start + 0.21);
-
-    const formant1 = ctx.createBiquadFilter();
-    formant1.type = "bandpass";
-    formant1.Q.setValueAtTime(3.6, start);
-    formant1.frequency.setValueAtTime(720, start);
-    formant1.frequency.exponentialRampToValueAtTime(1550, start + 0.055);
-    formant1.frequency.exponentialRampToValueAtTime(620, start + 0.21);
-
-    const formant2 = ctx.createBiquadFilter();
-    formant2.type = "bandpass";
-    formant2.Q.setValueAtTime(4.5, start);
-    formant2.frequency.setValueAtTime(1650, start);
-    formant2.frequency.exponentialRampToValueAtTime(2300, start + 0.055);
-    formant2.frequency.exponentialRampToValueAtTime(1200, start + 0.21);
-
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.001, start);
-    gain.gain.linearRampToValueAtTime(0.42, start + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.215);
-
-    osc.connect(formant1);
-    osc.connect(formant2);
-    formant1.connect(gain);
-    formant2.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(start);
-    osc.stop(start + 0.22);
+    playBandpassNoise(ctx, this.noiseBuffer, freq, q, duration, gainVal);
   }
 
   public playHit(combo: number): void {
@@ -332,171 +286,58 @@ export class TypingShooterAudio {
     const ctx = this.ensureContext();
     if (!ctx) return;
 
-    const now = ctx.currentTime;
     if (this.themeId === "FISH_CATCH") {
       this.playFilteredNoise(ctx, 900, 1.8, 0.09, 0.045);
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(523.25, now);
-      osc.frequency.setValueAtTime(783.99, now + 0.05);
-      gain.gain.setValueAtTime(0.08, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.145);
+      playToneNotes(ctx, [523.25, 783.99], "sine", 0.05, 0.09, 0.08);
       return;
     }
 
     if (this.themeId === "SKY_HUNT") {
       this.playCrowCaw(ctx);
-      [659.25, 987.77].forEach((f, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(f, now + idx * 0.035);
-        gain.gain.setValueAtTime(0.065, now + idx * 0.035);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.035 + 0.14);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + idx * 0.035);
-        osc.stop(now + idx * 0.035 + 0.145);
-      });
+      playToneNotes(ctx, [659.25, 987.77], "triangle", 0.035, 0.14, 0.065);
       return;
     }
 
     // RUN_AND_SHOOT: crisp boom + "Chít nèe~"
     this.playChitNe(true, 1);
     this.playFilteredNoise(ctx, 320, 1.0, 0.12, 0.055);
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(120, now);
-    osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
-    gain.gain.setValueAtTime(0.1, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.145);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.15);
+    playFrequencySweep(ctx, "sine", 120, 42, 0.14, 0.1);
   }
 
   public playEmp(): void {
     if (!this.sfxEnabled) return;
     const ctx = this.ensureContext();
-    if (!ctx) return;
-
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(520, now);
-    osc.frequency.exponentialRampToValueAtTime(90, now + 0.35);
-    gain.gain.setValueAtTime(0.11, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.4);
+    if (ctx) playFrequencySweep(ctx, "sawtooth", 520, 90, 0.35, 0.11);
   }
 
   public playShieldLost(): void {
     if (!this.sfxEnabled) return;
     const ctx = this.ensureContext();
-    if (!ctx) return;
-
-    const now = ctx.currentTime;
-    [180, 120].forEach((freq, idx) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(freq, now + idx * 0.09);
-      gain.gain.setValueAtTime(0.09, now + idx * 0.09);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.12);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + idx * 0.09);
-      osc.stop(now + idx * 0.09 + 0.13);
-    });
+    if (ctx) playToneNotes(ctx, [180, 120], "sawtooth", 0.09, 0.12, 0.09);
   }
 
   public playPowerUp(): void {
     if (!this.sfxEnabled) return;
     const ctx = this.ensureContext();
-    if (!ctx) return;
-
-    const now = ctx.currentTime;
-    [523.25, 659.25, 783.99].forEach((freq, idx) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(freq, now + idx * 0.055);
-      gain.gain.setValueAtTime(0.08, now + idx * 0.055);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.11);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + idx * 0.055);
-      osc.stop(now + idx * 0.055 + 0.12);
-    });
+    if (ctx) playToneNotes(ctx, [523.25, 659.25, 783.99], "triangle", 0.055, 0.11, 0.08);
   }
 
   public playWaveUp(): void {
     if (!this.sfxEnabled) return;
     const ctx = this.ensureContext();
-    if (!ctx) return;
-
-    const now = ctx.currentTime;
-    [440, 659.25].forEach((freq, idx) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, now + idx * 0.08);
-      gain.gain.setValueAtTime(0.075, now + idx * 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.16);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + idx * 0.08);
-      osc.stop(now + idx * 0.08 + 0.17);
-    });
+    if (ctx) playToneNotes(ctx, [440, 659.25], "sine", 0.08, 0.16, 0.075);
   }
 
   public playGameOver(): void {
     if (!this.sfxEnabled) return;
     const ctx = this.ensureContext();
-    if (!ctx) return;
-
-    const now = ctx.currentTime;
-    [392, 329.63, 246.94].forEach((freq, idx) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(freq, now + idx * 0.12);
-      gain.gain.setValueAtTime(0.09, now + idx * 0.12);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.22);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + idx * 0.12);
-      osc.stop(now + idx * 0.12 + 0.24);
-    });
+    if (ctx) playToneNotes(ctx, [392, 329.63, 246.94], "triangle", 0.12, 0.22, 0.09);
   }
 
   public playCountdownTick(isGo: boolean): void {
     if (!this.sfxEnabled) return;
     const ctx = this.ensureContext();
-    if (!ctx) return;
-
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(isGo ? 880 : 523.25, now);
-    gain.gain.setValueAtTime(0.075, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + (isGo ? 0.16 : 0.08));
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + (isGo ? 0.17 : 0.09));
+    if (ctx) playToneNotes(ctx, [isGo ? 880 : 523.25], "sine", 0, isGo ? 0.16 : 0.08, 0.075);
   }
 
   public playPronunciation(audioUrl: string | null): void {
