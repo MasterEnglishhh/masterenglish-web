@@ -78,7 +78,7 @@ export function ImportReviewActions({
       {confirmPublish && (
         <Dialog
           title="Xuất bản cả đợt import"
-          description="Các nội dung trong đợt cần được duyệt và đủ nguồn trích dẫn, giải thích (hoặc chủ điểm Ngữ pháp) trước khi xuất bản cho người học."
+          description="Các nội dung trong đợt cần được duyệt và đủ nguồn trích dẫn, giải thích trước khi xuất bản cho người học."
           onClose={() => setConfirmPublish(false)}
         >
           <div className="admin-form-actions">

@@ -1,6 +1,13 @@
 import type { MediaAssetView } from "../lib/admin-media-client";
 import { MediaPreview } from "./content/media-preview";
 
+const STATUS_LABELS: Record<string, string> = {
+  READY: "Sẵn sàng",
+  PROCESSING: "Đang xử lý",
+  FAILED: "Lỗi",
+  ARCHIVED: "Lưu trữ",
+};
+
 export function MediaCard({
   asset,
   busy,
@@ -16,7 +23,9 @@ export function MediaCard({
     <div className="admin-preview-meta">
       <p className="admin-media-name">
         <strong>{asset.originalFilename ?? asset.id}</strong>{" "}
-        <span className="admin-badge">{asset.status}</span>
+        <span className="admin-badge">
+          {STATUS_LABELS[asset.status] ?? asset.status}
+        </span>
       </p>
       <p className="admin-modal-note">
         {asset.mimeType ?? asset.mediaType ?? "Chưa rõ loại"} ·{" "}

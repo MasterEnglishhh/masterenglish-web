@@ -72,9 +72,9 @@ export function GrammarTopicDraftFields({
               })
             }
           >
-            <option value="BASIC">Cơ bản (BASIC)</option>
-            <option value="INTERMEDIATE">Trung cấp (INTERMEDIATE)</option>
-            <option value="ADVANCED">Nâng cao (ADVANCED)</option>
+            <option value="BASIC">Cơ bản</option>
+            <option value="INTERMEDIATE">Trung cấp</option>
+            <option value="ADVANCED">Nâng cao</option>
           </select>
         </div>
       </div>

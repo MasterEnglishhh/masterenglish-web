@@ -106,14 +106,14 @@ export function AttemptReview({ attempt }: { attempt: AttemptResult }) {
             className={`exam-filter-pill ${!wrongOnly ? "active" : ""}`}
             onClick={() => setWrongOnly(false)}
           >
-            Tất cả ({attempt.questions.length})
+            Tất cả · {attempt.questions.length}
           </button>
           <button
             type="button"
             className={`exam-filter-pill ${wrongOnly ? "active" : ""}`}
             onClick={() => setWrongOnly(true)}
           >
-            Chỉ xem câu sai ({wrongCount})
+            Chỉ xem câu sai · {wrongCount}
           </button>
         </div>
 

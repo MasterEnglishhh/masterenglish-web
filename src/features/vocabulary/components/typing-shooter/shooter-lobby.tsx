@@ -115,7 +115,7 @@ export function ShooterLobby({
           >
             {decks.map((deck) => (
               <option key={deck.id} value={deck.id}>
-                {deck.title} ({deck.cardCount} từ)
+                {deck.title} · {deck.cardCount} từ
               </option>
             ))}
           </select>
@@ -166,7 +166,7 @@ export function ShooterLobby({
           disabled={isLoadingWords || wordCount === 0}
           onClick={onStart}
         >
-          {isLoadingWords ? "Đang nạp từ vựng..." : `Bắt đầu bắn (${wordCount} từ sẵn sàng)`}
+          {isLoadingWords ? "Đang nạp từ vựng..." : `Bắt đầu bắn · ${wordCount} từ sẵn sàng`}
         </button>
         <span style={{ fontSize: "0.84rem", color: "var(--ink-muted, #55597a)" }}>
           Giao diện tự đổi mỗi ván • <strong>Esc</strong> nhả khóa • <strong>Enter</strong> bắn EMP

@@ -20,6 +20,11 @@ const difficultyLabel: Record<string, string> = {
   MEDIUM: "Vừa",
   HARD: "Khó",
 };
+const availabilityMessages: Record<string, string> = {
+  DECK_NOT_STUDIED: "Bạn cần ôn ít nhất một từ trong bộ thẻ trước khi làm bài.",
+  NO_ELIGIBLE_QUESTIONS: "Bộ đề tạm thời chưa đủ câu hỏi hợp lệ.",
+  NOT_SELECTABLE: "Bộ đề tạm chưa mở chế độ chọn số câu.",
+};
 const partLabels = [
   "Nhiều Part",
   "Part 1 · Hình ảnh",
@@ -44,7 +49,9 @@ function SetDetail({ id, back }: { id: string; back: string }) {
   const availability = useApiResource(loadAvail);
   const launch = useStartAttempt();
   const blocked =
-    availability.data !== null && availability.data.status !== "READY";
+    data?.selectionMode === "DYNAMIC" &&
+    availability.data !== null &&
+    availability.data.status !== "READY";
   return (
     <section className="glass-card study-card">
       <Link href={back} className="practice-back">
@@ -114,7 +121,8 @@ function SetDetail({ id, back }: { id: string; back: string }) {
           </p>
           {blocked && availability.data && (
             <p role="status">
-              Bộ đề tạm chưa sẵn sàng ({availability.data.status}).
+              {availabilityMessages[availability.data.status] ??
+                "Bộ đề tạm chưa sẵn sàng."}
             </p>
           )}
           <div className="study-actions">
