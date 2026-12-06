@@ -99,12 +99,12 @@ export function ContentTable({
           }
         >
           <option value="ALL">Tất cả trạng thái</option>
-          <option value="DRAFT">Bản nháp (Draft)</option>
-          <option value="IN_REVIEW">Chờ thẩm định (In Review)</option>
-          <option value="REJECTED">Bị từ chối (Rejected)</option>
-          <option value="APPROVED">Đã phê duyệt (Approved)</option>
-          <option value="PUBLISHED">Đã xuất bản (Published)</option>
-          <option value="ARCHIVED">Đã lưu trữ (Archived)</option>
+          <option value="DRAFT">Bản nháp</option>
+          <option value="IN_REVIEW">Chờ thẩm định</option>
+          <option value="REJECTED">Bị từ chối</option>
+          <option value="APPROVED">Đã phê duyệt</option>
+          <option value="PUBLISHED">Đã xuất bản</option>
+          <option value="ARCHIVED">Đã lưu trữ</option>
         </select>
         <button
           type="button"

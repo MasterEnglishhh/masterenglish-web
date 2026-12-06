@@ -25,8 +25,8 @@ interface CreateContentModalProps {
 }
 
 const TYPES: readonly [ContentType, string][] = [
-  ["WORD", "Từ vựng (Word)"],
-  ["DECK", "Bộ thẻ (Flashcard Deck)"],
+  ["WORD", "Từ vựng"],
+  ["DECK", "Bộ thẻ"],
   ["GRAMMAR_TOPIC", "Chủ điểm ngữ pháp"],
   ["GRAMMAR_LESSON", "Bài học ngữ pháp"],
   ["QUESTION", "Câu hỏi"],
@@ -44,10 +44,10 @@ export function CreateContentModal({
   return (
     <Dialog
       kicker="SOẠN NỘI DUNG HỌC LIỆU MỚI"
-      title="Tạo Bản Thảo (Draft v1)"
+      title="Tạo bản thảo mới"
       description={
         <p className="admin-modal-note">
-          Bản thảo tạo mới sẽ ở trạng thái DRAFT. Sau khi lưu, bạn có thể bấm
+          Bản thảo tạo mới sẽ ở trạng thái Bản nháp. Sau khi lưu, bạn có thể bấm
           Thẩm định để kiểm tra hợp lệ và nộp duyệt.
         </p>
       }
@@ -147,7 +147,7 @@ export function CreateContentModal({
             disabled={create.isSubmitting || pendingUploads > 0}
             className="btn-lime btn-sm"
           >
-            {create.isSubmitting ? "Đang lưu..." : "Lưu Bản Thảo (Draft)"}
+            {create.isSubmitting ? "Đang lưu..." : "Lưu bản thảo"}
           </button>
         </div>
       </form>

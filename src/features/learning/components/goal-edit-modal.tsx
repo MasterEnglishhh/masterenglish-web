@@ -48,12 +48,6 @@ function GoalEditDialog({
     <Dialog
       kicker="KẾ HOẠCH HỌC TẬP"
       title={goal ? "Cập nhật Mục tiêu TOEIC" : "Thiết lập Mục tiêu TOEIC"}
-      description={
-        <p className="goal-modal-note">
-          Đặt mục tiêu điểm số và cam kết thời gian mỗi ngày giúp hệ thống tối
-          ưu hóa thuật toán lặp lại ngắt quãng (SRS).
-        </p>
-      }
       busy={isSubmitting}
       onClose={onClose}
     >

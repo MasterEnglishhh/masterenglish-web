@@ -64,8 +64,7 @@ export function SourcePermissions() {
             {sources.map((source) => (
               <li key={source.id} className="admin-list-item">
                 <span className="admin-list-body">
-                  <strong>{source.title}</strong>
-                  {source.licenseCode ? ` (${source.licenseCode})` : ""}:{" "}
+                  <strong>{source.title}</strong>:{" "}
                   {source.aiProcessingAllowed
                     ? "Đã cấp quyền AI"
                     : "Chưa cấp quyền AI"}
@@ -97,7 +96,7 @@ export function SourcePermissions() {
                 </select>
               </label>
               <label className="draft-field">
-                <span className="field-label">Lý do (1–500 ký tự)</span>
+                <span className="field-label">Lý do · 1–500 ký tự</span>
                 <textarea
                   className="admin-textarea"
                   rows={2}

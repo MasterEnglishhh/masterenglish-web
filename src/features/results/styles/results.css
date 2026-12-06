@@ -1,0 +1,256 @@
+.results-stats-stack {
+  display: grid;
+  gap: 20px;
+  margin-block: 20px;
+}
+
+.results-stats-card {
+  padding: 24px;
+  display: grid;
+  gap: 16px;
+}
+
+.results-stats-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.results-stats-head h2,
+.results-stats-head h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+
+.results-stats-sub {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.results-overview-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(0, 1.5fr);
+  gap: 20px;
+  align-items: center;
+}
+
+.results-gauge-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--glass-bg-solid);
+  border: 1px solid var(--border-subtle);
+}
+
+.results-gauge-svg {
+  width: 170px;
+  height: 110px;
+  overflow: visible;
+}
+
+.results-gauge-value {
+  font-size: 1.8rem;
+  font-weight: 900;
+  fill: var(--ink);
+}
+
+.results-gauge-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  fill: var(--text-muted);
+}
+
+.results-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.results-kpi-item {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--glass-bg-solid);
+  border: 1px solid var(--border-subtle);
+  display: grid;
+  gap: 6px;
+}
+
+.results-kpi-item span {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.results-kpi-item strong {
+  font-size: 1.25rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.results-kpi-item.ok strong {
+  color: #15803d;
+}
+
+.results-kpi-item.bad strong {
+  color: #dc2626;
+}
+
+.results-chart-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.results-bar-chart {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  gap: 14px;
+  align-items: end;
+  min-height: 240px;
+  padding: 16px 12px 8px;
+  border-radius: var(--radius-md);
+  background: var(--glass-bg-solid);
+  border: 1px solid var(--border-subtle);
+}
+
+.results-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.results-bar-track {
+  width: 40px;
+  height: 180px;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #f1f5f9;
+  border: 1px solid var(--border-subtle);
+}
+
+.results-bar-wrong {
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: height 0.25s ease;
+}
+
+.results-bar-right {
+  background: #16a34a;
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: height 0.25s ease;
+}
+
+.results-bar-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 4px;
+}
+
+.results-bar-label {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.results-bar-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.results-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.results-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.results-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.results-dot.green {
+  background: #16a34a;
+}
+
+.results-dot.red {
+  background: #ef4444;
+}
+
+.results-trend-svg {
+  width: 100%;
+  min-width: 480px;
+  height: auto;
+  display: block;
+  padding: 12px 8px 4px;
+  border-radius: var(--radius-md);
+  background: var(--glass-bg-solid);
+  border: 1px solid var(--border-subtle);
+}
+
+.results-axis-text {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--text-muted);
+}
+
+.results-axis-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  fill: var(--ink);
+}
+
+.results-axis-sub {
+  font-size: 10.5px;
+  fill: var(--text-muted);
+}
+
+.results-point-val {
+  font-size: 11.5px;
+  font-weight: 800;
+  fill: var(--ink);
+}
+
+@media (max-width: 720px) {
+  .results-overview-grid {
+    grid-template-columns: 1fr;
+  }
+}

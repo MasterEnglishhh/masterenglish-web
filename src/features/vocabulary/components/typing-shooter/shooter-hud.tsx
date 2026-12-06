@@ -45,7 +45,7 @@ export function ShooterHud({
         <span className={styles.hudStat}>{hud.accuracy}%</span>
         {hud.combo > 1 && (
           <span className={hud.overdrive ? styles.hudOverdrive : styles.hudCombo}>
-            {hud.combo}x (×{hud.multiplier})
+            {hud.combo}x · ×{hud.multiplier}
           </span>
         )}
       </div>

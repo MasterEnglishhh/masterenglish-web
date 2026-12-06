@@ -139,9 +139,9 @@ export function QuestionDraftFields({
               })
             }
           >
-            <option value="GRAMMAR">Ngữ pháp (GRAMMAR)</option>
+            <option value="GRAMMAR">Ngữ pháp</option>
             <option value="TOEIC">TOEIC</option>
-            <option value="VOCABULARY">Từ vựng (VOCABULARY)</option>
+            <option value="VOCABULARY">Từ vựng</option>
           </select>
         </div>
         <div>
@@ -158,16 +158,16 @@ export function QuestionDraftFields({
               })
             }
           >
-            <option value="EASY">Dễ (EASY)</option>
-            <option value="MEDIUM">Vừa (MEDIUM)</option>
-            <option value="HARD">Khó (HARD)</option>
+            <option value="EASY">Dễ</option>
+            <option value="MEDIUM">Vừa</option>
+            <option value="HARD">Khó</option>
           </select>
         </div>
       </div>
       <div className="admin-form-grid">
         <div>
           <label htmlFor={`${id}-part`} className="field-label">
-            Part TOEIC (1–7, để trống nếu không phải TOEIC)
+            Part TOEIC · 1–7, để trống nếu không phải TOEIC
           </label>
           <input
             id={`${id}-part`}
@@ -181,7 +181,7 @@ export function QuestionDraftFields({
           />
         </div>
         <TopicSelect
-          label="Chủ điểm ngữ pháp (nếu có)"
+          label="Chủ điểm ngữ pháp"
           value={value.topicId}
           onChange={(topicId) => onChange({ topicId })}
         />

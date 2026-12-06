@@ -100,7 +100,7 @@ export function AccountGoalForm() {
             </div>
           </div>
           <div className="auth-field">
-            <label htmlFor="goal-date">Ngày thi dự kiến (không bắt buộc)</label>
+            <label htmlFor="goal-date">Ngày thi dự kiến</label>
             <input id="goal-date" type="date" min={toLocalIsoDate()} value={targetDate} onChange={(e) => setTargetDate(e.target.value)} aria-invalid={Boolean(fieldError(status, "targetDate"))} />
             {fieldError(status, "targetDate") && <small className="auth-error" role="alert">{fieldError(status, "targetDate")}</small>}
           </div>

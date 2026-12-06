@@ -210,8 +210,8 @@ test("quản trị nội dung tạo được bộ thẻ mà không cần vai tr�
     }
   );
   const root = await render(t, Modal, { onClose() {}, onCreated() {} });
-  assert.equal(button(root, "Bộ thẻ (Flashcard Deck)").props.disabled, false);
-  assert.equal(button(root, "Từ vựng (Word)").props.disabled, false);
+  assert.equal(button(root, "Bộ thẻ").props.disabled, false);
+  assert.equal(button(root, "Từ vựng").props.disabled, false);
 });
 
 test("RequireSystemAdmin đưa người giữ CONTENT_ADMIN quay về /admin/content khi bị 403", async (t) => {

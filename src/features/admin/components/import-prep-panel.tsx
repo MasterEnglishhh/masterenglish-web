@@ -132,7 +132,7 @@ export function ImportPrepPanel({ busy, onCreateJob }: ImportPrepPanelProps) {
     setLocalError(null);
 
     if (activeMode === "FILE") {
-      if (!file) return setLocalError("Vui lòng chọn tệp dữ liệu (.json, .xlsx hoặc .csv).");
+      if (!file) return setLocalError("Vui lòng chọn tệp dữ liệu.");
       if (file.size > MAX_BYTES) return setLocalError("Kích thước tệp vượt quá giới hạn 5 MiB.");
       await onCreateJob({
         file,
@@ -202,7 +202,7 @@ export function ImportPrepPanel({ busy, onCreateJob }: ImportPrepPanelProps) {
 
       <div className="admin-form-grid">
         <SourceSelect value={sourceId} onChange={setSourceId} />
-        <DraftField label="Namespace (nhóm định danh đợt nhập)">
+        <DraftField label="Namespace">
           <input
             className="field-input"
             value={namespace}
@@ -215,7 +215,7 @@ export function ImportPrepPanel({ busy, onCreateJob }: ImportPrepPanelProps) {
       {track === "GRAMMAR" && (
         <>
           <TopicSelect
-            label="Chủ điểm mặc định (chỉ áp cho câu chưa khai topic_ids)"
+            label="Chủ điểm mặc định"
             value={defaultTopicId}
             onChange={setDefaultTopicId}
           />
@@ -255,7 +255,7 @@ export function ImportPrepPanel({ busy, onCreateJob }: ImportPrepPanelProps) {
               setLocalError(null);
             }}
           >
-            Tải tệp (.json / .xlsx)
+            Tải tệp
           </button>
           <button
             type="button"
@@ -277,7 +277,7 @@ export function ImportPrepPanel({ busy, onCreateJob }: ImportPrepPanelProps) {
       )}
 
       {activeMode === "FILE" ? (
-        <DraftField label={`Chọn tệp ${cfg.label} (≤ 5 MiB) *`}>
+        <DraftField label={`Chọn tệp ${cfg.label} *`}>
           <input
             type="file"
             accept={cfg.accept}
@@ -302,7 +302,7 @@ export function ImportPrepPanel({ busy, onCreateJob }: ImportPrepPanelProps) {
           </MediaUploadCountContext.Provider>
           <div className="admin-tabs">
             <button type="button" className="btn-ghost btn-sm" disabled={busy || pendingUploads > 0} onClick={handleQueueItem}>
-              <PlusCircle size={14} aria-hidden="true" /> Thêm vào danh sách đợt nhập ({queuedItems.length})
+              <PlusCircle size={14} aria-hidden="true" /> Thêm vào danh sách đợt nhập · {queuedItems.length}
             </button>
           </div>
           {queuedItems.length > 0 && (
@@ -329,7 +329,7 @@ export function ImportPrepPanel({ busy, onCreateJob }: ImportPrepPanelProps) {
 
       <div className="admin-form-actions">
         <button type="submit" disabled={busy || pendingUploads > 0} className="btn-lime btn-sm">
-          <FileUp size={14} aria-hidden="true" /> Kiểm tra dữ liệu (Dry-run)
+          <FileUp size={14} aria-hidden="true" /> Kiểm tra dữ liệu
         </button>
       </div>
     </form>

@@ -45,7 +45,7 @@ export function GroupFields({
           <legend className="field-label">
             {item.mediaType === "AUDIO"
               ? `File âm thanh${item.materialKey ? ` (${item.materialKey})` : ""}`
-              : `Ảnh học liệu${mediaItems.length > 1 ? ` #${idx + 1}` : ""}${item.materialKey ? ` (${item.materialKey})` : ""}`}
+              : `Ảnh học liệu${mediaItems.length > 1 ? ` #${idx + 1}` : ""}${item.materialKey ? ` · ${item.materialKey}` : ""}`}
           </legend>
           <MediaPicker
             label={item.mediaType === "AUDIO" ? "Thay file âm thanh *" : "Thay tệp ảnh *"}
@@ -55,14 +55,14 @@ export function GroupFields({
           />
           {item.mediaType === "IMAGE" && (
             <>
-              <DraftField label="Mô tả ảnh (alt text) *">
+              <DraftField label="Mô tả ảnh *">
                 <input
                   className="field-input"
                   value={item.altText}
                   onChange={(e) => patchMediaByIndex(item.materialIndex, { altText: e.target.value })}
                 />
               </DraftField>
-              <DraftField label="Tiêu đề ảnh/tài liệu (tùy chọn)">
+              <DraftField label="Tiêu đề ảnh/tài liệu">
                 <input
                   className="field-input"
                   value={item.title}
@@ -74,7 +74,7 @@ export function GroupFields({
         </fieldset>
       ))}
       {value.transcriptText !== null && (
-        <DraftField label="Transcript (mỗi dòng: W-Am: lời thoại)">
+        <DraftField label="Transcript · mỗi dòng: W-Am: lời thoại">
           <textarea
             className="admin-textarea"
             value={value.transcriptText}
@@ -83,7 +83,7 @@ export function GroupFields({
         </DraftField>
       )}
       {value.passageText !== null && (
-        <DraftField label="Văn bản (giữ số dòng ---; ô trống viết {{blank:b1}})">
+        <DraftField label="Văn bản · giữ số dòng ---; ô trống viết {{blank:b1}}">
           <textarea
             className="admin-textarea"
             rows={10}

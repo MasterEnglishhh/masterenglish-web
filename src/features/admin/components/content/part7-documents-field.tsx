@@ -11,17 +11,17 @@ import { DraftField } from "./draft-field";
 import { MediaPicker } from "./media-picker";
 
 const PART7_KINDS: [string, string][] = [
-  ["NOTICE", "Thông báo (NOTICE)"],
-  ["EMAIL", "Email (EMAIL)"],
-  ["INVOICE", "Hóa đơn (INVOICE)"],
-  ["ARTICLE", "Bài báo (ARTICLE)"],
-  ["ADVERTISEMENT", "Quảng cáo (ADVERTISEMENT)"],
-  ["WEB_PAGE", "Trang web (WEB_PAGE)"],
-  ["SCHEDULE", "Lịch trình (SCHEDULE)"],
-  ["FORM", "Biểu mẫu (FORM)"],
-  ["MEMO", "Ghi nhớ (MEMO)"],
-  ["LETTER", "Thư (LETTER)"],
-  ["OTHER", "Khác (OTHER)"],
+  ["NOTICE", "Thông báo"],
+  ["EMAIL", "Email"],
+  ["INVOICE", "Hóa đơn"],
+  ["ARTICLE", "Bài báo"],
+  ["ADVERTISEMENT", "Quảng cáo"],
+  ["WEB_PAGE", "Trang web"],
+  ["SCHEDULE", "Lịch trình"],
+  ["FORM", "Biểu mẫu"],
+  ["MEMO", "Ghi nhớ"],
+  ["LETTER", "Thư"],
+  ["OTHER", "Khác"],
 ];
 
 /** Danh sách 1–3 tài liệu Part 7 với ID ổn định để upload bất đồng bộ không ghi đè chỉnh sửa mới nhất. */
@@ -90,7 +90,7 @@ export function Part7DocumentsField({
                 onChange={(e) => patchDocById(doc.id, { mode: e.target.value as Part7DocMode })}
               >
                 <option value="TEXT">Văn bản</option>
-                <option value="IMAGE">Ảnh tài liệu (hóa đơn, bảng, tờ rơi...)</option>
+                <option value="IMAGE">Ảnh tài liệu · hóa đơn, bảng, tờ rơi...</option>
                 <option value="IMAGE_TEXT">Ảnh kèm văn bản</option>
               </select>
             </DraftField>
@@ -108,7 +108,7 @@ export function Part7DocumentsField({
               </select>
             </DraftField>
           </div>
-          <DraftField label="Tiêu đề tài liệu (tùy chọn)">
+          <DraftField label="Tiêu đề tài liệu">
             <input
               className="field-input"
               value={doc.title}
@@ -134,7 +134,7 @@ export function Part7DocumentsField({
                 onChange={(image) => patchDocById(doc.id, { image })}
               />
               {doc.image && (
-                <DraftField label="Mô tả ảnh (alt text) *">
+                <DraftField label="Mô tả ảnh *">
                   <input
                     className="field-input"
                     value={doc.imageAlt}

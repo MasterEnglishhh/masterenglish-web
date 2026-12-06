@@ -155,6 +155,8 @@ function History() {
         </label>
       </div>
       {picked.error && <p role="status">{picked.error}</p>}
+      <StatisticsPanel category={category} from={from} to={to} />
+      {category === "GRAMMAR" && <GrammarStatistics from={from} to={to} />}
       {error && <ErrorState message={error} onRetry={reload} />}
       {isLoading && <p role="status">Đang tải lịch sử...</p>}
       {data && !isLoading && !error && (
@@ -229,8 +231,6 @@ function History() {
           />
         </>
       )}
-      <StatisticsPanel category={category} from={from} to={to} />
-      {category === "GRAMMAR" && <GrammarStatistics from={from} to={to} />}
     </>
   );
 }
@@ -242,7 +242,7 @@ export function ResultsPage() {
   const vocabulary = view === "vocabulary";
   const mistakes = view === "mistakes";
   return (
-    <main className="learning-content inner-page">
+    <main className={`learning-content inner-page ${attempt ? "exam-page" : ""}`}>
       <div className="page-heading">
         <span className="section-kicker">KẾT QUẢ / NHÌN LẠI ĐỂ ĐI TIẾP</span>
         <h1>

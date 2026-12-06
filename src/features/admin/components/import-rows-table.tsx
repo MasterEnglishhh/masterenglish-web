@@ -12,7 +12,7 @@ import { ImportRowPreview } from "./import-row-preview";
 type RowQuickFilter = "ALL" | "BLOCKING" | "PUBLISH_WARNINGS" | "READY";
 
 const FIELD_LABELS: Record<string, string> = {
-  external_key: "Mã định danh (external_key)",
+  external_key: "Mã định danh",
   source_id: "Nguồn trích dẫn",
   category: "Phân hệ",
   part_number: "Part TOEIC",
@@ -26,7 +26,7 @@ const FIELD_LABELS: Record<string, string> = {
   title: "Tiêu đề nhóm",
   group_type: "Loại nhóm",
   topic_ids: "Chủ điểm ngữ pháp",
-  lemma: "Từ vựng (lemma)",
+  lemma: "Từ vựng",
   partOfSpeech: "Từ loại",
   cefrLevel: "Trình độ CEFR",
   meaningVi: "Nghĩa tiếng Việt",
