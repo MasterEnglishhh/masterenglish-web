@@ -9,6 +9,7 @@ import type { AttemptResult } from "../types/practice";
 import "../styles/practice.css";
 
 export function AttemptReview({ attempt }: { attempt: AttemptResult }) {
+  const [revealed, setRevealed] = useState(false);
   const [wrongOnly, setWrongOnly] = useState(false);
   const [selectedPart, setSelectedPart] = useState<number | "ALL">("ALL");
 
@@ -35,6 +36,31 @@ export function AttemptReview({ attempt }: { attempt: AttemptResult }) {
       }),
     [attempt.questions, wrongOnly, selectedPart]
   );
+
+  if (!revealed) {
+    return (
+      <EmptyState
+        title="Bạn đã hoàn thành bài thi"
+        action={
+          <div className="study-actions">
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() => setRevealed(true)}
+            >
+              Xem điểm &amp; đáp án chi tiết
+            </button>
+            <Link className="btn-ghost" href="/learn/results">
+              Quay lại kết quả
+            </Link>
+          </div>
+        }
+      >
+        Bài làm đã được ghi nhận với {attempt.result.totalCount} câu hỏi. Bấm
+        nút bên dưới để xem điểm số, lời giải và đáp án chi tiết.
+      </EmptyState>
+    );
+  }
 
   return (
     <>
