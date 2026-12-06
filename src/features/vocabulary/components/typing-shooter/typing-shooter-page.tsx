@@ -1,5 +1,6 @@
 "use client";
 
+import { Gamepad2 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { useDeckLibrary } from "../../hooks/use-deck-library";
@@ -82,14 +83,21 @@ export function TypingShooterPage() {
     startSession(pool, mode, difficulty, activeDeckId || undefined);
   };
 
+  const isInArena = phase === "PLAYING" || phase === "PAUSED";
+
   return (
-    <main className={styles.wrapper}>
+    <main className={`${styles.wrapper} ${isInArena ? styles.wrapperPlaying : ""}`}>
       <header className={styles.header}>
-        <div>
-          <h1 className={styles.title}>Word Strike — Xạ thủ Từ vựng</h1>
-          <p className={styles.subtitle}>
-            Luyện phản xạ gõ và ghi nhớ chủ động trên chính bộ thẻ MasterEnglish của bạn.
-          </p>
+        <div className={styles.headerBrand}>
+          <span className={styles.headerIconBadge} aria-hidden="true">
+            <Gamepad2 size={20} />
+          </span>
+          <div>
+            <h1 className={styles.title}>Word Strike — Xạ thủ Từ vựng</h1>
+            <p className={styles.subtitle}>
+              Luyện phản xạ gõ và ghi nhớ chủ động trên chính bộ thẻ MasterEnglish của bạn.
+            </p>
+          </div>
         </div>
         <Link href="/learn/vocabulary" className="button button-light" style={{ minHeight: 40, padding: "0 16px" }}>
           ← Quay lại Từ vựng

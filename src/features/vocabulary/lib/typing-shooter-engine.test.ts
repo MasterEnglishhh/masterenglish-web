@@ -169,7 +169,7 @@ describe("typing-shooter-engine (horizontal)", () => {
     });
     engine.start();
     stepFrames(engine, 450);
-    stepFrames(engine, 2200);
+    stepFrames(engine, 3500);
     assert.ok(engine.enemies.length >= 2);
     assert.equal(engine.cycleTarget(), true);
     const firstId = engine.lockedEnemyId;
@@ -186,5 +186,30 @@ describe("typing-shooter-engine (horizontal)", () => {
     const summary = engine.getSummary();
     assert.equal(summary.missedWords.length, 1);
     assert.equal(summary.missedWords[0].wordSenseId, repeated.wordSenseId);
+  });
+
+  it("allows up to 5 missed words before ending in SUMMARY", () => {
+    const engine = new TypingShooterEngine({
+      mode: "SPEED_STRIKE",
+      difficulty: "STANDARD",
+      words: [makeWord("alpha"), makeWord("bravo"), makeWord("charlie")],
+      arenaWidth: 860,
+      arenaHeight: 560,
+    });
+    engine.start();
+    assert.equal(engine.shields, 5);
+    for (let i = 1; i <= 4; i++) {
+      stepFrames(engine, 1800);
+      assert.ok(engine.enemies.length >= 1);
+      engine.enemies[0].x = 40;
+      stepFrames(engine, 50);
+      assert.equal(engine.shields, 5 - i);
+      assert.equal(engine.phase, "PLAYING");
+    }
+    stepFrames(engine, 1800);
+    engine.enemies[0].x = 40;
+    stepFrames(engine, 50);
+    assert.equal(engine.shields, 0);
+    assert.equal(engine.phase, "SUMMARY");
   });
 });

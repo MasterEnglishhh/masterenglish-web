@@ -131,7 +131,7 @@ export class TypingShooterEngine {
     this.bossSpawnedInWave = false;
     this.weakQueue = [];
     this.usedBossIds.clear();
-    this.spawnTimerMs = 350;
+    this.spawnTimerMs = 200;
     this.outcomes = [];
     this.waveHistory = [];
     this.lastMissedWord = null;
@@ -156,7 +156,7 @@ export class TypingShooterEngine {
   }
   public getTimeRamp(): number {
     if (this.mode === "RECALL_RAIN") return 1;
-    return 1 + Math.min(this.elapsedMs / 90_000, 1.15);
+    return 1 + Math.min(this.elapsedMs / 150_000, 1.0);
   }
 
   private laneY(lane: number): number {
@@ -313,13 +313,18 @@ export class TypingShooterEngine {
 
     this.spawnTimerMs -= clampedDt;
     const isSteadyRecall = this.mode === "RECALL_RAIN";
-    const maxConcurrent = isSteadyRecall ? 4 : Math.min(3 + Math.floor(this.wave / 2), 6);
+    const maxConcurrent = isSteadyRecall ? 6 : Math.min(5 + Math.floor(this.wave / 2), 8);
     if (this.spawnTimerMs <= 0 && this.enemies.length < maxConcurrent) {
+      const wasEmptyEarly = this.enemies.length === 0 && this.elapsedMs < 600;
       this.spawnEnemy();
-      const baseInterval = isSteadyRecall
-        ? 2100
-        : Math.max(820, 2150 - this.wave * 120) / this.getTimeRamp();
-      this.spawnTimerMs = baseInterval / DIFFICULTY_SPEED_FACTOR[this.difficulty];
+      if (wasEmptyEarly) {
+        this.spawnTimerMs = 450;
+      } else {
+        const baseInterval = isSteadyRecall
+          ? 1050
+          : Math.max(650, 1150 - (this.wave - 1) * 80) / this.getTimeRamp();
+        this.spawnTimerMs = baseInterval / DIFFICULTY_SPEED_FACTOR[this.difficulty];
+      }
     }
   }
 
@@ -522,7 +527,7 @@ export class TypingShooterEngine {
     const word = this.pickNextWord("SHORT");
     if (!word) return;
     const lane = (boss.lane + 1) % LANES;
-    const speed = Math.max(this.arenaWidth - DEFENSE_LINE_X, 300) / 5.5;
+    const speed = Math.max(this.arenaWidth - DEFENSE_LINE_X, 300) / 17.0;
     this.enemies.push({
       id: this.nextEnemyId++,
       word,
@@ -571,10 +576,11 @@ export class TypingShooterEngine {
 
     const isSteadyRecall = this.mode === "RECALL_RAIN";
     const targetCps =
-      (isSteadyRecall ? 2.6 : 2.8 + this.wave * 0.22) * DIFFICULTY_SPEED_FACTOR[this.difficulty];
+      (isSteadyRecall ? 0.95 : 1.0 + (this.wave - 1) * 0.12) *
+      DIFFICULTY_SPEED_FACTOR[this.difficulty];
     const minTravelSec = isSteadyRecall
-      ? Math.max(isBoss ? 9.5 : 6.0, (len / targetCps) * (isBoss ? 2.2 : 1.85))
-      : Math.max(isBoss ? 8.0 : 4.8, (len / targetCps) * (isBoss ? 2.1 : 1.7));
+      ? Math.max(isBoss ? 25.0 : 18.0, (len / targetCps) * (isBoss ? 2.7 : 2.35))
+      : Math.max(isBoss ? 23.0 : 16.5, (len / targetCps) * (isBoss ? 2.6 : 2.25));
     const speed = Math.max(this.arenaWidth - DEFENSE_LINE_X, 300) / minTravelSec;
 
     this.enemies.push({

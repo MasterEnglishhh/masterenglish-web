@@ -2,14 +2,14 @@ import type { ShooterDifficulty } from "../types/typing-shooter";
 
 export const LANES = 5;
 export const DEFENSE_LINE_X = 48;
-export const MAX_SHIELDS = 3;
+export const MAX_SHIELDS = 5;
 export const EMP_CHARGE_MAX = 30;
 export const OVERDRIVE_STREAK = 35;
 
 export const DIFFICULTY_SPEED_FACTOR: Record<ShooterDifficulty, number> = {
-  RELAXED: 0.78,
-  STANDARD: 1.0,
-  HARD: 1.28,
+  RELAXED: 0.38,
+  STANDARD: 0.50,
+  HARD: 0.70,
 };
 
 /**

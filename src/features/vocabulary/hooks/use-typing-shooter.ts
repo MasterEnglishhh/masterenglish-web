@@ -9,7 +9,7 @@ import {
   type TypingSessionSummaryDto,
 } from "../lib/typing-shooter-client";
 import { TypingShooterEngine } from "../lib/typing-shooter-engine";
-import { shuffleArray } from "../lib/typing-shooter-utils";
+import { MAX_SHIELDS, shuffleArray } from "../lib/typing-shooter-utils";
 import type {
   ShooterDifficulty,
   ShooterHudSnapshot,
@@ -31,8 +31,8 @@ const INITIAL_HUD: ShooterHudSnapshot = {
   maxCombo: 0,
   multiplier: 1,
   overdrive: false,
-  shields: 3,
-  maxShields: 3,
+  shields: MAX_SHIELDS,
+  maxShields: MAX_SHIELDS,
   wave: 1,
   empCharge: 0,
   freezeRemainingMs: 0,
@@ -295,7 +295,9 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
       }
 
       if (e.key === "Tab") {
-        engine.cycleTarget();
+        if (engine.cycleTarget()) {
+          audioRef.current?.playCountdownTick(false);
+        }
         setHud(engine.getHudSnapshot());
         return;
       }
@@ -317,10 +319,10 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
       }
     };
 
-    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", onKeyDown, true);
     window.addEventListener("compositionstart", onCompositionStart);
     return () => {
-      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener("compositionstart", onCompositionStart);
     };
   }, [phase, pauseSession, resumeSession]);
