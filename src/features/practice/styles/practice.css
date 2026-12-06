@@ -1,6 +1,7 @@
 .practice-question-list,
 .practice-group {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 .practice-question,
@@ -83,6 +84,21 @@
 .practice-options:disabled .practice-option {
   cursor: default;
 }
+.practice-options-compact {
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  max-width: 440px;
+}
+.practice-options-compact .practice-option {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.practice-material-highlight,
+.practice-material:target,
+.practice-material :target {
+  outline: 2px solid var(--indigo);
+  outline-offset: 4px;
+  background: var(--lavender-wash);
+}
 .practice-correct {
   color: var(--success);
 }
@@ -96,7 +112,11 @@
   line-height: 1.7;
 }
 .practice-explanation p {
-  white-space: pre-wrap;
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+.practice-explanation p:last-child {
+  margin-bottom: 0;
 }
 .practice-materials {
   display: grid;
@@ -116,7 +136,7 @@
 }
 .practice-material img {
   display: block;
-  max-width: 100%;
+  max-width: min(100%, 500px);
   height: auto;
   border-radius: var(--radius-sm);
 }
@@ -184,6 +204,45 @@
 }
 .material-caption {
   font-style: italic;
+}
+.material-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+  cursor: zoom-in;
+}
+.material-zoom-btn {
+  margin-top: 8px;
+}
+.material-lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.78);
+}
+.material-lightbox-card {
+  display: grid;
+  gap: 12px;
+  max-width: min(960px, 96vw);
+  max-height: 92vh;
+  padding: 16px;
+  overflow: auto;
+  border-radius: 16px;
+  background: #fff;
+}
+.material-lightbox-img {
+  max-width: 100%;
+  max-height: 76vh;
+  height: auto;
+  object-fit: contain;
+}
+.material-lightbox-actions {
+  display: flex;
+  justify-content: flex-end;
 }
 .practice-references {
   display: flex;
@@ -304,12 +363,22 @@
   }
 }
 
-
 /* ==========================================================================
    TOEIC Exam Room Shell, Split-Pane & Answer Sheet
    ========================================================================== */
-.exam-page {
-  max-width: 1360px;
+.learning-content.exam-page {
+  width: 100%;
+  max-width: 1680px;
+  min-width: 0;
+  padding-inline: clamp(16px, 2vw, 32px);
+}
+.exam-page .practice-material,
+.exam-page .practice-option {
+  font-size: 1rem;
+}
+.exam-page .practice-question,
+.exam-page .practice-group-material {
+  padding: clamp(16px, 1.5vw, 24px);
 }
 
 .exam-header {
@@ -350,6 +419,17 @@
   font-weight: 700;
 }
 
+.exam-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
 .exam-progress-pill {
   font-size: 0.9rem;
   font-weight: 600;
@@ -384,9 +464,12 @@
   gap: 8px;
   overflow-x: auto;
   padding-bottom: 2px;
+  min-width: 0;
 }
 
 .exam-part-tab {
+  flex-shrink: 0;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -427,12 +510,17 @@
   min-width: 0;
   display: grid;
   gap: 20px;
+  container: exam-content / inline-size;
+}
+.practice-question-list {
+  container: exam-content / inline-size;
 }
 
 .exam-single-unit {
-  max-width: 780px;
+  max-width: 900px;
   width: 100%;
   margin-inline: auto;
+  min-width: 0;
 }
 
 .exam-questions-pane {
@@ -514,6 +602,9 @@
 
 .exam-sheet.open {
   transform: translateX(0);
+}
+.exam-sheet[hidden] {
+  display: none;
 }
 
 .exam-sheet-head {
@@ -643,18 +734,12 @@
     padding: 12px 18px;
   }
 
-  .exam-header-top {
-    flex-wrap: nowrap;
-  }
-
-  .exam-sheet-toggle,
-  .exam-sheet-close,
   .exam-sheet-backdrop {
     display: none;
   }
 
-  .exam-workspace {
-    grid-template-columns: minmax(0, 1fr) 280px;
+  .exam-workspace.sheet-open {
+    grid-template-columns: minmax(0, 1fr) 224px;
   }
 
   .exam-sheet {
@@ -665,12 +750,13 @@
     transform: none;
     z-index: 5;
   }
+}
 
+@container exam-content (min-width: 820px) {
   .practice-group-split {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
     align-items: start;
   }
-
   .exam-stimulus-pane {
     position: sticky;
     top: 196px;

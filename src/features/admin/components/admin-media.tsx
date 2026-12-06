@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Upload } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
@@ -28,6 +28,8 @@ export function AdminMedia() {
   const [files, setFiles] = useState<File[]>([]);
   const [typeFilter, setTypeFilter] = useState("");
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const libraryReqIdRef = useRef(0);
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -45,13 +47,29 @@ export function AdminMedia() {
   );
   const [libraryError, setLibraryError] = useState<string | null>(null);
 
+  useEffect(() => {
+    const trimmed = search.trim();
+    if (!trimmed) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- xóa bộ lọc ngay khi ô tìm kiếm rỗng
+      setDebouncedSearch("");
+      return;
+    }
+    const timer = setTimeout(() => setDebouncedSearch(trimmed), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
   const loadLibrary = useCallback(async () => {
-    const res = await fetchMediaAssets(page - 1, 12, { mediaType: typeFilter, search });
+    const reqId = ++libraryReqIdRef.current;
+    const res = await fetchMediaAssets(page - 1, 12, {
+      mediaType: typeFilter,
+      search: debouncedSearch,
+    });
+    if (reqId !== libraryReqIdRef.current) return;
     if (res.success) {
       setLibrary(res.data);
       setLibraryError(null);
     } else setLibraryError(res.error.message);
-  }, [page, typeFilter, search]);
+  }, [page, typeFilter, debouncedSearch]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- tải thư viện khi đổi trang
@@ -169,8 +187,7 @@ export function AdminMedia() {
           Tải lên & quản lý <em>Ảnh & Âm thanh</em>
         </h1>
         <p className="admin-description">
-          Quy trình 3 bước an toàn (khởi tạo → đẩy byte → kiểm duyệt) để lấy
-          Media UUID gắn vào câu hỏi TOEIC.
+          Quy trình 3 bước an toàn để lấy Media UUID gắn vào câu hỏi TOEIC.
         </p>
       </div>
 
@@ -182,7 +199,7 @@ export function AdminMedia() {
 
       <form onSubmit={handleUpload} className="glass-card admin-form">
         <div>
-          <label className="field-label">Chọn tệp Media (Ảnh / Audio, được chọn nhiều) *</label>
+          <label className="field-label">Chọn tệp Media *</label>
           <input
             type="file"
             multiple

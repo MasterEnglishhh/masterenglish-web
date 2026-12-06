@@ -68,6 +68,11 @@ for (const role of ["LEARNER", "CONTENT_ADMIN", "SYSTEM_ADMIN"]) {
     await mockSession(page, { ...learner, roles: [role] });
     await page.goto("/");
     const isLearner = role === "LEARNER";
+    const expectedHref = isLearner
+      ? "/learn"
+      : role === "CONTENT_ADMIN"
+        ? "/admin/content"
+        : "/admin/users";
     await expect(
       page
         .getByRole("link", {
@@ -75,7 +80,7 @@ for (const role of ["LEARNER", "CONTENT_ADMIN", "SYSTEM_ADMIN"]) {
           exact: true,
         })
         .first()
-    ).toHaveAttribute("href", isLearner ? "/learn" : "/admin");
+    ).toHaveAttribute("href", expectedHref);
   });
 }
 

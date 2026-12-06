@@ -134,7 +134,7 @@ function PreferencesForm({
           </div>
           <div className="notification-form-grid">
             <label>
-              Giờ nhắc mỗi ngày (không bắt buộc)
+              Giờ nhắc mỗi ngày
               <input
                 name="dailyReminderTime"
                 type="time"

@@ -10,6 +10,18 @@ import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
 import { Pagination } from "@/components/pagination";
 
+const CATEGORY_LABELS: Record<string, string> = {
+  TOEIC: "TOEIC",
+  GRAMMAR: "Ngữ pháp",
+  VOCABULARY: "Từ vựng",
+};
+
+const STATUS_LABELS: Record<string, string> = {
+  OPEN: "Cần ôn lại",
+  RESOLVED: "Đã khắc phục",
+  MASTERED: "Đã thành thạo",
+};
+
 export function MistakesView() {
   const [category, setCategory] = useState("");
   const [page, setPage] = useState(0);
@@ -79,13 +91,13 @@ export function MistakesView() {
                 <li key={m.id} className="glass-card study-card">
                   <div>
                     <strong>
-                      {m.category}
+                      {CATEGORY_LABELS[m.category] ?? m.category}
                       {m.partNumber ? ` · Part ${m.partNumber}` : ""} · Sai{" "}
                       {m.wrongCount} lần
                     </strong>
                     <p>{m.prompt || `Câu #${m.displayNumber}`}</p>
                     <span>
-                      Trạng thái: {m.status}
+                      Trạng thái: {STATUS_LABELS[m.status] ?? m.status}
                       {!m.canPractice && m.unavailableReason
                         ? ` · ${m.unavailableReason}`
                         : ""}

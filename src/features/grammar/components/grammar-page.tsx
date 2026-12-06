@@ -25,6 +25,12 @@ import { MixedPracticeLauncher } from "./mixed-practice-launcher";
 import { LessonView } from "./lesson-view";
 import { GrammarPracticeLauncher } from "./grammar-practice-launcher";
 
+const DIFFICULTY_LABELS: Record<string, string> = {
+  BASIC: "Cơ bản",
+  INTERMEDIATE: "Trung cấp",
+  ADVANCED: "Nâng cao",
+};
+
 const topicsHref = ({ q, difficulty }: TopicFilters, page = 0) => {
   const params = new URLSearchParams();
   if (q) params.set("q", q);
@@ -64,7 +70,7 @@ function TopicFilterForm({ q = "", difficulty = "" }: TopicFilters) {
           <option value="">Tất cả</option>
           {GRAMMAR_DIFFICULTIES.map((level) => (
             <option key={level} value={level}>
-              {level}
+              {DIFFICULTY_LABELS[level] ?? level}
             </option>
           ))}
         </select>
@@ -140,7 +146,9 @@ function Topics({
                 <h2>{topic.name}</h2>
                 <p>{topic.description}</p>
                 <p>
-                  {topic.difficulty}
+                  {topic.difficulty
+                    ? (DIFFICULTY_LABELS[topic.difficulty] ?? topic.difficulty)
+                    : ""}
                   {prog
                     ? ` · ${prog.completedLessonCount}/${prog.totalLessonCount} bài đã học`
                     : ""}
@@ -277,7 +285,7 @@ export function GrammarPageView() {
   return (
     <main className="learning-content inner-page">
       <header className="page-heading">
-        <span className="section-kicker">NGỮ PHÁP / BÀI HỌC & LUYỆN TẬP</span>
+        <span className="section-kicker">Ngữ pháp / Bài học &amp; luyện tập</span>
         <h1>
           Hiểu cấu trúc. <em>Dùng được trong câu.</em>
         </h1>

@@ -42,7 +42,9 @@ export function LearningShell({ children }: { children: React.ReactNode }) {
             <Brand />
           </div>
           <span className="topbar-label">KHÔNG GIAN HỌC</span>
-          <AccountActions />
+          <Suspense fallback={null}>
+            <AccountActions />
+          </Suspense>
         </header>
 
         <div className="mobile-learning-nav">
@@ -51,7 +53,9 @@ export function LearningShell({ children }: { children: React.ReactNode }) {
           </Suspense>
         </div>
 
-        <LearningContentTransition>{children}</LearningContentTransition>
+        <Suspense fallback={<div className="learning-content inner-page" />}>
+          <LearningContentTransition>{children}</LearningContentTransition>
+        </Suspense>
 
         <footer className="learning-footer">
           <span>© 2026 MasterEnglish · Học theo nhịp của bạn.</span>

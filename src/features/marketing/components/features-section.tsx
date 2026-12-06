@@ -14,7 +14,7 @@ const FRAMES = [
 
 export function FeaturesSection() {
   return (
-    <section className="lp-section" data-mood="happy" aria-labelledby="lp-feat-title">
+    <section id="tinh-nang" className="lp-section" data-mood="happy" aria-labelledby="lp-feat-title">
       <div className="lp-wrap">
         <Reveal>
           <span className="lp-kicker">{FEATURES.kicker}</span>

@@ -1,12 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import {
+  buildGroupData,
   childRange,
   emptyChoice,
+  emptyPart7Doc,
   type QuestionGroupDraft,
 } from "../../lib/content-payloads";
+import { ImportItemCard } from "../import-row-preview";
 import { DraftField } from "./draft-field";
 import { MediaPicker } from "./media-picker";
+import { Part7DocumentsField } from "./part7-documents-field";
 import { ChoiceFields } from "./practice-draft-fields";
 
 export function QuestionGroupDraftFields({
@@ -16,12 +21,14 @@ export function QuestionGroupDraftFields({
   value: QuestionGroupDraft;
   onChange: (patch: Partial<QuestionGroupDraft>) => void;
 }) {
+  const [previewOpen, setPreviewOpen] = useState(false);
   const part = value.partNumber;
   const [min, max] = childRange[part];
   const resize = (partNumber: QuestionGroupDraft["partNumber"]) => {
     const count = childRange[partNumber][0];
     onChange({
       partNumber,
+      ...(partNumber === 7 && !value.documents ? { documents: [emptyPart7Doc()] } : {}),
       children: Array.from({ length: count }, (_, i) => value.children[i] ?? emptyChoice()),
     });
   };
@@ -57,87 +64,106 @@ export function QuestionGroupDraftFields({
               onChange({ difficulty: e.target.value as QuestionGroupDraft["difficulty"] })
             }
           >
-            <option value="EASY">Dễ (EASY)</option>
-            <option value="MEDIUM">Vừa (MEDIUM)</option>
-            <option value="HARD">Khó (HARD)</option>
+            <option value="EASY">Dễ</option>
+            <option value="MEDIUM">Vừa</option>
+            <option value="HARD">Khó</option>
           </select>
         </DraftField>
       </div>
-      {part <= 4 ? (
-        <>
-          <MediaPicker
-            label="File âm thanh *"
-            mediaType="AUDIO"
-            value={value.audio}
-            onChange={(audio) => onChange({ audio })}
-          />
-          <MediaPicker
-            label="Ảnh/biểu đồ (nếu có)"
-            mediaType="IMAGE"
-            value={value.image}
-            onChange={(image) => onChange({ image })}
-          />
-          {value.image && (
-            <DraftField label="Mô tả ảnh *">
-              <input
-                className="field-input"
-                value={value.imageAlt}
-                onChange={(e) => onChange({ imageAlt: e.target.value })}
+      <fieldset key={part} className="admin-preview-meta">
+        <legend className="field-label">Học liệu chung</legend>
+        {part <= 4 ? (
+          <>
+            <MediaPicker
+              label="File âm thanh *"
+              mediaType="AUDIO"
+              value={value.audio}
+              onChange={(audio) => onChange({ audio })}
+            />
+            <MediaPicker
+              label="Ảnh hoặc biểu đồ"
+              mediaType="IMAGE"
+              value={value.image}
+              onChange={(image) => onChange({ image })}
+            />
+            {value.image && (
+              <DraftField label="Mô tả ảnh *">
+                <input
+                  className="field-input"
+                  value={value.imageAlt}
+                  onChange={(e) => onChange({ imageAlt: e.target.value })}
+                />
+              </DraftField>
+            )}
+            <DraftField label="Transcript * · mỗi dòng: W-Am: lời thoại">
+              <textarea
+                className="admin-textarea"
+                value={value.transcriptText}
+                onChange={(e) => onChange({ transcriptText: e.target.value })}
+                placeholder={"W-Am: Did you book the room?\nM-Cn: Yes, for ten o'clock."}
               />
             </DraftField>
-          )}
-          <DraftField label="Transcript * (mỗi dòng: W-Am: lời thoại)">
-            <textarea
-              className="admin-textarea"
-              value={value.transcriptText}
-              onChange={(e) => onChange({ transcriptText: e.target.value })}
-              placeholder={"W-Am: Did you book the room?\nM-Cn: Yes, for ten o'clock."}
-            />
-          </DraftField>
-        </>
-      ) : (
-        <>
-          <DraftField
-            label={
-              part === 6
-                ? "Đoạn văn * (đánh dấu 4 chỗ trống: {{blank:b1}} … {{blank:b4}})"
-                : "Văn bản * (1–3 văn bản, cách nhau bằng một dòng ---)"
-            }
-          >
-            <textarea
-              className="admin-textarea"
-              value={value.passageText}
-              onChange={(e) => onChange({ passageText: e.target.value })}
-            />
-          </DraftField>
-          {part === 7 && (
-            <>
-              <MediaPicker
-                label="Ảnh/biểu đồ đính kèm (tùy chọn)"
-                mediaType="IMAGE"
-                value={value.image}
-                onChange={(image) => onChange({ image })}
+          </>
+        ) : part === 6 ? (
+          <>
+            <DraftField label="Đoạn văn * · đánh dấu 4 chỗ trống: {{blank:b1}} … {{blank:b4}}">
+              <textarea
+                className="admin-textarea"
+                value={value.passageText}
+                onChange={(e) => onChange({ passageText: e.target.value })}
               />
-              {value.image && (
-                <DraftField label="Mô tả ảnh *">
-                  <input
-                    className="field-input"
-                    value={value.imageAlt}
-                    onChange={(e) => onChange({ imageAlt: e.target.value })}
-                  />
-                </DraftField>
-              )}
-            </>
-          )}
-        </>
-      )}
+            </DraftField>
+            <MediaPicker
+              label="Ảnh minh họa đính kèm"
+              mediaType="IMAGE"
+              value={value.image}
+              onChange={(image) => onChange({ image })}
+            />
+            {value.image && (
+              <DraftField label="Mô tả ảnh *">
+                <input
+                  className="field-input"
+                  value={value.imageAlt}
+                  onChange={(e) => onChange({ imageAlt: e.target.value })}
+                />
+              </DraftField>
+            )}
+          </>
+        ) : (
+          <Part7DocumentsField value={value} onChange={onChange} />
+        )}
+        <div className="admin-tabs">
+          <button
+            type="button"
+            className="btn-ghost btn-sm"
+            onClick={() => setPreviewOpen((open) => !open)}
+          >
+            {previewOpen ? "Ẩn xem trước" : "Xem trước như học viên"}
+          </button>
+        </div>
+        {previewOpen && (
+          <div className="admin-section-gap">
+            {part <= 4 && (
+              <p className="admin-modal-note">
+                Lưu ý: Bản chép lời và giải thích chỉ hiển thị cho học viên sau khi nộp bài.
+              </p>
+            )}
+            {part >= 6 && (
+              <p className="admin-modal-note">
+                Lưu ý: Giải thích đáp án chỉ hiển thị cho học viên sau khi nộp bài.
+              </p>
+            )}
+            <ImportItemCard data={buildGroupData(value)} headerLabel="Xem trước như học viên" />
+          </div>
+        )}
+      </fieldset>
       {value.children.map((child, index) => (
         <fieldset key={index} className="admin-preview-meta">
           <legend className="field-label">Câu {index + 1}</legend>
           <ChoiceFields
             value={child}
             count={4}
-            promptLabel={part === 6 ? "Nội dung câu hỏi (có thể để trống)" : "Nội dung câu hỏi *"}
+            promptLabel={part === 6 ? "Nội dung câu hỏi · có thể để trống" : "Nội dung câu hỏi *"}
             onChange={(patch) =>
               onChange({
                 children: value.children.map((old, i) =>

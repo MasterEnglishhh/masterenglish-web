@@ -44,3 +44,25 @@ test("CSRF bootstrap rejects an unexpected header name", async () => {
     Response.json({ headerName: "Content-Type", token: "text/plain" });
   assert.equal(await fetchCsrfToken(), null);
 });
+
+test("TC-028: fetchCsrfToken handles malformed percent-encoded XSRF-TOKEN cookie without throwing URIError", async () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, "document");
+  Object.defineProperty(globalThis, "document", {
+    configurable: true,
+    value: { cookie: "XSRF-TOKEN=%E0%A4%A" },
+  });
+  globalThis.fetch = async () =>
+    Response.json({ headerName: "X-XSRF-TOKEN", token: "csrf" });
+  try {
+    assert.deepEqual(await fetchCsrfToken(), {
+      headerName: "X-XSRF-TOKEN",
+      token: "csrf",
+    });
+  } finally {
+    if (descriptor) {
+      Object.defineProperty(globalThis, "document", descriptor);
+    } else {
+      Reflect.deleteProperty(globalThis, "document");
+    }
+  }
+});

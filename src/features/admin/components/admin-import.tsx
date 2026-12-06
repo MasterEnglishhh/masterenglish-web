@@ -38,7 +38,7 @@ function failureText(code: string | null): string {
   if (code === "ALL_ROWS_INVALID") {
     return "Toàn bộ các dòng đều lỗi nên chưa thể tạo bản nháp. Kiểm tra từng dòng ở bảng bên dưới rồi tải lên lại.";
   }
-  return `Lượt import thất bại${code ? ` (${code})` : ""}.`;
+  return `Lượt import thất bại${code ? ` · ${code}` : ""}.`;
 }
 
 export function AdminImport() {
@@ -125,6 +125,7 @@ export function AdminImport() {
     module: "VOCABULARY" | "QUESTION_BANK";
     namespace: string;
     sourceId?: string;
+    defaultTopicId?: string;
   }): Promise<boolean> {
     setBusy(true);
     setError(null);
@@ -207,9 +208,6 @@ export function AdminImport() {
         <h1 className="admin-title">
           Nhập dữ liệu <em>Ngữ pháp, TOEIC &amp; Từ vựng</em>
         </h1>
-        <p className="admin-description">
-          Quy trình 3 bước rõ ràng: chuẩn bị &amp; kiểm tra trước (Dry-run) → xem chi tiết và sửa lỗi/cảnh báo → xác nhận tạo nháp, duyệt và xuất bản.
-        </p>
       </div>
 
       {error && (
@@ -313,11 +311,11 @@ export function AdminImport() {
                 }}
               >
                 <option value="ALL">Tất cả trạng thái</option>
-                <option value="VALID">Hợp lệ (VALID)</option>
-                <option value="INVALID">Lỗi (INVALID)</option>
-                <option value="SUCCESS">Đã tạo nháp (SUCCESS)</option>
-                <option value="FAILED">Tạo nháp lỗi (FAILED)</option>
-                <option value="SKIPPED">Bỏ qua (SKIPPED)</option>
+                <option value="VALID">Hợp lệ</option>
+                <option value="INVALID">Lỗi</option>
+                <option value="SUCCESS">Đã tạo nháp</option>
+                <option value="FAILED">Tạo nháp lỗi</option>
+                <option value="SKIPPED">Bỏ qua</option>
               </select>
             </div>
           )}

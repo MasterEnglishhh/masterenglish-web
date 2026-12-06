@@ -46,8 +46,8 @@ export function SetItemPicker({
             setResults(null);
           }}
         >
-          <option value="QUESTION">Câu hỏi (Part 1, 2, 5)</option>
-          <option value="QUESTION_GROUP">Nhóm câu hỏi (Part 3, 4, 6, 7)</option>
+          <option value="QUESTION">Câu hỏi · Part 1, 2, 5</option>
+          <option value="QUESTION_GROUP">Nhóm câu hỏi · Part 3, 4, 6, 7</option>
         </select>
       </DraftField>
       <DraftField label="Tìm theo tiêu đề hoặc mã">

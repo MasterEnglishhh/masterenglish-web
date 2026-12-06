@@ -10,6 +10,8 @@ import {
   fetchResults,
   fetchTopicStatistics,
 } from "@/features/practice";
+import { isRecord } from "@/lib/api-validation";
+import { requestJson } from "@/lib/http";
 import { useApiResource } from "@/lib/use-api-resource";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
@@ -30,12 +32,6 @@ function ResultDetail({ id }: { id: string }) {
         <Link href="/learn/results" className="btn-ghost">
           ← Lịch sử bài luyện
         </Link>
-        <Link
-          href={`/learn/practice?attempt=${encodeURIComponent(id)}`}
-          className="btn-ghost"
-        >
-          Mở bài luyện
-        </Link>
       </div>
       {error && <ErrorState message={error} onRetry={reload} />}
       {data ? (
@@ -49,7 +45,34 @@ function ResultDetail({ id }: { id: string }) {
 
 function GrammarStatistics({ from, to }: { from?: string; to?: string }) {
   const load = useCallback(
-    (signal: AbortSignal) => fetchTopicStatistics(signal, from && to ? { from, to } : undefined),
+    async (signal: AbortSignal) => {
+      const [statsRes, topicsRes] = await Promise.all([
+        fetchTopicStatistics(signal, from && to ? { from, to } : undefined),
+        requestJson<{ topicId: string; name: string }[]>(
+          "/api/v1/grammar/progress/topics",
+          {
+            signal,
+            validate: (v) =>
+              Array.isArray(v) &&
+              v.every(
+                (t) =>
+                  isRecord(t) &&
+                  typeof t.topicId === "string" &&
+                  typeof t.name === "string"
+              ),
+          }
+        ),
+      ]);
+      if (!statsRes.ok) return statsRes;
+      const topicNames: Record<string, string> = {};
+      if (topicsRes.ok) {
+        for (const t of topicsRes.data) topicNames[t.topicId] = t.name;
+      }
+      return {
+        ...statsRes,
+        data: { stats: statsRes.data, topicNames },
+      };
+    },
     [from, to]
   );
   const { data, error, reload } = useApiResource(load);
@@ -61,12 +84,14 @@ function GrammarStatistics({ from, to }: { from?: string; to?: string }) {
         <ErrorState variant="inline" message={error} onRetry={reload} />
       )}
       {data ? (
-        data.length ? (
+        data.stats.length ? (
           <ul className="study-list">
-            {data.map((item) => (
+            {data.stats.map((item) => (
               <li key={item.topicId}>
                 <Link href={`/learn/grammar?topic=${item.topicId}`}>
-                  <strong>Chủ điểm · {item.topicId.slice(0, 8)}</strong>
+                  <strong>
+                    {data.topicNames[item.topicId] ?? `Chủ điểm · ${item.topicId.slice(0, 8)}`}
+                  </strong>
                   <span>
                     {item.attemptCount} lượt · {item.correctCount}/
                     {item.questionCount} câu đúng ·{" "}
@@ -131,6 +156,7 @@ function History() {
             <option value="">Tất cả</option>
             <option value="GRAMMAR">Ngữ pháp</option>
             <option value="TOEIC">TOEIC</option>
+            <option value="VOCABULARY">Từ vựng</option>
           </select>
         </label>
         <label>
@@ -155,6 +181,8 @@ function History() {
         </label>
       </div>
       {picked.error && <p role="status">{picked.error}</p>}
+      <StatisticsPanel category={category} from={from} to={to} />
+      {category === "GRAMMAR" && <GrammarStatistics from={from} to={to} />}
       {error && <ErrorState message={error} onRetry={reload} />}
       {isLoading && <p role="status">Đang tải lịch sử...</p>}
       {data && !isLoading && !error && (
@@ -229,8 +257,6 @@ function History() {
           />
         </>
       )}
-      <StatisticsPanel category={category} from={from} to={to} />
-      {category === "GRAMMAR" && <GrammarStatistics from={from} to={to} />}
     </>
   );
 }
@@ -242,7 +268,7 @@ export function ResultsPage() {
   const vocabulary = view === "vocabulary";
   const mistakes = view === "mistakes";
   return (
-    <main className="learning-content inner-page">
+    <main className={`learning-content inner-page ${attempt ? "exam-page" : ""}`}>
       <div className="page-heading">
         <span className="section-kicker">KẾT QUẢ / NHÌN LẠI ĐỂ ĐI TIẾP</span>
         <h1>

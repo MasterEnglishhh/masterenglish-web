@@ -34,6 +34,7 @@ export function useContentReview(
   const [isUnpublishing, setIsUnpublishing] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [publishError, setPublishError] = useState<string | null>(null);
   const [detail, setDetail] = useState<AdminContentDetail | null>(null);
   const [revisions, setRevisions] = useState<AdminRevisionHistory[]>([]);
   const [validation, setValidation] = useState<AdminValidationResult | null>(
@@ -56,6 +57,10 @@ export function useContentReview(
       setDetail(dRes.data);
       setChangeSummary(dRes.data.changeSummary ?? "");
       setDraftSourceIds(dRes.data.sourceIds ?? []);
+      if (dRes.data.status === "APPROVED" && typeof validateContentRevision === "function") {
+        const vRes = await validateContentRevision(dRes.data.revisionId);
+        if (vRes.success) setValidation(vRes.data);
+      }
     } else {
       setError(`Không tải được nội dung chi tiết. ${dRes.error.message}`);
     }
@@ -69,10 +74,12 @@ export function useContentReview(
 
   async function run(
     call: () => Promise<{ success: boolean; error?: { message: string } }>,
-    closeAfter = true
+    closeAfter = true,
+    onFailure?: (message: string) => void
   ) {
     setIsSubmitting(true);
     setError(null);
+    setPublishError(null);
     const res = await call();
     setIsSubmitting(false);
     if (res.success) {
@@ -80,20 +87,23 @@ export function useContentReview(
       if (closeAfter) onClose();
       else void loadDetail();
     } else {
-      setError(res.error?.message ?? "Thao tác không thành công.");
+      const msg = res.error?.message ?? "Thao tác không thành công.";
+      setError(msg);
+      onFailure?.(msg);
     }
   }
 
   function onRevision(
     call: (
       id: string
-    ) => Promise<{ success: boolean; error?: { message: string } }>
+    ) => Promise<{ success: boolean; error?: { message: string } }>,
+    onFailure?: (message: string) => void
   ) {
     if (!revisionId) {
       setError("Không tìm thấy mã phiên bản (Revision ID).");
       return;
     }
-    void run(() => call(revisionId));
+    void run(() => call(revisionId), true, onFailure);
   }
 
   async function runValidate() {
@@ -103,6 +113,7 @@ export function useContentReview(
     }
     setIsSubmitting(true);
     setError(null);
+    setPublishError(null);
     const res = await validateContentRevision(revisionId);
     setIsSubmitting(false);
     if (res.success) setValidation(res.data);
@@ -146,6 +157,7 @@ export function useContentReview(
     setChangeSummary,
     draftSourceIds,
     setDraftSourceIds,
+    publishError,
     runValidate,
     saveDraft,
     createNewRevision: () =>
@@ -180,7 +192,15 @@ export function useContentReview(
       }
       onRevision((id) => rejectContentRevision(id, reviewNote.trim()));
     },
-    publish: () => onRevision(publishContentRevision),
+    publish: () =>
+      onRevision(publishContentRevision, (message) => {
+        setPublishError(message);
+        if (revisionId && typeof validateContentRevision === "function") {
+          void validateContentRevision(revisionId).then((res) => {
+            if (res.success) setValidation(res.data);
+          });
+        }
+      }),
     archive: () => {
       if (!isArchiving) {
         setIsArchiving(true);

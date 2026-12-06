@@ -14,6 +14,7 @@ import {
   type ImportTrack,
 } from "../lib/import-ui-helpers";
 import { DraftField } from "./content/draft-field";
+import { MediaUploadCountContext } from "./content/media-upload-count";
 import {
   emptyQuestion,
   emptyQuestionGroup,
@@ -23,6 +24,7 @@ import {
   type QuestionGroupDraft,
 } from "./content/practice-draft-fields";
 import { SourceSelect } from "./content/source-select";
+import { TopicSelect } from "./content/topic-select";
 
 type InputMode = "FILE" | "FORM";
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -35,6 +37,7 @@ interface ImportPrepPanelProps {
     module: "VOCABULARY" | "QUESTION_BANK";
     namespace: string;
     sourceId?: string;
+    defaultTopicId?: string;
   }) => Promise<boolean>;
 }
 
@@ -42,7 +45,9 @@ export function ImportPrepPanel({ busy, onCreateJob }: ImportPrepPanelProps) {
   const [track, setTrack] = useState<ImportTrack>("GRAMMAR");
   const [mode, setMode] = useState<InputMode>("FILE");
   const [sourceId, setSourceId] = useState("");
+  const [defaultTopicId, setDefaultTopicId] = useState("");
   const [namespace, setNamespace] = useState("default");
+  const [pendingUploads, setPendingUploads] = useState(0);
   const [file, setFile] = useState<File | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
 
@@ -65,6 +70,9 @@ export function ImportPrepPanel({ busy, onCreateJob }: ImportPrepPanelProps) {
     setLocalError(null);
     setFile(null);
     setQueuedItems([]);
+    if (next !== "GRAMMAR") {
+      setDefaultTopicId("");
+    }
     if (next === "GRAMMAR") {
       setQDraft({ ...emptyQuestion, category: "GRAMMAR", partNumber: "" });
     } else if (next === "TOEIC_P5") {
@@ -109,6 +117,7 @@ export function ImportPrepPanel({ busy, onCreateJob }: ImportPrepPanelProps) {
   }
 
   function handleQueueItem() {
+    if (pendingUploads > 0) return;
     setLocalError(null);
     const built = buildFormItem();
     if (!built) return;
@@ -119,10 +128,11 @@ export function ImportPrepPanel({ busy, onCreateJob }: ImportPrepPanelProps) {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (pendingUploads > 0) return;
     setLocalError(null);
 
     if (activeMode === "FILE") {
-      if (!file) return setLocalError("Vui lòng chọn tệp dữ liệu (.json, .xlsx hoặc .csv).");
+      if (!file) return setLocalError("Vui lòng chọn tệp dữ liệu.");
       if (file.size > MAX_BYTES) return setLocalError("Kích thước tệp vượt quá giới hạn 5 MiB.");
       await onCreateJob({
         file,
@@ -130,6 +140,7 @@ export function ImportPrepPanel({ busy, onCreateJob }: ImportPrepPanelProps) {
         module: cfg.module,
         namespace,
         sourceId: sourceId || undefined,
+        defaultTopicId: track === "GRAMMAR" && defaultTopicId ? defaultTopicId : undefined,
       });
       return;
     }
@@ -154,6 +165,7 @@ export function ImportPrepPanel({ busy, onCreateJob }: ImportPrepPanelProps) {
       module: "QUESTION_BANK",
       namespace,
       sourceId,
+      defaultTopicId: track === "GRAMMAR" && defaultTopicId ? defaultTopicId : undefined,
     });
     if (ok) {
       setQueuedItems([]);
@@ -190,7 +202,7 @@ export function ImportPrepPanel({ busy, onCreateJob }: ImportPrepPanelProps) {
 
       <div className="admin-form-grid">
         <SourceSelect value={sourceId} onChange={setSourceId} />
-        <DraftField label="Namespace (nhóm định danh đợt nhập)">
+        <DraftField label="Namespace">
           <input
             className="field-input"
             value={namespace}
@@ -199,6 +211,21 @@ export function ImportPrepPanel({ busy, onCreateJob }: ImportPrepPanelProps) {
           />
         </DraftField>
       </div>
+
+      {track === "GRAMMAR" && (
+        <>
+          <TopicSelect
+            label="Chủ điểm mặc định"
+            value={defaultTopicId}
+            onChange={setDefaultTopicId}
+          />
+          {(!sourceId || !defaultTopicId) && (
+            <p role="status" className="admin-modal-note">
+              Lưu ý: Tệp thiếu nguồn hoặc chủ điểm vẫn chạy được Dry-run và tạo bản nháp, nhưng sẽ cần bổ sung trước khi xuất bản.
+            </p>
+          )}
+        </>
+      )}
 
       <div className="admin-preview-meta">
         <strong>QUY TẮC &amp; TỆP MẪU CHO {cfg.label.toUpperCase()}</strong>
@@ -228,7 +255,7 @@ export function ImportPrepPanel({ busy, onCreateJob }: ImportPrepPanelProps) {
               setLocalError(null);
             }}
           >
-            Tải tệp (.json / .xlsx)
+            Tải tệp
           </button>
           <button
             type="button"
@@ -250,7 +277,7 @@ export function ImportPrepPanel({ busy, onCreateJob }: ImportPrepPanelProps) {
       )}
 
       {activeMode === "FILE" ? (
-        <DraftField label={`Chọn tệp ${cfg.label} (≤ 5 MiB) *`}>
+        <DraftField label={`Chọn tệp ${cfg.label} *`}>
           <input
             type="file"
             accept={cfg.accept}
@@ -260,20 +287,22 @@ export function ImportPrepPanel({ busy, onCreateJob }: ImportPrepPanelProps) {
         </DraftField>
       ) : (
         <div className="admin-import-inline-form">
-          {track === "TOEIC_P7" ? (
-            <QuestionGroupDraftFields
-              value={gDraft}
-              onChange={(patch) => setGDraft((prev) => ({ ...prev, ...patch }))}
-            />
-          ) : (
-            <QuestionDraftFields
-              value={qDraft}
-              onChange={(patch) => setQDraft((prev) => ({ ...prev, ...patch }))}
-            />
-          )}
+          <MediaUploadCountContext.Provider value={setPendingUploads}>
+            {track === "TOEIC_P7" ? (
+              <QuestionGroupDraftFields
+                value={gDraft}
+                onChange={(patch) => setGDraft((prev) => ({ ...prev, ...patch }))}
+              />
+            ) : (
+              <QuestionDraftFields
+                value={qDraft}
+                onChange={(patch) => setQDraft((prev) => ({ ...prev, ...patch }))}
+              />
+            )}
+          </MediaUploadCountContext.Provider>
           <div className="admin-tabs">
-            <button type="button" className="btn-ghost btn-sm" disabled={busy} onClick={handleQueueItem}>
-              <PlusCircle size={14} aria-hidden="true" /> Thêm vào danh sách đợt nhập ({queuedItems.length})
+            <button type="button" className="btn-ghost btn-sm" disabled={busy || pendingUploads > 0} onClick={handleQueueItem}>
+              <PlusCircle size={14} aria-hidden="true" /> Thêm vào danh sách đợt nhập · {queuedItems.length}
             </button>
           </div>
           {queuedItems.length > 0 && (
@@ -299,8 +328,8 @@ export function ImportPrepPanel({ busy, onCreateJob }: ImportPrepPanelProps) {
       )}
 
       <div className="admin-form-actions">
-        <button type="submit" disabled={busy} className="btn-lime btn-sm">
-          <FileUp size={14} aria-hidden="true" /> Kiểm tra dữ liệu (Dry-run)
+        <button type="submit" disabled={busy || pendingUploads > 0} className="btn-lime btn-sm">
+          <FileUp size={14} aria-hidden="true" /> Kiểm tra dữ liệu
         </button>
       </div>
     </form>

@@ -1,6 +1,9 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useState, type ReactNode } from "react";
 import { useContentRefs } from "../../hooks/use-content-refs";
 import type { ContentRef } from "../../lib/content-lookup-client";
+import { ImportItemCard, MaterialBlock } from "../import-row-preview";
 import { MediaPreview } from "./media-preview";
 
 /** Nhãn tiếng Việt cho các trường của snapshot; trường lạ hiện nguyên tên để không giấu dữ liệu. */
@@ -58,7 +61,7 @@ const LABELS: Record<string, string> = {
   media_id: "Tệp học liệu",
   selection_mode: "Cách chọn câu",
   selection_config: "Cấu hình chọn câu",
-  time_limit_seconds: "Thời gian làm (giây)",
+  time_limit_seconds: "Thời gian làm tính theo giây",
 };
 
 type Json = Record<string, unknown>;
@@ -95,13 +98,95 @@ const STATUS: Record<string, string> = {
   ARCHIVED: "đã lưu trữ",
 };
 
+const ENUM_VALUE_LABELS: Record<string, Record<string, string>> = {
+  category: {
+    TOEIC: "TOEIC",
+    GRAMMAR: "Ngữ pháp",
+    VOCABULARY: "Từ vựng",
+  },
+  difficulty: {
+    EASY: "Dễ",
+    MEDIUM: "Vừa",
+    HARD: "Khó",
+    BASIC: "Cơ bản",
+    INTERMEDIATE: "Trung cấp",
+    ADVANCED: "Nâng cao",
+  },
+  level: {
+    BASIC: "Cơ bản",
+    INTERMEDIATE: "Trung cấp",
+    ADVANCED: "Nâng cao",
+  },
+  selection_mode: {
+    FIXED: "Cố định",
+    DYNAMIC: "Động",
+  },
+  visibility: {
+    BEFORE_SUBMIT: "Hiển thị khi làm bài",
+    AFTER_SUBMIT: "Chỉ hiển thị sau khi nộp bài",
+  },
+  document_kind: {
+    NOTICE: "Thông báo",
+    EMAIL: "Thư điện tử",
+    MEMO: "Bản ghi nhớ",
+    LETTER: "Thư tay",
+    ARTICLE: "Bài báo",
+    ADVERTISEMENT: "Quảng cáo",
+    TEXT_MESSAGE: "Tin nhắn",
+    CHAT_THREAD: "Chuỗi trò chuyện",
+    INVOICE: "Hóa đơn",
+    SCHEDULE: "Lịch trình",
+    WEB_PAGE: "Trang web",
+    OTHER: "Khác",
+  },
+  part_of_speech: {
+    NOUN: "Danh từ",
+    VERB: "Động từ",
+    ADJECTIVE: "Tính từ",
+    ADVERB: "Trạng từ",
+    PREPOSITION: "Giới từ",
+    CONJUNCTION: "Liên từ",
+    PRONOUN: "Đại từ",
+    INTERJECTION: "Thán từ",
+  },
+  practice_mode: {
+    PRACTICE: "Luyện tập",
+    EXAM: "Thi thử",
+    MCQ: "Trắc nghiệm",
+    FILL_BLANK: "Điền từ",
+    LISTENING_MCQ: "Nghe chọn đáp án",
+  },
+  question_type_code: {
+    MCQ: "Trắc nghiệm",
+    FILL_BLANK: "Điền từ",
+    LISTENING_MCQ: "Nghe chọn đáp án",
+    EN_TO_VI: "Anh – Việt",
+    VI_TO_EN: "Việt – Anh",
+  },
+  group_type: {
+    LISTENING_CONVERSATION: "Hội thoại nghe",
+    LISTENING_TALK: "Bài nói nghe",
+    READING_PASSAGE: "Đoạn đọc hiểu",
+    SINGLE_PASSAGE: "Đọc hiểu đơn",
+    DOUBLE_PASSAGE: "Đọc hiểu kép",
+    TRIPLE_PASSAGE: "Đọc hiểu ba đoạn",
+  },
+  material_type: {
+    AUDIO: "Âm thanh",
+    IMAGE: "Hình ảnh",
+    RICH_TEXT: "Văn bản",
+    PASSAGE: "Đoạn văn",
+    TRANSCRIPT: "Bản chép lời",
+  },
+};
+
 function RefLabel({ id, refs }: { id: string; refs: Map<string, ContentRef> }) {
   const ref = refs.get(id);
   if (!ref) return <code className="admin-code">{id}</code>;
   return (
     <span>
       {ref.title}
-      {ref.status && ref.status !== "PUBLISHED" ? ` (${STATUS[ref.status] ?? ref.status})` : ""}{" "}
+      {ref.status && ref.status !== "PUBLISHED" ? ` · ${STATUS[ref.status] ?? ref.status}` : ""}{" "}
       <code className="admin-code">{id.slice(0, 8)}</code>
     </span>
   );
@@ -126,10 +211,18 @@ function field(name: string, entry: unknown, owner: Json, refs: Map<string, Cont
         isObject(part) ? (part.type === "blank" ? `[${String(part.blank_key)}]` : String(part.text ?? "")) : ""
       )
       .join("");
+  if (typeof entry === "string" && ENUM_VALUE_LABELS[name]?.[entry]) {
+    return ENUM_VALUE_LABELS[name][entry];
+  }
   return render(entry, refs, name === "options" ? key : undefined);
 }
 
-function render(value: unknown, refs: Map<string, ContentRef>, correctId?: unknown): ReactNode {
+function render(
+  value: unknown,
+  refs: Map<string, ContentRef>,
+  correctId?: unknown,
+  hideMaterials = false,
+): ReactNode {
   if (typeof value === "boolean") return value ? "Có" : "Không";
   if (!isObject(value) && !Array.isArray(value)) return String(value);
   if (Array.isArray(value))
@@ -158,6 +251,7 @@ function render(value: unknown, refs: Map<string, ContentRef>, correctId?: unkno
           ([name, entry]) =>
             name !== "id" &&
             name !== "position" &&
+            !(hideMaterials && name === "materials") &&
             !(name === "answer_key" && marked) &&
             !isEmpty(entry)
         )
@@ -174,10 +268,43 @@ function render(value: unknown, refs: Map<string, ContentRef>, correctId?: unkno
 /** Bản đọc của nội dung đang thẩm định: mục liên kết hiện tên, ảnh và audio xem được tại chỗ. */
 export function ContentDataPreview({ data }: { data: Json }) {
   const refs = useContentRefs(collectRefIds(data));
+  const [studentPreview, setStudentPreview] = useState(false);
+  const isQuestionGroup =
+    typeof data.part_number === "number" && Array.isArray(data.materials);
+  const groupMaterials = isQuestionGroup
+    ? (data.materials as unknown[]).filter(isObject)
+    : [];
   return (
     <section className="admin-content-preview" aria-label="Nội dung chi tiết">
-      <strong>NỘI DUNG CHI TIẾT</strong>
-      {isEmpty(data) ? <p>Phiên bản này chưa có dữ liệu.</p> : render(data, refs)}
+      <div className="admin-import-card-meta">
+        <strong>NỘI DUNG CHI TIẾT</strong>
+        {isQuestionGroup && (
+          <button
+            type="button"
+            className="btn-ghost btn-sm"
+            onClick={() => setStudentPreview((open) => !open)}
+          >
+            {studentPreview ? "Xem chi tiết bảng" : "Xem trước như học viên"}
+          </button>
+        )}
+      </div>
+      {isEmpty(data) ? (
+        <p>Phiên bản này chưa có dữ liệu.</p>
+      ) : isQuestionGroup && studentPreview ? (
+        <ImportItemCard data={data} />
+      ) : (
+        <>
+          {groupMaterials.length > 0 && (
+            <div className="admin-section-gap">
+              <strong>Học liệu chung</strong>
+              {groupMaterials.map((mat, idx) => (
+                <MaterialBlock key={String(mat.material_key ?? idx)} material={mat} />
+              ))}
+            </div>
+          )}
+          {render(data, refs, undefined, groupMaterials.length > 0)}
+        </>
+      )}
     </section>
   );
 }

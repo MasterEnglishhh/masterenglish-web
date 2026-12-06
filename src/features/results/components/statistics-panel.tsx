@@ -7,6 +7,8 @@ import {
   fetchStatisticsTrends,
 } from "@/features/practice";
 import { useApiResource } from "@/lib/use-api-resource";
+import { AccuracyGauge, TrendLineChart } from "./statistics-charts";
+import "../styles/results.css";
 
 export function StatisticsPanel({
   category,
@@ -47,96 +49,163 @@ export function StatisticsPanel({
 
   if (!overview.data && !parts.data && !trends.data) return null;
 
+  const totals = overview.data?.totals;
+  const wrongCount = totals
+    ? Math.max(0, totals.questionCount - totals.correctCount)
+    : 0;
+
   return (
-    <section className="glass-card study-card">
-      <h2>Thống kê tổng quan & tiến bộ</h2>
-      <p>
-        {from && to
-          ? `Từ ${from} đến ${to}.`
-          : "Trong 30 ngày gần nhất. Chọn khoảng ngày ở trên để đổi."}
-      </p>
-      {overview.data && (
-        <dl className="study-facts">
-          <div>
-            <dt>Tổng lượt nộp</dt>
-            <dd>{overview.data.totals.attemptCount}</dd>
+    <div className="results-stats-stack">
+      {totals && (
+        <section className="glass-card results-stats-card">
+          <div className="results-stats-head">
+            <h2>Tổng quan kết quả luyện tập</h2>
+            <p className="results-stats-sub">
+              {from && to
+                ? `Từ ${from} đến ${to}`
+                : "30 ngày gần nhất"}
+            </p>
           </div>
-          <div>
-            <dt>Tổng câu đã làm</dt>
-            <dd>
-              {overview.data.totals.correctCount}/
-              {overview.data.totals.questionCount}
-            </dd>
+          <div className="results-overview-grid">
+            <AccuracyGauge
+              percent={totals.accuracyPercent}
+              insufficientData={totals.insufficientData}
+            />
+            <div className="results-kpi-grid">
+              <div className="results-kpi-item ok">
+                <span>Số câu trả lời đúng</span>
+                <strong>
+                  {totals.correctCount}/{totals.questionCount}
+                </strong>
+              </div>
+              <div className="results-kpi-item bad">
+                <span>Số câu trả lời sai</span>
+                <strong>{wrongCount}</strong>
+              </div>
+              <div className="results-kpi-item">
+                <span>Tổng lượt đã nộp</span>
+                <strong>{totals.attemptCount}</strong>
+              </div>
+              <div className="results-kpi-item">
+                <span>Tổng câu đã làm</span>
+                <strong>{totals.questionCount}</strong>
+              </div>
+            </div>
           </div>
-          <div>
-            <dt>Độ chính xác</dt>
-            <dd>
-              {overview.data.totals.insufficientData ||
-              overview.data.totals.accuracyPercent === null
-                ? "Chưa đủ dữ liệu"
-                : `${overview.data.totals.accuracyPercent}%`}
-            </dd>
-          </div>
-        </dl>
+        </section>
       )}
+
       {parts.data && parts.data.items.length > 0 && (
-        <>
-          <h3>Theo từng Part TOEIC</h3>
-          <ul className="study-list">
-            {parts.data.items.map((p) => (
-              <li key={p.partNumber}>
-                <strong>Part {p.partNumber}</strong>
-                <span>
-                  {p.correctCount}/{p.questionCount} câu đúng ·{" "}
-                  {p.insufficientData || p.accuracyPercent === null
-                    ? "Chưa đủ dữ liệu"
-                    : `${p.accuracyPercent}%`}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </>
+        <section className="glass-card results-stats-card">
+          <div className="results-stats-head">
+            <h3>Thống kê tỷ lệ đúng sai theo từng Part TOEIC</h3>
+          </div>
+          <div className="results-chart-wrap">
+            <div className="results-bar-chart">
+              {parts.data.items.map((p) => {
+                const hasData =
+                  !p.insufficientData &&
+                  p.accuracyPercent !== null &&
+                  p.questionCount > 0;
+                const rightPct = hasData
+                  ? Math.max(0, Math.min(100, Math.round(p.accuracyPercent!)))
+                  : 0;
+                const wrongPct = hasData ? 100 - rightPct : 0;
+                return (
+                  <div key={p.partNumber} className="results-bar-col">
+                    <div
+                      className="results-bar-track"
+                      title={`Part ${p.partNumber}: ${p.correctCount}/${p.questionCount} câu đúng`}
+                    >
+                      {hasData ? (
+                        <>
+                          {wrongPct > 0 && (
+                            <div
+                              className="results-bar-wrong"
+                              style={{ height: `${wrongPct}%` }}
+                            >
+                              {wrongPct >= 14 ? `${wrongPct}%` : ""}
+                            </div>
+                          )}
+                          {rightPct > 0 && (
+                            <div
+                              className="results-bar-right"
+                              style={{ height: `${rightPct}%` }}
+                            >
+                              {rightPct >= 14 ? `${rightPct}%` : ""}
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <div className="results-bar-empty">Chưa đủ</div>
+                      )}
+                    </div>
+                    <span className="results-bar-label">
+                      Part {p.partNumber}
+                    </span>
+                    <span className="results-bar-sub">
+                      {p.correctCount}/{p.questionCount}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          <div className="results-legend">
+            <span className="results-legend-item">
+              <span className="results-dot green" aria-hidden="true" />
+              Tỷ lệ trả lời đúng
+            </span>
+            <span className="results-legend-item">
+              <span className="results-dot red" aria-hidden="true" />
+              Tỷ lệ trả lời sai
+            </span>
+          </div>
+        </section>
       )}
+
       {trends.data && (
-        <>
-          <div className="study-actions">
-            <h3>Xu hướng</h3>
-            <button
-              type="button"
-              className={granularity === "WEEK" ? "btn-primary" : "btn-ghost"}
-              onClick={() => setGranularity("WEEK")}
-            >
-              Theo tuần
-            </button>
-            <button
-              type="button"
-              className={granularity === "DAY" ? "btn-primary" : "btn-ghost"}
-              onClick={() => setGranularity("DAY")}
-            >
-              Theo ngày
-            </button>
+        <section className="glass-card results-stats-card">
+          <div className="results-stats-head">
+            <h3>Xu hướng làm bài</h3>
+            <div className="study-actions">
+              <button
+                type="button"
+                className={
+                  granularity === "WEEK" ? "btn-primary btn-sm" : "btn-ghost btn-sm"
+                }
+                onClick={() => setGranularity("WEEK")}
+              >
+                Theo tuần
+              </button>
+              <button
+                type="button"
+                className={
+                  granularity === "DAY" ? "btn-primary btn-sm" : "btn-ghost btn-sm"
+                }
+                onClick={() => setGranularity("DAY")}
+              >
+                Theo ngày
+              </button>
+            </div>
           </div>
           {trends.data.points.length > 0 ? (
-            <ul className="study-list">
-              {trends.data.points.map((pt) => (
-                <li key={`${pt.from}-${pt.to}`}>
-                  <strong>
-                    {pt.from} → {pt.to}
-                  </strong>
-                  <span>
-                    {pt.attemptCount} lượt ·{" "}
-                    {pt.insufficientData || pt.accuracyPercent === null
-                      ? "Chưa đủ dữ liệu"
-                      : `${pt.accuracyPercent}%`}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <>
+              <TrendLineChart points={trends.data.points} />
+              <div className="results-legend">
+                <span className="results-legend-item">
+                  <span className="results-dot green" aria-hidden="true" />
+                  Độ chính xác trung bình theo mốc
+                </span>
+              </div>
+            </>
           ) : (
-            <p>Chưa có dữ liệu xu hướng trong giai đoạn này.</p>
+            <p className="results-stats-sub">
+              Chưa có dữ liệu xu hướng trong giai đoạn này.
+            </p>
           )}
-        </>
+        </section>
       )}
-    </section>
+    </div>
   );
 }

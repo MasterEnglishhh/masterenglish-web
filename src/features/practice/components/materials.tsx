@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { formatSpeakerLabel } from "../lib/review-format";
 import type { Material } from "../types/practice";
 
 let activePracticeAudio: HTMLAudioElement | null = null;
@@ -42,7 +43,7 @@ function Inlines({ nodes }: { nodes: unknown }) {
           className="material-blank"
           aria-label={`Chỗ trống ${string(node.blank_key)}`}
         >
-          ___ ({string(node.blank_key)})
+          ___ {string(node.blank_key)}
         </span>
       );
     if (node.type === "insert")
@@ -65,6 +66,7 @@ function Inlines({ nodes }: { nodes: unknown }) {
 function Media({ material }: { material: Material }) {
   const [failed, setFailed] = useState(false);
   const [revision, setRevision] = useState(0);
+  const [zoomed, setZoomed] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   useEffect(() => {
     const element = audioRef.current;
@@ -73,8 +75,19 @@ function Media({ material }: { material: Material }) {
       releasePracticeAudio(element);
     };
   }, [revision, material.mediaUrl]);
+  useEffect(() => {
+    if (!zoomed) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setZoomed(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [zoomed]);
   if (!material.mediaUrl)
     return <p role="status">Học liệu chưa có đường dẫn phát.</p>;
+  const imageTitle = string(material.body.title);
+  const imageCaption = string(material.body.caption);
+  const imageAlt = string(material.body.alt_text) || imageTitle || "Ảnh học liệu";
   return (
     <>
       {material.materialType === "AUDIO" ? (
@@ -95,15 +108,53 @@ function Media({ material }: { material: Material }) {
         </>
       ) : (
         <>
+          {imageTitle && <h4>{imageTitle}</h4>}
           {/* The authenticated API redirects to short-lived media; native img preserves this flow. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             key={revision}
+            className="material-image"
             src={material.mediaUrl}
-            alt={string(material.body.alt_text)}
+            alt={imageAlt}
             loading="lazy"
+            onClick={() => setZoomed(true)}
             onError={() => setFailed(true)}
           />
+          {imageCaption && <p className="material-caption">{imageCaption}</p>}
+          <button
+            type="button"
+            className="btn-ghost btn-sm material-zoom-btn"
+            aria-label={`Phóng to ${imageAlt}`}
+            onClick={() => setZoomed(true)}
+          >
+            Phóng to ảnh
+          </button>
+          {zoomed && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={imageAlt}
+              className="material-lightbox-backdrop"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) setZoomed(false);
+              }}
+            >
+              <div className="material-lightbox-card">
+                {imageTitle && <strong>{imageTitle}</strong>}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="material-lightbox-img" src={material.mediaUrl} alt={imageAlt} />
+                <div className="material-lightbox-actions">
+                  <button
+                    type="button"
+                    className="btn-ghost btn-sm"
+                    onClick={() => setZoomed(false)}
+                  >
+                    Đóng
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </>
       )}
       {failed && (
@@ -199,16 +250,14 @@ function Body({ material, scope }: { material: Material; scope: string }) {
                 <p key={i}>
                   {segment.type === "speech" ? (
                     <>
-                      <strong>{string(segment.speaker)}: </strong>
+                      {formatSpeakerLabel(string(segment.speaker)) && (
+                        <strong>{formatSpeakerLabel(string(segment.speaker))}: </strong>
+                      )}
                       {string(segment.text)}
                     </>
                   ) : segment.type === "pause" ? (
                     <em>
-                      Nghỉ{" "}
-                      {typeof segment.seconds === "number"
-                        ? segment.seconds
-                        : ""}{" "}
-                      giây
+                      Nghỉ {typeof segment.seconds === "number" ? segment.seconds : ""} giây
                     </em>
                   ) : null}
                 </p>
@@ -226,11 +275,11 @@ function Body({ material, scope }: { material: Material; scope: string }) {
               <dt>
                 {(
                   {
-                    from: "Từ",
-                    to: "Đến",
+                    from: "From",
+                    to: "To",
                     cc: "Cc",
-                    subject: "Tiêu đề",
-                    date: "Ngày",
+                    subject: "Subject",
+                    date: "Date",
                   } as Record<string, string>
                 )[key] ?? key}
               </dt>
@@ -297,7 +346,7 @@ export function Materials({
             aria-label={`Học liệu ${m.materialKey}`}
           >
             <Body material={m} scope={scope} />
-            {typeof m.body.caption === "string" && (
+            {m.materialType !== "IMAGE" && typeof m.body.caption === "string" && (
               <p className="material-caption">{m.body.caption}</p>
             )}
           </section>

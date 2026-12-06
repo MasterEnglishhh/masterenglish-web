@@ -10,14 +10,48 @@ export interface CsrfPayload {
 
 export const sessionIdentity: { userId: string | null } = { userId: null };
 
-export function requestOptions(signal?: AbortSignal) {
-  const deadline = AbortSignal.timeout(30_000);
+function buildTimeoutSignal(
+  signal?: AbortSignal,
+  timeoutMs = 30_000
+): AbortSignal {
+  const controller = new AbortController();
+  const timer = setTimeout(() => {
+    const timeoutError = new Error("Request timed out");
+    timeoutError.name = "TimeoutError";
+    controller.abort(timeoutError);
+  }, timeoutMs);
+  if (typeof (timer as { unref?: () => void }).unref === "function") {
+    (timer as { unref: () => void }).unref();
+  }
+  const onAbort = () => {
+    clearTimeout(timer);
+    controller.abort(signal?.reason);
+  };
+  if (signal) {
+    if (signal.aborted) {
+      onAbort();
+    } else {
+      signal.addEventListener("abort", onAbort, { once: true });
+    }
+  }
+  controller.signal.addEventListener(
+    "abort",
+    () => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", onAbort);
+    },
+    { once: true }
+  );
+  return controller.signal;
+}
+
+export function requestOptions(signal?: AbortSignal, timeoutMs = 30_000) {
   return {
     credentials: "same-origin",
     cache: "no-store",
     redirect: "error",
     headers: { Accept: "application/json, application/problem+json" },
-    signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
+    signal: buildTimeoutSignal(signal, timeoutMs),
   } satisfies RequestInit;
 }
 
@@ -30,9 +64,12 @@ function readCsrfCookie(): string | null {
     .split(";")
     .map((part) => part.trim())
     .find((part) => part.startsWith("XSRF-TOKEN="));
-  return cookie
-    ? decodeURIComponent(cookie.slice("XSRF-TOKEN=".length)) || null
-    : null;
+  if (!cookie) return null;
+  try {
+    return decodeURIComponent(cookie.slice("XSRF-TOKEN=".length)) || null;
+  } catch {
+    return null;
+  }
 }
 
 export async function withAuthLock<T>(operation: () => Promise<T>): Promise<T> {
@@ -99,7 +136,17 @@ export function refreshSession(): Promise<boolean> {
       // Another tab may have rotated the shared cookies while we waited.
       if (typeof navigator !== "undefined" && navigator.locks) {
         const profile = await fetch("/api/v1/users/me", requestOptions());
-        if (profile.ok) return true;
+        if (profile.ok) {
+          if (sessionIdentity.userId) {
+            const payload: unknown = await profile.json().catch(() => null);
+            const activeId =
+              typeof payload === "object" && payload !== null && "id" in payload
+                ? (payload as { id?: unknown }).id
+                : null;
+            if (activeId !== sessionIdentity.userId) return false;
+          }
+          return true;
+        }
         if (profile.status !== 401)
           throw new Error("Không thể kiểm tra phiên đăng nhập.");
       }

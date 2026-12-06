@@ -560,8 +560,29 @@
   margin: 16px 0;
 }
 
-/* Thẻ lật 3D: hai mặt cố định trong DOM, lật bằng rotateY với lò xo */
+/* Thẻ lật 3D kiểu sân khấu: thẻ chờ phía sau, lật lò xo và hiệu ứng bay khi chấm điểm */
+.flipStage {
+  position: relative;
+  width: 100%;
+  perspective: 1400px;
+}
+.flipPeek {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 35px;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(160deg, #fff, var(--lavender-wash));
+  box-shadow: var(--glass-shadow);
+  opacity: 0.65;
+  transform: scale(0.94) translateY(12px);
+  pointer-events: none;
+}
 .flipCard {
+  position: relative;
+  z-index: 1;
   width: 100%;
   padding: 0;
   border: 0;
@@ -574,10 +595,29 @@
 .flipCardInner {
   display: grid;
   transform-style: preserve-3d;
-  transition: transform 700ms var(--spring);
+  transition: transform 650ms var(--spring), opacity 380ms ease;
+  animation: cardIn 380ms var(--ease);
 }
 .flipCard[data-flipped="true"] .flipCardInner {
   transform: rotateY(180deg);
+}
+.flipCard[data-flipped="true"][data-fly="AGAIN"] .flipCardInner {
+  transform: translateX(-115%) rotate(-12deg) rotateY(180deg);
+  opacity: 0;
+}
+.flipCard[data-flipped="true"][data-fly="HARD"] .flipCardInner {
+  transform: translateY(85%) rotateY(180deg);
+  opacity: 0;
+}
+.flipCard[data-flipped="true"][data-fly="GOOD"] .flipCardInner {
+  transform: translateX(115%) rotate(12deg) rotateY(180deg);
+  opacity: 0;
+}
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
 }
 .cardFace {
   grid-area: 1 / 1;
@@ -863,5 +903,10 @@
   .rating,
   .flipCardInner {
     transition: none;
+    animation: none;
+  }
+  .flipCard[data-flipped="true"][data-fly] .flipCardInner {
+    transform: rotateY(180deg);
+    opacity: 1;
   }
 }

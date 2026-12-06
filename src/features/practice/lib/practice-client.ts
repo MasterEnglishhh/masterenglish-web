@@ -59,16 +59,37 @@ const mistakeIdsValid = (ids: string[]) =>
   ids.length <= 100 &&
   ids.every(isUuid) &&
   new Set(ids).size === ids.length;
+const partNumbersValid = (parts: unknown) =>
+  Array.isArray(parts) &&
+  parts.length >= 1 &&
+  parts.length <= 7 &&
+  parts.every((n) => typeof n === "number" && Number.isSafeInteger(n) && n >= 1 && n <= 7) &&
+  new Set(parts).size === parts.length;
+const timeLimitValid = (seconds: unknown) =>
+  typeof seconds === "number" &&
+  Number.isSafeInteger(seconds) &&
+  seconds >= 60 &&
+  seconds <= 14400;
 export function startAttempt(body: StartAttemptInput, key: string) {
   const s = body.source;
+  const mode = body.mode ?? "PRACTICE";
+  const validMode = body.mode === undefined || body.mode === "PRACTICE" || body.mode === "EXAM";
+  const validTimeLimit =
+    body.timeLimitSeconds === undefined ||
+    body.timeLimitSeconds === null ||
+    (s.type === "PRACTICE_SET" && mode === "PRACTICE" && timeLimitValid(body.timeLimitSeconds));
   const valid =
     isUuid(key) &&
-    (body.mode === undefined || body.mode === "PRACTICE") &&
+    validMode &&
+    validTimeLimit &&
     (s.type === "MISTAKES"
-      ? body.questionCount === undefined && mistakeIdsValid(s.mistakeIds)
+      ? mode === "PRACTICE" && body.questionCount === undefined && mistakeIdsValid(s.mistakeIds)
       : s.type === "PRACTICE_SET"
-      ? isUuid(s.practiceSetId) && body.questionCount === undefined
-      : count(body.questionCount) &&
+      ? isUuid(s.practiceSetId) &&
+        body.questionCount === undefined &&
+        (s.partNumbers === undefined || (mode === "PRACTICE" && partNumbersValid(s.partNumbers)))
+      : mode === "PRACTICE" &&
+        count(body.questionCount) &&
         body.questionCount! >= 1 &&
         body.questionCount! <= 100 &&
         (s.type === "GRAMMAR_TOPIC"
@@ -190,12 +211,22 @@ export function fetchPracticeSet(id: string, signal?: AbortSignal) {
     : invalid<PracticeSetDetail>();
 }
 export function fetchHistory(
-  query: { category?: string; status?: string; page: number; from?: string; to?: string },
+  query: {
+    category?: string;
+    status?: string;
+    sourceSetId?: string;
+    page: number;
+    from?: string;
+    to?: string;
+  },
   signal?: AbortSignal
 ) {
+  if (query.sourceSetId !== undefined && !isUuid(query.sourceSetId))
+    return invalid<PageResponse<AttemptHistory>>();
   const params = new URLSearchParams({ page: String(query.page), size: "12" });
   if (query.category) params.set("category", query.category);
   if (query.status) params.set("status", query.status);
+  if (query.sourceSetId) params.set("sourceSetId", query.sourceSetId);
   if (query.from && query.to) {
     params.set("from", query.from);
     params.set("to", query.to);

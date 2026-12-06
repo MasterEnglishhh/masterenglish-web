@@ -1,49 +1,15 @@
 "use client";
 
-import { Materials, materialId } from "./materials";
+import { Materials } from "./materials";
+import { MaterialReferences } from "./material-references";
 import type { ExamUnit } from "../lib/exam-units";
+import { formatExplanation, formatSpeakerLabel } from "../lib/review-format";
 import type {
   Material,
-  MaterialRef,
   PracticeGroup,
   Question,
   ReviewQuestion,
 } from "../types/practice";
-
-function References({
-  refs,
-  question,
-  group,
-  label,
-}: {
-  refs: MaterialRef[];
-  question: Question;
-  group?: PracticeGroup;
-  label: string;
-}) {
-  if (!refs.length) return null;
-  return (
-    <div className="practice-references">
-      <span>{label}: </span>
-      {refs.map((ref, i) => {
-        const scope = question.materials.some(
-          (m) => m.materialKey === ref.materialKey
-        )
-          ? question.snapshotId
-          : (group?.groupSnapshotId ?? question.snapshotId);
-        return (
-          <a
-            key={i}
-            href={`#${materialId(scope, ref.materialKey, ref.anchor)}`}
-          >
-            {ref.materialKey}
-            {ref.anchor ? ` / ${ref.anchor}` : ""}
-          </a>
-        );
-      })}
-    </div>
-  );
-}
 
 export function QuestionCard({
   question,
@@ -73,6 +39,7 @@ export function QuestionCard({
       className={`practice-question ${focused ? "focused" : ""}`}
       id={`question-${question.snapshotId}`}
       onClick={() => onFocusQuestion?.(question.snapshotId)}
+      onFocus={() => onFocusQuestion?.(question.snapshotId)}
     >
       <div className="practice-question-heading">
         <h3>
@@ -120,14 +87,14 @@ export function QuestionCard({
           Câu cần chèn: <strong>{question.insertSentence}</strong>
         </blockquote>
       )}
-      <References
+      <MaterialReferences
         refs={question.refs}
         question={question}
         group={group}
         label="Học liệu tham chiếu"
       />
       <fieldset
-        className="practice-options"
+        className={`practice-options ${question.options.every((option) => !option.body?.trim() || option.body.trim() === `Phương án ${option.label}`) ? "practice-options-compact" : ""}`}
         disabled={disabled || Boolean(review)}
       >
         <legend className="sr-only">Đáp án câu {question.displayNumber}</legend>
@@ -147,7 +114,10 @@ export function QuestionCard({
               }}
             />
             <strong>{option.label}</strong>
-            <span>{option.body ?? `Phương án ${option.label}`}</span>
+            {option.body?.trim() &&
+              option.body.trim() !== `Phương án ${option.label}` && (
+                <span>{option.body}</span>
+              )}
             {review?.review.correctOptionId === option.optionId && (
               <small>Đáp án đúng</small>
             )}
@@ -167,32 +137,42 @@ export function QuestionCard({
       {review && (
         <div className="practice-explanation">
           <h4>Đáp án đúng: {review.review.correctOptionLabel}</h4>
-          {review.review.explanation && <p>{review.review.explanation}</p>}
-          {review.review.promptTranscript && (
-            <p>
-              <strong>
-                Câu hỏi nghe · {review.review.promptTranscript.speaker}:{" "}
-              </strong>
-              {review.review.promptTranscript.text}
-            </p>
-          )}
+          {formatExplanation(review.review.explanation).map((block, i) => (
+            <p key={i}>{block}</p>
+          ))}
+          {review.review.promptTranscript && (() => {
+            const speaker = formatSpeakerLabel(
+              review.review.promptTranscript.speaker
+            );
+            return (
+              <p>
+                <strong>
+                  Câu hỏi nghe{speaker ? ` · ${speaker}` : ""}:{" "}
+                </strong>
+                {review.review.promptTranscript.text}
+              </p>
+            );
+          })()}
           {!!review.review.optionTranscripts.length && (
             <>
               <h4>Nội dung các phương án</h4>
               <ul>
-                {review.review.optionTranscripts.map((t) => (
-                  <li key={t.label}>
-                    <strong>
-                      {t.label}
-                      {t.speaker ? ` · ${t.speaker}` : ""}:{" "}
-                    </strong>
-                    {t.text}
-                  </li>
-                ))}
+                {review.review.optionTranscripts.map((t) => {
+                  const speaker = formatSpeakerLabel(t.speaker);
+                  return (
+                    <li key={t.label}>
+                      <strong>
+                        {t.label}
+                        {speaker ? ` · ${speaker}` : ""}:{" "}
+                      </strong>
+                      {t.text}
+                    </li>
+                  );
+                })}
               </ul>
             </>
           )}
-          <References
+          <MaterialReferences
             refs={review.review.evidence}
             question={question}
             group={group}
@@ -308,7 +288,11 @@ export function Questions({
           return (
             <ExamUnitView
               key={q.snapshotId}
-              unit={{ id: q.snapshotId, partNumber: q.partNumber, questions: [q] }}
+              unit={{
+                id: q.snapshotId,
+                partNumber: q.partNumber,
+                questions: [q],
+              }}
               selected={selected}
               disabled={disabled}
               onSelect={onSelect}

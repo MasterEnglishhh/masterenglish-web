@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiErrorMessage } from "@/lib/http";
 import { isUncertain, startAttempt } from "../lib/practice-client";
@@ -25,10 +25,22 @@ export function useStartAttempt() {
       mounted.current = false;
     };
   }, []);
+  const reset = useCallback(() => {
+    if (busy.current) return;
+    request.current = null;
+    setFailure(null);
+    setHasRetry(false);
+  }, []);
   async function start(body: StartAttemptInput) {
     if (busy.current) return;
-    const current = request.current ?? { body, key: crypto.randomUUID() };
+    const sameBody =
+      request.current !== null &&
+      JSON.stringify(body) === JSON.stringify(request.current.body);
+    const current = sameBody
+      ? request.current!
+      : { body, key: crypto.randomUUID() };
     request.current = current;
+    if (!sameBody) setHasRetry(false);
     busy.current = true;
     setPending(true);
     setFailure(null);
@@ -36,6 +48,7 @@ export function useStartAttempt() {
       const result = await startAttempt(current.body, current.key);
       if (!mounted.current) return;
       if (result.ok) {
+        request.current = null;
         router.push(
           `/learn/${result.data.status === "SUBMITTED" ? "results" : "practice"}?${result.data.status === "SUBMITTED" && ["GRAMMAR_TOPIC", "MIXED_GRAMMAR"].includes(current.body.source.type) ? "view=grammar&" : ""}attempt=${encodeURIComponent(result.data.id)}`
         );
@@ -63,5 +76,5 @@ export function useStartAttempt() {
       if (mounted.current) setPending(false);
     }
   }
-  return { start, pending, failure, hasRetry };
+  return { start, pending, failure, hasRetry, reset };
 }

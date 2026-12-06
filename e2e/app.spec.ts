@@ -64,7 +64,7 @@ test("quản trị viên hệ thống thấy đủ bốn mục điều hướng"
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/admin");
   const nav = page.getByRole("complementary", { name: "Điều hướng quản trị" });
-  for (const label of ["Tổng quan", "Người dùng & Quyền", "Quản trị nội dung", "Chính sách & Nhật ký"]) {
+  for (const label of ["Tổng quan", "Người dùng & Quyền", "Chính sách & Nhật ký", "Thông báo & Nhắc học"]) {
     await expect(nav.getByRole("link", { name: label })).toBeVisible();
   }
   expect(await overflow(page)).toBeLessThanOrEqual(0);

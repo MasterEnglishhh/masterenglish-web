@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Dialog } from "@/components/dialog";
 import { useCreateContent } from "../../hooks/use-create-content";
 import type { ContentType } from "../../types/content-ops";
@@ -14,6 +15,7 @@ import {
   QuestionDraftFields,
   QuestionGroupDraftFields,
 } from "./practice-draft-fields";
+import { MediaUploadCountContext } from "./media-upload-count";
 import { SourceSelect } from "./source-select";
 import { WordDraftFields } from "./word-draft-fields";
 
@@ -23,8 +25,8 @@ interface CreateContentModalProps {
 }
 
 const TYPES: readonly [ContentType, string][] = [
-  ["WORD", "Từ vựng (Word)"],
-  ["DECK", "Bộ thẻ (Flashcard Deck)"],
+  ["WORD", "Từ vựng"],
+  ["DECK", "Bộ thẻ"],
   ["GRAMMAR_TOPIC", "Chủ điểm ngữ pháp"],
   ["GRAMMAR_LESSON", "Bài học ngữ pháp"],
   ["QUESTION", "Câu hỏi"],
@@ -36,15 +38,16 @@ export function CreateContentModal({
   onClose,
   onCreated,
 }: CreateContentModalProps) {
+  const [pendingUploads, setPendingUploads] = useState(0);
   const create = useCreateContent({ onCreated, onClose });
 
   return (
     <Dialog
       kicker="SOẠN NỘI DUNG HỌC LIỆU MỚI"
-      title="Tạo Bản Thảo (Draft v1)"
+      title="Tạo bản thảo mới"
       description={
         <p className="admin-modal-note">
-          Bản thảo tạo mới sẽ ở trạng thái DRAFT. Sau khi lưu, bạn có thể bấm
+          Bản thảo tạo mới sẽ ở trạng thái Bản nháp. Sau khi lưu, bạn có thể bấm
           Thẩm định để kiểm tra hợp lệ và nộp duyệt.
         </p>
       }
@@ -74,7 +77,16 @@ export function CreateContentModal({
           </button>
         ))}
       </div>
-      <form onSubmit={create.submit} className="admin-form">
+      <form
+        onSubmit={(event) => {
+          if (pendingUploads > 0) {
+            event.preventDefault();
+            return;
+          }
+          void create.submit(event);
+        }}
+        className="admin-form"
+      >
         {create.contentType === "WORD" && (
           <WordDraftFields value={create.word} onChange={create.patchWord} />
         )}
@@ -100,18 +112,20 @@ export function CreateContentModal({
             onChange={create.patchGrammarLesson}
           />
         )}
-        {create.contentType === "QUESTION" && (
-          <QuestionDraftFields
-            value={create.question}
-            onChange={create.patchQuestion}
-          />
-        )}
-        {create.contentType === "QUESTION_GROUP" && (
-          <QuestionGroupDraftFields
-            value={create.questionGroup}
-            onChange={create.patchQuestionGroup}
-          />
-        )}
+        <MediaUploadCountContext.Provider value={setPendingUploads}>
+          {create.contentType === "QUESTION" && (
+            <QuestionDraftFields
+              value={create.question}
+              onChange={create.patchQuestion}
+            />
+          )}
+          {create.contentType === "QUESTION_GROUP" && (
+            <QuestionGroupDraftFields
+              value={create.questionGroup}
+              onChange={create.patchQuestionGroup}
+            />
+          )}
+        </MediaUploadCountContext.Provider>
         {create.contentType === "PRACTICE_SET" && (
           <PracticeSetDraftFields
             value={create.practiceSet}
@@ -130,10 +144,10 @@ export function CreateContentModal({
           </button>
           <button
             type="submit"
-            disabled={create.isSubmitting}
+            disabled={create.isSubmitting || pendingUploads > 0}
             className="btn-lime btn-sm"
           >
-            {create.isSubmitting ? "Đang lưu..." : "Lưu Bản Thảo (Draft)"}
+            {create.isSubmitting ? "Đang lưu..." : "Lưu bản thảo"}
           </button>
         </div>
       </form>

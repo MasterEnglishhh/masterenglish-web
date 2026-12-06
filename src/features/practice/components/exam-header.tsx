@@ -4,6 +4,7 @@ import type { PartSummary } from "../lib/exam-units";
 
 export function ExamHeader({
   category,
+  attemptMode,
   answered,
   totalCount,
   saveStatus,
@@ -14,11 +15,13 @@ export function ExamHeader({
   activePart,
   parts,
   flaggedCount,
+  sheetOpen,
   onSelectPart,
   onToggleSheet,
   onSubmitClick,
 }: {
   category: string;
+  attemptMode?: "PRACTICE" | "EXAM";
   answered: number;
   totalCount: number;
   saveStatus: string;
@@ -29,6 +32,7 @@ export function ExamHeader({
   activePart: number | null;
   parts: PartSummary[];
   flaggedCount: number;
+  sheetOpen: boolean;
   onSelectPart: (firstUnitIndex: number) => void;
   onToggleSheet: () => void;
   onSubmitClick: () => void;
@@ -42,8 +46,15 @@ export function ExamHeader({
       <div className="exam-header-top">
         <div className="exam-header-title">
           <strong>
-            {category === "TOEIC" ? "Phòng thi TOEIC" : "Luyện ngữ pháp"}
+            {category === "TOEIC"
+              ? attemptMode === "EXAM"
+                ? "Thi thử TOEIC"
+                : "Phòng thi TOEIC"
+              : "Luyện ngữ pháp"}
           </strong>
+          {category === "TOEIC" && attemptMode === "EXAM" && (
+            <span className="exam-mode-pill">Full Test</span>
+          )}
           {activePart !== null && (
             <span className="exam-part-badge">Part {activePart}</span>
           )}
@@ -69,9 +80,13 @@ export function ExamHeader({
           <button
             type="button"
             className="btn-ghost btn-sm exam-sheet-toggle"
+            id="exam-sheet-toggle"
+            aria-expanded={sheetOpen}
+            aria-controls="exam-answer-sheet"
             onClick={onToggleSheet}
           >
-            Phiếu trả lời{flaggedCount > 0 ? ` (${flaggedCount} cờ)` : ""}
+            {sheetOpen ? "Ẩn phiếu trả lời" : "Hiện phiếu trả lời"}
+            {flaggedCount > 0 ? ` · ${flaggedCount} cờ` : ""}
           </button>
           <button
             type="button"

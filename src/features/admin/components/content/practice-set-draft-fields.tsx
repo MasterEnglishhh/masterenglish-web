@@ -86,15 +86,15 @@ export function PracticeSetDraftFields({
               })
             }
           >
-            <option value="FIXED">Cố định (FIXED)</option>
-            <option value="DYNAMIC">Động (DYNAMIC)</option>
+            <option value="FIXED">Cố định</option>
+            <option value="DYNAMIC">Động</option>
           </select>
         </div>
       </div>
       <div className="admin-form-grid">
         <div>
           <label htmlFor={`${id}-part`} className="field-label">
-            Part (để trống nếu nhiều Part)
+            Part · để trống nếu nhiều Part
           </label>
           <input
             id={`${id}-part`}

@@ -8,6 +8,7 @@ import { isUuid } from "@/lib/api-validation";
 import { ErrorState } from "@/components/error-state";
 import { EmptyState } from "@/components/empty-state";
 import { Dialog } from "@/components/dialog";
+import { SubmitAttemptDialog } from "./attempt-submit-dialog";
 import { fetchAttempt } from "../lib/practice-client";
 import {
   buildExamUnits,
@@ -29,7 +30,9 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
     !session.saves.settled || session.submitting
   );
   const [confirm, setConfirm] = useState(false);
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(() =>
+    typeof window === "undefined" ? true : window.innerWidth >= 1024
+  );
   const [unitIndex, setUnitIndex] = useState(0);
   const [focusedQuestionId, setFocusedQuestionId] = useState<string | null>(
     attempt.questions[0]?.snapshotId ?? null
@@ -40,7 +43,9 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
     try {
       const raw = window.sessionStorage.getItem(flagStorageKey);
       const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? new Set(parsed.filter((v): v is string => typeof v === "string")) : new Set();
+      return Array.isArray(parsed)
+        ? new Set(parsed.filter((v): v is string => typeof v === "string"))
+        : new Set();
     } catch {
       return new Set();
     }
@@ -84,7 +89,8 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
       const clamped = Math.max(0, Math.min(nextIndex, units.length - 1));
       setUnitIndex(clamped);
       const nextUnit = units[clamped];
-      const targetId = targetQuestionId ?? nextUnit?.questions[0]?.snapshotId ?? null;
+      const targetId =
+        targetQuestionId ?? nextUnit?.questions[0]?.snapshotId ?? null;
       setFocusedQuestionId(targetId);
       if (targetQuestionId) {
         requestAnimationFrame(() => {
@@ -103,11 +109,14 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
         const next = new Set(prev);
         if (next.has(snapshotId)) next.delete(snapshotId);
         else next.add(snapshotId);
-      try {
-        window.sessionStorage.setItem(flagStorageKey, JSON.stringify([...next]));
-      } catch {
-        // Ignore storage quota errors
-      }
+        try {
+          window.sessionStorage.setItem(
+            flagStorageKey,
+            JSON.stringify([...next])
+          );
+        } catch {
+          // Ignore storage quota errors
+        }
         return next;
       });
     },
@@ -158,6 +167,7 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
 
       <ExamHeader
         category={attempt.category}
+        attemptMode={attempt.attemptMode}
         answered={answered}
         totalCount={attempt.totalCount}
         saveStatus={saveStatus}
@@ -168,6 +178,7 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
         activePart={currentUnit?.partNumber ?? null}
         parts={parts}
         flaggedCount={flagged.size}
+        sheetOpen={sheetOpen}
         onSelectPart={(idx) => goToUnit(idx)}
         onToggleSheet={() => setSheetOpen((v) => !v)}
         onSubmitClick={() => setConfirm(true)}
@@ -216,7 +227,7 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
         </EmptyState>
       )}
 
-      <div className="exam-workspace">
+      <div className={`exam-workspace ${sheetOpen ? "sheet-open" : ""}`}>
         <div className="exam-main-pane">
           {currentUnit && (
             <ExamUnitView
@@ -261,49 +272,31 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
           flagged={flagged}
           activeQuestionIds={activeQuestionIds}
           open={sheetOpen}
-          onClose={() => setSheetOpen(false)}
+          onClose={() => {
+            setSheetOpen(false);
+            document.getElementById("exam-sheet-toggle")?.focus();
+          }}
           onJumpToQuestion={(snapshotId) => {
             const idx = findUnitIndexForQuestion(units, snapshotId);
             if (idx >= 0) goToUnit(idx, snapshotId);
+            if (!window.matchMedia("(min-width: 1024px)").matches) {
+              setSheetOpen(false);
+              document.getElementById("exam-sheet-toggle")?.focus();
+            }
           }}
         />
       </div>
 
       {confirm && (
-        <Dialog
-          title="Nộp bài luyện?"
-          busy={session.submitting}
+        <SubmitAttemptDialog
+          answered={answered}
+          totalCount={attempt.totalCount}
+          submitting={session.submitting}
+          savesSettled={session.saves.settled}
+          submitError={session.submitError}
           onClose={() => setConfirm(false)}
-          description={
-            <p>
-              Bạn đã chọn {answered}/{attempt.totalCount} câu.
-              {answered < attempt.totalCount
-                ? ` Còn ${attempt.totalCount - answered} câu chưa trả lời.`
-                : ""}{" "}
-              Sau khi nộp, đáp án được khóa để xem lại kết quả.
-            </p>
-          }
-        >
-          <div className="study-actions">
-            <button
-              className="btn-primary"
-              disabled={session.submitting || !session.saves.settled}
-              onClick={() => void session.submit()}
-            >
-              Xác nhận nộp bài
-            </button>
-            <button
-              className="btn-ghost"
-              disabled={session.submitting}
-              onClick={() => setConfirm(false)}
-            >
-              Tiếp tục làm bài
-            </button>
-          </div>
-          {session.submitError && (
-            <ErrorState message={session.submitError} variant="inline" />
-          )}
-        </Dialog>
+          onSubmit={() => void session.submit()}
+        />
       )}
     </>
   );
