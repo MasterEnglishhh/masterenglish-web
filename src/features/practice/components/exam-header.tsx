@@ -14,6 +14,7 @@ export function ExamHeader({
   activePart,
   parts,
   flaggedCount,
+  sheetOpen,
   onSelectPart,
   onToggleSheet,
   onSubmitClick,
@@ -29,6 +30,7 @@ export function ExamHeader({
   activePart: number | null;
   parts: PartSummary[];
   flaggedCount: number;
+  sheetOpen: boolean;
   onSelectPart: (firstUnitIndex: number) => void;
   onToggleSheet: () => void;
   onSubmitClick: () => void;
@@ -69,9 +71,13 @@ export function ExamHeader({
           <button
             type="button"
             className="btn-ghost btn-sm exam-sheet-toggle"
+            id="exam-sheet-toggle"
+            aria-expanded={sheetOpen}
+            aria-controls="exam-answer-sheet"
             onClick={onToggleSheet}
           >
-            Phiếu trả lời{flaggedCount > 0 ? ` · ${flaggedCount} cờ` : ""}
+            {sheetOpen ? "Ẩn phiếu trả lời" : "Hiện phiếu trả lời"}
+            {flaggedCount > 0 ? ` · ${flaggedCount} cờ` : ""}
           </button>
           <button
             type="button"

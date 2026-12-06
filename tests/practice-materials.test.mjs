@@ -22,7 +22,9 @@ function load(file) {
     (name) =>
       name === "./materials"
         ? load("../src/features/practice/components/materials.tsx")
-        : require(name),
+        : name === "./material-references"
+          ? load("../src/features/practice/components/material-references.tsx")
+          : require(name),
     mod,
     mod.exports
   );

@@ -242,7 +242,7 @@ export function ResultsPage() {
   const vocabulary = view === "vocabulary";
   const mistakes = view === "mistakes";
   return (
-    <main className="learning-content inner-page">
+    <main className={`learning-content inner-page ${attempt ? "exam-page" : ""}`}>
       <div className="page-heading">
         <span className="section-kicker">KẾT QUẢ / NHÌN LẠI ĐỂ ĐI TIẾP</span>
         <h1>
