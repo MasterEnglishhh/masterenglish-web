@@ -64,9 +64,12 @@ function readCsrfCookie(): string | null {
     .split(";")
     .map((part) => part.trim())
     .find((part) => part.startsWith("XSRF-TOKEN="));
-  return cookie
-    ? decodeURIComponent(cookie.slice("XSRF-TOKEN=".length)) || null
-    : null;
+  if (!cookie) return null;
+  try {
+    return decodeURIComponent(cookie.slice("XSRF-TOKEN=".length)) || null;
+  } catch {
+    return null;
+  }
 }
 
 export async function withAuthLock<T>(operation: () => Promise<T>): Promise<T> {
@@ -133,7 +136,17 @@ export function refreshSession(): Promise<boolean> {
       // Another tab may have rotated the shared cookies while we waited.
       if (typeof navigator !== "undefined" && navigator.locks) {
         const profile = await fetch("/api/v1/users/me", requestOptions());
-        if (profile.ok) return true;
+        if (profile.ok) {
+          if (sessionIdentity.userId) {
+            const payload: unknown = await profile.json().catch(() => null);
+            const activeId =
+              typeof payload === "object" && payload !== null && "id" in payload
+                ? (payload as { id?: unknown }).id
+                : null;
+            if (activeId !== sessionIdentity.userId) return false;
+          }
+          return true;
+        }
         if (profile.status !== 401)
           throw new Error("Không thể kiểm tra phiên đăng nhập.");
       }

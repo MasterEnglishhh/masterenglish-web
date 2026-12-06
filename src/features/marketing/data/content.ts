@@ -7,6 +7,7 @@ export const CTA_NOTE = "Miễn phí hoàn toàn · Đăng ký bằng email";
 
 export const NAV_LINKS = [
   { href: "#cach-hoc", label: "Cách học" },
+  { href: "#tinh-nang", label: "Tính năng" },
   { href: "#danh-cho-ai", label: "Dành cho ai" },
   { href: "#hoi-dap", label: "Hỏi đáp" },
 ];
@@ -21,9 +22,9 @@ export const WHY = {
   body: "Bài thi đánh giá khả năng nghe và đọc hiểu tiếng Anh.",
   marquee: ["NGHE", "ĐỌC", "NHỚ"],
   pillars: [
-    { name: "Nghe", note: "Luyện nghe Part 1–4.", status: "soon" as Status },
-    { name: "Đọc", note: "Part 5 đã có câu mẫu, các Part còn lại đang mở dần.", status: "rolling" as Status },
-    { name: "Nhớ", note: "Từ vựng và ôn tập ngắt quãng.", status: "available" as Status },
+    { name: "Nghe", note: "Luyện nghe Part 1–4 theo từng Part hoặc bài thi thử.", status: "available" as Status },
+    { name: "Đọc", note: "Luyện đọc Part 5–7 với phòng thi chia đôi và phiếu trả lời.", status: "available" as Status },
+    { name: "Nhớ", note: "Từ vựng, ôn tập ngắt quãng SRS và trò chơi Word Strike.", status: "available" as Status },
   ],
 };
 
@@ -84,7 +85,7 @@ export const RATINGS = [
 
 export const FEATURES = {
   kicker: "04 / TRONG SẢN PHẨM",
-  lead: "Dưới đây là bản dựng lại giao diện thật bằng dữ liệu giả. Bạn có thể bấm thử.",
+  lead: "Minh họa tương tác các màn hình chính. Bạn có thể bấm thử ngay bên dưới.",
   frames: [
     { id: "review", name: "Ôn tập ngắt quãng" },
     { id: "notebook", name: "Sổ tay từ vựng" },
@@ -110,13 +111,13 @@ export const GOAL_LIMITS = {
 };
 
 export const ROADMAP = {
-  kicker: "05 / ĐANG XÂY DỰNG",
-  body: "Những phần sau đây chưa sẵn sàng. Chúng tôi ghi rõ để bạn biết hôm nay mình dùng được gì.",
+  kicker: "05 / LỘ TRÌNH SẢN PHẨM",
+  body: "Tóm tắt rõ những tính năng đã sẵn sàng hôm nay và phần đang tiếp tục mở rộng.",
   items: [
-    { name: "Luyện nghe Part 1–4", note: "Chưa có. Hiện mới có phát âm mẫu từng từ.", status: "soon" as Status },
-    { name: "Luyện đọc Part 5–7", note: "Mới có một câu Part 5 mẫu. Bộ đề đầy đủ sẽ mở dần.", status: "rolling" as Status },
-    { name: "Ngữ pháp hệ thống", note: "Đang chuẩn bị.", status: "soon" as Status },
-    { name: "AI Tutor", note: "Đang chuẩn bị.", status: "soon" as Status },
+    { name: "Luyện nghe & đọc TOEIC Part 1–7", note: "Đã có phòng thi chia đôi, luyện theo Part, chấm điểm và sổ lỗi sai để luyện lại.", status: "available" as Status },
+    { name: "Ngữ pháp & Từ vựng Arcade", note: "Đã có bài học ngữ pháp, ôn tập ngắt quãng SRS và trò chơi gõ từ Word Strike.", status: "available" as Status },
+    { name: "AI Tutor giải thích câu hỏi", note: "Hỗ trợ giải thích chi tiết các câu đã nộp bài theo hạn mức sử dụng.", status: "rolling" as Status },
+    { name: "Lịch học tự động & Luyện nói", note: "Chưa có. Hiện tập trung vào hai kỹ năng Nghe – Đọc và ghi nhớ từ vựng.", status: "soon" as Status },
   ],
 };
 
@@ -126,7 +127,7 @@ export const FAQ = {
     { q: "MasterEnglish miễn phí hoàn toàn không?", a: "Có. Bạn không phải trả phí để dùng những gì MasterEnglish đang có." },
     { q: "Có luyện phát âm hay luyện nói không?", a: "Chưa. MasterEnglish tập trung vào Nghe và Đọc. Hiện chỉ có phát âm mẫu của từng từ vựng để bạn nghe cách đọc; chưa có chấm điểm phát âm hay luyện nói." },
     { q: "Dùng được trên điện thoại không?", a: "Được. Trang chạy trên trình duyệt của điện thoại, máy tính bảng và máy tính, không cần cài ứng dụng." },
-    { q: "Nội dung TOEIC đã đủ chưa?", a: "Chưa đủ. Hiện có từ vựng, ôn tập ngắt quãng và một câu Part 5 mẫu. Luyện nghe Part 1–4 và luyện đọc Part 5–7 đầy đủ sẽ được mở dần." },
+    { q: "Nội dung TOEIC đã đủ chưa?", a: "Hệ thống đã hỗ trợ luyện Nghe Part 1–4, Đọc Part 5–7, ngữ pháp, từ vựng SRS, sổ lỗi sai và AI Tutor. Ngân hàng đề thi và bài học tiếp tục được bổ sung dần." },
   ],
 };
 
@@ -139,5 +140,9 @@ export const FOOTER_LINKS = {
   account: [
     { href: "/login", label: "Đăng nhập" },
     { href: "/register", label: "Đăng ký" },
+  ],
+  legal: [
+    { href: "/privacy", label: "Chính sách bảo mật" },
+    { href: "/terms", label: "Điều khoản sử dụng" },
   ],
 };

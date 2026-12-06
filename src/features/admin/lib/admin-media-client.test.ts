@@ -210,3 +210,68 @@ test("uploadMediaAsset thực hiện đủ 3 bước và trả asset READY", asy
     globalThis.fetch = original;
   }
 });
+
+test("uploadMediaAsset polls when backend returns VERIFYING until READY", async () => {
+  let statusPolls = 0;
+  const original = globalThis.fetch;
+  globalThis.fetch = mock.fn(async (input: string | URL | Request) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    if (url.endsWith("/csrf")) return Response.json({ headerName: "X-XSRF-TOKEN", token: "csrf" });
+    if (url.endsWith("/upload-requests"))
+      return Response.json({
+        uploadRequestId: UP,
+        mediaId: ASSET,
+        status: "PENDING",
+        expiresAt: "2026-12-01T00:05:00Z",
+        maxBytes: 20_971_520,
+        acceptedMimeTypes: ["audio/mpeg"],
+      });
+    if (url.endsWith("/bytes"))
+      return Response.json({
+        uploadRequestId: UP,
+        mediaId: ASSET,
+        sizeBytes: 3,
+        sha256Checksum: SHA,
+        status: "STAGED",
+      });
+    if (url.includes("/complete"))
+      return Response.json(
+        {
+          uploadRequestId: UP,
+          mediaId: ASSET,
+          status: "VERIFYING",
+          failureCode: null,
+        },
+        { status: 202 }
+      );
+    if (url.endsWith(`/upload-requests/${UP}`)) {
+      statusPolls += 1;
+      return Response.json({
+        uploadRequestId: UP,
+        mediaId: ASSET,
+        status: statusPolls < 3 ? "VERIFYING" : "READY",
+        failureCode: null,
+      });
+    }
+    return Response.json({
+      id: ASSET,
+      mediaType: "AUDIO",
+      originalFilename: "part3.mp3",
+      durationMs: 42000,
+      status: "READY",
+    });
+  });
+  try {
+    const file = new File([new Uint8Array([1, 2, 3])], "part3.mp3", {
+      type: "audio/mpeg",
+    });
+    const res = await uploadMediaAsset(file, {
+      expectedType: "AUDIO",
+      pollDelayMs: 0,
+    });
+    assert.equal(res.success, true);
+    assert.equal(statusPolls, 3);
+  } finally {
+    globalThis.fetch = original;
+  }
+});

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AccountMenu, useAuthSession } from "@/features/auth";
 import { NAV_LINKS } from "../data/content";
 import { BrandLogo } from "@/components/brand";
@@ -10,7 +10,20 @@ import { PrimaryCta } from "./primary-cta";
 export function NavbarSection() {
   const { user } = useAuthSession();
   const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const close = () => setOpen(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
 
   return (
     <header className="lp-nav">
@@ -43,6 +56,7 @@ export function NavbarSection() {
           )}
           <PrimaryCta className="lp-btn-sm" />
           <button
+            ref={toggleRef}
             type="button"
             className="lp-nav-toggle"
             aria-expanded={open}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Bookmark, Check } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { useStudySession } from "@/features/learning";
@@ -47,8 +48,30 @@ export function FlashcardView({ cards, title, onCardReviewed, onBackToDecks, onR
     nextPreview,
     isSaving,
   } = useVocabularyPractice({ cards, onCardReviewed });
+  const [flying, setFlying] = useState<"AGAIN" | "HARD" | "GOOD" | null>(null);
+
+  async function handleRate(value: "AGAIN" | "HARD" | "GOOD") {
+    if (!flipped || isPending || isSaving || !canRate || uncertain || flying !== null) return;
+    setFlying(value);
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    try {
+      if (reduced) {
+        await rate(value);
+      } else {
+        await Promise.all([
+          rate(value),
+          new Promise<void>((resolve) => setTimeout(resolve, 320)),
+        ]);
+      }
+    } finally {
+      setFlying(null);
+    }
+  }
+
   useFlashcardHotkeys({
-    enabled: !!currentCard && !isFinished,
+    enabled: !!currentCard && !isFinished && flying === null,
     flipped,
     isPending,
     isSaving,
@@ -56,7 +79,7 @@ export function FlashcardView({ cards, title, onCardReviewed, onBackToDecks, onR
     uncertain,
     flip,
     nextPreview,
-    rate,
+    rate: handleRate,
   });
   // Một phiên cho cả lượt, neo vào thẻ đầu tiên: đổi thẻ không được mở phiên mới.
   const tracking = useStudySession("FLASHCARD", cards[0]?.wordSenseId ?? "", cards.length > 0 && !isFinished);
@@ -119,7 +142,15 @@ export function FlashcardView({ cards, title, onCardReviewed, onBackToDecks, onR
           {isSaving ? "Đang lưu..." : currentCard.isSaved ? "Đã lưu · Bỏ lưu" : "Lưu từ"}
         </button>
       </div>
-      <FlashcardCard key={currentCard.wordSenseId} card={currentCard} flipped={flipped} disabled={isPending} onFlip={flip} />
+      <FlashcardCard
+        key={currentCard.wordSenseId}
+        card={currentCard}
+        nextCard={cards[currentIndex + 1] ?? null}
+        flipped={flipped}
+        flying={flying}
+        disabled={isPending || flying !== null}
+        onFlip={flip}
+      />
       {error && (
         <div role="alert" className={styles.error}>
           <span>{error}</span>
@@ -156,8 +187,8 @@ export function FlashcardView({ cards, title, onCardReviewed, onBackToDecks, onR
                 type="button"
                 className={styles.rating}
                 data-rating={value}
-                onClick={() => void rate(value)}
-                disabled={!flipped || isPending || isSaving || !canRate || uncertain}
+                onClick={() => void handleRate(value)}
+                disabled={!flipped || isPending || isSaving || !canRate || uncertain || flying !== null}
                 title={`Phím ${key}`}
               >
                 <span>

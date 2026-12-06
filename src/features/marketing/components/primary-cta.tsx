@@ -16,7 +16,7 @@ export function PrimaryCta({ className = "" }: { className?: string }) {
       <span>
         {!user
           ? "Bắt đầu miễn phí"
-          : href === "/admin"
+          : href.startsWith("/admin")
             ? "Vào khu quản trị"
             : href === "/learn"
               ? "Vào không gian học"

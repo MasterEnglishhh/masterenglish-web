@@ -45,13 +45,13 @@ test("giảng viên không thấy mục hệ thống hoặc gửi request vượ
   expect(restrictedRequests).toEqual([]);
 });
 
-for (const user of [contentAdmin, admin]) {
+for (const [user, destination] of [[contentAdmin, "/admin/content"], [admin, "/admin/users"]] as const) {
   test(`${user.roles[0]} vào cổng quản trị từ trang đăng nhập và khu học tập`, async ({ page }) => {
     await mockSession(page, user);
     await page.goto("/login");
-    await expect(page).toHaveURL("/admin");
+    await expect(page).toHaveURL(destination);
     await page.goto("/learn/vocabulary");
-    await expect(page).toHaveURL("/admin");
+    await expect(page).toHaveURL(destination);
   });
 }
 
@@ -69,7 +69,7 @@ test("giảng viên vẫn mở được trang hồ sơ từ liên kết cũ", as
   await expect(page.getByRole("heading", { name: "Tài khoản của tôi" })).toBeVisible();
 });
 
-for (const [user, destination] of [[learner, "/learn"], [admin, "/admin"]] as const) {
+for (const [user, destination] of [[learner, "/learn"], [admin, "/admin/users"]] as const) {
   test(`đăng nhập thành công với ${user.roles[0]} mở ${destination}`, async ({ page }) => {
     await mockSession(page, null);
     await page.route("**/api/v1/auth/csrf", (route) =>

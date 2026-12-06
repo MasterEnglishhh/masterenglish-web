@@ -145,6 +145,7 @@ export function createImportJob(input: {
   return requestWithAuth<ImportJobView>("/api/v1/admin/import/jobs", {
     method: "POST",
     body: form,
+    timeoutMs: 120_000,
     validate: isImportJob,
   });
 }

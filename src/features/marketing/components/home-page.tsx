@@ -6,7 +6,6 @@ import { FinalCtaSection } from "./final-cta-section";
 import { FooterSection } from "./footer-section";
 import { HeroSection } from "./hero-section";
 import { HowSection } from "./how-section";
-import { IntroSplash } from "./intro-splash";
 import { MascotGuide } from "./mascot-guide";
 import { MotionRoot } from "./motion-root";
 import { NavbarSection } from "./navbar-section";
@@ -17,8 +16,11 @@ import "../styles/marketing.css";
 export function HomePage() {
   return (
     <MotionRoot>
+      <a href="#noi-dung-chinh" className="lp-skip-link">
+        Bỏ qua tới nội dung chính
+      </a>
       <NavbarSection />
-      <main>
+      <main id="noi-dung-chinh">
         <HeroSection />
         <WhySection />
         <AudienceSection />
@@ -31,7 +33,6 @@ export function HomePage() {
       <FooterSection />
       <MascotGuide />
       <CustomCursor />
-      <IntroSplash />
     </MotionRoot>
   );
 }

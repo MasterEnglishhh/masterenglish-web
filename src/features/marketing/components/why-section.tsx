@@ -14,9 +14,9 @@ export function WhySection() {
           <p className="lp-body">{WHY.body}</p>
         </Reveal>
       </div>
-      <div className="lp-marquee" aria-hidden="true">
-        <div className="lp-marquee-track" data-motion="scroll">
-          {[...WHY.marquee, ...WHY.marquee, ...WHY.marquee].map((w, i) => (
+      <div className="lp-marquee" aria-hidden="true" data-pause>
+        <div className="lp-marquee-track">
+          {[...WHY.marquee, ...WHY.marquee, ...WHY.marquee, ...WHY.marquee, ...WHY.marquee, ...WHY.marquee].map((w, i) => (
             <span key={i}>
               {w}
               <i>✳</i>

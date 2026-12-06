@@ -1,9 +1,11 @@
+import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import { AdminLayoutShell, RequireAdmin } from "@/features/admin";
 
-export const metadata = {
-  title: "Quản trị hệ thống | MasterEnglish Admin",
+export const metadata: Metadata = {
+  title: "Quản trị hệ thống",
   description: "Cổng quản trị người dùng, nội dung học tập và hạ tầng MasterEnglish",
+  robots: { index: false, follow: false },
 };
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
