@@ -9,6 +9,7 @@ import {
   type TypingSessionSummaryDto,
 } from "../lib/typing-shooter-client";
 import { TypingShooterEngine } from "../lib/typing-shooter-engine";
+import { shuffleArray } from "../lib/typing-shooter-utils";
 import type {
   ShooterDifficulty,
   ShooterHudSnapshot,
@@ -36,6 +37,10 @@ const INITIAL_HUD: ShooterHudSnapshot = {
   empCharge: 0,
   freezeRemainingMs: 0,
   waveBannerText: null,
+  powerUpBannerText: null,
+  countdownRemainingMs: 0,
+  lockedWord: null,
+  nextComboMilestone: 10,
   lastMissedWord: null,
   imeWarning: false,
 };
@@ -44,6 +49,7 @@ export interface VisualEffectsBridge {
   onShot?: (targetX: number, targetY: number, isOverdrive: boolean) => void;
   onExplosion?: (x: number, y: number, points: number, isPowerUp: boolean) => void;
   onEmpWave?: () => void;
+  onShieldLost?: () => void;
 }
 
 export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
@@ -59,9 +65,15 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
   const [hud, setHud] = useState<ShooterHudSnapshot>(INITIAL_HUD);
   const [summary, setSummary] = useState<ShooterSessionSummary | null>(null);
   const [record, setRecord] = useState<TypingSessionSummaryDto | null>(null);
+  const [previousRecord, setPreviousRecord] = useState<TypingSessionSummaryDto | null>(null);
   const [sfxEnabled, setSfxEnabled] = useState(true);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const sessionIdRef = useRef<string | null>(null);
+  const recordRef = useRef<TypingSessionSummaryDto | null>(null);
+
+  useEffect(() => {
+    recordRef.current = record;
+  }, [record]);
 
   useEffect(() => {
     let active = true;
@@ -100,17 +112,20 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
       arenaHeight = 520,
     ) => {
       sessionIdRef.current = null;
+      setPreviousRecord(recordRef.current);
       if (deckId) {
         void startTypingSession({ deckId, mode, difficulty }).then((res) => {
           if (res.ok) sessionIdRef.current = res.data.sessionId;
         });
       }
+      const shuffledWords = shuffleArray(words);
       const engine = new TypingShooterEngine({
         mode,
         difficulty,
-        words,
+        words: shuffledWords,
         arenaWidth,
         arenaHeight,
+        countdownMs: 2400,
         callbacks: {
           onKeyHit: (enemy, _charIndex, combo) => {
             audioRef.current?.playHit(combo);
@@ -125,18 +140,26 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
             vfxRef.current?.onExplosion?.(enemy.x, enemy.y, points, Boolean(enemy.powerUp));
           },
           onEnemyMissed: (enemy) => {
-            audioRef.current?.playMiss();
+            audioRef.current?.playShieldLost();
             audioRef.current?.playPronunciation(enemy.word.audioUrl);
+            vfxRef.current?.onShieldLost?.();
           },
           onEmpActivated: () => {
             audioRef.current?.playEmp();
             vfxRef.current?.onEmpWave?.();
+          },
+          onPowerUpActivated: () => {
+            audioRef.current?.playPowerUp();
+          },
+          onWaveChanged: () => {
+            audioRef.current?.playWaveUp();
           },
         },
       });
 
       engine.start();
       engineRef.current = engine;
+      audioRef.current?.playCountdownTick(false);
       setSummary(null);
       setPhase("PLAYING");
       setHud(engine.getHudSnapshot());
@@ -174,6 +197,9 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
     let rafId = 0;
     let lastTime = performance.now();
     let lastHudSync = 0;
+    let lastCountdownStep = engineRef.current
+      ? Math.ceil(engineRef.current.countdownRemainingMs / 800)
+      : 0;
 
     const tick = (now: number) => {
       const engine = engineRef.current;
@@ -183,10 +209,19 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
       lastTime = now;
       engine.update(dt);
 
+      const countdownStep = Math.ceil(engine.countdownRemainingMs / 800);
+      if (countdownStep !== lastCountdownStep) {
+        lastCountdownStep = countdownStep;
+        if (countdownStep > 0) audioRef.current?.playCountdownTick(false);
+        else audioRef.current?.playCountdownTick(true);
+        setHud(engine.getHudSnapshot());
+      }
+
       if (engine.phase !== "PLAYING") {
         setPhase(engine.phase);
         setHud(engine.getHudSnapshot());
         if (engine.phase === "SUMMARY") {
+          audioRef.current?.playGameOver();
           const finalSummary = engine.getSummary();
           setSummary(finalSummary);
           const sid = sessionIdRef.current;
@@ -194,6 +229,7 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
             sessionIdRef.current = null;
             void completeTypingSession(sid, finalSummary).then((res) => {
               if (res.ok) {
+                setSummary((prev) => (prev ? { ...prev, score: res.data.score } : prev));
                 void fetchTypingSessionSummary().then((sumRes) => {
                   if (sumRes.ok) setRecord(sumRes.data);
                 });
@@ -229,6 +265,17 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
 
   // Bắt phím toàn cục khi đang PLAYING + phát hiện IME tiếng Việt
   useEffect(() => {
+    if (phase === "PAUSED") {
+      const onPausedKeyDown = (e: KeyboardEvent) => {
+        if (e.key === "Escape" || e.key === "Enter") {
+          e.preventDefault();
+          resumeSession();
+        }
+      };
+      window.addEventListener("keydown", onPausedKeyDown);
+      return () => window.removeEventListener("keydown", onPausedKeyDown);
+    }
+
     if (phase !== "PLAYING") return;
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -243,12 +290,18 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
         return;
       }
 
-      if (e.key === " " || e.key === "Backspace" || e.key === "Tab") {
+      if (e.key === " " || e.key === "Backspace" || e.key === "Tab" || e.key === "Enter") {
         e.preventDefault();
       }
 
       if (e.key === "Tab") {
-        engine.unlockTarget();
+        engine.cycleTarget();
+        setHud(engine.getHudSnapshot());
+        return;
+      }
+
+      if (e.key === "Escape" && engine.lockedEnemyId === null && engine.countdownRemainingMs <= 0) {
+        pauseSession();
         return;
       }
 
@@ -270,7 +323,7 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("compositionstart", onCompositionStart);
     };
-  }, [phase]);
+  }, [phase, pauseSession, resumeSession]);
 
   return {
     engineRef,
@@ -278,6 +331,7 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
     hud,
     summary,
     record,
+    previousRecord,
     sfxEnabled,
     setSfxEnabled,
     voiceEnabled,

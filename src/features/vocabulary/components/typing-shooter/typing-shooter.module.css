@@ -533,3 +533,213 @@
   gap: 12px;
   flex-wrap: wrap;
 }
+
+.themePills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.themePill {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-subtle, rgba(32, 34, 59, 0.14));
+  background: #fff;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink-muted, #55597a);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.themePill:hover {
+  border-color: var(--indigo);
+  color: var(--ink);
+}
+
+.themePillActive {
+  border-color: var(--indigo);
+  background: rgba(90, 84, 232, 0.08);
+  color: var(--indigo);
+}
+
+.freezeChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.2);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #bae6fd;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdownOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(11, 16, 38, 0.52);
+  pointer-events: none;
+}
+
+.countdownNumber {
+  font-size: 4.5rem;
+  font-weight: 900;
+  line-height: 1;
+  color: #d8ff66;
+  text-shadow: 0 8px 28px rgba(15, 23, 42, 0.85);
+}
+
+.countdownSub {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.powerUpToast {
+  position: absolute;
+  top: 102px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.94);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.focusMeaningBar {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+  padding: 7px 14px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(253, 224, 71, 0.45);
+  color: #f8fafc;
+  font-size: 0.86rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.focusMeaningPos {
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: rgba(253, 224, 71, 0.18);
+  color: #fde047;
+  font-size: 0.74rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.pauseHint {
+  margin: 0;
+  font-size: 0.86rem;
+  color: rgba(226, 232, 240, 0.78);
+}
+
+.summaryHeaderRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.newRecordBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #b45309;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.waveChart {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(90, 84, 232, 0.04);
+  border: 1px solid rgba(90, 84, 232, 0.12);
+  overflow-x: auto;
+}
+
+.waveCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 44px;
+}
+
+.waveBarTrack {
+  width: 24px;
+  height: 76px;
+  border-radius: 8px;
+  background: rgba(90, 84, 232, 0.1);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.waveBarFill {
+  width: 100%;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #5a54e8 0%, #38bdf8 100%);
+}
+
+.waveWpmLabel {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.waveLabel {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--indigo);
+}
+
+.waveAccLabel {
+  font-size: 0.7rem;
+  color: var(--ink-muted, #55597a);
+}
+
+.posTag {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(90, 84, 232, 0.1);
+  color: var(--indigo);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.mistakePill {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.1);
+  color: #b91c1c;
+  font-size: 0.74rem;
+  font-weight: 700;
+}

@@ -40,6 +40,7 @@ export interface ShooterCanvasHandle {
   spawnShot: (targetX: number, targetY: number, isOverdrive: boolean) => void;
   spawnExplosion: (x: number, y: number, points: number, isPowerUp: boolean) => void;
   spawnEmpWave: () => void;
+  triggerShieldLost: () => void;
 }
 
 interface ShooterCanvasProps {
@@ -125,6 +126,8 @@ export function ShooterCanvas({ engineRef, mode, themeId, canvasHandleRef }: Sho
   const recoilRef = useRef(0);
   const muzzleFlashRef = useRef(0);
   const empWaveRef = useRef(0);
+  const damageFlashRef = useRef(0);
+  const screenShakeRef = useRef(0);
 
   const particlesRef = useRef<Particle[]>(
     Array.from({ length: 140 }, () => ({
@@ -202,6 +205,10 @@ export function ShooterCanvas({ engineRef, mode, themeId, canvasHandleRef }: Sho
         }
       },
       spawnEmpWave: () => { empWaveRef.current = 0.48; },
+      triggerShieldLost: () => {
+        damageFlashRef.current = 0.45;
+        screenShakeRef.current = 0.28;
+      },
     };
     return () => { canvasHandleRef.current = null; };
   }, [canvasHandleRef, themeId]);
@@ -289,6 +296,57 @@ export function ShooterCanvas({ engineRef, mode, themeId, canvasHandleRef }: Sho
 
       if (isLocked) drawReticle(centerX, spriteY, timeSec);
 
+      // Badge nhận diện Boss / Power-up / Tàng hình
+      if (enemy.kind === "CARRIER") {
+        ctx.font = "800 10px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#dc2626";
+        ctx.beginPath();
+        ctx.roundRect(centerX - 22, spriteY - 48, 44, 15, 5);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText("BOSS", centerX, spriteY - 40);
+      } else if (enemy.kind === "SUPPLY_DRONE" && enemy.powerUp) {
+        const badgeLabel =
+          enemy.powerUp === "FREEZE"
+            ? "ĐÓNG BĂNG"
+            : enemy.powerUp === "SHIELD"
+              ? "+1 KHIÊN"
+              : "GỢI Ý";
+        const badgeColor =
+          enemy.powerUp === "FREEZE"
+            ? "#0284c7"
+            : enemy.powerUp === "SHIELD"
+              ? "#059669"
+              : "#d97706";
+        ctx.save();
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.75)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(centerX, spriteY, 30, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.font = "800 10px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        const bw = ctx.measureText(badgeLabel).width + 12;
+        ctx.fillStyle = badgeColor;
+        ctx.beginPath();
+        ctx.roundRect(centerX - bw / 2, spriteY - 44, bw, 15, 5);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(badgeLabel, centerX, spriteY - 36);
+      } else if (enemy.kind === "CIPHER" && enemy.revealedCount < word.length && enemy.typedIndex < 2) {
+        ctx.font = "800 10px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#7c3aed";
+        ctx.beginPath();
+        ctx.roundRect(centerX - 18, spriteY - 42, 36, 14, 5);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText("ẨN", centerX, spriteY - 34.5);
+      }
+
       // Cream-colored wooden Letter Tiles
       const tilesStartX = centerX - totalTilesW / 2;
       const tileY = enemy.y + 15;
@@ -339,6 +397,15 @@ export function ShooterCanvas({ engineRef, mode, themeId, canvasHandleRef }: Sho
       const h = canvas.clientHeight || 560;
       const engine = engineRef.current;
 
+      ctx.save();
+      if (screenShakeRef.current > 0) {
+        screenShakeRef.current = Math.max(0, screenShakeRef.current - dt);
+        if (!reducedMotion) {
+          const mag = screenShakeRef.current * 24;
+          ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+        }
+      }
+
       drawThemeBackground(ctx, theme, w, h, engine?.wave ?? 1, bubbles, dt, timeSec, (engine?.combo ?? 0) >= 25, reducedMotion, bgImg);
 
       if (engine && engine.freezeRemainingMs > 0) {
@@ -346,9 +413,16 @@ export function ShooterCanvas({ engineRef, mode, themeId, canvasHandleRef }: Sho
         ctx.fillRect(0, 0, w, h);
       }
 
-      // Vertical Escape Line on the left
-      const dangerEnemies = engine?.enemies.filter((e) => e.x < 220) ?? [];
-      ctx.strokeStyle = dangerEnemies.length > 0 ? "rgba(239, 68, 68, 0.8)" : "rgba(255, 255, 255, 0.22)";
+      // Vertical Escape Line & danger zone on the left
+      const dangerEnemies = engine?.enemies.filter((e) => e.x < 240) ?? [];
+      if (dangerEnemies.length > 0) {
+        const dangerGrad = ctx.createLinearGradient(0, 0, 140, 0);
+        dangerGrad.addColorStop(0, "rgba(239, 68, 68, 0.24)");
+        dangerGrad.addColorStop(1, "rgba(239, 68, 68, 0)");
+        ctx.fillStyle = dangerGrad;
+        ctx.fillRect(0, 0, 140, h);
+      }
+      ctx.strokeStyle = dangerEnemies.length > 0 ? "rgba(239, 68, 68, 0.85)" : "rgba(255, 255, 255, 0.22)";
       ctx.lineWidth = dangerEnemies.length > 0 ? 2.5 : 1.5;
       ctx.setLineDash([6, 6]);
       ctx.beginPath(); ctx.moveTo(DEFENSE_LINE_X, 16); ctx.lineTo(DEFENSE_LINE_X, h - 16); ctx.stroke();
@@ -378,6 +452,19 @@ export function ShooterCanvas({ engineRef, mode, themeId, canvasHandleRef }: Sho
       const turretY = h - 46;
       const targetAngle = locked ? Math.atan2(locked.y - 10 - (turretY - 10), locked.x - turretX) : -Math.PI / 4;
       turretAngleRef.current += (targetAngle - turretAngleRef.current) * (1 - Math.exp(-26 * dt));
+
+      if (locked) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(253, 224, 71, 0.34)";
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([7, 7]);
+        ctx.beginPath();
+        ctx.moveTo(turretX + Math.cos(turretAngleRef.current) * 32, turretY - 10 + Math.sin(turretAngleRef.current) * 32);
+        ctx.lineTo(locked.x + locked.knockbackOffset, locked.y - 12);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
 
       for (const beam of lasersRef.current) {
         if (!beam.active) continue;
@@ -443,6 +530,14 @@ export function ShooterCanvas({ engineRef, mode, themeId, canvasHandleRef }: Sho
       if (muzzleFlashRef.current > 0) muzzleFlashRef.current = Math.max(0, muzzleFlashRef.current - dt);
       drawThemeTurret(ctx, themeId, turretX, turretY, turretAngleRef.current, recoilRef.current, muzzleFlashRef.current, movePhaseRef.current, timeSec);
 
+      if (damageFlashRef.current > 0) {
+        damageFlashRef.current = Math.max(0, damageFlashRef.current - dt);
+        const alpha = (damageFlashRef.current / 0.45) * 0.42;
+        ctx.fillStyle = `rgba(239, 68, 68, ${alpha})`;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      ctx.restore();
       rafId = requestAnimationFrame(render);
     };
 
