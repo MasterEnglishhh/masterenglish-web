@@ -276,11 +276,11 @@ function Body({ material, scope }: { material: Material; scope: string }) {
               <dt>
                 {(
                   {
-                    from: "Từ",
-                    to: "Đến",
+                    from: "From",
+                    to: "To",
                     cc: "Cc",
-                    subject: "Tiêu đề",
-                    date: "Ngày",
+                    subject: "Subject",
+                    date: "Date",
                   } as Record<string, string>
                 )[key] ?? key}
               </dt>

@@ -29,7 +29,7 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
     !session.saves.settled || session.submitting
   );
   const [confirm, setConfirm] = useState(false);
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(true);
   const [unitIndex, setUnitIndex] = useState(0);
   const [focusedQuestionId, setFocusedQuestionId] = useState<string | null>(
     attempt.questions[0]?.snapshotId ?? null
@@ -40,7 +40,9 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
     try {
       const raw = window.sessionStorage.getItem(flagStorageKey);
       const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? new Set(parsed.filter((v): v is string => typeof v === "string")) : new Set();
+      return Array.isArray(parsed)
+        ? new Set(parsed.filter((v): v is string => typeof v === "string"))
+        : new Set();
     } catch {
       return new Set();
     }
@@ -84,7 +86,8 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
       const clamped = Math.max(0, Math.min(nextIndex, units.length - 1));
       setUnitIndex(clamped);
       const nextUnit = units[clamped];
-      const targetId = targetQuestionId ?? nextUnit?.questions[0]?.snapshotId ?? null;
+      const targetId =
+        targetQuestionId ?? nextUnit?.questions[0]?.snapshotId ?? null;
       setFocusedQuestionId(targetId);
       if (targetQuestionId) {
         requestAnimationFrame(() => {
@@ -103,11 +106,14 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
         const next = new Set(prev);
         if (next.has(snapshotId)) next.delete(snapshotId);
         else next.add(snapshotId);
-      try {
-        window.sessionStorage.setItem(flagStorageKey, JSON.stringify([...next]));
-      } catch {
-        // Ignore storage quota errors
-      }
+        try {
+          window.sessionStorage.setItem(
+            flagStorageKey,
+            JSON.stringify([...next])
+          );
+        } catch {
+          // Ignore storage quota errors
+        }
         return next;
       });
     },
@@ -168,6 +174,7 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
         activePart={currentUnit?.partNumber ?? null}
         parts={parts}
         flaggedCount={flagged.size}
+        sheetOpen={sheetOpen}
         onSelectPart={(idx) => goToUnit(idx)}
         onToggleSheet={() => setSheetOpen((v) => !v)}
         onSubmitClick={() => setConfirm(true)}
@@ -216,7 +223,7 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
         </EmptyState>
       )}
 
-      <div className="exam-workspace">
+      <div className={`exam-workspace ${sheetOpen ? "sheet-open" : ""}`}>
         <div className="exam-main-pane">
           {currentUnit && (
             <ExamUnitView
@@ -261,10 +268,17 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
           flagged={flagged}
           activeQuestionIds={activeQuestionIds}
           open={sheetOpen}
-          onClose={() => setSheetOpen(false)}
+          onClose={() => {
+            setSheetOpen(false);
+            document.getElementById("exam-sheet-toggle")?.focus();
+          }}
           onJumpToQuestion={(snapshotId) => {
             const idx = findUnitIndexForQuestion(units, snapshotId);
             if (idx >= 0) goToUnit(idx, snapshotId);
+            if (!window.matchMedia("(min-width: 1024px)").matches) {
+              setSheetOpen(false);
+              document.getElementById("exam-sheet-toggle")?.focus();
+            }
           }}
         />
       </div>

@@ -48,6 +48,8 @@ export function AnswerSheet({
         />
       )}
       <aside
+        id="exam-answer-sheet"
+        hidden={!open}
         className={`glass-card exam-sheet ${open ? "open" : ""}`}
         aria-label="Phiếu trả lời"
       >
@@ -57,13 +59,17 @@ export function AnswerSheet({
             type="button"
             className="btn-ghost btn-sm exam-sheet-close"
             onClick={onClose}
-            aria-label="Đóng phiếu trả lời"
+            aria-label="Ẩn phiếu trả lời"
           >
-            Đóng
+            Ẩn
           </button>
         </div>
 
-        <div className="exam-sheet-filters" role="group" aria-label="Lọc câu hỏi">
+        <div
+          className="exam-sheet-filters"
+          role="group"
+          aria-label="Lọc câu hỏi"
+        >
           {(
             [
               ["ALL", "Tất cả"],
@@ -103,7 +109,6 @@ export function AnswerSheet({
                         aria-current={isActive ? "true" : undefined}
                         onClick={() => {
                           onJumpToQuestion(q.snapshotId);
-                          onClose();
                         }}
                       >
                         {q.displayNumber}
