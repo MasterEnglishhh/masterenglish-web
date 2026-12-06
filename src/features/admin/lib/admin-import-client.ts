@@ -188,7 +188,7 @@ export function confirmImportJob(
 ): Promise<AdminResult<ConfirmImportJobResult>> {
   return requestWithAuth<ConfirmImportJobResult>(
     `/api/v1/admin/import/jobs/${encodeURIComponent(jobId)}/confirm`,
-    { method: "POST", validate: isConfirmResult }
+    { method: "POST", timeoutMs: 120_000, validate: isConfirmResult }
   );
 }
 
@@ -198,6 +198,6 @@ export function reviewImportJob(
 ): Promise<AdminResult<BundleResult>> {
   return requestWithAuth<BundleResult>(
     `/api/v1/admin/import/jobs/${encodeURIComponent(jobId)}/review/${action}`,
-    { method: "POST", validate: isBundleResult }
+    { method: "POST", timeoutMs: 120_000, validate: isBundleResult }
   );
 }

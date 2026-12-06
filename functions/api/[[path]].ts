@@ -1,6 +1,6 @@
 interface ProxyContext {
   request: Request;
-  env: { BACKEND_URL?: string };
+  env: { BACKEND_URL?: string; PROXY_CLIENT_IP_SECRET?: string };
 }
 
 class BodyLimitError extends Error {
@@ -13,6 +13,10 @@ class BodyLimitError extends Error {
 const MiB = 1024 * 1024;
 const MEDIA_BYTES_PATH =
   /^\/api\/v1\/admin\/media\/upload-requests\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/bytes$/i;
+const MEDIA_COMPLETE_PATH =
+  /^\/api\/v1\/admin\/media\/upload-requests\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/complete$/i;
+const IMPORT_LONG_ACTION_PATH =
+  /^\/api\/v1\/admin\/import\/jobs\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/(confirm|review\/(submit|approve|publish))$/i;
 
 /** Chỉ nới đúng hai route upload của admin; mọi route khác giữ 2 MiB. */
 function maxBodyBytes(method: string, pathname: string): number {
@@ -25,11 +29,29 @@ function maxBodyBytes(method: string, pathname: string): number {
 function timeoutMsFor(method: string, pathname: string): number {
   if (
     (method === "POST" && pathname === "/api/v1/admin/import/jobs") ||
-    (method === "PUT" && MEDIA_BYTES_PATH.test(pathname))
+    (method === "PUT" && MEDIA_BYTES_PATH.test(pathname)) ||
+    (method === "POST" &&
+      (MEDIA_COMPLETE_PATH.test(pathname) ||
+        IMPORT_LONG_ACTION_PATH.test(pathname)))
   ) {
     return 120_000;
   }
   return 30_000;
+}
+
+async function signClientIp(ip: string, secret: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, encoder.encode(ip));
+  return Array.from(new Uint8Array(sig), (b) =>
+    b.toString(16).padStart(2, "0")
+  ).join("");
 }
 
 function streamWithLimit(
@@ -142,6 +164,8 @@ export async function onRequest({
         "transfer-encoding",
         "if-none-match",
         "if-modified-since",
+        "x-proxy-client-ip",
+        "x-proxy-client-ip-sig",
       ].includes(key)
     ) {
       headers.delete(key);
@@ -149,6 +173,12 @@ export async function onRequest({
   }
   headers.set("Cache-Control", "no-store");
   headers.set("X-Forwarded-Proto", "https");
+  const clientIp = request.headers.get("CF-Connecting-IP")?.trim();
+  const ipSecret = env.PROXY_CLIENT_IP_SECRET?.trim();
+  if (clientIp && ipSecret) {
+    headers.set("X-Proxy-Client-Ip", clientIp);
+    headers.set("X-Proxy-Client-Ip-Sig", await signClientIp(clientIp, ipSecret));
+  }
   // Preserve Origin: Spring still checks its exact CORS allowlist and CSRF token.
   const limit = maxBodyBytes(request.method, incoming.pathname);
   try {
