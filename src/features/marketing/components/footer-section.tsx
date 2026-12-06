@@ -27,6 +27,14 @@ export function FooterSection() {
               </Link>
             ))}
           </div>
+          <div>
+            <span>Pháp lý</span>
+            {FOOTER_LINKS.legal.map((l) => (
+              <Link key={l.href} href={l.href}>
+                {l.label}
+              </Link>
+            ))}
+          </div>
         </nav>
       </div>
       <p className="lp-wrap lp-copy">© 2026 MasterEnglish</p>

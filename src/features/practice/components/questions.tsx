@@ -3,6 +3,7 @@
 import { Materials } from "./materials";
 import { MaterialReferences } from "./material-references";
 import type { ExamUnit } from "../lib/exam-units";
+import { formatExplanation, formatSpeakerLabel } from "../lib/review-format";
 import type {
   Material,
   PracticeGroup,
@@ -136,28 +137,38 @@ export function QuestionCard({
       {review && (
         <div className="practice-explanation">
           <h4>Đáp án đúng: {review.review.correctOptionLabel}</h4>
-          {review.review.explanation && <p>{review.review.explanation}</p>}
-          {review.review.promptTranscript && (
-            <p>
-              <strong>
-                Câu hỏi nghe · {review.review.promptTranscript.speaker}:{" "}
-              </strong>
-              {review.review.promptTranscript.text}
-            </p>
-          )}
+          {formatExplanation(review.review.explanation).map((block, i) => (
+            <p key={i}>{block}</p>
+          ))}
+          {review.review.promptTranscript && (() => {
+            const speaker = formatSpeakerLabel(
+              review.review.promptTranscript.speaker
+            );
+            return (
+              <p>
+                <strong>
+                  Câu hỏi nghe{speaker ? ` · ${speaker}` : ""}:{" "}
+                </strong>
+                {review.review.promptTranscript.text}
+              </p>
+            );
+          })()}
           {!!review.review.optionTranscripts.length && (
             <>
               <h4>Nội dung các phương án</h4>
               <ul>
-                {review.review.optionTranscripts.map((t) => (
-                  <li key={t.label}>
-                    <strong>
-                      {t.label}
-                      {t.speaker ? ` · ${t.speaker}` : ""}:{" "}
-                    </strong>
-                    {t.text}
-                  </li>
-                ))}
+                {review.review.optionTranscripts.map((t) => {
+                  const speaker = formatSpeakerLabel(t.speaker);
+                  return (
+                    <li key={t.label}>
+                      <strong>
+                        {t.label}
+                        {speaker ? ` · ${speaker}` : ""}:{" "}
+                      </strong>
+                      {t.text}
+                    </li>
+                  );
+                })}
               </ul>
             </>
           )}

@@ -87,10 +87,15 @@ const isAiStatus = (v: unknown): v is AiStatus =>
   typeof v.remainingRequests === "number" &&
   typeof v.dailyRequestLimit === "number";
 
-// Cùng câu và cùng intent dùng lại một khóa, để thử lại không tạo lượt mới.
+// Cùng câu và cùng intent dùng lại một khóa, để thử lại không tạo lượt mới; xóa khi thất bại để lần sau tạo yêu cầu mới.
 const keys = new Map<string, string>();
+
+function tupleKey(body: ExplainBody): string {
+  return `${body.attemptId}:${body.snapshotId}:${body.intent}`;
+}
+
 export function idempotencyKeyFor(body: ExplainBody): string {
-  const tuple = `${body.attemptId}:${body.snapshotId}:${body.intent}`;
+  const tuple = tupleKey(body);
   let key = keys.get(tuple);
   if (!key) {
     key = crypto.randomUUID();
@@ -99,20 +104,28 @@ export function idempotencyKeyFor(body: ExplainBody): string {
   return key;
 }
 
+export function clearIdempotencyKey(body: ExplainBody): void {
+  keys.delete(tupleKey(body));
+}
+
 export function fetchAiStatus(): Promise<HttpOutcome<AiStatus>> {
   return requestJson<AiStatus>("/api/v1/ai/status", { validate: isAiStatus });
 }
 
-export function explainQuestion(
+export async function explainQuestion(
   body: ExplainBody,
   idempotencyKey: string
 ): Promise<HttpOutcome<TutorResult>> {
-  return requestJson<TutorResult>("/api/v1/ai/explain-question", {
+  const res = await requestJson<TutorResult>("/api/v1/ai/explain-question", {
     method: "POST",
     body,
     headers: { "Idempotency-Key": idempotencyKey },
     validate: isTutorResult,
   });
+  if (!res.ok || res.data.status === "FAILED") {
+    clearIdempotencyKey(body);
+  }
+  return res;
 }
 
 export function fetchAiRequest(id: string, signal?: AbortSignal): Promise<HttpOutcome<TutorResult>> {

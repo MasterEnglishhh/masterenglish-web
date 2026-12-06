@@ -94,6 +94,8 @@ function problem(status: number, detail: string): Response {
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
       "X-Frame-Options": "DENY",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
     },
   });
 }
@@ -197,6 +199,11 @@ export async function onRequest({
     resultHeaders.set("Cache-Control", "no-store");
     resultHeaders.set("X-Content-Type-Options", "nosniff");
     resultHeaders.set("X-Frame-Options", "DENY");
+    resultHeaders.set("Referrer-Policy", "strict-origin-when-cross-origin");
+    resultHeaders.set(
+      "Strict-Transport-Security",
+      "max-age=31536000; includeSubDomains"
+    );
     resultHeaders.delete("CDN-Cache-Control");
     resultHeaders.delete("Cloudflare-CDN-Cache-Control");
     const location = resultHeaders.get("Location");
@@ -223,7 +230,10 @@ export async function onRequest({
       headers: resultHeaders,
     });
   } catch (error) {
-    if (error instanceof BodyLimitError) {
+    if (
+      error instanceof BodyLimitError ||
+      (error instanceof Error && error.cause instanceof BodyLimitError)
+    ) {
       return problem(413, `Dữ liệu gửi lên vượt giới hạn ${limit / MiB} MiB.`);
     }
     if (

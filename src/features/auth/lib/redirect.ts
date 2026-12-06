@@ -57,7 +57,9 @@ export function getSafeRedirectUrl(
     isAuthPath("/forgot-password") ||
     isAuthPath("/dang-nhap") ||
     isAuthPath("/dang-ky") ||
-    isAuthPath("/quen-mat-khau")
+    isAuthPath("/quen-mat-khau") ||
+    pathname === "/api" ||
+    pathname.startsWith("/api/")
   ) {
     return fallback;
   }

@@ -8,6 +8,7 @@ import { isUuid } from "@/lib/api-validation";
 import { ErrorState } from "@/components/error-state";
 import { EmptyState } from "@/components/empty-state";
 import { Dialog } from "@/components/dialog";
+import { SubmitAttemptDialog } from "./attempt-submit-dialog";
 import { fetchAttempt } from "../lib/practice-client";
 import {
   buildExamUnits,
@@ -29,7 +30,9 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
     !session.saves.settled || session.submitting
   );
   const [confirm, setConfirm] = useState(false);
-  const [sheetOpen, setSheetOpen] = useState(true);
+  const [sheetOpen, setSheetOpen] = useState(() =>
+    typeof window === "undefined" ? true : window.innerWidth >= 1024
+  );
   const [unitIndex, setUnitIndex] = useState(0);
   const [focusedQuestionId, setFocusedQuestionId] = useState<string | null>(
     attempt.questions[0]?.snapshotId ?? null
@@ -285,40 +288,15 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
       </div>
 
       {confirm && (
-        <Dialog
-          title="Nộp bài luyện?"
-          busy={session.submitting}
+        <SubmitAttemptDialog
+          answered={answered}
+          totalCount={attempt.totalCount}
+          submitting={session.submitting}
+          savesSettled={session.saves.settled}
+          submitError={session.submitError}
           onClose={() => setConfirm(false)}
-          description={
-            <p>
-              Bạn đã chọn {answered}/{attempt.totalCount} câu.
-              {answered < attempt.totalCount
-                ? ` Còn ${attempt.totalCount - answered} câu chưa trả lời.`
-                : ""}{" "}
-              Sau khi nộp, đáp án được khóa để xem lại kết quả.
-            </p>
-          }
-        >
-          <div className="study-actions">
-            <button
-              className="btn-primary"
-              disabled={session.submitting || !session.saves.settled}
-              onClick={() => void session.submit()}
-            >
-              Xác nhận nộp bài
-            </button>
-            <button
-              className="btn-ghost"
-              disabled={session.submitting}
-              onClick={() => setConfirm(false)}
-            >
-              Tiếp tục làm bài
-            </button>
-          </div>
-          {session.submitError && (
-            <ErrorState message={session.submitError} variant="inline" />
-          )}
-        </Dialog>
+          onSubmit={() => void session.submit()}
+        />
       )}
     </>
   );

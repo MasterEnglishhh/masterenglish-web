@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ResultsPage } from "@/features/results";
 import { RequireAuth } from "@/features/auth";
-export const metadata: Metadata = { title: "Kết quả | MasterEnglish" };
+export const metadata: Metadata = { title: "Kết quả" };
 export default function Page() {
   return (
     <RequireAuth>

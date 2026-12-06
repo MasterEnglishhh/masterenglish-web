@@ -187,6 +187,7 @@ export function archiveMediaAsset(
 export interface UploadMediaOptions {
   expectedType?: "IMAGE" | "AUDIO";
   sourceId?: string | null;
+  pollDelayMs?: number;
   onStep?: (stepLabel: string) => void;
 }
 
@@ -230,7 +231,21 @@ export async function uploadMediaAsset(
   const completed = await completeMediaUpload(uploadId, true);
   if (!completed.success) return completed;
 
-  const statusRes = await fetchMediaUploadStatus(uploadId);
+  const maxPolls = 15;
+  const pollDelayMs = options.pollDelayMs ?? 800;
+  let statusRes = await fetchMediaUploadStatus(uploadId);
+  for (
+    let attempt = 0;
+    attempt < maxPolls &&
+    statusRes.success &&
+    (statusRes.data.status === "VERIFYING" || statusRes.data.status === "PENDING");
+    attempt += 1
+  ) {
+    if (pollDelayMs > 0) {
+      await new Promise((resolve) => setTimeout(resolve, pollDelayMs));
+    }
+    statusRes = await fetchMediaUploadStatus(uploadId);
+  }
   if (statusRes.success && statusRes.data.status !== "READY")
     return mediaClientError(
       statusRes.data.failureCode ?? "UPLOAD_FAILED",

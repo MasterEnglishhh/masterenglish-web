@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AccountSettings } from "@/features/auth";
 
-export const metadata: Metadata = { title: "Tài khoản | MasterEnglish" };
+export const metadata: Metadata = { title: "Tài khoản quản trị" };
 export default function AdminAccountPage() {
   return (
     <>

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReviewQuestion } from "../types/practice";
 import {
+  clearIdempotencyKey,
   explainQuestion,
   fetchAiRequest,
   fetchAiStatus,
@@ -157,6 +158,7 @@ export function AiExplain({
   );
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const controller = useRef<AbortController | null>(null);
+  const lastBody = useRef<ExplainBody | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -180,12 +182,18 @@ export function AiExplain({
       const outcome = await pollAiRequest(id, ctrl.signal);
       if (ctrl.signal.aborted) return;
       if (outcome === null) setPhase({ kind: "pending", id });
-      else if (!outcome.ok)
+      else if (!outcome.ok) {
+        if (lastBody.current) clearIdempotencyKey(lastBody.current);
         setPhase({
           kind: "error",
           message: aiErrorText(outcome.problem?.code),
         });
-      else setPhase(finish(outcome.data));
+      } else {
+        if (outcome.data.status === "FAILED" && lastBody.current) {
+          clearIdempotencyKey(lastBody.current);
+        }
+        setPhase(finish(outcome.data));
+      }
     } catch {
       // Hủy do đổi câu hoặc rời trang; không hiển thị lỗi.
     }
@@ -207,6 +215,7 @@ export function AiExplain({
       intent,
       language: "vi",
     };
+    lastBody.current = body;
     setPhase({ kind: "loading" });
     const res = await explainQuestion(body, idempotencyKeyFor(body));
     void refreshStatus();
@@ -223,12 +232,17 @@ export function AiExplain({
   async function recheck(id: string) {
     setPhase({ kind: "loading" });
     const res = await fetchAiRequest(id);
-    if (!res.ok)
+    if (!res.ok) {
+      if (lastBody.current) clearIdempotencyKey(lastBody.current);
       return setPhase({
         kind: "error",
         message: aiErrorText(res.problem?.code),
       });
+    }
     if (res.status === 202) return setPhase({ kind: "pending", id });
+    if (res.data.status === "FAILED" && lastBody.current) {
+      clearIdempotencyKey(lastBody.current);
+    }
     setPhase(finish(res.data));
   }
 

@@ -4,13 +4,20 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { apiErrorMessage } from "../../../lib/http";
 import { TypingShooterAudio } from "../lib/typing-shooter-audio";
 import {
-  completeTypingSession,
   fetchTypingSessionSummary,
   startTypingSession,
   type TypingSessionSummaryDto,
 } from "../lib/typing-shooter-client";
 import { TypingShooterEngine } from "../lib/typing-shooter-engine";
-import { MAX_SHIELDS, shuffleArray } from "../lib/typing-shooter-utils";
+import { shuffleArray } from "../lib/typing-shooter-utils";
+import {
+  createShooterCallbacks,
+  INITIAL_SHOOTER_HUD,
+  processShooterKeyDown,
+  submitShooterSummary,
+  VIETNAMESE_CHAR_RE,
+  type VisualEffectsBridge,
+} from "./use-typing-shooter-keys";
 import type {
   ShooterDifficulty,
   ShooterHudSnapshot,
@@ -21,37 +28,7 @@ import type {
   ShooterWordItem,
 } from "../types/typing-shooter";
 
-const VIETNAMESE_CHAR_RE = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
-
-const INITIAL_HUD: ShooterHudSnapshot = {
-  phase: "LOBBY",
-  score: 0,
-  wpm: 0,
-  accuracy: 100,
-  combo: 0,
-  maxCombo: 0,
-  multiplier: 1,
-  overdrive: false,
-  shields: MAX_SHIELDS,
-  maxShields: MAX_SHIELDS,
-  wave: 1,
-  empCharge: 0,
-  freezeRemainingMs: 0,
-  waveBannerText: null,
-  powerUpBannerText: null,
-  countdownRemainingMs: 0,
-  lockedWord: null,
-  nextComboMilestone: 10,
-  lastMissedWord: null,
-  imeWarning: false,
-};
-
-export interface VisualEffectsBridge {
-  onShot?: (targetX: number, targetY: number, isOverdrive: boolean) => void;
-  onExplosion?: (x: number, y: number, points: number, isPowerUp: boolean) => void;
-  onEmpWave?: () => void;
-  onShieldLost?: () => void;
-}
+export type { VisualEffectsBridge };
 
 export type ShooterSaveState = "IDLE" | "SAVING" | "SAVED" | "ERROR";
 
@@ -65,7 +42,7 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
   }, [vfxBridge]);
 
   const [phase, setPhase] = useState<ShooterPhase>("LOBBY");
-  const [hud, setHud] = useState<ShooterHudSnapshot>(INITIAL_HUD);
+  const [hud, setHud] = useState<ShooterHudSnapshot>(INITIAL_SHOOTER_HUD);
   const [summary, setSummary] = useState<ShooterSessionSummary | null>(null);
   const [record, setRecord] = useState<TypingSessionSummaryDto | null>(null);
   const [previousRecord, setPreviousRecord] = useState<TypingSessionSummaryDto | null>(null);
@@ -142,28 +119,19 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
         return;
       }
 
-      const res = await completeTypingSession(sid, finalSummary);
+      const res = await submitShooterSummary(sid, finalSummary);
       if (runIdRef.current !== runId) return;
 
-      if (res.ok) {
+      if (res.kind === "saved") {
         sessionIdRef.current = null;
         pendingSummaryRef.current = null;
         setSaveState("SAVED");
         setSaveError(null);
         setCanRetrySave(false);
-        setSummary((prev) => (prev ? { ...prev, score: res.data.score } : prev));
-        void fetchTypingSessionSummary().then((sumRes) => {
-          if (runIdRef.current === runId && sumRes.ok) setRecord(sumRes.data);
-        });
-        return;
-      }
-
-      if (res.reason === "http" && res.status === 409) {
-        sessionIdRef.current = null;
-        pendingSummaryRef.current = null;
-        setSaveState("SAVED");
-        setSaveError(null);
-        setCanRetrySave(false);
+        if (res.score !== null) {
+          const savedScore = res.score;
+          setSummary((prev) => (prev ? { ...prev, score: savedScore } : prev));
+        }
         void fetchTypingSessionSummary().then((sumRes) => {
           if (runIdRef.current === runId && sumRes.ok) setRecord(sumRes.data);
         });
@@ -173,11 +141,7 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
       pendingSummaryRef.current = finalSummary;
       setSaveState("ERROR");
       setCanRetrySave(true);
-      setSaveError(
-        res.reason === "http" && res.problem?.detail
-          ? res.problem.detail
-          : apiErrorMessage(res),
-      );
+      setSaveError(res.message);
     },
     [],
   );
@@ -235,35 +199,7 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
         arenaWidth,
         arenaHeight,
         countdownMs: 2400,
-        callbacks: {
-          onKeyHit: (enemy, _charIndex, combo) => {
-            audioRef.current?.playHit(combo);
-            vfxRef.current?.onShot?.(enemy.x, enemy.y, combo >= 35);
-          },
-          onKeyMiss: () => {
-            audioRef.current?.playMiss();
-          },
-          onEnemyCleared: (enemy, points) => {
-            audioRef.current?.playClear();
-            audioRef.current?.playPronunciation(enemy.word.audioUrl);
-            vfxRef.current?.onExplosion?.(enemy.x, enemy.y, points, Boolean(enemy.powerUp));
-          },
-          onEnemyMissed: (enemy) => {
-            audioRef.current?.playShieldLost();
-            audioRef.current?.playPronunciation(enemy.word.audioUrl);
-            vfxRef.current?.onShieldLost?.();
-          },
-          onEmpActivated: () => {
-            audioRef.current?.playEmp();
-            vfxRef.current?.onEmpWave?.();
-          },
-          onPowerUpActivated: () => {
-            audioRef.current?.playPowerUp();
-          },
-          onWaveChanged: () => {
-            audioRef.current?.playWaveUp();
-          },
-        },
+        callbacks: createShooterCallbacks(audioRef, vfxRef),
       });
 
       engine.start();
@@ -305,7 +241,7 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
     setCanRetrySave(false);
     setPhase("LOBBY");
     setSummary(null);
-    setHud(INITIAL_HUD);
+    setHud(INITIAL_SHOOTER_HUD);
   }, []);
 
   // Vòng lặp 60FPS tách biệt khỏi React state; chỉ sync HUD mỗi 120ms hoặc khi kết thúc
@@ -389,42 +325,7 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
     const onKeyDown = (e: KeyboardEvent) => {
       const engine = engineRef.current;
       if (!engine || engine.phase !== "PLAYING") return;
-
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-
-      if (VIETNAMESE_CHAR_RE.test(e.key)) {
-        e.preventDefault();
-        engine.imeWarning = true;
-        setHud(engine.getHudSnapshot());
-        return;
-      }
-
-      if (
-        e.key === " " ||
-        e.key === "Backspace" ||
-        e.key === "Tab" ||
-        e.key === "Enter" ||
-        (e.key.length === 1 && /[a-z '-]/i.test(e.key))
-      ) {
-        e.preventDefault();
-      }
-
-      if (e.key === "Tab") {
-        if (engine.cycleTarget()) {
-          audioRef.current?.playCountdownTick(false);
-        }
-        setHud(engine.getHudSnapshot());
-        return;
-      }
-
-      if (e.key === "Escape" && engine.lockedEnemyId === null && engine.countdownRemainingMs <= 0) {
-        pauseSession();
-        return;
-      }
-
-      engine.imeWarning = false;
-      engine.handleKey(e.key);
-      setHud(engine.getHudSnapshot());
+      processShooterKeyDown(e, engine, audioRef.current, pauseSession, setHud);
     };
 
     const onCompositionStart = () => {

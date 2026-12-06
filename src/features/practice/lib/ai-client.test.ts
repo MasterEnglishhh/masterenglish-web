@@ -68,6 +68,33 @@ test("idempotencyKeyFor giữ nguyên khi thử lại cùng câu và cùng inten
   assert.notEqual(idempotencyKeyFor({ ...body, intent: "EXPLAIN_OPTIONS" }), first);
 });
 
+test("TC-051: idempotencyKeyFor should rotate key after a failed/429 AI request instead of pinning failed key", async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = mock.fn(async (input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url.includes("/auth/csrf")) return csrf();
+    return json(
+      {
+        id: REQ,
+        status: "FAILED",
+        answer: null,
+        errorCode: "AI_PROVIDER_RATE_LIMITED",
+        relatedLessons: [],
+        relatedDecks: [],
+      },
+      200
+    );
+  });
+  try {
+    const firstKey = idempotencyKeyFor(body);
+    const res = await explainQuestion(body, firstKey);
+    assert.equal(res.ok, true);
+    assert.notEqual(idempotencyKeyFor(body), firstKey);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
 test("isTutorResult từ chối SUCCEEDED không có answer và chấp nhận khi đủ answer", () => {
   assert.equal(
     isTutorResult({ id: REQ, status: "SUCCEEDED", answer: null, errorCode: null, relatedLessons: [], relatedDecks: [] }),
