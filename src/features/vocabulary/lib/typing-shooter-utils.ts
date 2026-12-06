@@ -2,14 +2,14 @@ import type { ShooterDifficulty } from "../types/typing-shooter";
 
 export const LANES = 5;
 export const DEFENSE_LINE_X = 48;
-export const MAX_SHIELDS = 3;
+export const MAX_SHIELDS = 5;
 export const EMP_CHARGE_MAX = 30;
 export const OVERDRIVE_STREAK = 35;
 
 export const DIFFICULTY_SPEED_FACTOR: Record<ShooterDifficulty, number> = {
-  RELAXED: 0.78,
-  STANDARD: 1.0,
-  HARD: 1.28,
+  RELAXED: 0.38,
+  STANDARD: 0.50,
+  HARD: 0.70,
 };
 
 /**
@@ -31,6 +31,23 @@ export function getComboMultiplier(combo: number): number {
   if (combo >= 25) return 2;
   if (combo >= 10) return 1.5;
   return 1;
+}
+
+export function getNextComboMilestone(combo: number): number | null {
+  if (combo < 10) return 10;
+  if (combo < 25) return 25;
+  if (combo < 50) return 50;
+  if (combo < 80) return 80;
+  return null;
+}
+
+export function shuffleArray<T>(items: readonly T[]): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
 }
 
 export function calculateWpm(correctKeystrokes: number, elapsedMs: number): number {

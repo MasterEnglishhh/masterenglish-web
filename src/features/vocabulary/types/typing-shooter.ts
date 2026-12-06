@@ -10,6 +10,8 @@ export type ShooterPhase = "LOBBY" | "PLAYING" | "PAUSED" | "SUMMARY";
 
 export type ShooterThemeId = "FISH_CATCH" | "SKY_HUNT" | "RUN_AND_SHOOT";
 
+export type ShooterThemeChoice = "AUTO" | ShooterThemeId;
+
 export interface ShooterWordItem {
   wordSenseId: string;
   headword: string;
@@ -68,6 +70,10 @@ export interface ShooterHudSnapshot {
   empCharge: number; // 0..100
   freezeRemainingMs: number;
   waveBannerText: string | null;
+  powerUpBannerText: string | null;
+  countdownRemainingMs: number;
+  lockedWord: ShooterWordItem | null;
+  nextComboMilestone: number | null;
   lastMissedWord: ShooterWordItem | null;
   imeWarning: boolean;
 }
@@ -81,6 +87,7 @@ export interface ShooterSessionSummary {
   durationMs: number;
   totalKeystrokes: number;
   correctKeystrokes: number;
+  clearedCount: number;
   waveHistory: ShooterWavePoint[];
   outcomes: ShooterWordOutcome[];
   missedWords: ShooterWordItem[];

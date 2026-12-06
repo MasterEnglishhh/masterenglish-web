@@ -57,8 +57,10 @@ test("completeTypingSession rejects invalid sessionId before calling fetch", asy
     durationMs: 10_000,
     totalKeystrokes: 50,
     correctKeystrokes: 48,
+    clearedCount: 8,
     outcomes: [],
     waveHistory: [],
+    missedWords: [],
   });
   assert.equal(called, false);
   assert.equal(outcome.ok, false);

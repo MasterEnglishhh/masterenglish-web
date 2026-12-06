@@ -110,4 +110,106 @@ describe("typing-shooter-engine (horizontal)", () => {
     assert.equal(boss.spawnedMinion, true);
     assert.ok(engine.enemies.length > beforeCount);
   });
+
+  it("keeps RECALL_RAIN speed steady across waves and time", () => {
+    const engine = new TypingShooterEngine({
+      mode: "RECALL_RAIN",
+      difficulty: "STANDARD",
+      words: [makeWord("banana"), makeWord("orange")],
+      arenaWidth: 860,
+      arenaHeight: 560,
+    });
+    engine.start();
+    stepFrames(engine, 450);
+    const wave1Speed = engine.enemies[0]?.speed;
+    assert.ok(wave1Speed && wave1Speed > 0);
+    assert.equal(engine.getTimeRamp(), 1);
+
+    engine.wave = 6;
+    engine.enemies = [];
+    stepFrames(engine, 60_000);
+    assert.equal(engine.getTimeRamp(), 1);
+    const wave6Speed = engine.enemies[0]?.speed;
+    assert.ok(wave6Speed && Math.abs(wave6Speed - wave1Speed) < 0.01);
+  });
+
+  it("holds enemy spawning until countdown completes and ignores Space when EMP is not full", () => {
+    const engine = new TypingShooterEngine({
+      mode: "SPEED_STRIKE",
+      difficulty: "STANDARD",
+      words: [makeWord("alpha"), makeWord("bravo")],
+      arenaWidth: 860,
+      arenaHeight: 560,
+      countdownMs: 1000,
+    });
+    engine.start();
+    stepFrames(engine, 800);
+    assert.equal(engine.enemies.length, 0);
+    assert.equal(engine.handleKey("a"), false);
+
+    stepFrames(engine, 700);
+    assert.ok(engine.enemies.length >= 1);
+
+    engine.combo = 5;
+    engine.empCharge = 2;
+    assert.equal(engine.handleKey(" "), false);
+    assert.equal(engine.combo, 5);
+    assert.equal(engine.totalKeystrokes, 0);
+  });
+
+  it("cycles targets and deduplicates missedWords in summary", () => {
+    const repeated = makeWord("anchor");
+    const other = makeWord("beacon");
+    const engine = new TypingShooterEngine({
+      mode: "SPEED_STRIKE",
+      difficulty: "STANDARD",
+      words: [repeated, other],
+      arenaWidth: 860,
+      arenaHeight: 560,
+    });
+    engine.start();
+    stepFrames(engine, 450);
+    stepFrames(engine, 3500);
+    assert.ok(engine.enemies.length >= 2);
+    assert.equal(engine.cycleTarget(), true);
+    const firstId = engine.lockedEnemyId;
+    assert.equal(engine.cycleTarget(), true);
+    assert.notEqual(engine.lockedEnemyId, firstId);
+
+    // Force same word to escape twice
+    engine.enemies[0].word = repeated;
+    engine.enemies[0].x = 40;
+    engine.enemies[1].word = repeated;
+    engine.enemies[1].x = 40;
+    stepFrames(engine, 50);
+
+    const summary = engine.getSummary();
+    assert.equal(summary.missedWords.length, 1);
+    assert.equal(summary.missedWords[0].wordSenseId, repeated.wordSenseId);
+  });
+
+  it("allows up to 5 missed words before ending in SUMMARY", () => {
+    const engine = new TypingShooterEngine({
+      mode: "SPEED_STRIKE",
+      difficulty: "STANDARD",
+      words: [makeWord("alpha"), makeWord("bravo"), makeWord("charlie")],
+      arenaWidth: 860,
+      arenaHeight: 560,
+    });
+    engine.start();
+    assert.equal(engine.shields, 5);
+    for (let i = 1; i <= 4; i++) {
+      stepFrames(engine, 1800);
+      assert.ok(engine.enemies.length >= 1);
+      engine.enemies[0].x = 40;
+      stepFrames(engine, 50);
+      assert.equal(engine.shields, 5 - i);
+      assert.equal(engine.phase, "PLAYING");
+    }
+    stepFrames(engine, 1800);
+    engine.enemies[0].x = 40;
+    stepFrames(engine, 50);
+    assert.equal(engine.shields, 0);
+    assert.equal(engine.phase, "SUMMARY");
+  });
 });
