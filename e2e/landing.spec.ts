@@ -65,7 +65,7 @@ test("nút chính: khách thấy Bắt đầu miễn phí → /register, đã đ
   await mockRoute(page, "**/api/v1/users/me", (route) => route.fulfill({ status: 401, json: {} }));
   await mockRoute(page, "**/api/v1/auth/refresh", (route) => route.fulfill({ status: 401, json: {} }));
   await page.goto("/");
-  const hero = page.locator(".lp-hero").getByRole("link", { name: /Bắt đầu miễn phí/ });
+  const hero = page.getByRole("region", { name: /Học có hướng/ }).getByRole("link", { name: /Bắt đầu miễn phí/ });
   await expect(hero).toHaveAttribute("href", "/register");
 
   await page.unroute("**/api/v1/users/me");
@@ -78,7 +78,7 @@ test("nút chính: khách thấy Bắt đầu miễn phí → /register, đã đ
     })
   );
   await page.reload();
-  const loggedIn = page.locator(".lp-hero").getByRole("link", { name: /Vào không gian học/ });
+  const loggedIn = page.getByRole("region", { name: /Học có hướng/ }).getByRole("link", { name: /Vào không gian học/ });
   await expect(loggedIn).toHaveAttribute("href", "/learn");
 });
 

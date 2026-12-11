@@ -76,6 +76,7 @@ export function AdminSidebar() {
         <span
           ref={indicatorRef}
           className="slide-indicator"
+          data-slot="slide-indicator"
           aria-hidden="true"
         />
         {navItems.map((item) => {

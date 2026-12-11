@@ -55,10 +55,10 @@ test("lỗi tải mục tiêu: không hiện form trống cho người học lư
   );
   await page.goto("/learn");
   await expect(page.getByText("Chưa đặt mục tiêu")).toHaveCount(0);
-  const goal = page.locator(".goal-card");
+  const goal = page.getByRole("complementary", { name: "Mục tiêu học tập" });
   const retry = goal.getByRole("button", { name: "Thử lại", exact: true });
   await expect(retry).toBeVisible();
   failing = false;
   await retry.click();
-  await expect(goal.locator(".goal-score")).toContainText("750");
+  await expect(goal.getByTestId("goal-score")).toContainText("750");
 });

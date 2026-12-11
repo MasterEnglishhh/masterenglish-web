@@ -46,7 +46,7 @@ for (const width of [360, 1440]) {
     await expect(filter).toBeFocused();
     expect(await overflow(page)).toBe(0);
 
-    const topbar = page.locator(".learning-topbar").last();
+    const topbar = page.getByRole("banner").last();
     await page.evaluate(() => window.scrollTo(0, 380));
     await expect
       .poll(async () => (await topbar.boundingBox())?.y ?? 0)

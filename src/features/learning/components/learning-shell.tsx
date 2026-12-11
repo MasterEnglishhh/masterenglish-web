@@ -14,8 +14,8 @@ import "../styles/learning.css";
  */
 export function LearningShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="learning-shell app-pastel-bg">
-      <aside className="learning-sidebar glass-card">
+    <div className="learning-shell app-pastel-bg" data-testid="learning-shell">
+      <aside className="learning-sidebar glass-card" data-testid="learning-sidebar">
         <div className="learning-sidebar-head">
           <Brand />
           <LearningSidebarToggle />
@@ -41,7 +41,7 @@ export function LearningShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      <div className="learning-main">
+      <div className="learning-main" data-testid="learning-main">
         <header className="learning-topbar glass-card">
           <div className="mobile-brand">
             <Brand />
@@ -52,7 +52,7 @@ export function LearningShell({ children }: { children: React.ReactNode }) {
           </Suspense>
         </header>
 
-        <div className="mobile-learning-nav">
+        <div className="mobile-learning-nav" data-testid="mobile-learning-nav">
           <Suspense fallback={null}>
             <LearningNav />
           </Suspense>

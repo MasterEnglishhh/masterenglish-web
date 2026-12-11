@@ -14,7 +14,7 @@ test("trang từ vựng hiện khung học tập trong lúc chờ xác minh phi�
 
   try {
     await page.goto("/learn/vocabulary");
-    await expect(page.locator(".learning-topbar")).toBeVisible();
+    await expect(page.getByRole("banner")).toBeVisible();
     await expect(page.getByRole("status").filter({ hasText: "Đang kiểm tra phiên đăng nhập..." })).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(0);
   } finally {
@@ -38,9 +38,12 @@ test("giảng viên không thấy mục hệ thống hoặc gửi request vượ
   }
   const nav = page.getByRole("navigation", { name: "Điều hướng quản trị" });
   await expect(nav.getByRole("link", { name: "Quản trị nội dung" })).toBeVisible();
-  await expect(nav.getByRole("link")).toHaveCount(4);
-  for (const name of ["Tổng quan", "Quản trị nội dung", "Import hàng loạt", "Thư viện Media"]) {
+  await expect(nav.getByRole("link")).toHaveCount(3);
+  for (const name of ["Quản trị nội dung", "Import hàng loạt", "Thư viện Media"]) {
     await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
+  }
+  for (const forbidden of ["Người dùng & Quyền", "Chính sách & Nhật ký", "Thông báo & Nhắc học"]) {
+    await expect(nav.getByRole("link", { name: forbidden, exact: true })).toHaveCount(0);
   }
   expect(restrictedRequests).toEqual([]);
 });
@@ -59,7 +62,7 @@ test("tài khoản có cả hai quyền vẫn vào được đích học tập �
   await mockSession(page, { ...admin, roles: ["SYSTEM_ADMIN", "LEARNER"] });
   await page.goto("/login?redirect=%2Flearn%2Fgrammar%3Fmode%3Dreview%23start");
   await expect(page).toHaveURL("/learn/grammar?mode=review#start");
-  await expect(page.locator(".learning-shell")).toBeVisible();
+  await expect(page.getByTestId("learning-shell")).toBeVisible();
 });
 
 test("giảng viên vẫn mở được trang hồ sơ từ liên kết cũ", async ({ page }) => {

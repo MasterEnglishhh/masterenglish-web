@@ -1,16 +1,46 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve, relative, dirname, sep } from "node:path";
 import ts from "typescript";
 
+const MAX_FILES_PER_DIR = 12;
+
+/** Ratchet: thu hẹp về [] ở PR 12 (6 → 5 → 3 → 2 → 1 → 0). */
+const OVER_12_ALLOWLIST = new Set([
+  "src/components",
+  "src/features/admin/components",
+  "src/features/admin/components/content",
+  "src/features/auth/components",
+  "src/features/marketing/components",
+  "src/features/vocabulary/components",
+]);
+
+/** Ratchet tạm cho chu kỳ thư mục ngang cũ trước khi chia slice (xóa dần ở PR 6d & PR 8). */
+const SLICE_CYCLE_ALLOWLIST = new Set([
+  "admin:components<->hooks",
+  "auth:components<->hooks",
+]);
+
 const root = resolve("src/features");
-const graph = new Map(
-  readdirSync(root, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => [entry.name, new Set()])
-);
+const features = readdirSync(root, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name);
+
+const graph = new Map(features.map((name) => [name, new Set()]));
+const sliceGraphs = new Map(features.map((name) => [name, new Map()]));
+const dirFileCounts = new Map();
 const edges = [];
+const violations = [];
 let files = 0;
+
+function isTestFile(filePath) {
+  return /\.(test|spec)\.(ts|tsx)$/.test(filePath);
+}
+
+function toPosix(p) {
+  return p.split(sep).join("/");
+}
+
 function scan(directory) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const file = resolve(directory, entry.name);
@@ -18,9 +48,27 @@ function scan(directory) {
       scan(file);
       continue;
     }
-    if (!/\.(ts|tsx)$/.test(file) || file.endsWith(".test.ts")) continue;
-    files++;
-    const owner = relative(root, file).split(sep)[0];
+    if (!/\.(ts|tsx)$/.test(file) || isTestFile(file)) continue;
+
+    const dirRel = toPosix(relative(process.cwd(), dirname(file)));
+    dirFileCounts.set(dirRel, (dirFileCounts.get(dirRel) ?? 0) + 1);
+
+    const srcRel = toPosix(relative(resolve("src"), file));
+    const inFeatures = srcRel.startsWith("features/");
+    const owner = inFeatures ? srcRel.split("/")[1] : null;
+    const ownerSlice = inFeatures
+      ? srcRel.split("/").length > 3
+        ? srcRel.split("/")[2]
+        : null
+      : null;
+
+    if (owner) {
+      files++;
+      if (ownerSlice && !sliceGraphs.get(owner).has(ownerSlice)) {
+        sliceGraphs.get(owner).set(ownerSlice, new Set());
+      }
+    }
+
     const ast = ts.createSourceFile(
       file,
       readFileSync(file, "utf8"),
@@ -32,8 +80,9 @@ function scan(directory) {
         (!ts.isImportDeclaration(node) && !ts.isExportDeclaration(node)) ||
         !node.moduleSpecifier ||
         !ts.isStringLiteral(node.moduleSpecifier)
-      )
+      ) {
         continue;
+      }
       const specifier = node.moduleSpecifier.text;
       const target = specifier.startsWith("@/")
         ? resolve("src", specifier.slice(2))
@@ -41,33 +90,85 @@ function scan(directory) {
           ? resolve(dirname(file), specifier)
           : null;
       if (!target) continue;
-      const dependency = relative(root, target).split(sep)[0];
-      if (owner === dependency || !graph.has(dependency)) continue;
-      graph.get(owner).add(dependency);
-      edges.push({
-        from: owner,
-        to: dependency,
-        source: relative(process.cwd(), file),
-        line: ast.getLineAndCharacterOfPosition(node.getStart()).line + 1,
-      });
+
+      const targetFromSrc = toPosix(relative(resolve("src"), target));
+      const line = ast.getLineAndCharacterOfPosition(node.getStart()).line + 1;
+
+      if (
+        (srcRel.startsWith("components/") ||
+          srcRel.startsWith("hooks/") ||
+          srcRel.startsWith("lib/")) &&
+        (targetFromSrc.startsWith("features/") ||
+          targetFromSrc.startsWith("app/"))
+      ) {
+        violations.push(
+          `Shared layer boundary violation: ${srcRel}:${line} imports ${specifier}`
+        );
+      }
+
+      if (!targetFromSrc.startsWith("features/")) continue;
+      const targetParts = targetFromSrc.split("/");
+      const dependency = targetParts[1];
+      if (!graph.has(dependency)) continue;
+
+      if (!owner || owner !== dependency) {
+        // Cross-feature import must only target index.ts (`@/features/<name>`).
+        const isPublicEntry =
+          targetParts.length === 2 ||
+          (targetParts.length === 3 &&
+            /^index(\.(ts|tsx))?$/.test(targetParts[2]));
+        if (!isPublicEntry) {
+          violations.push(
+            `Deep cross-feature import: ${srcRel}:${line} imports ${specifier}`
+          );
+        }
+        if (owner) {
+          graph.get(owner).add(dependency);
+          edges.push({
+            from: owner,
+            to: dependency,
+            source: relative(process.cwd(), file),
+            line,
+          });
+        }
+      } else if (owner && ownerSlice) {
+        const targetSlice =
+          targetParts.length > 3 ? targetParts[2] : null;
+        if (targetSlice && targetSlice !== ownerSlice) {
+          sliceGraphs.get(owner).get(ownerSlice).add(targetSlice);
+        }
+      }
     }
   }
 }
 
-function rejectCycles(dependencies) {
+function findCycle(dependencies) {
   const done = new Set();
-  function visit(name, path) {
-    if (path.includes(name))
-      throw new Error(
-        `Circular feature dependency: ${[...path, name].join(" -> ")}`
-      );
-    if (done.has(name)) return;
-    for (const next of dependencies.get(name) ?? [])
-      visit(next, [...path, name]);
+  function visit(name, stack) {
+    const idx = stack.indexOf(name);
+    if (idx !== -1) return [...stack.slice(idx), name];
+    if (done.has(name)) return null;
+    for (const next of dependencies.get(name) ?? []) {
+      const found = visit(next, [...stack, name]);
+      if (found) return found;
+    }
     done.add(name);
+    return null;
   }
-  for (const name of dependencies.keys()) visit(name, []);
+  for (const name of dependencies.keys()) {
+    const found = visit(name, []);
+    if (found) return found;
+  }
+  return null;
 }
+
+function rejectCycles(dependencies, label = "feature") {
+  const cycle = findCycle(dependencies);
+  if (cycle) {
+    throw new Error(`Circular ${label} dependency: ${cycle.join(" -> ")}`);
+  }
+}
+
 assert.throws(
   () =>
     rejectCycles(
@@ -78,8 +179,47 @@ assert.throws(
     ),
   /a -> b -> a/
 );
-scan(root);
-rejectCycles(graph);
+
+scan(resolve("src"));
+rejectCycles(graph, "feature");
+
+const sliceCycles = [];
+for (const [feat, sGraph] of sliceGraphs) {
+  const cycle = findCycle(sGraph);
+  if (!cycle) continue;
+  const normalized =
+    cycle.length === 3
+      ? `${feat}:${[cycle[0], cycle[1]].sort().join("<->")}`
+      : `${feat}:${cycle.join("->")}`;
+  if (!SLICE_CYCLE_ALLOWLIST.has(normalized)) {
+    violations.push(`Circular slice dependency (${feat}): ${cycle.join(" -> ")}`);
+  } else {
+    sliceCycles.push(normalized);
+  }
+}
+
+const dirsOver12 = [];
+for (const [dir, count] of [...dirFileCounts.entries()].sort()) {
+  if (count > MAX_FILES_PER_DIR) {
+    dirsOver12.push({ dir, count });
+    if (!OVER_12_ALLOWLIST.has(dir)) {
+      violations.push(
+        `Directory exceeds ${MAX_FILES_PER_DIR} source files (${count}): ${dir}`
+      );
+    }
+  }
+}
+
+if (existsSync(resolve("src/components")) && existsSync(resolve("src/hooks"))) {
+  // Placeholder hook check ready for Phase 1.
+}
+
+if (violations.length > 0) {
+  throw new Error(
+    `Architecture check failed:\n- ${violations.join("\n- ")}`
+  );
+}
+
 console.log(
   JSON.stringify(
     {
@@ -90,6 +230,8 @@ console.log(
       ),
       edges,
       cycles: [],
+      sliceCyclesAllowlisted: sliceCycles,
+      dirsOver12,
     },
     null,
     2

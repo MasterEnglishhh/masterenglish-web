@@ -54,7 +54,7 @@ export function GoalCard({ onSaved }: { onSaved?: () => void }) {
   // (người học có thể vô tình ghi đè mục tiêu đang có).
   if (loadError) {
     return (
-      <aside className="glass-card goal-card">
+      <aside className="glass-card goal-card" aria-label="Mục tiêu học tập">
         <span className="section-kicker">MỤC TIÊU HỌC TẬP</span>
         <div role="alert" className="goal-error">
           <h3>Chưa tải được mục tiêu</h3>
@@ -79,7 +79,7 @@ export function GoalCard({ onSaved }: { onSaved?: () => void }) {
 
   return (
     <>
-      <aside className="glass-card goal-card">
+      <aside className="glass-card goal-card" aria-label="Mục tiêu học tập">
         <div className="goal-card-head">
           <span className="section-kicker">MỤC TIÊU HỌC TẬP</span>
           <button
@@ -98,7 +98,7 @@ export function GoalCard({ onSaved }: { onSaved?: () => void }) {
 
         {goal ? (
           <>
-            <div className="goal-score">
+            <div className="goal-score" data-testid="goal-score">
               <span>ĐIỂM HƯỚNG TỚI</span>
               <strong>
                 {goal.targetScore} <small>TOEIC</small>

@@ -61,7 +61,7 @@ export function AccountMenu() {
       </button>
 
       {open && (
-        <div className="account-panel glass-card" id={panelId}>
+        <div className="account-panel glass-card" id={panelId} data-testid="account-panel">
           <div className="account-panel-head">
             <strong>{name}</strong>
             <small>{user.email}</small>

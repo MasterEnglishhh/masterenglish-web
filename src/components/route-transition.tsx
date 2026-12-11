@@ -30,6 +30,7 @@ export function RouteTransition({ transitionKey, order, axis = "x", className = 
     <div
       key={transitionKey}
       className={`route-transition ${className}`}
+      data-slot="route-transition"
       data-axis={axis}
       data-direction={direction > 0 ? "forward" : direction < 0 ? "back" : "none"}
     >

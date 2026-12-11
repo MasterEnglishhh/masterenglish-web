@@ -50,7 +50,7 @@ export function VocabularyView() {
         </span>
       </header>
       <nav ref={tabsRef} aria-label="Danh mục từ vựng" className={styles.tabs}>
-        <span ref={indicatorRef} className={`slide-indicator ${styles.tabIndicator}`} aria-hidden="true" />
+        <span ref={indicatorRef} className={`slide-indicator ${styles.tabIndicator}`} data-slot="slide-indicator" aria-hidden="true" />
         {[
           ["decks", "Bộ từ"],
           ["words", "Tra từ"],

@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { learner, mockSession, overflow } from "./helpers";
 
-async function headerActions(page: Page, headerSelector: string, name: string) {
-  const header = page.locator(headerSelector);
+async function headerActions(page: Page, name: string) {
+  const header = page.getByRole("banner");
   const link = header.getByRole("link", { name, exact: true });
   const account = header.getByRole("button", { name: /Tài khoản của/ });
   await expect(link).toBeVisible();
@@ -38,30 +38,26 @@ for (const role of ["SYSTEM_ADMIN", "CONTENT_ADMIN"]) {
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
       await page.goto("/learn");
-      const learning = await headerActions(
-        page,
-        ".learning-topbar",
-        "Sang quản trị"
-      );
+      const learning = await headerActions(page, "Sang quản trị");
       await learning.link.focus();
       await page.keyboard.press("Enter");
       await expect(page).toHaveURL(/\/admin$/);
-      const admin = await headerActions(page, ".admin-topbar", "Về học tập");
+      const admin = await headerActions(page, "Về học tập");
       expect(Math.abs(admin.gap - learning.gap)).toBeLessThanOrEqual(1);
       await page.getByRole("button", { name: /Tài khoản của/ }).click();
       await expect(
         page
-          .locator(".account-panel")
+          .getByTestId("account-panel")
           .getByRole("link", { name: /Cổng quản trị|Về học tập|Sang quản trị/ })
       ).toHaveCount(0);
       await page
         .getByRole("link", { name: "Tài khoản của tôi", exact: true })
         .click();
       await expect(page).toHaveURL(/\/admin\/account$/);
-      const back = await headerActions(page, ".admin-topbar", "Về học tập");
+      const back = await headerActions(page, "Về học tập");
       await back.link.click();
       await expect(page).toHaveURL(/\/learn$/);
-      await headerActions(page, ".learning-topbar", "Sang quản trị");
+      await headerActions(page, "Sang quản trị");
       if (role === "SYSTEM_ADMIN" && [360, 1440].includes(width))
         await page.screenshot({
           path: `.audit/evidence/workspace-switcher-${width}.png`,
@@ -85,6 +81,6 @@ for (const [role, path] of [
     await expect(
       page.getByRole("button", { name: /Tài khoản của/ })
     ).toBeVisible();
-    await expect(page.locator(".workspace-switcher")).toHaveCount(0);
+    await expect(page.getByTestId("workspace-switcher")).toHaveCount(0);
   });
 }

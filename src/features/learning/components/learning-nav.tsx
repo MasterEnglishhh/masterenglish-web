@@ -15,7 +15,7 @@ export function LearningNav() {
 
   return (
     <nav ref={navRef} className="learning-nav" aria-label="Điều hướng học tập">
-      <span ref={indicatorRef} className="slide-indicator" aria-hidden="true" />
+      <span ref={indicatorRef} className="slide-indicator" data-slot="slide-indicator" aria-hidden="true" />
       {learningNavigation.map((item) => {
         const active = pathname === item.href;
         return (

@@ -115,7 +115,7 @@ export function DashboardPanel() {
         </article>
         <article className="glass-card study-card">
           <h3>Điểm TOEIC hướng tới</h3>
-          <strong className="study-number">
+          <strong className="study-number" data-testid="study-number">
             {plan.toeicTarget.targetScore ?? "Chưa đặt"}
           </strong>
           <p>

@@ -25,7 +25,7 @@ export function AdminMobileNav() {
 
   return (
     <nav ref={navRef} className="admin-mobile-nav" aria-label="Điều hướng quản trị">
-      <span ref={indicatorRef} className="slide-indicator" aria-hidden="true" />
+      <span ref={indicatorRef} className="slide-indicator" data-slot="slide-indicator" aria-hidden="true" />
       {navItems.map((item) => {
         const active = isAdminRouteActive(pathname, item.href);
         return (

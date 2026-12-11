@@ -59,10 +59,42 @@ const eslintConfig = defineConfig([
               message: "app/ chỉ import từ @/features/<tên> (index.ts).",
             },
             {
-              target: ["./src/lib", "./src/components"],
+              target: ["./src/lib", "./src/components", "./src/hooks"],
               from: ["./src/features", "./src/app"],
               message:
-                "lib/ và components/ không được import features/ hay app/.",
+                "lib/, components/ và hooks/ không được import features/ hay app/.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: [
+      "src/**/model/**/*.{ts,tsx}",
+      "src/**/*.model.{ts,tsx}",
+      "src/**/*.schema.{ts,tsx}",
+      "src/**/*.rules.{ts,tsx}",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "react",
+                "react/*",
+                "react-dom",
+                "react-dom/*",
+                "next",
+                "next/*",
+                "*.api",
+                "*.api.*",
+                "**/api/*",
+              ],
+              message:
+                "model/schema/rules thuần túy không được import React, Next.js hoặc *.api*.",
             },
           ],
         },
@@ -74,7 +106,7 @@ const eslintConfig = defineConfig([
     // Ngưỡng 350 vì file dài nhất hiện nay (client API gồm các hàm độc lập, component trình bày)
     // khoảng 348 dòng; vượt ngưỡng nghĩa là file mới phình ra. Test và kiểu dữ liệu được miễn.
     files: ["src/**/*.{ts,tsx}"],
-    ignores: ["**/*.test.ts", "**/types/**"],
+    ignores: ["**/*.test.ts", "**/*.spec.ts", "**/*.spec.tsx", "**/types/**"],
     rules: {
       "max-lines": [
         "warn",

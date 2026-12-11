@@ -36,7 +36,7 @@ test("trang tổng quan chào đúng tên và có thẻ mục tiêu", async ({ p
   await mockSession(page, learner);
   await page.goto("/learn");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Chào An");
-  await expect(page.locator(".goal-card .goal-score")).toContainText("750");
+  await expect(page.getByRole("complementary", { name: "Mục tiêu học tập" }).getByTestId("goal-score")).toContainText("750");
 });
 
 test("menu tài khoản: mở bằng bàn phím, Esc đóng và trả focus về nút", async ({ page }) => {
@@ -59,14 +59,15 @@ test("người học vào /admin thấy màn 403, không thấy giao diện qu�
   await expect(page.getByRole("navigation", { name: "Điều hướng quản trị" })).toHaveCount(0);
 });
 
-test("quản trị viên hệ thống thấy đủ bốn mục điều hướng", async ({ page }) => {
+test("quản trị viên hệ thống thấy đủ các mục điều hướng khu người dùng", async ({ page }) => {
   await mockSession(page, admin);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/admin");
   const nav = page.getByRole("complementary", { name: "Điều hướng quản trị" });
-  for (const label of ["Tổng quan", "Người dùng & Quyền", "Chính sách & Nhật ký", "Thông báo & Nhắc học"]) {
+  for (const label of ["Người dùng & Quyền", "Chính sách & Nhật ký", "Thông báo & Nhắc học"]) {
     await expect(nav.getByRole("link", { name: label })).toBeVisible();
   }
+  await expect(nav.getByRole("link", { name: "Quản trị nội dung" })).toHaveCount(0);
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 });
 

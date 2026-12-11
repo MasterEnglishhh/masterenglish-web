@@ -57,7 +57,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
   const current = copy[mode];
 
   return (
-    <div className="auth-shell app-pastel-bg">
+    <div className="auth-shell app-pastel-bg" data-testid="auth-shell">
       <AuthStage mode={mode} />
 
       <main className="auth-main">
@@ -65,7 +65,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           ← Về trang chủ
         </Link>
 
-        <section className={`glass-card auth-card ${mode === "register" ? "auth-card-wide" : ""}`}>
+        <section className={`glass-card auth-card ${mode === "register" ? "auth-card-wide" : ""}`} data-testid="auth-card">
           <Mascot expression={mode === "register" ? "celebrating" : mode === "forgot" ? "thinking" : "happy"} idSuffix="-card" className="auth-card-mascot" />
           <Link href="/" className="brand auth-card-brand" aria-label="masterenglish, về trang chủ">
             <BrandLogo />
@@ -81,7 +81,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
 
           {mode !== "forgot" && (
             <nav ref={tabsRef} className="auth-tabs" aria-label="Điều hướng tài khoản">
-              <span ref={indicatorRef} className="slide-indicator" aria-hidden="true" />
+              <span ref={indicatorRef} className="slide-indicator" data-slot="slide-indicator" aria-hidden="true" />
               <Link
                 href={`/login${querySuffix}`}
                 className={mode === "login" ? "active" : ""}

@@ -27,6 +27,7 @@ export function WorkspaceSwitcher() {
       className="btn-ghost workspace-switcher"
       href={inAdmin ? "/learn" : "/admin"}
       aria-label={label}
+      data-testid="workspace-switcher"
     >
       <ArrowLeftRight size={16} aria-hidden="true" />
       <span className="workspace-switcher-label">{label}</span>
