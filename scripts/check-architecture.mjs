@@ -20,6 +20,23 @@ const SLICE_CYCLE_ALLOWLIST = new Set([
   "auth:components<->hooks",
 ]);
 
+/** Ratchet CSS trong features/: cấm tạo .css mới từ PR 3, thu hẹp dần khi xóa CSS qua Pha 2. */
+const FEATURE_CSS_ALLOWLIST = new Set([
+  "src/features/admin/styles/admin.css",
+  "src/features/auth/styles/account-menu.css",
+  "src/features/auth/styles/auth.css",
+  "src/features/learning/styles/learning.css",
+  "src/features/marketing/styles/marketing.css",
+  "src/features/notifications/styles/notifications.css",
+  "src/features/practice/styles/practice.css",
+  "src/features/results/styles/results.css",
+  "src/features/toeic/styles/toeic.css",
+  "src/features/vocabulary/components/pronunciation-player.module.css",
+  "src/features/vocabulary/components/typing-shooter/typing-shooter.module.css",
+  "src/features/vocabulary/components/vocabulary.module.css",
+  "src/features/vocabulary/styles/vocabulary.css",
+]);
+
 const root = resolve("src/features");
 const features = readdirSync(root, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
@@ -45,6 +62,13 @@ function scan(directory) {
     const file = resolve(directory, entry.name);
     if (entry.isDirectory()) {
       scan(file);
+      continue;
+    }
+    if (file.endsWith(".css")) {
+      const repoRel = toPosix(relative(process.cwd(), file));
+      if (repoRel.startsWith("src/features/") && !FEATURE_CSS_ALLOWLIST.has(repoRel)) {
+        violations.push(`New feature CSS file forbidden from PR 3: ${repoRel}`);
+      }
       continue;
     }
     if (!/\.(ts|tsx)$/.test(file) || isTestFile(file)) continue;
@@ -206,6 +230,14 @@ for (const [dir, count] of [...dirFileCounts.entries()].sort()) {
         `Directory exceeds ${MAX_FILES_PER_DIR} source files (${count}): ${dir}`
       );
     }
+  }
+}
+
+for (const cssPath of FEATURE_CSS_ALLOWLIST) {
+  if (!existsSync(resolve(cssPath))) {
+    violations.push(
+      `Stale FEATURE_CSS_ALLOWLIST entry (remove deleted file): ${cssPath}`
+    );
   }
 }
 

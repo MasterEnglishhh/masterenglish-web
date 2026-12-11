@@ -87,7 +87,7 @@ test("questions.tsx bỏ glass-card và practice.css tối ưu content-visibilit
 });
 
 test(".lp-splash và .lp-cursor khớp token z-index và --z-splash > --z-cursor", () => {
-  const baseCss = read("src/styles/base.css");
+  const tokensCss = read("src/styles/tokens.css");
   const marketingCss = read("src/features/marketing/styles/marketing.css");
 
   const splashMatch = marketingCss.match(/\.lp-splash\s*\{([^}]*)\}/);
@@ -100,11 +100,11 @@ test(".lp-splash và .lp-cursor khớp token z-index và --z-splash > --z-cursor
   assert.ok(cursorMatch, "Phải có quy tắc .lp-cursor trong media query");
   assert.match(cursorMatch[1], /z-index\s*:\s*var\(--z-cursor\)/);
 
-  const zSplash = baseCss.match(/--z-splash\s*:\s*(\d+)/);
-  const zCursor = baseCss.match(/--z-cursor\s*:\s*(\d+)/);
+  const zSplash = tokensCss.match(/--z-splash\s*:\s*(\d+)/);
+  const zCursor = tokensCss.match(/--z-cursor\s*:\s*(\d+)/);
   assert.ok(
     zSplash && zCursor,
-    "base.css phải khai báo --z-splash và --z-cursor"
+    "tokens.css phải khai báo --z-splash và --z-cursor"
   );
   assert.ok(
     Number(zSplash[1]) > Number(zCursor[1]),

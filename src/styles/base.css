@@ -1,154 +1,114 @@
-:root {
-  --ink:#20223b;
-  --muted:#6c7084;
-  --paper:#f7f7f2;
-  --line:#dfe1e0;
-  --indigo:#5a54e8;
-  --indigo-deep:#3933a8;
-  --lime:#d9f586;
-  --mint:#c7f2dc;
-  --peach:#ffe1cb;
-  --lavender:#dedbfd;
-  --text-muted:#565a72;
-  --spring:cubic-bezier(.34,1.56,.64,1);
-  --ease:cubic-bezier(.22,1,.36,1);
-  --glass-line:rgba(255,255,255,.8);
-  --glass-shadow:0 1px 0 rgba(255,255,255,.85) inset,0 18px 40px -18px rgba(57,51,168,.22),0 2px 8px rgba(32,34,59,.05);
-  --danger:#c0392b;
-  --danger-soft:#ffe3df;
-  --border-subtle:rgba(32,34,59,.14);
-  --indigo-hover:#4b45d6;
-  --indigo-soft:#9b95ff;
-  --indigo-glow:rgba(90,84,232,.8);
-  --indigo-wash:rgba(90,84,232,.14);
-  --lavender-line:#d6d1fb;
-  --lavender-wash:#efedff;
-  --success:#277054;
-  --success-ink:#16543a;
-  --warning:#d97706;
-  --warning-soft:#fef3c7;
-  --warning-ink:#92400e;
-  --danger-ink:#991b1b;
-  --glass-bg:rgba(255,255,255,.75);
-  --glass-bg-strong:rgba(255,255,255,.85);
-  --glass-bg-solid:rgba(255,255,255,.9);
-  --radius-xl:28px;
-  --radius-lg:24px;
-  --radius-md:20px;
-  --radius-sm:16px;
-  --radius-pill:999px;
-  --dur-fast:.2s;
-  --dur-base:.3s;
-  --z-sticky:30;
-  --z-cursor:9999;
-  --z-splash:10000;
-}
-* {
-  box-sizing:border-box
-}
-html:has(.lp-root) {
-  scroll-behavior:smooth
-}
-body {
-  margin:0;
-  background:var(--paper);
-  color:var(--ink);
-  font-family:var(--font-sans),"Segoe UI",Inter,Arial,sans-serif;
-  -webkit-font-smoothing:antialiased
-}
-a {
-  color:inherit;
-  text-decoration:none
-}
-button {
-  font:inherit;
-  cursor:pointer
-}
-button:disabled {
-  cursor:not-allowed
-}
-::selection {
-  background:var(--lime);
-  color:var(--ink)
-}
-:focus-visible {
-  outline:3px solid var(--indigo);
-  outline-offset:4px
-}
-.sr-only {
-  position:absolute;
-  width:1px;
-  height:1px;
-  padding:0;
-  margin:-1px;
-  overflow:hidden;
-  clip:rect(0,0,0,0);
-  white-space:nowrap;
-  border:0
-}
-.wrap {
-  width:min(100% - 88px,1392px);
-  margin-inline:auto
-}
-.site-shell {
-  overflow:hidden
-}
-.brand {
-  display:inline-flex;
-  align-items:center;
-  min-height:44px;
-  flex:none;
-  color:var(--ink)
-}
-em {
-  font-family:var(--font-serif),Georgia,"Times New Roman",serif;
-  font-style:italic;
-  font-weight:600
-}
-/* Nền pastel dùng chung cho vỏ ứng dụng (đăng nhập, học, quản trị); lớp cố định nên không vẽ lại khi cuộn */
-.app-pastel-bg {
-  position:relative;
-  isolation:isolate;
-  min-height:100vh;
-  background:var(--paper)
-}
-.app-pastel-bg::before {
-  content:"";
-  position:fixed;
-  inset:0;
-  z-index:-1;
-  pointer-events:none;
-  background:
-    radial-gradient(60vmax 50vmax at 8% 6%,rgba(222,219,253,.95),transparent 62%),
-    radial-gradient(55vmax 45vmax at 96% 30%,rgba(199,242,220,.8),transparent 60%),
-    radial-gradient(60vmax 50vmax at 20% 96%,rgba(255,225,203,.85),transparent 62%),
-    var(--paper)
-}
-/* Thẻ kính thích ứng: máy rộng làm mờ nền, máy hẹp dùng nền đặc hơn và tắt blur để giữ 60fps */
-.glass-card {
-  background:var(--glass-bg-solid);
-  border:1px solid var(--glass-line);
-  border-radius:var(--radius-lg);
-  box-shadow:var(--glass-shadow)
-}
-@media (min-width:768px) {
-.glass-card {
-    background:rgba(255,255,255,.62);
-    border-radius:var(--radius-xl);
-    -webkit-backdrop-filter:blur(12px) saturate(1.2);
-    backdrop-filter:blur(12px) saturate(1.2)
+@layer base {
+  * {
+    box-sizing:border-box
+  }
+  html:has(.lp-root) {
+    scroll-behavior:smooth
+  }
+  body {
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--font-sans),"Segoe UI",Inter,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased
+  }
+  a {
+    color:inherit;
+    text-decoration:none
+  }
+  button {
+    font:inherit;
+    cursor:pointer
+  }
+  button:disabled {
+    cursor:not-allowed
+  }
+  ::selection {
+    background:var(--lime);
+    color:var(--ink)
+  }
+  :focus-visible {
+    outline:3px solid var(--indigo);
+    outline-offset:4px
+  }
+  em {
+    font-family:var(--font-serif),Georgia,"Times New Roman",serif;
+    font-style:italic;
+    font-weight:600
   }
 }
 
-/* Shared motion */
-.reveal {
-  transition:opacity .55s,transform .55s
-}
-.reveal.motion-ready {
-  opacity:0;
-  transform:translateY(24px)
-}
-.reveal.motion-ready.is-visible {
-  opacity:1;
-  transform:translateY(0)
+@layer legacy {
+  .sr-only {
+    position:absolute;
+    width:1px;
+    height:1px;
+    padding:0;
+    margin:-1px;
+    overflow:hidden;
+    clip:rect(0,0,0,0);
+    white-space:nowrap;
+    border:0
+  }
+  .wrap {
+    width:min(100% - 88px,1392px);
+    margin-inline:auto
+  }
+  .site-shell {
+    overflow:hidden
+  }
+  .brand {
+    display:inline-flex;
+    align-items:center;
+    min-height:44px;
+    flex:none;
+    color:var(--ink)
+  }
+  /* Nền pastel dùng chung cho vỏ ứng dụng (đăng nhập, học, quản trị); lớp cố định nên không vẽ lại khi cuộn */
+  .app-pastel-bg {
+    position:relative;
+    isolation:isolate;
+    min-height:100vh;
+    background:var(--paper)
+  }
+  .app-pastel-bg::before {
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:-1;
+    pointer-events:none;
+    background:
+      radial-gradient(60vmax 50vmax at 8% 6%,rgba(222,219,253,.95),transparent 62%),
+      radial-gradient(55vmax 45vmax at 96% 30%,rgba(199,242,220,.8),transparent 60%),
+      radial-gradient(60vmax 50vmax at 20% 96%,rgba(255,225,203,.85),transparent 62%),
+      var(--paper)
+  }
+  /* Thẻ kính thích ứng: máy rộng làm mờ nền, máy hẹp dùng nền đặc hơn và tắt blur để giữ 60fps */
+  .glass-card {
+    background:var(--glass-bg-solid);
+    border:1px solid var(--glass-line);
+    border-radius:var(--radius-lg);
+    box-shadow:var(--glass-shadow)
+  }
+  @media (min-width:768px) {
+  .glass-card {
+      background:rgba(255,255,255,.62);
+      border-radius:var(--radius-xl);
+      -webkit-backdrop-filter:blur(12px) saturate(1.2);
+      backdrop-filter:blur(12px) saturate(1.2)
+    }
+  }
+
+  /* Shared motion */
+  .reveal {
+    transition:opacity .55s,transform .55s
+  }
+  .reveal.motion-ready {
+    opacity:0;
+    transform:translateY(24px)
+  }
+  .reveal.motion-ready.is-visible {
+    opacity:1;
+    transform:translateY(0)
+  }
 }

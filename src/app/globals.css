@@ -1,5 +1,7 @@
+@layer theme, base, legacy, components, utilities;
 @import "tailwindcss" source("..");
-
+@import "../styles/tokens.css";
+@import "../styles/theme.css";
 @import "../styles/base.css";
 @import "../styles/ui.css";
 @import "../styles/identity.css";
