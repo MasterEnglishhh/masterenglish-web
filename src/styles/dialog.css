@@ -1,4 +1,8 @@
 /* Hộp thoại modal dùng chung (components/dialog.tsx): nền trắng bo 28px, viền pastel, mở bằng hiệu ứng lò xo. */
+html:has(dialog.dialog[open]) {
+  overflow: hidden;
+}
+
 .dialog {
   /* Reset của Tailwind đặt margin: 0 cho mọi phần tử; <dialog> cần auto để căn giữa. */
   margin: auto;
@@ -30,6 +34,7 @@
   max-height: calc(100dvh - 32px);
   padding: 28px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--glass-line);
   border-radius: var(--radius-xl);
   background:

@@ -24,6 +24,11 @@
   --lavender-line:#d6d1fb;
   --lavender-wash:#efedff;
   --success:#277054;
+  --success-ink:#16543a;
+  --warning:#d97706;
+  --warning-soft:#fef3c7;
+  --warning-ink:#92400e;
+  --danger-ink:#991b1b;
   --glass-bg:rgba(255,255,255,.75);
   --glass-bg-strong:rgba(255,255,255,.85);
   --glass-bg-solid:rgba(255,255,255,.9);

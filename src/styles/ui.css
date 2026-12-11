@@ -119,7 +119,7 @@ h1,h2,h3,p {
 }
 
 .auth-field input:focus {
-  outline: none;
+  outline: 2px solid transparent;
   border-color: var(--indigo);
   box-shadow: 0 0 0 4px #5a54e821;
 }
@@ -229,17 +229,6 @@ html:has(.lp-root) {
   }
 }
 
-.admin-brand-badge {
-  font-size: 9px;
-  font-weight: 850;
-  letter-spacing: 0.12em;
-  background: var(--lime);
-  color: var(--ink);
-  padding: 3px 8px;
-  border-radius: 6px;
-  line-height: 1;
-}
-
 /* Nút viên thuốc dùng chung: .btn-pill là gốc, thêm một biến thể (btn-primary | btn-lime | btn-ghost | btn-danger-soft). */
 .btn-pill,.btn-primary,.btn-lime,.btn-ghost,.btn-danger-soft {
   display: inline-flex;
@@ -311,15 +300,6 @@ html:has(.lp-root) {
 /* Trên màn cảm ứng, mọi nút đều phải đủ 44px */
 @media (pointer: coarse) {
 .btn-sm { min-height: 44px; }
-}
-
-.admin-search-input {
-  border: none;
-  background: transparent;
-  outline: none;
-  font-size: 13px;
-  color: var(--ink);
-  width: 100%;
 }
 /* ---------- Trang trong khu học: tiêu đề, trạng thái rỗng, lựa chọn, thẻ tài khoản ---------- */
 .page-heading {
@@ -577,7 +557,7 @@ html:has(.lp-root) {
 }
 .field-input:focus {
   border-color: var(--indigo);
-  outline: none;
+  outline: 2px solid transparent;
   box-shadow: 0 0 0 4px var(--indigo-wash);
 }
 .field-input[aria-invalid="true"] {

@@ -4,9 +4,9 @@
  * thành thông báo tiếng Việt của mình.
  */
 import {
+  createRequestOptions,
   fetchCsrfToken,
   refreshSession,
-  requestOptions,
   sessionIdentity,
 } from "./session.ts";
 import { isRecord } from "./api-validation.ts";
@@ -156,7 +156,7 @@ export async function requestJson<T>(
       return failure("http", 400, { code: "INVALID_API_PATH" });
     // 401 làm mới phiên rồi thử lại đúng một lần; token CSRF được lấy lại vì cookie đã xoay.
     for (let attempt = 0; ; attempt++) {
-      const defaults = requestOptions(signal, timeoutMs);
+      const { options: defaults, cleanup } = createRequestOptions(signal, timeoutMs);
       const headers = new Headers(customHeaders);
       for (const [name, value] of Object.entries(defaults.headers))
         headers.set(name, value);
@@ -164,7 +164,10 @@ export async function requestJson<T>(
         if (actor) headers.set("X-Session-User", actor);
         else headers.delete("X-Session-User");
         const csrf = await fetchCsrfToken();
-        if (!csrf) return failure("csrf", 403);
+        if (!csrf) {
+          cleanup();
+          return failure("csrf", 403);
+        }
         headers.set(csrf.headerName, csrf.token);
       }
       const isFormData =
@@ -182,51 +185,62 @@ export async function requestJson<T>(
         headers.set("Content-Type", mime);
       }
 
-      const res = await fetch(path, {
-        ...defaults,
-        method,
-        headers,
-        body:
-          body === undefined
-            ? undefined
-            : isFormData || isBinary
-              ? (body as BodyInit)
-              : JSON.stringify(body),
-      });
+      let res: Response;
+      try {
+        res = await fetch(path, {
+          ...defaults,
+          method,
+          headers,
+          body:
+            body === undefined
+              ? undefined
+              : isFormData || isBinary
+                ? (body as BodyInit)
+                : JSON.stringify(body),
+        });
+      } catch (err) {
+        cleanup();
+        throw err;
+      }
 
       if (res.status === 401) {
+        cleanup();
         if (attempt === 0 && (await refreshSession())) continue;
         notifySessionExpired();
         return failure("session", 401);
       }
 
-      if (res.ok) {
-        if (res.status === 204) {
-          if (validate && !validate(undefined))
-            return failure("http", res.status, { code: "INVALID_RESPONSE" });
-          return { ok: true, status: 204, data: undefined as T };
+      try {
+        if (res.ok) {
+          if (res.status === 204) {
+            if (validate && !validate(undefined))
+              return failure("http", res.status, { code: "INVALID_RESPONSE" });
+            return { ok: true, status: 204, data: undefined as T };
+          }
+          try {
+            const data: unknown = await res.json();
+            if (validate && !validate(data))
+              return failure("http", res.status, { code: "INVALID_RESPONSE" });
+            return {
+              ok: true,
+              status: res.status,
+              data: data as T,
+            };
+          } catch {
+            // Ví dụ proxy cấu hình sai trả HTML với mã 200.
+            return failure("http", res.status);
+          }
         }
-        try {
-          const data: unknown = await res.json();
-          if (validate && !validate(data))
-            return failure("http", res.status, { code: "INVALID_RESPONSE" });
-          return {
-            ok: true,
-            status: res.status,
-            data: data as T,
-          };
-        } catch {
-          // Ví dụ proxy cấu hình sai trả HTML với mã 200.
-          return failure("http", res.status);
-        }
-      }
 
-      return failure(
-        "http",
-        res.status,
-        await readProblem(res),
-        retryAfterSeconds(res.headers.get("Retry-After"))
-      );
+        return failure(
+          "http",
+          res.status,
+          await readProblem(res),
+          retryAfterSeconds(res.headers.get("Retry-After"))
+        );
+      } finally {
+        cleanup();
+      }
     }
   } catch {
     return failure("network", 0);
