@@ -10,6 +10,7 @@ export function ForgotPasswordForm() {
     emailRef,
     otpRef,
     passwordRef,
+    confirmationRef,
     email,
     otp,
     password,
@@ -19,6 +20,7 @@ export function ForgotPasswordForm() {
     stage,
     error,
     fieldError,
+    confirmationError,
     pending,
     sendCooldown,
     verifyCooldown,
@@ -45,13 +47,28 @@ export function ForgotPasswordForm() {
         className="registration-steps reset-steps"
         aria-label="Khôi phục tài khoản"
       >
-        <li className={stage === "email" ? "is-current" : "is-complete"}>
+        <li
+          className={stage === "email" ? "is-current" : "is-complete"}
+          aria-current={stage === "email" ? "step" : undefined}
+        >
           <span>1</span>Email
         </li>
-        <li className={stage === "otp" ? "is-current" : ""}>
+        <li
+          className={
+            stage === "otp"
+              ? "is-current"
+              : stage === "password"
+                ? "is-complete"
+                : ""
+          }
+          aria-current={stage === "otp" ? "step" : undefined}
+        >
           <span>2</span>OTP
         </li>
-        <li className={stage === "password" ? "is-current" : ""}>
+        <li
+          className={stage === "password" ? "is-current" : ""}
+          aria-current={stage === "password" ? "step" : undefined}
+        >
           <span>3</span>Mật khẩu mới
         </li>
       </ol>
@@ -150,6 +167,7 @@ export function ForgotPasswordForm() {
           />
           <AuthField
             id="reset-confirm-password"
+            inputRef={confirmationRef}
             name="confirmPassword"
             label="Nhập lại mật khẩu mới"
             type="password"
@@ -162,6 +180,7 @@ export function ForgotPasswordForm() {
             showPasswordToggle
             isPasswordVisible={confirmationVisible}
             onTogglePassword={toggleConfirmation}
+            error={confirmationError}
           />
           <PasswordChecklist rules={passwordRules}>
             Ký tự có dấu và emoji có thể chiếm nhiều byte.

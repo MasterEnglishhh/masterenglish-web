@@ -59,3 +59,23 @@ test("it does not tick when nothing is pending, and ticks while keepTicking is o
     mock.timers.reset();
   }
 });
+
+test("stops the interval once blockedUntil expires when keepTicking is false", async () => {
+  mock.timers.enable({ apis: ["setInterval", "Date"], now: 4_000_000 });
+  const clearSpy = mock.method(globalThis, "clearInterval");
+  const fixture = await mountHook(useClock, {
+    keepTicking: false,
+    blockedUntil: 4_000_000 + 2_000,
+  });
+  try {
+    const beforeExpire = clearSpy.mock.callCount();
+    await act(async () => mock.timers.tick(1000));
+    assert.equal(clearSpy.mock.callCount(), beforeExpire, "interval keeps running before expiry");
+    await act(async () => mock.timers.tick(1000));
+    assert.ok(clearSpy.mock.callCount() > beforeExpire, "interval clears itself on expiry");
+  } finally {
+    clearSpy.mock.restore();
+    await fixture.close();
+    mock.timers.reset();
+  }
+});

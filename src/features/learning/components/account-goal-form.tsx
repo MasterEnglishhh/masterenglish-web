@@ -90,19 +90,19 @@ export function AccountGoalForm() {
           <div className="account-row">
             <div className="auth-field">
               <label htmlFor="goal-score">Điểm TOEIC mục tiêu</label>
-              <input id="goal-score" type="number" min={10} max={990} step={5} required value={targetScore} onChange={(e) => setTargetScore(e.target.value)} aria-invalid={Boolean(fieldError(status, "targetScore"))} />
-              {fieldError(status, "targetScore") && <small className="auth-error" role="alert">{fieldError(status, "targetScore")}</small>}
+              <input id="goal-score" type="number" min={10} max={990} step={5} required value={targetScore} onChange={(e) => setTargetScore(e.target.value)} aria-invalid={Boolean(fieldError(status, "targetScore"))} aria-describedby={fieldError(status, "targetScore") ? "goal-score-error" : undefined} />
+              {fieldError(status, "targetScore") && <small id="goal-score-error" className="auth-error" role="alert">{fieldError(status, "targetScore")}</small>}
             </div>
             <div className="auth-field">
               <label htmlFor="goal-minutes">Số phút mỗi ngày</label>
-              <input id="goal-minutes" type="number" min={5} max={240} required value={dailyMinutes} onChange={(e) => setDailyMinutes(e.target.value)} aria-invalid={Boolean(fieldError(status, "dailyMinutes"))} />
-              {fieldError(status, "dailyMinutes") && <small className="auth-error" role="alert">{fieldError(status, "dailyMinutes")}</small>}
+              <input id="goal-minutes" type="number" min={5} max={240} required value={dailyMinutes} onChange={(e) => setDailyMinutes(e.target.value)} aria-invalid={Boolean(fieldError(status, "dailyMinutes"))} aria-describedby={fieldError(status, "dailyMinutes") ? "goal-minutes-error" : undefined} />
+              {fieldError(status, "dailyMinutes") && <small id="goal-minutes-error" className="auth-error" role="alert">{fieldError(status, "dailyMinutes")}</small>}
             </div>
           </div>
           <div className="auth-field">
             <label htmlFor="goal-date">Ngày thi dự kiến</label>
-            <input id="goal-date" type="date" min={toLocalIsoDate()} value={targetDate} onChange={(e) => setTargetDate(e.target.value)} aria-invalid={Boolean(fieldError(status, "targetDate"))} />
-            {fieldError(status, "targetDate") && <small className="auth-error" role="alert">{fieldError(status, "targetDate")}</small>}
+            <input id="goal-date" type="date" min={toLocalIsoDate()} value={targetDate} onChange={(e) => setTargetDate(e.target.value)} aria-invalid={Boolean(fieldError(status, "targetDate"))} aria-describedby={fieldError(status, "targetDate") ? "goal-date-error" : undefined} />
+            {fieldError(status, "targetDate") && <small id="goal-date-error" className="auth-error" role="alert">{fieldError(status, "targetDate")}</small>}
           </div>
           <StatusLine status={status} />
           <button className="button button-dark auth-submit" type="submit" disabled={status.kind === "saving" || !targetScore || !dailyMinutes} aria-busy={status.kind === "saving"}>

@@ -24,6 +24,7 @@ export function useForgotPasswordForm() {
   const emailRef = useRef<HTMLInputElement>(null);
   const otpRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
+  const confirmationRef = useRef<HTMLInputElement>(null);
   const active = useRef(false);
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
@@ -37,6 +38,7 @@ export function useForgotPasswordForm() {
   const [grant, setGrant] = useState<PasswordResetGrant | null>(null);
   const [error, setError] = useState<AuthError | null>(null);
   const [fieldError, setFieldError] = useState("");
+  const [confirmationError, setConfirmationError] = useState("");
   const [pending, setPending] = useState(false);
   const [sendAt, setSendAt] = useState(0);
   const [verifyAt, setVerifyAt] = useState(0);
@@ -133,8 +135,14 @@ export function useForgotPasswordForm() {
           setOtp("");
         } else {
           fail(result.error, "verify");
-          setOtp("");
-          refocusOtp.current = true;
+          if (
+            result.error.code === "OTP_INVALID" ||
+            result.error.code === "OTP_EXPIRED" ||
+            Boolean(result.error.fieldViolations?.otp)
+          ) {
+            setOtp("");
+            refocusOtp.current = true;
+          }
         }
       } finally {
         active.current = false;
@@ -150,7 +158,8 @@ export function useForgotPasswordForm() {
       return;
     }
     if (confirmation.normalize("NFC") !== normalized) {
-      setFieldError("Mật khẩu nhập lại chưa khớp.");
+      setConfirmationError("Mật khẩu nhập lại chưa khớp.");
+      confirmationRef.current?.focus();
       return;
     }
     if (!expiresIn) {
@@ -190,11 +199,13 @@ export function useForgotPasswordForm() {
     setConfirmation("");
     setError(null);
     setFieldError("");
+    setConfirmationError("");
   }
   return {
     emailRef,
     otpRef,
     passwordRef,
+    confirmationRef,
     email,
     otp,
     password,
@@ -204,6 +215,7 @@ export function useForgotPasswordForm() {
     stage,
     error,
     fieldError,
+    confirmationError,
     pending,
     sendCooldown,
     verifyCooldown,
@@ -226,11 +238,13 @@ export function useForgotPasswordForm() {
     changePassword: (value: string) => {
       setPassword(value);
       setFieldError("");
+      setConfirmationError("");
       setError(null);
     },
     changeConfirmation: (value: string) => {
       setConfirmation(value);
-      setFieldError("");
+      setConfirmationError("");
+      setError(null);
     },
     togglePassword: () => setVisible((value) => !value),
     toggleConfirmation: () => setConfirmationVisible((value) => !value),

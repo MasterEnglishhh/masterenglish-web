@@ -741,3 +741,15 @@
 
 
 .auth-tabs + * { margin-top: 22px; }
+
+@media (pointer: coarse) {
+  .auth-field button[type="button"],
+  .auth-forgot-link,
+  .auth-switch a {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}

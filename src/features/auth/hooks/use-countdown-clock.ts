@@ -13,7 +13,13 @@ export function useCountdownClock(keepTicking: boolean, blockedUntil: number) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     if (!keepTicking && blockedUntil <= Date.now()) return;
-    const timer = setInterval(() => setNow(Date.now()), 1000);
+    const timer = setInterval(() => {
+      const current = Date.now();
+      setNow(current);
+      if (!keepTicking && current >= blockedUntil) {
+        clearInterval(timer);
+      }
+    }, 1000);
     return () => clearInterval(timer);
   }, [keepTicking, blockedUntil]);
   return {

@@ -10,6 +10,7 @@ import { PrimaryCta } from "./primary-cta";
 export function NavbarSection() {
   const { user } = useAuthSession();
   const [open, setOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const close = () => setOpen(false);
 
@@ -21,12 +22,31 @@ export function NavbarSection() {
         toggleRef.current?.focus();
       }
     };
+    const onPointerDown = (event: PointerEvent) => {
+      if (
+        headerRef.current &&
+        event.target instanceof Node &&
+        !headerRef.current.contains(event.target)
+      ) {
+        setOpen(false);
+      }
+    };
+    const mq = window.matchMedia("(min-width: 768px)");
+    const onDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setOpen(false);
+    };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    mq.addEventListener("change", onDesktop);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+      mq.removeEventListener("change", onDesktop);
+    };
   }, [open]);
 
   return (
-    <header className="lp-nav">
+    <header ref={headerRef} className="lp-nav">
       <div className="lp-wrap lp-nav-bar">
         <Link href="/" className="lp-nav-brand" aria-label="masterenglish, về đầu trang">
           <BrandLogo />

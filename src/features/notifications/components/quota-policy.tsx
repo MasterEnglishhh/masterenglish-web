@@ -1,7 +1,9 @@
+"use client";
+
 import { useCallback, useState, type FormEvent } from "react";
 import { ErrorState } from "@/components/error-state";
-import { apiErrorMessage } from "@/lib/http";
 import { useApiResource } from "@/lib/use-api-resource";
+import { useNotificationSave } from "../hooks/use-notification-save";
 import {
   fetchQuotaPolicy,
   fetchQuotaUsage,
@@ -79,23 +81,27 @@ export function AdminQuota() {
 
 function QuotaForm({ initial }: { initial: QuotaPolicy }) {
   const [values, setValues] = useState(initial);
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{
-    ok: boolean;
-    text: string;
-  } | null>(null);
+  const { isSaving, error, save: savePolicy } = useNotificationSave(updateQuotaPolicy);
+  const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setBusy(true);
-    setMessage(null);
-    const outcome = await updateQuotaPolicy(values);
-    setBusy(false);
-    setMessage(
-      outcome.ok
-        ? { ok: true, text: "Đã lưu hạn mức." }
-        : { ok: false, text: apiErrorMessage(outcome) }
+    if (isSaving) return;
+    setSavedNotice(null);
+    setValidationError(null);
+    const invalid = (Object.values(values) as number[]).some(
+      (v) => !Number.isFinite(v) || v < 0
     );
+    if (invalid) {
+      setValidationError("Vui lòng nhập đầy đủ số hợp lệ không âm cho mọi hạn mức.");
+      return;
+    }
+    const saved = await savePolicy(values);
+    if (saved) {
+      setValues(saved);
+      setSavedNotice("Đã lưu hạn mức.");
+    }
   }
 
   const field = (key: keyof QuotaPolicy, label: string, max: number) => (
@@ -103,28 +109,33 @@ function QuotaForm({ initial }: { initial: QuotaPolicy }) {
       <span>{label}</span>
       <input
         type="number"
+        required
         inputMode="numeric"
         min={0}
         max={max}
         step={1}
         value={Number.isNaN(values[key]) ? "" : values[key]}
-        onChange={(event) =>
+        onChange={(event) => {
+          setSavedNotice(null);
+          setValidationError(null);
           setValues((current) => ({
             ...current,
             [key]: event.target.valueAsNumber,
-          }))
-        }
+          }));
+        }}
       />
     </label>
   );
+
+  const alertMessage = validationError ?? error;
 
   return (
     <form
       className="glass-card notification-card"
       onSubmit={save}
-      aria-busy={busy}
+      aria-busy={isSaving}
     >
-      <fieldset className="notification-fields">
+      <fieldset className="notification-fields" disabled={isSaving}>
         <legend className="sr-only">Hạn mức gửi mỗi ngày</legend>
         <div className="notification-form-grid">
           {field(
@@ -143,11 +154,12 @@ function QuotaForm({ initial }: { initial: QuotaPolicy }) {
             1000000
           )}
         </div>
-        <button type="submit" className="btn-primary" disabled={busy}>
-          {busy ? "Đang lưu..." : "Lưu hạn mức"}
+        <button type="submit" className="btn-primary" disabled={isSaving}>
+          {isSaving ? "Đang lưu..." : "Lưu hạn mức"}
         </button>
       </fieldset>
-      {message && <p role={message.ok ? "status" : "alert"}>{message.text}</p>}
+      {alertMessage && <p role="alert">{alertMessage}</p>}
+      {savedNotice && <p role="status">{savedNotice}</p>}
     </form>
   );
 }

@@ -6,7 +6,6 @@ import {
   StatusLine,
   type SaveStatus,
 } from "@/components/save-status";
-import { useAuthSession } from "../hooks/use-auth-session";
 import { AuthField } from "./auth-field";
 import {
   deactivateAccount,
@@ -16,7 +15,6 @@ import {
 } from "../lib/account-client";
 
 export function ActiveSessionsCard() {
-  const { clearSession } = useAuthSession();
   const [sessions, setSessions] = useState<UserSessionInfo[]>([]);
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState<SaveStatus>({ kind: "idle" });
@@ -52,7 +50,6 @@ export function ActiveSessionsCard() {
       return;
     }
     if (includeCurrent) {
-      clearSession();
       window.location.replace("/login");
       return;
     }
@@ -141,7 +138,6 @@ export function ActiveSessionsCard() {
 }
 
 export function DeactivateAccountCard() {
-  const { clearSession } = useAuthSession();
   const [currentPassword, setCurrentPassword] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -159,7 +155,6 @@ export function DeactivateAccountCard() {
     request.current = null;
     if (controller.signal.aborted) return;
     if (result.success) {
-      clearSession();
       window.location.replace("/login");
       return;
     }

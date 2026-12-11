@@ -43,6 +43,13 @@ export function useGrammarLesson(id: string) {
   const [isSaving, setIsSaving] = useState(false);
   const busy = useRef(false);
   const begun = useRef<string | null>(null);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   const begin = useCallback(
     async (signal?: AbortSignal) => {
       if (busy.current) return;
@@ -56,7 +63,7 @@ export function useGrammarLesson(id: string) {
         else setStartError(apiErrorMessage(result));
       } finally {
         busy.current = false;
-        if (!signal?.aborted) setIsSaving(false);
+        if (mounted.current) setIsSaving(false);
       }
     },
     [id, reload]
@@ -75,6 +82,7 @@ export function useGrammarLesson(id: string) {
     begun.current = id;
     void begin(controller.signal);
     return () => {
+      if (busy.current) begun.current = null;
       controller.abort();
     };
   }, [id, resource.data, begin]);
@@ -83,11 +91,15 @@ export function useGrammarLesson(id: string) {
     busy.current = true;
     setIsSaving(true);
     setSaveError(null);
-    const result = await updateLessonProgress(id, "COMPLETED");
-    busy.current = false;
-    setIsSaving(false);
-    if (result.ok) resource.reload();
-    else setSaveError(apiErrorMessage(result));
+    try {
+      const result = await updateLessonProgress(id, "COMPLETED");
+      if (!mounted.current) return;
+      if (result.ok) resource.reload();
+      else setSaveError(apiErrorMessage(result));
+    } finally {
+      busy.current = false;
+      if (mounted.current) setIsSaving(false);
+    }
   }
   return { ...resource, begin, complete, isSaving, saveError, startError };
 }

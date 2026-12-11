@@ -19,11 +19,17 @@ export function LearningNav() {
       {learningNavigation.map((item) => {
         const active = pathname === item.href;
         return (
-          <Link key={item.href} href={item.href} className={active ? "active" : ""} aria-current={active ? "page" : undefined}>
+          <Link
+            key={item.href}
+            href={item.href}
+            className={active ? "active" : ""}
+            aria-current={active ? "page" : undefined}
+            title={item.label}
+          >
             <span className="nav-icon" aria-hidden="true">
               {item.icon}
             </span>
-            <span>{item.label}</span>
+            <span className="nav-label">{item.label}</span>
           </Link>
         );
       })}

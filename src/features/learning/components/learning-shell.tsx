@@ -5,6 +5,7 @@ import { Mascot } from "@/components/mascot";
 import { AccountActions } from "@/features/auth";
 import { LearningContentTransition } from "./learning-content-transition";
 import { LearningNav } from "./learning-nav";
+import { LearningSidebarToggle } from "./learning-sidebar-toggle";
 import "../styles/learning.css";
 
 /**
@@ -15,7 +16,10 @@ export function LearningShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="learning-shell app-pastel-bg">
       <aside className="learning-sidebar glass-card">
-        <Brand />
+        <div className="learning-sidebar-head">
+          <Brand />
+          <LearningSidebarToggle />
+        </div>
         <span className="sidebar-caption">KHÔNG GIAN HỌC</span>
         <Suspense fallback={null}>
           <LearningNav />
@@ -30,8 +34,9 @@ export function LearningShell({ children }: { children: React.ReactNode }) {
             <strong>Cứ bắt đầu từ một bước nhỏ.</strong>
             <p>Mọi hành trình đều có điểm khởi đầu.</p>
           </div>
-          <Link href="/" className="back-home">
-            ← Về trang chủ
+          <Link href="/" className="back-home" title="Về trang chủ" aria-label="Về trang chủ">
+            <span className="back-home-label">← Về trang chủ</span>
+            <span className="back-home-icon" aria-hidden="true">←</span>
           </Link>
         </div>
       </aside>

@@ -140,7 +140,11 @@ export function LoginForm() {
         onTogglePassword={togglePasswordVisibility}
         rightLabelElement={
           <Link
-            href="/forgot-password"
+            href={
+              redirectParam
+                ? `/forgot-password?redirect=${encodeURIComponent(redirectParam)}`
+                : "/forgot-password"
+            }
             className="auth-forgot-link"
             tabIndex={0}
           >

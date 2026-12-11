@@ -13,10 +13,10 @@ import type {
 } from "../types/auth";
 
 import {
+  createRequestOptions,
   fetchCsrfToken,
   postAuth,
   refreshSession,
-  requestOptions,
   waitForRefresh,
   withAuthLock,
 } from "../../../lib/session.ts";
@@ -149,18 +149,29 @@ export async function login(
 export function getCurrentUser(): Promise<AuthUser | null> {
   if (!profileRequest) {
     profileRequest = (async () => {
-      let res = await fetch("/api/v1/users/me", requestOptions());
-      if (res.status === 401) {
+      const fetchProfile = async () => {
+        const { options, cleanup } = createRequestOptions();
+        try {
+          const res = await fetch("/api/v1/users/me", options);
+          if (res.status === 401) return { status: 401 as const, data: null };
+          if (!res.ok)
+            throw new Error("Không thể tải tài khoản. Vui lòng thử lại.");
+          const data: unknown = await res.json();
+          if (!isAuthUser(data))
+            throw new Error("Thông tin tài khoản không hợp lệ.");
+          return { status: res.status, data };
+        } finally {
+          cleanup();
+        }
+      };
+
+      let outcome = await fetchProfile();
+      if (outcome.status === 401) {
         if (!(await refreshSession())) return null;
-        res = await fetch("/api/v1/users/me", requestOptions());
+        outcome = await fetchProfile();
       }
-      if (res.status === 401) return null;
-      if (!res.ok)
-        throw new Error("Không thể tải tài khoản. Vui lòng thử lại.");
-      const data: unknown = await res.json();
-      if (!isAuthUser(data))
-        throw new Error("Thông tin tài khoản không hợp lệ.");
-      return data;
+      if (outcome.status === 401) return null;
+      return outcome.data;
     })().finally(() => {
       profileRequest = null;
     });
