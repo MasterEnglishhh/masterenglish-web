@@ -93,6 +93,26 @@ export function canEditSource(source: ContentSource): boolean {
   return "attribution" in source && "licenseUrl" in source && "permissionNote" in source;
 }
 
+/** Giữ nguyên toàn bộ metadata hiện có và chuyển trạng thái nguồn sang ARCHIVED. */
+export function toArchivePayload(source: ContentSource): UpdateSourcePayload {
+  return {
+    title: source.title.trim(),
+    sourceType: source.sourceType as UpdateSourcePayload["sourceType"],
+    sourceUrl: source.sourceUrl ?? null,
+    author: source.author ?? null,
+    licenseCode: source.licenseCode ?? null,
+    licenseUrl: source.licenseUrl ?? null,
+    attribution: source.attribution ?? null,
+    permissionNote: source.permissionNote ?? null,
+    status: "ARCHIVED",
+  };
+}
+
+/** Ẩn nguồn đã lưu trữ khỏi danh sách chọn mới, nhưng vẫn giữ nếu bản thảo hiện tại đang gắn nguồn đó. */
+export function visibleSources(sources: ContentSource[], selectedId: string): ContentSource[] {
+  return sources.filter((source) => source.status !== "ARCHIVED" || source.id === selectedId);
+}
+
 /** Một nghĩa của từ đã xuất bản, đủ thông tin để chọn vào bộ thẻ. */
 export interface PublishedSense {
   senseId: string;

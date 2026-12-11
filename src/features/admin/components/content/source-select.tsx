@@ -7,6 +7,7 @@ import {
   sourceDraftError,
   toCreatePayload,
   toUpdatePayload,
+  visibleSources,
   type SourceDraft,
 } from "../../lib/content-lookup-client";
 import { DraftField, DraftRow } from "./draft-field";
@@ -24,12 +25,13 @@ const EMPTY: Required<SourceDraft> = {
 
 /** Chọn nguồn trích dẫn của bản thảo hoặc thêm nguồn mới; nội dung không có nguồn thì không xuất bản được. */
 export function SourceSelect({ value, onChange }: { value: string; onChange: (id: string) => void }) {
-  const { sources, isLoading, error, addSource, editSource } = useContentSources();
-  const [mode, setMode] = useState<"idle" | "add" | "edit">("idle");
+  const { sources, isLoading, error, addSource, editSource, archiveSource } = useContentSources();
+  const [mode, setMode] = useState<"idle" | "add" | "edit" | "confirm-archive">("idle");
   const [draft, setDraft] = useState(EMPTY);
   const [addError, setAddError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const selectedSource = sources.find((s) => s.id === value);
+  const options = visibleSources(sources, value);
   const set = (field: keyof SourceDraft) => (event: { target: { value: string } }) =>
     setDraft((previous) => ({ ...previous, [field]: event.target.value }));
 
@@ -75,20 +77,45 @@ export function SourceSelect({ value, onChange }: { value: string; onChange: (id
     } else setAddError(res.error);
   }
 
+  async function confirmArchive() {
+    if (!selectedSource) {
+      setAddError("Nguồn không còn trong danh sách. Hãy tải lại trang.");
+      return;
+    }
+    setSaving(true);
+    setAddError(null);
+    const res = await archiveSource(selectedSource);
+    setSaving(false);
+    if (res.ok) {
+      onChange("");
+      setMode("idle");
+      setAddError(null);
+    } else {
+      setAddError(res.error);
+    }
+  }
+
   return (
-    <>
+    <div className="admin-source-picker">
       <DraftField label="Nguồn trích dẫn *">
         <select
           className="admin-select field-select"
           value={value}
-          disabled={isLoading}
-          onChange={(event) => onChange(event.target.value)}
+          disabled={isLoading || mode === "edit"}
+          onChange={(event) => {
+            onChange(event.target.value);
+            if (mode === "confirm-archive") {
+              setMode("idle");
+              setAddError(null);
+            }
+          }}
         >
           <option value="">{isLoading ? "Đang tải nguồn..." : "Chọn nguồn trích dẫn"}</option>
-          {sources.map((source) => (
+          {options.map((source) => (
             <option key={source.id} value={source.id}>
               {source.title}
               {source.licenseCode ? ` (${source.licenseCode})` : ""}
+              {source.status === "ARCHIVED" ? " — Đã lưu trữ" : ""}
             </option>
           ))}
         </select>
@@ -100,15 +127,70 @@ export function SourceSelect({ value, onChange }: { value: string; onChange: (id
       )}
       {mode === "idle" ? (
         <div className="admin-tabs">
-          <button type="button" className="btn-ghost btn-sm" onClick={() => setMode("add")}>
+          <button
+            type="button"
+            className="btn-ghost btn-sm"
+            onClick={() => {
+              setAddError(null);
+              setDraft(EMPTY);
+              setMode("add");
+            }}
+          >
             Thêm nguồn mới
           </button>
           {selectedSource && canEditSource(selectedSource) && (
-            <button type="button" className="btn-ghost btn-sm" onClick={openEdit}>
-              Sửa nguồn đang chọn
-            </button>
+            <>
+              <button type="button" className="btn-ghost btn-sm" onClick={openEdit}>
+                Sửa nguồn đang chọn
+              </button>
+              {selectedSource.status !== "ARCHIVED" && (
+                <button
+                  type="button"
+                  className="btn-danger-soft btn-sm"
+                  onClick={() => {
+                    setAddError(null);
+                    setMode("confirm-archive");
+                  }}
+                >
+                  Lưu trữ nguồn
+                </button>
+              )}
+            </>
           )}
         </div>
+      ) : mode === "confirm-archive" ? (
+        <fieldset className="admin-source-form">
+          <legend className="field-label">Lưu trữ nguồn</legend>
+          <p className="admin-card-note">
+            Lưu trữ nguồn &ldquo;{selectedSource?.title}&rdquo;? Nguồn sẽ ẩn khỏi danh sách chọn mới nhưng vẫn được giữ trên các nội dung đã gắn.
+          </p>
+          {addError && (
+            <p role="alert" className="form-alert-error">
+              {addError}
+            </p>
+          )}
+          <div className="admin-form-actions">
+            <button
+              type="button"
+              className="btn-ghost btn-sm"
+              disabled={saving}
+              onClick={() => {
+                setAddError(null);
+                setMode("idle");
+              }}
+            >
+              Hủy
+            </button>
+            <button
+              type="button"
+              className="btn-danger-soft btn-sm"
+              disabled={saving}
+              onClick={() => void confirmArchive()}
+            >
+              {saving ? "Đang lưu..." : "Xác nhận lưu trữ"}
+            </button>
+          </div>
+        </fieldset>
       ) : (
         <fieldset className="admin-source-form">
           <legend className="field-label">{mode === "edit" ? "Cập nhật nguồn" : "Nguồn mới"}</legend>
@@ -165,6 +247,6 @@ export function SourceSelect({ value, onChange }: { value: string; onChange: (id
           </div>
         </fieldset>
       )}
-    </>
+    </div>
   );
 }

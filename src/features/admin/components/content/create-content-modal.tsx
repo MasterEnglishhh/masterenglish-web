@@ -51,7 +51,7 @@ export function CreateContentModal({
           Thẩm định để kiểm tra hợp lệ và nộp duyệt.
         </p>
       }
-      busy={create.isSubmitting}
+      busy={create.isSubmitting || pendingUploads > 0}
       onClose={onClose}
     >
       {create.error && (

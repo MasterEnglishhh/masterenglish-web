@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/skeleton";
 import { useAuthSession } from "@/features/auth";
 import { useAdminOverview } from "../hooks/use-admin-overview";
 import { ActivityStream } from "./overview/activity-stream";
+import { AnalyticsPanel } from "./overview/analytics-panel";
 import { KpiCard } from "./overview/kpi-card";
 import { QuickActions } from "./overview/quick-actions";
 
@@ -24,7 +25,17 @@ export function AdminOverview() {
     router.replace(isContentAdmin ? "/admin/content" : "/admin/users");
   }, [isContentAdmin, router, shouldRedirectSingleRole]);
 
-  const { kpis, activities, isLoading, error, refreshOverview } = useAdminOverview({ enabled: isDualAdmin });
+  const {
+    kpis,
+    activities,
+    analytics,
+    days,
+    setDays,
+    isLoading,
+    isAnalyticsLoading,
+    error,
+    refreshOverview,
+  } = useAdminOverview({ enabled: isDualAdmin });
 
   if (sessionLoading || shouldRedirectSingleRole) {
     return (
@@ -43,7 +54,8 @@ export function AdminOverview() {
             Bảng điều khiển <em>Quản trị & Vận hành</em>
           </h1>
           <p className="admin-description">
-            Theo dõi người học, tiến độ thẩm định nội dung từ vựng và hoạt động quản trị gần đây.
+            Theo dõi người học, tiến độ thẩm định học liệu, lượt luyện tập và
+            hoạt động quản trị gần đây.
           </p>
         </div>
         <button type="button" onClick={refreshOverview} disabled={isLoading} className="btn-ghost btn-sm">
@@ -60,7 +72,7 @@ export function AdminOverview() {
 
       <div className="admin-kpi-grid">
         {isLoading && kpis.length === 0
-          ? Array.from({ length: 3 }).map((_, i) => (
+          ? Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="admin-kpi-card" aria-hidden="true">
                 <Skeleton />
                 <Skeleton />
@@ -69,6 +81,13 @@ export function AdminOverview() {
             ))
           : kpis.map((kpi) => <KpiCard key={kpi.id} kpi={kpi} />)}
       </div>
+
+      <AnalyticsPanel
+        analytics={analytics}
+        days={days}
+        onDaysChange={setDays}
+        isLoading={isAnalyticsLoading}
+      />
 
       <QuickActions />
 

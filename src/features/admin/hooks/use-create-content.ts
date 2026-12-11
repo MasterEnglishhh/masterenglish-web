@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { createDeckDraft, createWordDraft } from "../lib/admin-client";
 import {
   createGrammarLessonDraft,
@@ -63,6 +63,7 @@ export function useCreateContent({
   const [deckSenses, setDeckSenses] = useState<PublishedSense[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const submittingRef = useRef(false);
 
   const patchWord = (patch: Partial<WordDraft>) =>
     setWord((p) => ({ ...p, ...patch }));
@@ -81,9 +82,17 @@ export function useCreateContent({
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (submittingRef.current) return;
     setError(null);
     if (contentType === "DECK" && !deck.title.trim())
       return setError("Vui lòng nhập Tiêu đề bộ thẻ Flashcard.");
+    if (
+      contentType === "GRAMMAR_TOPIC" &&
+      (!grammarTopic.name.trim() || !grammarTopic.slug.trim())
+    )
+      return setError("Vui lòng nhập Tên và Slug cho chủ điểm ngữ pháp.");
+    if (contentType === "PRACTICE_SET" && !practiceSet.title.trim())
+      return setError("Vui lòng nhập Tiêu đề bộ đề.");
     const draftError =
       contentType === "WORD"
         ? wordError(word)
@@ -103,6 +112,7 @@ export function useCreateContent({
     if (contentType === "DECK" && deckSenses.length === 0)
       return setError("Vui lòng chọn ít nhất một thẻ (nghĩa từ đã xuất bản) cho bộ.");
 
+    submittingRef.current = true;
     setIsSubmitting(true);
     try {
       const res = await dispatchCreate();
@@ -115,6 +125,7 @@ export function useCreateContent({
     } catch {
       setError("Không thể gửi bản thảo. Vui lòng thử lại.");
     } finally {
+      submittingRef.current = false;
       setIsSubmitting(false);
     }
   }

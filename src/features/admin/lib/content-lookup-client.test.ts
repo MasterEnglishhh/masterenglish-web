@@ -1,7 +1,7 @@
 import { test, mock } from "node:test";
 import assert from "node:assert/strict";
 import type { ContentSource } from "./content-lookup-client.ts";
-import { canEditSource, createContentSource, searchPublishedSenses, setContentSourceAiPermission, sourceDraftError, toCreatePayload, toUpdatePayload } from "./content-lookup-client.ts";
+import { canEditSource, createContentSource, searchPublishedSenses, setContentSourceAiPermission, sourceDraftError, toArchivePayload, toCreatePayload, toUpdatePayload, visibleSources } from "./content-lookup-client.ts";
 
 /** Thay `fetch`; trả lời CSRF cố định và ghi lại các yêu cầu còn lại. */
 async function withFetch(handler: (url: string, init?: RequestInit) => Response, run: (urls: string[]) => Promise<void>) {
@@ -212,4 +212,37 @@ test("sửa nguồn ghi đè các trường người dùng đổi, để trống
   assert.equal(payload.permissionNote, "Tự biên soạn");
   assert.equal(payload.licenseCode, null);
   assert.equal(payload.attribution, null);
+});
+
+test("lưu trữ nguồn giữ nguyên metadata và chuyển trạng thái sang ARCHIVED", () => {
+  const source: ContentSource = {
+    id: senseId1,
+    title: " Cambridge ",
+    sourceType: "EXTERNAL",
+    sourceUrl: "https://a.example/x",
+    author: "Tác giả A",
+    licenseCode: "CC-BY",
+    licenseUrl: "https://a.example/l",
+    attribution: "Ghi công A",
+    permissionNote: "Đã xin phép",
+    status: "ACTIVE",
+  };
+  assert.deepEqual(toArchivePayload(source), {
+    title: "Cambridge",
+    sourceType: "EXTERNAL",
+    sourceUrl: "https://a.example/x",
+    author: "Tác giả A",
+    licenseCode: "CC-BY",
+    licenseUrl: "https://a.example/l",
+    attribution: "Ghi công A",
+    permissionNote: "Đã xin phép",
+    status: "ARCHIVED",
+  });
+});
+
+test("lọc nguồn hiển thị: ẩn nguồn ARCHIVED trừ khi đang được chọn", () => {
+  const active: ContentSource = { id: senseId1, title: "A", sourceType: "EXTERNAL", licenseCode: "CC-BY", status: "ACTIVE" };
+  const archived: ContentSource = { id: senseId2, title: "B", sourceType: "EXTERNAL", licenseCode: "CC-BY", status: "ARCHIVED" };
+  assert.deepEqual(visibleSources([active, archived], "").map((s) => s.id), [senseId1]);
+  assert.deepEqual(visibleSources([active, archived], senseId2).map((s) => s.id), [senseId1, senseId2]);
 });

@@ -2,6 +2,7 @@ import { test, mock } from "node:test";
 import assert from "node:assert/strict";
 import {
   approveContentRevision,
+  fetchAdminOverviewAnalytics,
   fetchAiQuotaMetrics,
   fetchAdminUsers,
   fetchContentItems,
@@ -460,4 +461,57 @@ test("danh sách người dùng gửi thứ tự sắp xếp chỉ khi được 
   } finally {
     globalThis.fetch = original;
   }
+});
+
+test("fetchAdminOverviewAnalytics requests days param and validates payload", async () => {
+  const validAnalytics = {
+    periodDays: 7,
+    timezone: "Asia/Ho_Chi_Minh",
+    users: {
+      newUsersInPeriod: 2,
+      statusBreakdown: [{ key: "ACTIVE", count: 6 }],
+      roleBreakdown: [{ key: "LEARNER", count: 6 }],
+      dailyRegistrations: [{ date: "2026-12-07", count: 1 }],
+    },
+    content: {
+      totalActiveItems: 535,
+      publishedItems: 530,
+      inReviewItems: 0,
+      draftItems: 5,
+      archivedItems: 0,
+      typeBreakdown: [{ key: "WORD", count: 400 }],
+      statusBreakdown: [{ key: "PUBLISHED", count: 530 }],
+    },
+    practice: {
+      totalAttempts: 10,
+      submittedAttempts: 8,
+      inProgressAttempts: 1,
+      abandonedAttempts: 1,
+      averageAccuracyPercent: 75,
+      categoryBreakdown: [{ category: "TOEIC", submittedCount: 8, accuracyPercent: 75 }],
+      dailyAttempts: [{ date: "2026-12-07", submittedCount: 3, accuracyPercent: 80 }],
+    },
+  };
+
+  await withFetch(
+    () => ok(validAnalytics),
+    async (calls) => {
+      const res = await fetchAdminOverviewAnalytics(7);
+      assert.equal(calls[0].url, "/api/v1/admin/overview/analytics?days=7");
+      assert.equal(res.success, true);
+      if (res.success) {
+        assert.equal(res.data.periodDays, 7);
+        assert.equal(res.data.practice.averageAccuracyPercent, 75);
+      }
+    }
+  );
+
+  await withFetch(
+    () => ok({ ...validAnalytics, practice: { ...validAnalytics.practice, submittedAttempts: -1 } }),
+    async () => {
+      const invalid = await fetchAdminOverviewAnalytics(14);
+      assert.equal(invalid.success, false);
+      if (!invalid.success) assert.equal(invalid.error.code, "INVALID_RESPONSE");
+    }
+  );
 });

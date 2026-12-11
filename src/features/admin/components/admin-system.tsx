@@ -33,6 +33,8 @@ function AdminSystemContent() {
     toggleFeatureFlag,
   } = useAdminSystem();
 
+  const aiFlagEnabled = flags.data?.find((f) => f.key === "ai_tutor_chat")?.enabled;
+
   return (
     <div>
       <Link href="/admin/users" className="admin-back-link">
@@ -53,7 +55,7 @@ function AdminSystemContent() {
       <SystemMeters storage={storage} ai={ai} />
 
       <FeatureFlagsPanel flags={flags} pendingFlags={pendingFlags} flagErrors={flagErrors} onToggle={toggleFeatureFlag} />
-      <AiQuotaPanel />
+      <AiQuotaPanel flagRefreshKey={aiFlagEnabled} />
 
       <AuditLogsTable
         logs={logs}

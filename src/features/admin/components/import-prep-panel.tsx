@@ -66,6 +66,13 @@ export function ImportPrepPanel({ busy, onCreateJob }: ImportPrepPanelProps) {
   const activeMode: InputMode = cfg.supportsForm ? mode : "FILE";
 
   function switchTrack(next: ImportTrack) {
+    if (next === track) return;
+    if (
+      queuedItems.length > 0 &&
+      !window.confirm("Đổi loại học liệu sẽ xóa danh sách câu đang chờ gửi. Bạn có chắc muốn chuyển?")
+    ) {
+      return;
+    }
     setTrack(next);
     setLocalError(null);
     setFile(null);
@@ -73,13 +80,12 @@ export function ImportPrepPanel({ busy, onCreateJob }: ImportPrepPanelProps) {
     if (next !== "GRAMMAR") {
       setDefaultTopicId("");
     }
-    if (next === "GRAMMAR") {
-      setQDraft({ ...emptyQuestion, category: "GRAMMAR", partNumber: "" });
-    } else if (next === "TOEIC_P5") {
-      setQDraft({ ...emptyQuestion, category: "TOEIC", partNumber: "5" });
-    } else if (next === "TOEIC_P7") {
-      setGDraft({ ...emptyQuestionGroup, partNumber: 7 });
-    }
+    setQDraft({
+      ...emptyQuestion,
+      category: next === "GRAMMAR" ? "GRAMMAR" : "TOEIC",
+      partNumber: next === "TOEIC_P5" ? "5" : "",
+    });
+    setGDraft({ ...emptyQuestionGroup, partNumber: 7 });
   }
 
   function buildFormItem(): { label: string; payload: Record<string, unknown> } | null {
@@ -146,7 +152,9 @@ export function ImportPrepPanel({ busy, onCreateJob }: ImportPrepPanelProps) {
     }
 
     const items = [...queuedItems];
-    if (items.length === 0 || qDraft.prompt.trim() || gDraft.title.trim()) {
+    const hasCurrentDraft =
+      track === "TOEIC_P7" ? Boolean(gDraft.title.trim()) : Boolean(qDraft.prompt.trim());
+    if (items.length === 0 || hasCurrentDraft) {
       const current = buildFormItem();
       if (!current) return;
       items.push(current);
@@ -279,6 +287,7 @@ export function ImportPrepPanel({ busy, onCreateJob }: ImportPrepPanelProps) {
       {activeMode === "FILE" ? (
         <DraftField label={`Chọn tệp ${cfg.label} *`}>
           <input
+            key={track}
             type="file"
             accept={cfg.accept}
             className="field-input"

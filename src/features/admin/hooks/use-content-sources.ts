@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   createContentSource,
   fetchContentSources,
+  toArchivePayload,
   updateContentSource,
   type ContentSource,
   type CreateSourcePayload,
@@ -47,5 +48,14 @@ export function useContentSources() {
     return { source: res.data, error: null };
   }
 
-  return { sources, isLoading, error, reload: load, addSource, editSource };
+  async function archiveSource(source: ContentSource) {
+    const res = await updateContentSource(source.id, toArchivePayload(source));
+    if (!res.success) return { ok: false, error: res.error.message };
+    setSources((previous) =>
+      previous.map((item) => (item.id === source.id ? res.data : item))
+    );
+    return { ok: true, error: null };
+  }
+
+  return { sources, isLoading, error, reload: load, addSource, editSource, archiveSource };
 }

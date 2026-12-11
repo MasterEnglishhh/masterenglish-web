@@ -46,6 +46,8 @@ export function AdminMedia() {
     null
   );
   const [libraryError, setLibraryError] = useState<string | null>(null);
+  const busyRef = useRef(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const trimmed = search.trim();
@@ -66,6 +68,11 @@ export function AdminMedia() {
     });
     if (reqId !== libraryReqIdRef.current) return;
     if (res.success) {
+      const lastPage = Math.max(1, res.data.totalPages);
+      if (page > lastPage) {
+        setPage(lastPage);
+        return;
+      }
       setLibrary(res.data);
       setLibraryError(null);
     } else setLibraryError(res.error.message);
@@ -128,20 +135,31 @@ export function AdminMedia() {
 
   async function handleUpload(e: FormEvent) {
     e.preventDefault();
+    if (busyRef.current) return;
     setError(null);
     if (files.length === 0) return setError("Vui lòng chọn tệp ảnh hoặc âm thanh.");
+    busyRef.current = true;
     setBusy(true);
     const failures: string[] = [];
-    // Tải lần lượt: một tệp lỗi không chặn các tệp còn lại.
-    for (const [index, file] of files.entries()) {
-      const prefix = files.length > 1 ? `Tệp ${index + 1}/${files.length} · ` : "";
-      const failure = await uploadOne(file, prefix);
-      if (failure) failures.push(files.length > 1 ? `${file.name}: ${failure}` : failure);
+    try {
+      // Tải lần lượt: một tệp lỗi không chặn các tệp còn lại.
+      for (const [index, file] of files.entries()) {
+        const prefix = files.length > 1 ? `Tệp ${index + 1}/${files.length} · ` : "";
+        const failure = await uploadOne(file, prefix);
+        if (failure) failures.push(files.length > 1 ? `${file.name}: ${failure}` : failure);
+      }
+      if (failures.length) {
+        setError(failures.join(" · "));
+      } else {
+        setFiles([]);
+        if (fileInputRef.current) fileInputRef.current.value = "";
+      }
+      await loadLibrary();
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+      setStep(null);
     }
-    setBusy(false);
-    setStep(null);
-    if (failures.length) setError(failures.join(" · "));
-    await loadLibrary();
   }
 
   async function refreshUpload() {
@@ -201,6 +219,7 @@ export function AdminMedia() {
         <div>
           <label className="field-label">Chọn tệp Media *</label>
           <input
+            ref={fileInputRef}
             type="file"
             multiple
             accept="image/*,audio/*"

@@ -4,6 +4,8 @@ import {
   Database,
   ShieldCheck,
   TrendingUp,
+  Sparkles,
+  Cpu,
 } from "lucide-react";
 import type { AdminKPI } from "../../types/admin";
 
@@ -12,6 +14,8 @@ const iconMap = {
   "book-open": BookOpen,
   database: Database,
   "shield-check": ShieldCheck,
+  sparkles: Sparkles,
+  cpu: Cpu,
 };
 
 export function KpiCard({ kpi }: { kpi: AdminKPI }) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   approveContentRevision,
   archiveContentItem,
@@ -43,23 +43,30 @@ export function useContentReview(
   const [editingDraft, setEditingDraft] = useState(false);
   const [changeSummary, setChangeSummary] = useState("");
   const [draftSourceIds, setDraftSourceIds] = useState<string[]>([]);
+  const detailSeq = useRef(0);
+  const submittingRef = useRef(false);
   const revisionId = detail?.revisionId ?? item.latestRevisionId;
 
   const loadDetail = useCallback(async () => {
     if (typeof fetchContentItemDetail !== "function") return;
+    const reqId = ++detailSeq.current;
     const [dRes, rRes] = await Promise.all([
       fetchContentItemDetail(item.id),
       typeof fetchContentRevisions === "function"
         ? fetchContentRevisions(item.id, 0, 10)
         : Promise.resolve({ success: false as const, error: { code: "", message: "", status: 0 } }),
     ]);
+    if (detailSeq.current !== reqId) return;
     if (dRes.success) {
       setDetail(dRes.data);
       setChangeSummary(dRes.data.changeSummary ?? "");
       setDraftSourceIds(dRes.data.sourceIds ?? []);
       if (dRes.data.status === "APPROVED" && typeof validateContentRevision === "function") {
         const vRes = await validateContentRevision(dRes.data.revisionId);
+        if (detailSeq.current !== reqId) return;
         if (vRes.success) setValidation(vRes.data);
+      } else {
+        setValidation(null);
       }
     } else {
       setError(`Không tải được nội dung chi tiết. ${dRes.error.message}`);
@@ -70,6 +77,9 @@ export function useContentReview(
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- tải chi tiết & lịch sử khi mở hộp thoại
     void loadDetail();
+    return () => {
+      detailSeq.current += 1;
+    };
   }, [loadDetail]);
 
   async function run(
@@ -77,19 +87,25 @@ export function useContentReview(
     closeAfter = true,
     onFailure?: (message: string) => void
   ) {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setIsSubmitting(true);
     setError(null);
     setPublishError(null);
-    const res = await call();
-    setIsSubmitting(false);
-    if (res.success) {
-      onReload();
-      if (closeAfter) onClose();
-      else void loadDetail();
-    } else {
-      const msg = res.error?.message ?? "Thao tác không thành công.";
-      setError(msg);
-      onFailure?.(msg);
+    try {
+      const res = await call();
+      if (res.success) {
+        onReload();
+        if (closeAfter) onClose();
+        else void loadDetail();
+      } else {
+        const msg = res.error?.message ?? "Thao tác không thành công.";
+        setError(msg);
+        onFailure?.(msg);
+      }
+    } finally {
+      submittingRef.current = false;
+      setIsSubmitting(false);
     }
   }
 
@@ -111,13 +127,19 @@ export function useContentReview(
       setError("Không tìm thấy mã phiên bản (Revision ID).");
       return;
     }
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setIsSubmitting(true);
     setError(null);
     setPublishError(null);
-    const res = await validateContentRevision(revisionId);
-    setIsSubmitting(false);
-    if (res.success) setValidation(res.data);
-    else setError(res.error.message);
+    try {
+      const res = await validateContentRevision(revisionId);
+      if (res.success) setValidation(res.data);
+      else setError(res.error.message);
+    } finally {
+      submittingRef.current = false;
+      setIsSubmitting(false);
+    }
   }
 
   /** Lưu dữ liệu đã dựng từ form hoặc JSON; lỗi máy chủ giữ nguyên chế độ sửa. */

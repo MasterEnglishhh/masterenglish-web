@@ -36,7 +36,7 @@ const FIELDS: { key: keyof AiQuotaPolicy; label: string; usd?: true }[] = [
   { key: "globalConcurrency", label: "Yêu cầu đồng thời toàn hệ thống" },
 ];
 
-export function AiQuotaPanel() {
+export function AiQuotaPanel({ flagRefreshKey }: { flagRefreshKey?: boolean } = {}) {
   const [config, setConfig] = useState<AiQuotaConfig | null>(null);
   const [policy, setPolicy] = useState<AiQuotaPolicy | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -59,7 +59,7 @@ export function AiQuotaPanel() {
     return () => {
       active = false;
     };
-  }, [attempt]);
+  }, [attempt, flagRefreshKey]);
 
   return (
     <section className="glass-card admin-card" aria-labelledby="ai-quota-title">
@@ -91,13 +91,25 @@ export function AiQuotaPanel() {
             </ul>
           </>
         )}
-        {policy && <AiQuotaForm initial={policy} />}
+        {policy && (
+          <AiQuotaForm
+            key={`${attempt}-${String(flagRefreshKey)}`}
+            initial={policy}
+            onSaved={() => setAttempt((n) => n + 1)}
+          />
+        )}
       </div>
     </section>
   );
 }
 
-function AiQuotaForm({ initial }: { initial: AiQuotaPolicy }) {
+function AiQuotaForm({
+  initial,
+  onSaved,
+}: {
+  initial: AiQuotaPolicy;
+  onSaved?: () => void;
+}) {
   const [values, setValues] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(
@@ -106,15 +118,30 @@ function AiQuotaForm({ initial }: { initial: AiQuotaPolicy }) {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
+    const hasInvalid = FIELDS.some(
+      ({ key }) => !Number.isFinite(values[key]) || values[key] < 0
+    );
+    if (hasInvalid) {
+      setMessage({
+        ok: false,
+        text: "Vui lòng nhập đầy đủ số hợp lệ không âm cho mọi hạn mức.",
+      });
+      return;
+    }
     setBusy(true);
     setMessage(null);
-    const result = await updateAiQuotaPolicy(values);
-    setBusy(false);
-    setMessage(
-      result.success
-        ? { ok: true, text: "Đã lưu hạn mức AI." }
-        : { ok: false, text: result.error.message }
-    );
+    try {
+      const result = await updateAiQuotaPolicy(values);
+      if (result.success) {
+        setMessage({ ok: true, text: "Đã lưu hạn mức AI." });
+        onSaved?.();
+      } else {
+        setMessage({ ok: false, text: result.error.message });
+      }
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -129,6 +156,7 @@ function AiQuotaForm({ initial }: { initial: AiQuotaPolicy }) {
                 className="field-input"
                 type="number"
                 name={key}
+                required
                 inputMode={usd ? "decimal" : "numeric"}
                 min={0}
                 max={1000000000000 / unit}

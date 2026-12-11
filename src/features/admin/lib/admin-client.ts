@@ -7,6 +7,7 @@ import { isPageResponse } from "../../../lib/api-validation.ts";
 import {
   isAdminKpi,
   isAdminMessage,
+  isAdminOverviewAnalytics,
   isAdminRevision,
   isAdminUser,
   isAiQuotaMetric,
@@ -16,7 +17,11 @@ import {
   isRecentActivity,
   isStorageQuota,
 } from "./admin-validation.ts";
-import type { AdminKPI, RecentActivity } from "../types/admin";
+import type {
+  AdminKPI,
+  AdminOverviewAnalytics,
+  RecentActivity,
+} from "../types/admin";
 import type {
   AdminUser,
   UserFilterState,
@@ -128,6 +133,15 @@ export function fetchRecentActivities(
   return requestWithAuth<RecentActivity[]>(
     `/api/v1/admin/overview/activities?limit=${limit}`,
     { validate: (data) => Array.isArray(data) && data.every(isRecentActivity) }
+  );
+}
+
+export function fetchAdminOverviewAnalytics(
+  days = 14
+): Promise<AdminResult<AdminOverviewAnalytics>> {
+  return requestWithAuth<AdminOverviewAnalytics>(
+    `/api/v1/admin/overview/analytics?days=${encodeURIComponent(String(days))}`,
+    { validate: isAdminOverviewAnalytics }
   );
 }
 

@@ -94,7 +94,7 @@ export function ContentPreviewModal({
       busy={busy}
       onClose={onClose}
     >
-      {review.error && (
+      {review.error && review.error !== review.publishError && (
         <div role="alert" className="form-alert-error">
           {review.error}
         </div>
@@ -175,8 +175,16 @@ export function ContentPreviewModal({
           )}
           <SourceSelect
             value={review.draftSourceIds[0] ?? ""}
-            onChange={(id) => review.setDraftSourceIds(id ? [id] : [])}
+            onChange={(id) => {
+              const rest = review.draftSourceIds.slice(1).filter((sid) => sid !== id);
+              review.setDraftSourceIds(id ? [id, ...rest] : rest);
+            }}
           />
+          {review.draftSourceIds.length > 1 && (
+            <p className="admin-card-note">
+              Bản nháp đang gắn thêm {review.draftSourceIds.length - 1} nguồn trích dẫn khác (được giữ nguyên khi lưu).
+            </p>
+          )}
           <DraftField label="Tóm tắt thay đổi">
             <input
               className="field-input"

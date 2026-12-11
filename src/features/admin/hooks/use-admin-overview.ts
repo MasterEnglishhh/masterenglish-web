@@ -2,21 +2,36 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createLatestRequestTracker } from "@/lib/latest-request";
-import { fetchAdminKpis, fetchRecentActivities } from "../lib/admin-client";
-import type { AdminKPI, RecentActivity } from "../types/admin";
+import {
+  fetchAdminKpis,
+  fetchAdminOverviewAnalytics,
+  fetchRecentActivities,
+} from "../lib/admin-client";
+import type {
+  AdminKPI,
+  AdminOverviewAnalytics,
+  RecentActivity,
+} from "../types/admin";
+
+export type OverviewAnalyticsDays = 7 | 14 | 30;
 
 export function useAdminOverview(options?: { enabled?: boolean }) {
   const enabled = options?.enabled ?? true;
   const [kpis, setKpis] = useState<AdminKPI[]>([]);
   const [activities, setActivities] = useState<RecentActivity[]>([]);
-  const [resolvedToken, setResolvedToken] = useState<number | null>(null);
+  const [analytics, setAnalytics] = useState<AdminOverviewAnalytics | null>(null);
+  const [days, setDaysState] = useState<OverviewAnalyticsDays>(14);
+  const [resolvedCoreToken, setResolvedCoreToken] = useState<number | null>(null);
+  const [resolvedAnalyticsKey, setResolvedAnalyticsKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
-  const tracker = useRef(createLatestRequestTracker());
+  const coreTracker = useRef(createLatestRequestTracker());
+  const analyticsTracker = useRef(createLatestRequestTracker());
+  const analyticsKey = `${days}:${reloadToken}`;
 
   useEffect(() => {
     if (!enabled) return;
-    const requests = tracker.current;
+    const requests = coreTracker.current;
     const ticket = requests.begin();
     void (async () => {
       let message: string | null = null;
@@ -37,24 +52,62 @@ export function useAdminOverview(options?: { enabled?: boolean }) {
       if (!requests.isCurrent(ticket)) return;
       if (nextKpis) setKpis(nextKpis);
       if (nextActivities) setActivities(nextActivities);
-      setError(message);
-      setResolvedToken(reloadToken);
+      if (message) setError(message);
+      setResolvedCoreToken(reloadToken);
     })();
     return () => requests.invalidate();
   }, [enabled, reloadToken]);
 
+  useEffect(() => {
+    if (!enabled) return;
+    const requests = analyticsTracker.current;
+    const ticket = requests.begin();
+    void (async () => {
+      let message: string | null = null;
+      let nextAnalytics: AdminOverviewAnalytics | null = null;
+      try {
+        const analyticsRes = await fetchAdminOverviewAnalytics(days);
+        if (analyticsRes.success) nextAnalytics = analyticsRes.data;
+        else message = analyticsRes.error.message;
+      } catch {
+        message = "Không thể tải dữ liệu phân tích.";
+      }
+      if (!requests.isCurrent(ticket)) return;
+      if (nextAnalytics) setAnalytics(nextAnalytics);
+      if (message) setError(message);
+      setResolvedAnalyticsKey(analyticsKey);
+    })();
+    return () => requests.invalidate();
+  }, [analyticsKey, days, enabled]);
+
+  const setDays = useCallback(
+    (nextDays: OverviewAnalyticsDays) => {
+      if (nextDays === days) return;
+      setError(null);
+      setResolvedAnalyticsKey(null);
+      setDaysState(nextDays);
+    },
+    [days]
+  );
+
   const refreshOverview = useCallback(() => {
     setError(null);
-    setResolvedToken(null);
+    setResolvedCoreToken(null);
+    setResolvedAnalyticsKey(null);
     setReloadToken((value) => value + 1);
   }, []);
 
-  const isLoading = enabled && resolvedToken !== reloadToken;
+  const isLoading = enabled && resolvedCoreToken !== reloadToken;
+  const isAnalyticsLoading = enabled && resolvedAnalyticsKey !== analyticsKey;
 
   return {
     kpis,
     activities,
+    analytics,
+    days,
+    setDays,
     isLoading,
+    isAnalyticsLoading,
     error,
     refreshOverview,
   };

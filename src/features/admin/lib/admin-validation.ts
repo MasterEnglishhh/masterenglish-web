@@ -1,4 +1,5 @@
 import { isRecord, isUuid } from "../../../lib/api-validation.ts";
+import type { AdminOverviewAnalytics } from "../types/admin";
 import type { AdminUser } from "../types/user-management";
 import type { AiQuotaPolicy, FeatureFlag } from "../types/system-policy";
 
@@ -289,4 +290,69 @@ export function isAiQuotaConfig(value: unknown) {
 
 export function isAiQuotaPolicy(value: unknown): value is AiQuotaPolicy {
   return isRecord(value) && AI_QUOTA_KEYS.every((key) => isAiQuotaLimit(value[key]));
+}
+
+const isLabelCount = (value: unknown) =>
+  isRecord(value) && isString(value.key) && isCount(value.count);
+
+const isDailyCount = (value: unknown) =>
+  isRecord(value) && isString(value.date) && isCount(value.count);
+
+const isCategoryAttemptStats = (value: unknown) =>
+  isRecord(value) &&
+  isString(value.category) &&
+  isCount(value.submittedCount) &&
+  isNullable(value.accuracyPercent, isCount);
+
+const isDailyAttemptStats = (value: unknown) =>
+  isRecord(value) &&
+  isString(value.date) &&
+  isCount(value.submittedCount) &&
+  isNullable(value.accuracyPercent, isCount);
+
+export function isAdminOverviewAnalytics(
+  value: unknown
+): value is AdminOverviewAnalytics {
+  if (!isRecord(value)) return false;
+  if (!isCount(value.periodDays) || !isString(value.timezone)) return false;
+  if (!isRecord(value.users) || !isRecord(value.content) || !isRecord(value.practice)) {
+    return false;
+  }
+
+  const usersOk =
+    isCount(value.users.newUsersInPeriod) &&
+    Array.isArray(value.users.statusBreakdown) &&
+    value.users.statusBreakdown.every(isLabelCount) &&
+    Array.isArray(value.users.roleBreakdown) &&
+    value.users.roleBreakdown.every(isLabelCount) &&
+    Array.isArray(value.users.dailyRegistrations) &&
+    value.users.dailyRegistrations.every(isDailyCount);
+
+  const contentOk =
+    [
+      value.content.totalActiveItems,
+      value.content.publishedItems,
+      value.content.inReviewItems,
+      value.content.draftItems,
+      value.content.archivedItems,
+    ].every(isCount) &&
+    Array.isArray(value.content.typeBreakdown) &&
+    value.content.typeBreakdown.every(isLabelCount) &&
+    Array.isArray(value.content.statusBreakdown) &&
+    value.content.statusBreakdown.every(isLabelCount);
+
+  const practiceOk =
+    [
+      value.practice.totalAttempts,
+      value.practice.submittedAttempts,
+      value.practice.inProgressAttempts,
+      value.practice.abandonedAttempts,
+    ].every(isCount) &&
+    isNullable(value.practice.averageAccuracyPercent, isCount) &&
+    Array.isArray(value.practice.categoryBreakdown) &&
+    value.practice.categoryBreakdown.every(isCategoryAttemptStats) &&
+    Array.isArray(value.practice.dailyAttempts) &&
+    value.practice.dailyAttempts.every(isDailyAttemptStats);
+
+  return usersOk && contentOk && practiceOk;
 }

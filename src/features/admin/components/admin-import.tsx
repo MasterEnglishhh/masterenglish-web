@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Pagination } from "@/components/pagination";
 import { useAuthSession } from "@/features/auth";
 import { isUuid } from "@/lib/api-validation";
+import { createLatestRequestTracker } from "@/lib/latest-request";
 import {
   canConfirmImport,
   confirmImportJob,
@@ -55,16 +56,20 @@ export function AdminImport() {
   const [confirmResult, setConfirmResult] = useState<ConfirmImportJobResult | null>(null);
   const [reviewMessage, setReviewMessage] = useState<string | null>(null);
   const [editingItem, setEditingItem] = useState<ContentItem | null>(null);
+  const rowsTracker = useRef(createLatestRequestTracker());
+  const busyRef = useRef(false);
 
   const ownsJob = Boolean(job && (!job.createdBy || job.createdBy === user?.id));
   const reviewable = job?.status === "COMPLETED" || job?.status === "PARTIAL_SUCCESS";
 
   async function loadRows(jobId: string, status = rowStatus, page = rowPage) {
+    const reqId = rowsTracker.current.begin();
     const res = await fetchImportJobRows(jobId, {
       status,
       page: page - 1,
       size: 50,
     });
+    if (!rowsTracker.current.isCurrent(reqId)) return;
     if (!res.success) return setError(res.error.message);
     setRows(res.data.items);
     setRowPages(Math.max(1, res.data.totalPages));
@@ -147,33 +152,47 @@ export function AdminImport() {
     return true;
   }
 
-  async function refreshJob() {
-    if (!job) return;
-    setBusy(true);
-    setError(null);
-    const res = await fetchImportJob(job.id);
-    setBusy(false);
+  async function refreshJobInternal(jobId: string) {
+    const res = await fetchImportJob(jobId);
     if (res.success) {
       setJob(res.data);
       await loadRows(res.data.id);
     } else setError(res.error.message);
   }
 
-  async function handleConfirm() {
-    if (!job) return;
+  async function refreshJob() {
+    if (!job || busyRef.current) return;
+    busyRef.current = true;
     setBusy(true);
     setError(null);
-    const res = await confirmImportJob(job.id);
-    setBusy(false);
-    if (res.success) {
-      setConfirmResult(res.data);
-      await refreshJob();
-    } else {
-      setError(
-        res.error.status === 409
-          ? "Lượt import đang được xử lý, thử lại sau."
-          : res.error.message,
-      );
+    try {
+      await refreshJobInternal(job.id);
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function handleConfirm() {
+    if (!job || busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await confirmImportJob(job.id);
+      if (res.success) {
+        setConfirmResult(res.data);
+        await refreshJobInternal(job.id);
+      } else {
+        setError(
+          res.error.status === 409
+            ? "Lượt import đang được xử lý, thử lại sau."
+            : res.error.message,
+        );
+      }
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
     }
   }
 
@@ -321,6 +340,7 @@ export function AdminImport() {
           )}
 
           <ImportRowsTable
+            key={job.id}
             rows={rows}
             onInspectItem={
               reviewable
