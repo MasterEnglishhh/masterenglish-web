@@ -5,23 +5,15 @@ import {
 } from "@/lib/http/http";
 import { isPageResponse } from "@/lib/http/api-validation";
 import {
-  isAdminKpi,
   isAdminMessage,
-  isAdminOverviewAnalytics,
   isAdminRevision,
   isAdminUser,
   isAiQuotaMetric,
   isAuditLogEntry,
   isContentItem,
   isFeatureFlag,
-  isRecentActivity,
   isStorageQuota,
 } from "./admin-validation";
-import type {
-  AdminKPI,
-  AdminOverviewAnalytics,
-  RecentActivity,
-} from "../types/admin";
 import type {
   AdminUser,
   UserFilterState,
@@ -117,32 +109,6 @@ export async function requestWithAuth<T>(
   options?: Parameters<typeof requestJson>[1]
 ): Promise<AdminResult<T>> {
   return toResult(await requestJson<T>(path, options));
-}
-
-/* ==================== OVERVIEW APIS ==================== */
-
-export function fetchAdminKpis(): Promise<AdminResult<AdminKPI[]>> {
-  return requestWithAuth<AdminKPI[]>("/api/v1/admin/overview/kpis", {
-    validate: (data) => Array.isArray(data) && data.every(isAdminKpi),
-  });
-}
-
-export function fetchRecentActivities(
-  limit = 10
-): Promise<AdminResult<RecentActivity[]>> {
-  return requestWithAuth<RecentActivity[]>(
-    `/api/v1/admin/overview/activities?limit=${limit}`,
-    { validate: (data) => Array.isArray(data) && data.every(isRecentActivity) }
-  );
-}
-
-export function fetchAdminOverviewAnalytics(
-  days = 14
-): Promise<AdminResult<AdminOverviewAnalytics>> {
-  return requestWithAuth<AdminOverviewAnalytics>(
-    `/api/v1/admin/overview/analytics?days=${encodeURIComponent(String(days))}`,
-    { validate: isAdminOverviewAnalytics }
-  );
 }
 
 /* ==================== USERS APIS ==================== */

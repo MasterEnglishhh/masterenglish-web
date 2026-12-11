@@ -7,7 +7,7 @@ import {
   Sparkles,
   Cpu,
 } from "lucide-react";
-import type { AdminKPI } from "../types/admin";
+import type { AdminKPI } from "./overview.model";
 
 const iconMap = {
   users: Users,

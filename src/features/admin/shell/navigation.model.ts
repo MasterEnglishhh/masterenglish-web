@@ -1,4 +1,10 @@
-import type { NavItem } from "../types/admin";
+export interface NavItem {
+  href: string;
+  label: string;
+  kicker: string;
+  iconName: string;
+  badge?: string;
+}
 
 export type AdminArea = "content" | "users" | "overview" | "account";
 

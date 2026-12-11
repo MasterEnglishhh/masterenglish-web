@@ -6,12 +6,12 @@ import {
   fetchAdminKpis,
   fetchAdminOverviewAnalytics,
   fetchRecentActivities,
-} from "../lib/admin-client";
+} from "./overview.api";
 import type {
   AdminKPI,
   AdminOverviewAnalytics,
   RecentActivity,
-} from "../types/admin";
+} from "./overview.model";
 
 export type OverviewAnalyticsDays = 7 | 14 | 30;
 
@@ -42,9 +42,9 @@ export function useAdminOverview(options?: { enabled?: boolean }) {
           fetchAdminKpis(),
           fetchRecentActivities(10),
         ]);
-        if (kpisRes.success) nextKpis = kpisRes.data;
+        if (kpisRes.ok) nextKpis = kpisRes.data;
         else message = kpisRes.error.message;
-        if (actRes.success) nextActivities = actRes.data;
+        if (actRes.ok) nextActivities = actRes.data;
         else message ??= actRes.error.message;
       } catch {
         message = "Không thể tải dữ liệu tổng quan.";
@@ -67,7 +67,7 @@ export function useAdminOverview(options?: { enabled?: boolean }) {
       let nextAnalytics: AdminOverviewAnalytics | null = null;
       try {
         const analyticsRes = await fetchAdminOverviewAnalytics(days);
-        if (analyticsRes.success) nextAnalytics = analyticsRes.data;
+        if (analyticsRes.ok) nextAnalytics = analyticsRes.data;
         else message = analyticsRes.error.message;
       } catch {
         message = "Không thể tải dữ liệu phân tích.";
