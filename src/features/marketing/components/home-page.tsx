@@ -6,6 +6,7 @@ import { FinalCtaSection } from "./final-cta-section";
 import { FooterSection } from "./footer-section";
 import { HeroSection } from "./hero-section";
 import { HowSection } from "./how-section";
+import { IntroSplash } from "./intro-splash";
 import { MascotGuide } from "./mascot-guide";
 import { MotionRoot } from "./motion-root";
 import { NavbarSection } from "./navbar-section";
@@ -33,6 +34,7 @@ export function HomePage() {
       <FooterSection />
       <MascotGuide />
       <CustomCursor />
+      <IntroSplash />
     </MotionRoot>
   );
 }

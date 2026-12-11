@@ -13,8 +13,8 @@ export default function LearningLayout({
   children: React.ReactNode;
 }) {
   return (
-    <RequireAuth>
-      <LearningShell>{children}</LearningShell>
-    </RequireAuth>
+    <LearningShell>
+      <RequireAuth>{children}</RequireAuth>
+    </LearningShell>
   );
 }

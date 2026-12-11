@@ -52,10 +52,17 @@ export function FlashcardView({ cards, title, onCardReviewed, onBackToDecks, onR
     id: string;
     dir: "AGAIN" | "HARD" | "GOOD";
   } | null>(null);
+  const isFlying =
+    flying !== null &&
+    flying.id === currentCard?.wordSenseId &&
+    !error &&
+    !uncertain &&
+    !requiresReload;
 
   async function handleRate(value: "AGAIN" | "HARD" | "GOOD") {
-    if (!currentCard || !flipped || isPending || isSaving || !canRate || uncertain || flying !== null) return;
-    setFlying({ id: currentCard.wordSenseId, dir: value });
+    if (!currentCard || !flipped || isPending || isSaving || !canRate || uncertain || isFlying) return;
+    const senseId = currentCard.wordSenseId;
+    setFlying({ id: senseId, dir: value });
     const reduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -69,12 +76,12 @@ export function FlashcardView({ cards, title, onCardReviewed, onBackToDecks, onR
         ]);
       }
     } finally {
-      setFlying(null);
+      setFlying((previous) => (previous?.id === senseId ? null : previous));
     }
   }
 
   useFlashcardHotkeys({
-    enabled: !!currentCard && !isFinished && flying === null,
+    enabled: !!currentCard && !isFinished && !isFlying,
     flipped,
     isPending,
     isSaving,
@@ -150,8 +157,8 @@ export function FlashcardView({ cards, title, onCardReviewed, onBackToDecks, onR
         card={currentCard}
         nextCard={cards[currentIndex + 1] ?? null}
         flipped={flipped}
-        flying={flying && flying.id === currentCard.wordSenseId ? flying.dir : null}
-        disabled={isPending || flying !== null}
+        flying={isFlying && flying ? flying.dir : null}
+        disabled={isPending || isFlying}
         onFlip={flip}
       />
       {error && (
@@ -191,7 +198,7 @@ export function FlashcardView({ cards, title, onCardReviewed, onBackToDecks, onR
                 className={styles.rating}
                 data-rating={value}
                 onClick={() => void handleRate(value)}
-                disabled={!flipped || isPending || isSaving || !canRate || uncertain || flying !== null}
+                disabled={!flipped || isPending || isSaving || !canRate || uncertain || isFlying}
                 title={`Phím ${key}`}
               >
                 <span>

@@ -106,7 +106,19 @@ function resolveArea(
   isContentAdmin: boolean
 ): "content" | "users" | "overview" {
   const area = getAdminArea(pathname);
-  if (area === "content" || area === "users") return area;
+  if (area === "users") {
+    if (isSystemAdmin) return "users";
+    if (isContentAdmin) return "content";
+    return "overview";
+  }
+  if (area === "content") {
+    const contentOnlyRoute =
+      isAdminRouteActive(pathname, "/admin/import") ||
+      isAdminRouteActive(pathname, "/admin/media");
+    if (!contentOnlyRoute || isContentAdmin) return "content";
+    if (isSystemAdmin) return "users";
+    return "overview";
+  }
   if (isContentAdmin && !isSystemAdmin) return "content";
   if (isSystemAdmin && !isContentAdmin) return "users";
   return "overview";
