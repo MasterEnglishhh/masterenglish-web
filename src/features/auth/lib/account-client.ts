@@ -1,8 +1,8 @@
-import { isRecord, isUuid } from "../../../lib/http/api-validation.ts";
-import { requestJson } from "../../../lib/http/http.ts";
-import { toUserResult, type UserResult } from "../../../lib/http/user-result.ts";
-import type { AuthUser } from "../types/auth.ts";
-import { isAuthUser } from "./auth-client.ts";
+import { isRecord, isUuid } from "@/lib/http/api-validation";
+import { requestJson } from "@/lib/http/http";
+import { toUserResult, type UserResult } from "@/lib/http/user-result";
+import type { AuthUser } from "../types/auth";
+import { isAuthUser } from "./auth-client";
 
 export type AccountResult<T> = UserResult<T>;
 

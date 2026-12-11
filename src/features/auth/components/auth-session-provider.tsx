@@ -10,8 +10,8 @@ import {
 } from "react";
 import { getCurrentUser, logout as apiLogout } from "../lib/auth-client";
 import type { AuthUser } from "../types/auth";
-import { onSessionExpired } from "../../../lib/http/http";
-import { sessionIdentity } from "../../../lib/session";
+import { onSessionExpired } from "@/lib/http/http";
+import { sessionIdentity } from "@/lib/session";
 
 interface AuthSession {
   user: AuthUser | null;

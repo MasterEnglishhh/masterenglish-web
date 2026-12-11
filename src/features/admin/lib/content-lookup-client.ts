@@ -1,7 +1,7 @@
-import type { PageResponse } from "../../../lib/http/http.ts";
-import { isPageResponse, isRecord, isUuid } from "../../../lib/http/api-validation.ts";
-import { requestWithAuth, type AdminResult } from "./admin-client.ts";
-import { isContentSource } from "./admin-validation.ts";
+import type { PageResponse } from "@/lib/http/http";
+import { isPageResponse, isRecord, isUuid } from "@/lib/http/api-validation";
+import { requestWithAuth, type AdminResult } from "./admin-client";
+import { isContentSource } from "./admin-validation";
 
 export interface ContentSource {
   id: string;

@@ -116,13 +116,13 @@ test("phiên học flashcard gửi wordSenseId để tính vào phút học", as
   const { startStudySession } = loadModule(
     "src/features/learning/lib/study-session-client.ts",
     {
-      "../../../lib/http/http.ts": {
+      "@/lib/http/http": {
         requestJson: async (path, options) => {
           sent.push([path, options.body]);
           return { ok: true };
         },
       },
-      "../../../lib/http/api-validation.ts": {
+      "@/lib/http/api-validation": {
         isRecord: () => true,
         isUuid: () => true,
       },

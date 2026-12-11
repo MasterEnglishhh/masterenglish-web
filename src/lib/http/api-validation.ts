@@ -1,4 +1,4 @@
-import type { PageResponse } from "./http.ts";
+import type { PageResponse } from "./http";
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

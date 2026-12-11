@@ -14,20 +14,20 @@ import {
   DEFENSE_LINE_X,
   EMP_CHARGE_MAX,
   LANES,
-} from "./typing-shooter-utils.ts";
+} from "./typing-shooter-utils";
 import {
   buildShooterSummary,
   createMinionEnemy,
   createSpawnedEnemy,
   formatWaveBanner,
   selectNextShooterWord,
-} from "./typing-shooter-spawner.ts";
+} from "./typing-shooter-spawner";
 import {
   applyCorrectKeystroke, buildHudSnapshot, computeClearReward, createWaveSnapshot,
   cycleNextTargetId, decayEngineTimers, executeEmpWave, findKeyCandidate,
   nextSpawnIntervalMs, recordEscapedEnemy, resetEngineCounters,
   resolvePowerUpEffect, stepEnemyMovement,
-} from "./typing-shooter-hud.ts";
+} from "./typing-shooter-hud";
 
 export {
   calculateAccuracy,
@@ -40,7 +40,7 @@ export {
   MAX_SHIELDS,
   OVERDRIVE_STREAK,
   sanitizeTargetWord,
-} from "./typing-shooter-utils.ts";
+} from "./typing-shooter-utils";
 
 export interface EngineCallbacks {
   onKeyHit?: (enemy: ShooterEnemy, charIndex: number, combo: number) => void;

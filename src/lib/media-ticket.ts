@@ -1,5 +1,5 @@
-import { requestJson, type HttpOutcome } from "./http/http.ts";
-import { isRecord } from "./http/api-validation.ts";
+import { requestJson, type HttpOutcome } from "./http/http";
+import { isRecord } from "./http/api-validation";
 
 export interface MediaTicket {
   url: string;

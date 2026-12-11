@@ -8,8 +8,8 @@ import {
   fetchCsrfToken,
   refreshSession,
   sessionIdentity,
-} from "../session.ts";
-import { isRecord } from "./api-validation.ts";
+} from "../session";
+import { isRecord } from "./api-validation";
 
 export interface Problem {
   code?: string;

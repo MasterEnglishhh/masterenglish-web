@@ -1,4 +1,4 @@
-import { isRecord, isUuid } from "../../../lib/http/api-validation.ts";
+import { isRecord, isUuid } from "@/lib/http/api-validation";
 import type { AdminOverviewAnalytics } from "../types/admin";
 import type { AdminUser } from "../types/user-management";
 import type { AiQuotaPolicy, FeatureFlag } from "../types/system-policy";

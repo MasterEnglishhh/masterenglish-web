@@ -1,6 +1,6 @@
-import type { PageResponse } from "../../../lib/http/http.ts";
-import { isPageResponse, isRecord } from "../../../lib/http/api-validation.ts";
-import { requestWithAuth, type AdminResult } from "./admin-client.ts";
+import type { PageResponse } from "@/lib/http/http";
+import { isPageResponse, isRecord } from "@/lib/http/api-validation";
+import { requestWithAuth, type AdminResult } from "./admin-client";
 import {
   isAdminContentDetail,
   isAdminMessage,
@@ -8,7 +8,7 @@ import {
   isAdminRevisionHistory,
   isAdminValidationResult,
   isContentItem,
-} from "./admin-validation.ts";
+} from "./admin-validation";
 import type {
   AdminContentDetail,
   AdminRevisionDto,

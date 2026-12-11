@@ -8,7 +8,7 @@ import type {
   ShooterWavePoint,
   ShooterWordItem,
   ShooterWordOutcome,
-} from "../types/typing-shooter.ts";
+} from "../types/typing-shooter";
 import {
   calculateAccuracy,
   calculateWpm,
@@ -19,7 +19,7 @@ import {
   getNextComboMilestone,
   MAX_SHIELDS,
   OVERDRIVE_STREAK,
-} from "./typing-shooter-utils.ts";
+} from "./typing-shooter-utils";
 
 export function buildHudSnapshot(state: {
   phase: ShooterPhase;

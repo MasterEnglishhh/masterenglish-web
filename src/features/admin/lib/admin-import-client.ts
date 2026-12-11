@@ -1,11 +1,11 @@
-import type { PageResponse } from "../../../lib/http/http.ts";
+import type { PageResponse } from "@/lib/http/http";
 import {
   isPageResponse,
   isRecord,
   isUuid,
-} from "../../../lib/http/api-validation.ts";
-import { requestWithAuth, type AdminResult } from "./admin-client.ts";
-import { isBundleResult, type BundleResult } from "./admin-content-client.ts";
+} from "@/lib/http/api-validation";
+import { requestWithAuth, type AdminResult } from "./admin-client";
+import { isBundleResult, type BundleResult } from "./admin-content-client";
 
 const JOB_STATUSES = [
   "UPLOADING",

@@ -1,4 +1,4 @@
-import { checkPassword } from "./password-rules.ts";
+import { checkPassword } from "./password-rules";
 
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const EMAIL_MAX_LENGTH = 254;

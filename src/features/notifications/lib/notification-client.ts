@@ -2,12 +2,12 @@ import {
   requestJson,
   type HttpOutcome,
   type PageResponse,
-} from "../../../lib/http/http.ts";
+} from "@/lib/http/http";
 import {
   isPageResponse,
   isRecord,
   isUuid,
-} from "../../../lib/http/api-validation.ts";
+} from "@/lib/http/api-validation";
 import {
   isAdminDelivery,
   isAdminHistory,
@@ -20,7 +20,7 @@ import {
   isUnreadCount,
   validatePreferences,
   validateQuotaPolicy,
-} from "./notification-validation.ts";
+} from "./notification-validation";
 import type {
   AdminDelivery,
   AdminReminderHistory,
@@ -32,9 +32,9 @@ import type {
   QuotaUsage,
   ReminderHistory,
   ReminderRule,
-} from "../types/notification.ts";
+} from "../types/notification";
 
-export { validatePreferences } from "./notification-validation.ts";
+export { validatePreferences } from "./notification-validation";
 const learner = "/api/v1/notifications";
 const admin = "/api/v1/admin/notifications";
 const invalid = (message: string): HttpOutcome<never> => ({

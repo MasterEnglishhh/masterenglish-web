@@ -27,10 +27,14 @@ jobs:
         run: npm ci
       - name: Run typecheck
         run: npm exec -- tsc --noEmit
+      - name: Run test typecheck
+        run: npm exec -- tsc -p tsconfig.test.json --noEmit
       - name: Run lint and architecture checks
         run: npm run lint
       - name: Test auth, unit, and Pages API proxy
         run: npm test
+      - name: Run Vitest unit tests
+        run: npm run test:unit
       - name: Build static frontend for Cloudflare Pages
         run: npm run build:pages
 

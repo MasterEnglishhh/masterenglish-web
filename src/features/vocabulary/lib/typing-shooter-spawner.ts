@@ -8,7 +8,7 @@ import type {
   ShooterWavePoint,
   ShooterWordItem,
   ShooterWordOutcome,
-} from "../types/typing-shooter.ts";
+} from "../types/typing-shooter";
 import {
   calculateAccuracy,
   calculateWpm,
@@ -16,7 +16,7 @@ import {
   DIFFICULTY_SPEED_FACTOR,
   LANES,
   MAX_SHIELDS,
-} from "./typing-shooter-utils.ts";
+} from "./typing-shooter-utils";
 
 export function formatWaveBanner(wave: number, mode: ShooterMode): string {
   if (wave === 1) return "Wave 1 — Khởi động";

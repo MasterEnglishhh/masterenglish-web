@@ -1,5 +1,5 @@
 import type { MutableRefObject } from "react";
-import { apiErrorMessage } from "../../../lib/http/http";
+import { apiErrorMessage } from "@/lib/http/http";
 import { completeTypingSession } from "../lib/typing-shooter-client";
 import type { EngineCallbacks, TypingShooterEngine } from "../lib/typing-shooter-engine";
 import type { TypingShooterAudio } from "../lib/typing-shooter-audio";

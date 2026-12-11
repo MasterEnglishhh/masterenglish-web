@@ -1,6 +1,6 @@
-import { requestJson, type HttpOutcome } from "../../../lib/http/http.ts";
-import { isUuid } from "../../../lib/http/api-validation.ts";
-import { isVocabularyResponse } from "./vocabulary-validation.ts";
+import { requestJson, type HttpOutcome } from "@/lib/http/http";
+import { isUuid } from "@/lib/http/api-validation";
+import { isVocabularyResponse } from "./vocabulary-validation";
 import type {
   DeckDetailDto,
   DeckDto,

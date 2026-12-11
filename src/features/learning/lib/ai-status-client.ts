@@ -1,5 +1,5 @@
-import { requestJson } from "../../../lib/http/http.ts";
-import { isRecord } from "../../../lib/http/api-validation.ts";
+import { requestJson } from "@/lib/http/http";
+import { isRecord } from "@/lib/http/api-validation";
 
 export interface AiTutorStatus {
   enabled: boolean;

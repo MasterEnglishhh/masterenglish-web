@@ -2,8 +2,8 @@ import {
   requestJson,
   type HttpOutcome,
   type PageResponse,
-} from "../../../lib/http/http.ts";
-import { isPageResponse } from "../../../lib/http/api-validation.ts";
+} from "@/lib/http/http";
+import { isPageResponse } from "@/lib/http/api-validation";
 import {
   isAdminKpi,
   isAdminMessage,
@@ -16,7 +16,7 @@ import {
   isFeatureFlag,
   isRecentActivity,
   isStorageQuota,
-} from "./admin-validation.ts";
+} from "./admin-validation";
 import type {
   AdminKPI,
   AdminOverviewAnalytics,

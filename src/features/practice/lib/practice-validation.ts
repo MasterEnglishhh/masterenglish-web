@@ -1,5 +1,5 @@
-import { isRecord, isUuid } from "../../../lib/http/api-validation.ts";
-import type { ActiveAttempt, AttemptResult } from "../types/practice.ts";
+import { isRecord, isUuid } from "@/lib/http/api-validation";
+import type { ActiveAttempt, AttemptResult } from "../types/practice";
 export const text = (v: unknown) => typeof v === "string";
 export const nullableText = (v: unknown) => v === null || text(v);
 export const count = (v: unknown) =>

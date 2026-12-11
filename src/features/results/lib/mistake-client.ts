@@ -1,5 +1,5 @@
-import { requestJson, type HttpOutcome, type PageResponse } from "../../../lib/http/http.ts";
-import { isPageResponse, isRecord, isUuid } from "../../../lib/http/api-validation.ts";
+import { requestJson, type HttpOutcome, type PageResponse } from "@/lib/http/http";
+import { isPageResponse, isRecord, isUuid } from "@/lib/http/api-validation";
 import type { StartAttemptInput } from "@/features/practice";
 
 export interface MistakeItem {

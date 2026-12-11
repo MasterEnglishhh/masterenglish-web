@@ -1,10 +1,10 @@
-import { requestWithAuth, type AdminResult } from "./admin-client.ts";
+import { requestWithAuth, type AdminResult } from "./admin-client";
 import {
   AI_QUOTA_KEYS,
   isAiQuotaConfig,
   isAiQuotaLimit,
   isAiQuotaPolicy,
-} from "./admin-validation.ts";
+} from "./admin-validation";
 import type { AiQuotaConfig, AiQuotaPolicy } from "../types/system-policy";
 
 export function fetchAiQuotaConfig(): Promise<AdminResult<AiQuotaConfig>> {

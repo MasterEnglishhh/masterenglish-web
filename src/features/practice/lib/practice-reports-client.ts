@@ -1,5 +1,5 @@
-import { requestJson, type HttpOutcome } from "../../../lib/http/http.ts";
-import { isRecord, isUuid } from "../../../lib/http/api-validation.ts";
+import { requestJson, type HttpOutcome } from "@/lib/http/http";
+import { isRecord, isUuid } from "@/lib/http/api-validation";
 
 export interface StatisticsCounts {
   attemptCount: number;

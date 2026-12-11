@@ -1,10 +1,10 @@
-import { requestJson, type HttpOutcome } from "../../../lib/http/http.ts";
+import { requestJson, type HttpOutcome } from "@/lib/http/http";
 import {
   isRecord,
   isUuid,
   isPageResponse,
-} from "../../../lib/http/api-validation.ts";
-import type { PageResponse } from "../../../lib/http/http.ts";
+} from "@/lib/http/api-validation";
+import type { PageResponse } from "@/lib/http/http";
 
 export interface GrammarTopic {
   id: string;

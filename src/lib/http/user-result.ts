@@ -2,7 +2,7 @@
  * Kết quả của các thao tác biểu mẫu của người dùng (hồ sơ, mật khẩu, mục tiêu học): lỗi
  * mang thông báo tiếng Việt và lỗi theo từng trường. Mỗi phân hệ truyền nhãn trường riêng.
  */
-import type { HttpOutcome } from "./http.ts";
+import type { HttpOutcome } from "./http";
 
 export interface UserError {
   message: string;

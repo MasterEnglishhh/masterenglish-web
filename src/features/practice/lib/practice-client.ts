@@ -2,12 +2,12 @@ import {
   requestJson,
   type HttpOutcome,
   type PageResponse,
-} from "../../../lib/http/http.ts";
+} from "@/lib/http/http";
 import {
   isRecord,
   isUuid,
   isPageResponse,
-} from "../../../lib/http/api-validation.ts";
+} from "@/lib/http/api-validation";
 import type {
   ActiveAttempt,
   AttemptHistory,
@@ -18,7 +18,7 @@ import type {
   SaveAnswerInput,
   SaveAnswerResponse,
   StartAttemptInput,
-} from "../types/practice.ts";
+} from "../types/practice";
 
 import {
   isActiveAttempt,
@@ -32,8 +32,8 @@ import {
   summary,
   isSet,
   isHistory,
-} from "./practice-validation.ts";
-export { isActiveAttempt, isAttemptResult } from "./practice-validation.ts";
+} from "./practice-validation";
+export { isActiveAttempt, isAttemptResult } from "./practice-validation";
 function invalid<T>(): Promise<HttpOutcome<T>> {
   return Promise.resolve({
     ok: false,
