@@ -24,8 +24,12 @@ export function useShooterDeckSource(deckId: string | null) {
     ]).then(([detail, cards]) => {
       if (!active) return;
       if (!detail.success) {
+        setTitle("");
+        setRawCards([]);
         setError(detail.error.message);
       } else if (!cards.success) {
+        setTitle("");
+        setRawCards([]);
         setError(cards.error.message);
       } else {
         setError(null);

@@ -48,11 +48,14 @@ export function FlashcardView({ cards, title, onCardReviewed, onBackToDecks, onR
     nextPreview,
     isSaving,
   } = useVocabularyPractice({ cards, onCardReviewed });
-  const [flying, setFlying] = useState<"AGAIN" | "HARD" | "GOOD" | null>(null);
+  const [flying, setFlying] = useState<{
+    id: string;
+    dir: "AGAIN" | "HARD" | "GOOD";
+  } | null>(null);
 
   async function handleRate(value: "AGAIN" | "HARD" | "GOOD") {
-    if (!flipped || isPending || isSaving || !canRate || uncertain || flying !== null) return;
-    setFlying(value);
+    if (!currentCard || !flipped || isPending || isSaving || !canRate || uncertain || flying !== null) return;
+    setFlying({ id: currentCard.wordSenseId, dir: value });
     const reduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -147,7 +150,7 @@ export function FlashcardView({ cards, title, onCardReviewed, onBackToDecks, onR
         card={currentCard}
         nextCard={cards[currentIndex + 1] ?? null}
         flipped={flipped}
-        flying={flying}
+        flying={flying && flying.id === currentCard.wordSenseId ? flying.dir : null}
         disabled={isPending || flying !== null}
         onFlip={flip}
       />

@@ -45,6 +45,8 @@ function ProgressContent({ reload }: { reload: () => void }) {
   const [page, setPage] = useState(0);
   const [history, setHistory] = useState<PageResponse<ReviewHistoryItemDto> | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [historyError, setHistoryError] = useState<string | null>(null);
+  const [historyAttempt, setHistoryAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -62,16 +64,20 @@ function ProgressContent({ reload }: { reload: () => void }) {
     let active = true;
     void fetchReviewHistory({ page, size: 20 }).then((result) => {
       if (!active) return;
-      if (result.success) setHistory(result.data);
-      else setError(result.error.message);
+      if (result.success) {
+        setHistory(result.data);
+        setHistoryError(null);
+      } else {
+        setHistoryError(result.error.message);
+      }
     });
     return () => {
       active = false;
     };
-  }, [page]);
+  }, [page, historyAttempt]);
 
   if (error) return <ErrorState message={error} onRetry={reload} idSuffix="-progress-error" />;
-  if (!progress || !history)
+  if (!progress || (!history && !historyError))
     return <p role="status">Đang tải tiến độ học tập...</p>;
 
   const stats = [
@@ -103,7 +109,14 @@ function ProgressContent({ reload }: { reload: () => void }) {
       )}
 
       <h2 className="progress-heading">Lịch sử ôn tập</h2>
-      {history.items.length === 0 ? (
+      {historyError ? (
+        <ErrorState
+          variant="inline"
+          message={historyError}
+          onRetry={() => setHistoryAttempt((n) => n + 1)}
+          idSuffix="-progress-history-error"
+        />
+      ) : !history || history.items.length === 0 ? (
         <EmptyState
           title="Chưa có lượt ôn nào"
           mascot="sleepy"

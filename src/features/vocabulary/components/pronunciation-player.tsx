@@ -27,6 +27,7 @@ export function PronunciationPlayer({
     const element = audio.current;
     return () => {
       request.current?.abort();
+      setLoading(false);
       element?.pause();
       if (currentAudio === element) currentAudio = null;
     };
@@ -64,11 +65,13 @@ export function PronunciationPlayer({
     currentAudio?.pause();
     currentAudio = element;
     element.src = signed.toString();
+    element.defaultPlaybackRate = rate;
     element.playbackRate = rate;
     element.preservesPitch = true;
     setReady(true);
     try {
       await element.play();
+      element.playbackRate = rate;
     } catch {
       if (!pending.signal.aborted) {
         setError(

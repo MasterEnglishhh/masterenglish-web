@@ -311,6 +311,13 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
   useEffect(() => {
     if (phase === "PAUSED") {
       const onPausedKeyDown = (e: KeyboardEvent) => {
+        if (
+          e.key === "Enter" &&
+          e.target instanceof HTMLElement &&
+          e.target.closest("button,a")
+        ) {
+          return;
+        }
         if (e.key === "Escape" || e.key === "Enter") {
           e.preventDefault();
           resumeSession();

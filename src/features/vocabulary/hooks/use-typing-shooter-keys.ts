@@ -99,7 +99,15 @@ export function processShooterKeyDown(
   onPause: () => void,
   onSyncHud: (hud: ShooterHudSnapshot) => void
 ): void {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (
+    e.ctrlKey ||
+    e.metaKey ||
+    e.altKey ||
+    e.isComposing ||
+    e.key === "Unidentified" ||
+    e.key === "Process"
+  )
+    return;
 
   if (VIETNAMESE_CHAR_RE.test(e.key)) {
     e.preventDefault();

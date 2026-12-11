@@ -140,8 +140,14 @@
 .field input:focus,
 .field select:focus {
   border-color: var(--indigo);
-  outline: none;
+  outline: 2px solid transparent;
   box-shadow: 0 0 0 4px var(--indigo-wash);
+}
+@media (max-width: 600px) {
+  .field input,
+  .field select {
+    font-size: 16px;
+  }
 }
 .inputWrap input {
   padding-left: 42px;

@@ -380,6 +380,9 @@ export class TypingShooterAudio {
   }
 
   public dispose(): void {
+    this.playRequestSeq += 1;
+    this.voiceEnabled = false;
+    this.sfxEnabled = false;
     this.stopCurrentChit();
     this.stopCurrentCrow();
     if (this.currentAudio) {

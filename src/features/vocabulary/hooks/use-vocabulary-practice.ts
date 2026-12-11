@@ -48,20 +48,28 @@ export function useVocabularyPractice({
   const alive = useRef(true);
   useEffect(() => {
     alive.current = true;
-    const timer = setInterval(() => setNow(Date.now()), 1000);
+    const activeController = controller;
     return () => {
       alive.current = false;
-      controller.current?.abort();
-      clearInterval(timer);
+      activeController.current?.abort();
     };
   }, []);
   // Derive cards from props and overlay confirmed changes, rather than capturing an empty initial array.
   const localCards = cards.map((card) => updates[cardKey(card)] ?? card);
   const currentCard = localCards[currentIndex] ?? null;
   const isFinished = localCards.length > 0 && currentIndex >= localCards.length;
-  const due =
-    !currentCard?.progress || Date.parse(currentCard.progress.dueAt) <= now;
+  const dueAt = currentCard?.progress ? Date.parse(currentCard.progress.dueAt) : null;
+  const due = dueAt === null || dueAt <= now;
   const canRate = !!currentCard && !previewOnly && due && !requiresReload;
+
+  useEffect(() => {
+    if (due || previewOnly || isFinished || dueAt === null || !Number.isFinite(dueAt)) {
+      return;
+    }
+    const delay = Math.max(0, dueAt - Date.now()) + 50;
+    const timer = setTimeout(() => setNow(Date.now()), delay);
+    return () => clearTimeout(timer);
+  }, [dueAt, due, previewOnly, isFinished]);
 
   const flip = useCallback(() => {
     if (!busy.current) setFlipped((value) => !value);
