@@ -21,7 +21,7 @@ async function setup({ item = { id: "item-1", latestRevisionId: "rev-1" }, resul
     archiveContentItem: record("archive"),
     unpublishContentItem: record("unpublish"),
   };
-  const useContentReview = loadHook("src/features/admin/hooks/use-content-review.ts", "useContentReview", mocks);
+  const useContentReview = loadHook("src/features/admin/content/hooks/use-content-review.ts", "useContentReview", mocks);
   return { calls, useContentReview, item };
 }
 
@@ -100,7 +100,7 @@ test("máy chủ từ chối: hiện thông báo của máy chủ, không đóng
 test("lưu bản nháp từ form: gửi đúng dữ liệu và phiên bản; máy chủ từ chối thì vẫn ở chế độ sửa", async () => {
   const sent = [];
   let accept = false;
-  const useContentReview = loadHook("src/features/admin/hooks/use-content-review.ts", "useContentReview", {
+  const useContentReview = loadHook("src/features/admin/content/hooks/use-content-review.ts", "useContentReview", {
     fetchContentItemDetail: async () => ({
       success: true,
       data: { revisionId: "rev-1", version: 3, sourceIds: ["src-1"], data: { lemma: "keep" }, changeSummary: null },

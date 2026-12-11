@@ -10,7 +10,7 @@ const ok = (data) => ({ ok: true, status: 200, data });
 test("content returns to the last valid page after an item leaves the filter", async () => {
   let first = true;
   const useContent = loadHook(
-    "src/features/admin/hooks/use-admin-content.ts",
+    "src/features/admin/content/hooks/use-admin-content.ts",
     "useAdminContent",
     {
       createLatestRequestTracker,

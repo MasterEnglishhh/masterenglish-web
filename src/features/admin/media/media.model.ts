@@ -111,6 +111,10 @@ export const MEDIA_STATUS_LABELS: Record<string, string> = {
   ARCHIVED: "Lưu trữ",
 };
 
+export function mediaContentUrl(id: string): string {
+  return `/api/v1/admin/media/assets/${encodeURIComponent(id)}/content`;
+}
+
 /** Giới hạn cỡ tệp theo loại: ảnh 5 MiB, âm thanh 20 MiB, loại khác null. */
 export function mediaSizeLimit(mimeType: string): number | null {
   if (mimeType.startsWith("image/")) return 5 * MiB;

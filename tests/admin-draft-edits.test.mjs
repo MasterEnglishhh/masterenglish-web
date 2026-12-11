@@ -10,7 +10,7 @@ import {
   toWordDraft,
   wordCreatePayload,
   wordError,
-} from "../src/features/admin/lib/draft-forms.ts";
+} from "../src/features/admin/content/model/draft-forms.model.ts";
 import {
   applyGroupEdit,
   applyQuestionEdit,
@@ -19,7 +19,7 @@ import {
   toGroupEdit,
   toQuestionEdit,
   toSetEdit,
-} from "../src/features/admin/lib/draft-edits.ts";
+} from "../src/features/admin/content/model/draft-edits.model.ts";
 
 /** Dữ liệu đi qua JSON như khi gửi lên máy chủ: trường undefined bị bỏ. */
 const wire = (value) => JSON.parse(JSON.stringify(value));

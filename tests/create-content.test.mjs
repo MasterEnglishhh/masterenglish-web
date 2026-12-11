@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { act, loadHook, mountHook } from "./helpers/load-hook.mjs";
-import * as draftForms from "../src/features/admin/lib/draft-forms.ts";
+import * as draftForms from "../src/features/admin/content/model/draft-forms.model.ts";
 
 // Hàm dựng payload là logic thật cần kiểm, chỉ client API là giả.
 const loadCreateContent = (mocks) =>
-  loadHook("src/features/admin/hooks/use-create-content.ts", "useCreateContent", { ...draftForms, ...mocks });
+  loadHook("src/features/admin/content/hooks/use-create-content.ts", "useCreateContent", { ...draftForms, ...mocks });
 const event = { preventDefault() {} };
 const sense = (patch = {}) => ({
   partOfSpeech: "NOUN", cefrLevel: "B1", meaningVi: "", definitionEn: "", examples: [{ en: "", vi: "" }], ...patch,

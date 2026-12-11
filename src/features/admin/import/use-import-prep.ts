@@ -6,13 +6,13 @@ import {
   buildQuestionData,
   groupError,
   questionError,
-} from "../lib/content-payloads";
+} from "../content/model/content-payloads.model";
 import {
   emptyQuestion,
   emptyQuestionGroup,
   type QuestionDraft,
   type QuestionGroupDraft,
-} from "../components/content/practice-draft-fields";
+} from "../content/drafts/practice-draft-fields";
 import { IMPORT_TRACKS, type ImportTrack } from "./import-ui-helpers";
 
 type InputMode = "FILE" | "FORM";

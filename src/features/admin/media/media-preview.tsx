@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { useMediaTicket } from "@/hooks/use-media-ticket";
-import { mediaContentUrl } from "../lib/content-lookup-client";
+import { mediaContentUrl } from "./media.model";
 
 /** Xem ảnh (có phóng to), nghe audio đã tải lên; loại khác mở trong tab mới. */
 export function MediaPreview({

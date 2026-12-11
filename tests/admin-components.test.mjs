@@ -7,7 +7,7 @@ import ts from "typescript";
 
 function loadComponent(file, name, dependencies) {
   const source = readFileSync(
-    new URL(`../src/features/admin/components/${file}.tsx`, import.meta.url),
+    new URL(`../src/features/admin/${file}.tsx`, import.meta.url),
     "utf8"
   );
   const compiled = ts.transpileModule(source, {
@@ -41,7 +41,7 @@ const button = (root, label) =>
 
 test("quản trị nội dung tạo được bộ thẻ mà không cần vai trò LEARNER", async (t) => {
   const Modal = loadComponent(
-    "content/create-content-modal",
+    "content/drafts/create-content-modal",
     "CreateContentModal",
     {
       Dialog: ({ children, busy }) =>

@@ -3,7 +3,7 @@ import type {
   ImportJobView,
   ImportReviewItem,
 } from "./import.model";
-import type { ContentItem, ContentModule } from "../types/content-ops";
+import type { ContentItem, ContentModule } from "../content/model/content.model";
 
 export type ImportTrack =
   | "GRAMMAR"

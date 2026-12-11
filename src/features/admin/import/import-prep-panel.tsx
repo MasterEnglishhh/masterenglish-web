@@ -4,14 +4,14 @@ import Link from "next/link";
 import { FileUp, PlusCircle, Trash2 } from "lucide-react";
 import { ErrorState } from "@/components/shared/error-state";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { DraftField } from "../components/content/draft-field";
-import { MediaUploadCountContext } from "../components/content/media-upload-count";
+import { DraftField } from "../content/drafts/draft-field";
+import { MediaUploadCountContext } from "../content/pickers/media-upload-count";
 import {
   QuestionDraftFields,
   QuestionGroupDraftFields,
-} from "../components/content/practice-draft-fields";
-import { SourceSelect } from "../components/content/source-select";
-import { TopicSelect } from "../components/content/topic-select";
+} from "../content/drafts/practice-draft-fields";
+import { SourceSelect } from "../content/pickers/source-select";
+import { TopicSelect } from "../content/pickers/topic-select";
 import { IMPORT_TRACKS, type ImportTrack } from "./import-ui-helpers";
 import { useImportPrep, type CreateImportJobInput } from "./use-import-prep";
 

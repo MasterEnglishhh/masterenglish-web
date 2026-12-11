@@ -119,18 +119,17 @@ test("ContentPreviewModal hiển thị riêng Đã duyệt vs Chưa đủ điề
     unpublishContentItem: async () => ({ success: true, data: { message: "ok" } }),
   };
   const { ContentPreviewModal } = loadModule(
-    "src/features/admin/components/content/content-preview-modal.tsx",
+    "src/features/admin/content/components/content-preview-modal.tsx",
     {
       "@/components/ui/dialog": {
         Dialog: ({ kickerAside, children }) =>
           React.createElement("div", null, kickerAside, children),
       },
       "./content-data-preview": { ContentDataPreview: () => null },
-      "./draft-editor": { DraftEditor: () => React.createElement("div", null, "DRAFT_EDITOR") },
-      "./source-select": { SourceSelect: () => null },
-      "../lib/admin-content-client": adminContentMock,
-      "../../lib/admin-content-client": adminContentMock,
-      "../lib/admin-client": {
+      "../drafts/draft-editor": { DraftEditor: () => React.createElement("div", null, "DRAFT_EDITOR") },
+      "../pickers/source-select": { SourceSelect: () => null },
+      "../api/content.api": adminContentMock,
+      "../api/admin-client": {
         approveContentRevision: async () => ({ success: true, data: {} }),
         archiveContentItem: async () => ({ success: true, data: {} }),
         publishContentRevision: async () => ({
@@ -193,7 +192,7 @@ test("ContentPreviewModal hiển thị riêng Đã duyệt vs Chưa đủ điề
 
 test("MediaPicker cho phép tải tệp mới ngay trong form và giữ nguyên field khác khi đổi media", async (t) => {
   const { QuestionGroupDraftFields } = loadModule(
-    "src/features/admin/components/content/group-draft-fields.tsx",
+    "src/features/admin/content/drafts/group-draft-fields.tsx",
     {
       ...mocks,
       "../../media/media.api": {
@@ -214,7 +213,7 @@ test("MediaPicker cho phép tải tệp mới ngay trong form và giữ nguyên 
       },
     }
   );
-  const { emptyChoice } = loadModule("src/features/admin/lib/content-payloads.ts");
+  const { emptyChoice } = loadModule("src/features/admin/content/model/content-payloads.model.ts");
 
   function Wrapper() {
     const [draft, setDraft] = React.useState({
@@ -268,7 +267,7 @@ test("MediaPicker cho phép tải tệp mới ngay trong form và giữ nguyên 
 
 test("QuestionGroupDraftFields Part 7 hỗ trợ thêm tài liệu và đổi chế độ Văn bản / Ảnh / Ảnh kèm văn bản", async (t) => {
   const { QuestionGroupDraftFields } = loadModule(
-    "src/features/admin/components/content/group-draft-fields.tsx",
+    "src/features/admin/content/drafts/group-draft-fields.tsx",
     {
       ...mocks,
       "../../media/media.api": {
@@ -280,7 +279,7 @@ test("QuestionGroupDraftFields Part 7 hỗ trợ thêm tài liệu và đổi ch
       },
     }
   );
-  const { emptyChoice } = loadModule("src/features/admin/lib/content-payloads.ts");
+  const { emptyChoice } = loadModule("src/features/admin/content/model/content-payloads.model.ts");
 
   function Part7Wrapper() {
     const [draft, setDraft] = React.useState({
@@ -322,7 +321,7 @@ test("P1: upload ảnh Part 7 hoàn tất sau khi sửa văn bản, thêm/đổi
   let resolveUpload;
   const uploadCalls = [];
   const { QuestionGroupDraftFields } = loadModule(
-    "src/features/admin/components/content/group-draft-fields.tsx",
+    "src/features/admin/content/drafts/group-draft-fields.tsx",
     {
       ...mocks,
       "../../media/media.api": {
@@ -338,7 +337,7 @@ test("P1: upload ảnh Part 7 hoàn tất sau khi sửa văn bản, thêm/đổi
       },
     }
   );
-  const { emptyChoice, emptyPart7Doc } = loadModule("src/features/admin/lib/content-payloads.ts");
+  const { emptyChoice, emptyPart7Doc } = loadModule("src/features/admin/content/model/content-payloads.model.ts");
 
   let latestDraft;
   function P1Wrapper() {
@@ -427,10 +426,10 @@ test("P1: upload ảnh Part 7 hoàn tất sau khi sửa văn bản, thêm/đổi
 test("DraftEditor chờ ảnh thay thế sẵn sàng trước khi lưu nhóm đã có", async (t) => {
   let finishUpload;
   const { DraftEditor } = loadModule(
-    "src/features/admin/components/content/draft-editor.tsx",
+    "src/features/admin/content/drafts/draft-editor.tsx",
     {
       ...mocks,
-      "../../hooks/use-content-refs": { useContentRefs: () => new Map() },
+      "../hooks/use-content-refs": { useContentRefs: () => new Map() },
       "../../media/media.api": {
         fetchMediaAssets: async () => ({
           ok: true,

@@ -1,7 +1,7 @@
 export { AdminLayoutShell } from "./shell/admin-layout-shell";
 export { RequireAdmin } from "./shell/require-admin";
 export { AdminOverview } from "./overview/admin-overview";
-export { AdminContent } from "./components/admin-content";
+export { AdminContent } from "./content/components/admin-content";
 export { AdminUsers } from "./users/admin-users";
 export { AdminUserDetail } from "./users/admin-user-detail";
 export { AdminSystem } from "./system/admin-system";

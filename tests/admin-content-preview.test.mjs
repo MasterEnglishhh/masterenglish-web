@@ -5,7 +5,7 @@ import { act, create } from "react-test-renderer";
 import { loadModule } from "./helpers/load-module.mjs";
 
 test("bản đọc câu hỏi hiện đề, phương án và đánh dấu đúng đáp án", async () => {
-  const { ContentDataPreview } = loadModule("src/features/admin/components/content/content-data-preview.tsx");
+  const { ContentDataPreview } = loadModule("src/features/admin/content/components/content-data-preview.tsx");
   const data = {
     prompt: "She ___ to work.",
     options: [
@@ -39,9 +39,9 @@ test("bản đọc hiện tên mục liên kết thay cho mã, và phát đượ
   ]);
   const asked = [];
   const { ContentDataPreview, collectRefIds } = loadModule(
-    "src/features/admin/components/content/content-data-preview.tsx",
+    "src/features/admin/content/components/content-data-preview.tsx",
     {
-      "../../hooks/use-content-refs": { useContentRefs: (ids) => (asked.push(ids), refs) },
+      "../hooks/use-content-refs": { useContentRefs: (ids) => (asked.push(ids), refs) },
       "@/hooks/use-media-ticket": {
         useMediaTicket: (mediaUrl) => ({ url: mediaUrl, loading: false, failed: false }),
       },
@@ -71,9 +71,9 @@ test("bản đọc hiện tên mục liên kết thay cho mã, và phát đượ
 
 test("QUESTION_GROUP hiện khối học liệu chung lên đầu và bật được xem trước học viên", async () => {
   const { ContentDataPreview } = loadModule(
-    "src/features/admin/components/content/content-data-preview.tsx",
+    "src/features/admin/content/components/content-data-preview.tsx",
     {
-      "../../hooks/use-content-refs": { useContentRefs: () => new Map() },
+      "../hooks/use-content-refs": { useContentRefs: () => new Map() },
       "@/hooks/use-media-ticket": {
         useMediaTicket: (mediaUrl) => ({ url: mediaUrl, loading: false, failed: false }),
       },

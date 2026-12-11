@@ -10,7 +10,7 @@ import {
   groupError,
   moveItem,
   questionError,
-} from "../src/features/admin/lib/content-payloads.ts";
+} from "../src/features/admin/content/model/content-payloads.model.ts";
 
 const audio = { id: "a1", filename: "a.mp3", durationMs: 2500 };
 const choice = { ...emptyChoice(), prompt: "Q?", options: ["a", "b", "c", "d"], correctIndex: 1, explanation: "Vì b." };
