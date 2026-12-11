@@ -26,7 +26,17 @@ function load(file) {
           ? load("../src/features/practice/components/material-references.tsx")
           : name === "../lib/review-format"
             ? load("../src/features/practice/lib/review-format.ts")
-            : name === "@/lib/use-media-ticket"
+            : name === "@/components/dialog"
+              ? {
+                  Dialog: ({ title, children, onClose }) =>
+                    React.createElement(
+                      "dialog",
+                      { open: true, role: "dialog", "aria-label": title },
+                      children,
+                      React.createElement("button", { type: "button", onClick: onClose }, "Đóng")
+                    ),
+                }
+              : name === "@/lib/use-media-ticket"
               ? {
                   useMediaTicket: (mediaUrl) => ({
                     url: mediaUrl,
@@ -308,6 +318,54 @@ test("Materials renders Part 7 image title, caption, accessible zoom button and 
     assert.equal(renderer.root.findAllByProps({ role: "dialog" }).length, 0);
   } finally {
     globalThis.window = prevWindow;
+    if (renderer) await act(async () => renderer.unmount());
+  }
+});
+
+test("audio retries ticket once on error and unit key isolates errors across groups", async () => {
+  const { Materials } = load("../src/features/practice/components/materials.tsx");
+  let renderer;
+  const makeAudio = (url) => [
+    {
+      materialKey: "audio",
+      materialType: "AUDIO",
+      position: 1,
+      mediaUrl: url,
+      body: {},
+    },
+  ];
+  await act(async () => {
+    renderer = create(
+      React.createElement(Materials, {
+        key: "unit-1",
+        materials: makeAudio("/api/v1/attempts/a/media/1"),
+        scope: "u1",
+      })
+    );
+  });
+  try {
+    const audio1 = renderer.root.findByType("audio");
+    // Lần lỗi đầu tiên tự xin ticket mới, chưa hiện cảnh báo lỗi.
+    await act(async () => audio1.props.onError());
+    assert.equal(renderer.root.findAllByProps({ role: "alert" }).length, 0);
+
+    // Lần lỗi thứ hai mới hiển thị thông báo lỗi.
+    const audio1Retry = renderer.root.findByType("audio");
+    await act(async () => audio1Retry.props.onError());
+    assert.equal(renderer.root.findAllByProps({ role: "alert" }).length, 1);
+
+    // Đổi sang nhóm mới với key khác và cùng materialKey "audio": trạng thái lỗi không lọt sang.
+    await act(async () => {
+      renderer.update(
+        React.createElement(Materials, {
+          key: "unit-2",
+          materials: makeAudio("/api/v1/attempts/a/media/2"),
+          scope: "u2",
+        })
+      );
+    });
+    assert.equal(renderer.root.findAllByProps({ role: "alert" }).length, 0);
+  } finally {
     if (renderer) await act(async () => renderer.unmount());
   }
 });

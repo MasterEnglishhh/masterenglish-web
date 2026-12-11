@@ -8,6 +8,8 @@ export function ExamHeader({
   answered,
   totalCount,
   saveStatus,
+  saveState = "saved",
+  onRetrySave,
   remaining,
   locked,
   submitting,
@@ -25,6 +27,8 @@ export function ExamHeader({
   answered: number;
   totalCount: number;
   saveStatus: string;
+  saveState?: "saved" | "saving" | "failed";
+  onRetrySave?: () => void;
   remaining: number | null;
   locked: boolean;
   submitting: boolean;
@@ -40,6 +44,14 @@ export function ExamHeader({
   const minutes = remaining !== null ? Math.floor(remaining / 60) : 0;
   const seconds = remaining !== null ? remaining % 60 : 0;
   const lowTime = remaining !== null && remaining <= 300;
+  const milestoneAnnouncement =
+    remaining !== null && remaining > 0
+      ? remaining <= 60
+        ? "Còn dưới 1 phút làm bài."
+        : remaining <= 300
+          ? "Còn 5 phút làm bài."
+          : ""
+      : "";
 
   return (
     <header className="glass-card exam-header">
@@ -65,17 +77,28 @@ export function ExamHeader({
 
         <div className="exam-header-meta">
           <span className="exam-save-status" aria-live="polite" role="status">
+            <span className={`exam-save-dot ${saveState}`} aria-hidden="true" />
             {saveStatus}
           </span>
+          {saveState === "failed" && onRetrySave && (
+            <button type="button" className="btn-ghost btn-sm" onClick={onRetrySave}>
+              Đồng bộ
+            </button>
+          )}
           {remaining !== null && (
-            <span
-              role="timer"
-              aria-label="Thời gian còn lại"
-              className={`exam-timer ${lowTime ? "low" : ""}`}
-            >
-              {String(minutes).padStart(2, "0")}:
-              {String(seconds).padStart(2, "0")}
-            </span>
+            <>
+              <span
+                role="timer"
+                aria-label="Thời gian còn lại"
+                className={`exam-timer ${lowTime ? "low" : ""}`}
+              >
+                {String(minutes).padStart(2, "0")}:
+                {String(seconds).padStart(2, "0")}
+              </span>
+              <p role="status" aria-live="polite" className="sr-only">
+                {milestoneAnnouncement}
+              </p>
+            </>
           )}
           <button
             type="button"

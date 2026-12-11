@@ -4,31 +4,21 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Clock, FileText, Layers, PlayCircle } from "lucide-react";
 import { ErrorState } from "@/components/error-state";
-import { apiErrorMessage } from "@/lib/http";
+import { apiErrorMessage, type PageResponse } from "@/lib/http";
 import { isUuid } from "@/lib/api-validation";
 import { useApiResource } from "@/lib/use-api-resource";
 import {
   fetchHistory,
   fetchPracticeSet,
   fetchPracticeSetAvailability,
+  type AttemptHistory,
   type PracticeSetAvailability,
   type PracticeSetDetail,
 } from "@/features/practice";
+import { difficultyClass, difficultyLabel } from "../lib/difficulty";
 import { ToeicModeSelector } from "./toeic-mode-selector";
 import { formatAttemptModeAndParts, ToeicSetHistory } from "./toeic-set-history";
 import "../styles/toeic.css";
-
-const difficultyLabel: Record<string, string> = {
-  EASY: "Dễ",
-  MEDIUM: "Vừa",
-  HARD: "Khó",
-};
-
-const difficultyClass: Record<string, string> = {
-  EASY: "toeic-badge-easy",
-  MEDIUM: "toeic-badge-medium",
-  HARD: "toeic-badge-hard",
-};
 
 interface AvailabilityState {
   checking: boolean;
@@ -38,13 +28,16 @@ interface AvailabilityState {
 
 function DynamicAvailabilityChecker({
   setId,
+  retryTick,
   onChange,
 }: {
   setId: string;
+  retryTick: number;
   onChange: (state: AvailabilityState) => void;
 }) {
   useEffect(() => {
     const controller = new AbortController();
+    onChange({ checking: true, data: null, error: null });
     void fetchPracticeSetAvailability(setId, controller.signal).then((res) => {
       if (controller.signal.aborted) return;
       if (res.ok) {
@@ -58,16 +51,31 @@ function DynamicAvailabilityChecker({
       }
     });
     return () => controller.abort();
-  }, [setId, onChange]);
+  }, [setId, retryTick, onChange]);
   return null;
 }
+
+type HistoryResource = {
+  data: PageResponse<AttemptHistory> | null;
+  error: string | null;
+  isLoading: boolean;
+  reload: () => void;
+};
 
 function SetDetailContent({
   setId,
   data,
+  submittedHistory,
+  inProgressHistory,
+  historyPage,
+  onHistoryPageChange,
 }: {
   setId: string;
   data: PracticeSetDetail;
+  submittedHistory: HistoryResource;
+  inProgressHistory: HistoryResource;
+  historyPage: number;
+  onHistoryPageChange: (nextPage: number) => void;
 }) {
   const isDynamic = data.selectionMode === "DYNAMIC";
   const [availabilityState, setAvailabilityState] = useState<AvailabilityState>(
@@ -77,27 +85,7 @@ function SetDetailContent({
       error: null,
     })
   );
-  const [historyPage, setHistoryPage] = useState(0);
-
-  const loadSubmittedHistory = useCallback(
-    (signal: AbortSignal) =>
-      fetchHistory(
-        { sourceSetId: setId, status: "SUBMITTED", page: historyPage },
-        signal
-      ),
-    [setId, historyPage]
-  );
-  const submittedHistory = useApiResource(loadSubmittedHistory);
-
-  const loadInProgress = useCallback(
-    (signal: AbortSignal) =>
-      fetchHistory(
-        { sourceSetId: setId, status: "IN_PROGRESS", page: 0 },
-        signal
-      ),
-    [setId]
-  );
-  const inProgressHistory = useApiResource(loadInProgress);
+  const [availabilityRetryTick, setAvailabilityRetryTick] = useState(0);
 
   const inProgressAttempt = inProgressHistory.data?.items[0] ?? null;
   const submittedAttempts = submittedHistory.data?.items ?? [];
@@ -114,6 +102,7 @@ function SetDetailContent({
       {isDynamic && (
         <DynamicAvailabilityChecker
           setId={data.id}
+          retryTick={availabilityRetryTick}
           onChange={setAvailabilityState}
         />
       )}
@@ -177,6 +166,14 @@ function SetDetailContent({
         </dl>
       </section>
 
+      {inProgressHistory.error && (
+        <ErrorState
+          variant="inline"
+          message={`Không tải được lượt đang làm: ${inProgressHistory.error}`}
+          onRetry={inProgressHistory.reload}
+        />
+      )}
+
       {inProgressAttempt && (
         <section
           className="glass-card toeic-resume-banner"
@@ -210,7 +207,7 @@ function SetDetailContent({
         totalPages={submittedHistory.data?.totalPages ?? 1}
         hasNext={submittedHistory.data?.hasNext ?? false}
         totalItems={submittedHistory.data?.totalItems ?? submittedAttempts.length}
-        onPageChange={(nextPage) => setHistoryPage(nextPage - 1)}
+        onPageChange={(nextPage) => onHistoryPageChange(nextPage - 1)}
       />
 
       <ToeicModeSelector
@@ -219,6 +216,7 @@ function SetDetailContent({
         availability={availabilityState.data}
         availabilityChecking={availabilityState.checking}
         availabilityError={availabilityState.error}
+        onRetryAvailability={() => setAvailabilityRetryTick((n) => n + 1)}
         blocked={blocked}
       />
     </div>
@@ -226,11 +224,32 @@ function SetDetailContent({
 }
 
 function SetDetailLoader({ setId }: { setId: string }) {
+  const [historyPage, setHistoryPage] = useState(0);
   const loadSet = useCallback(
     (signal: AbortSignal) => fetchPracticeSet(setId, signal),
     [setId]
   );
   const { data, error, reload } = useApiResource(loadSet);
+
+  const loadSubmittedHistory = useCallback(
+    (signal: AbortSignal) =>
+      fetchHistory(
+        { sourceSetId: setId, status: "SUBMITTED", page: historyPage },
+        signal
+      ),
+    [setId, historyPage]
+  );
+  const submittedHistory = useApiResource(loadSubmittedHistory);
+
+  const loadInProgress = useCallback(
+    (signal: AbortSignal) =>
+      fetchHistory(
+        { sourceSetId: setId, status: "IN_PROGRESS", page: 0 },
+        signal
+      ),
+    [setId]
+  );
+  const inProgressHistory = useApiResource(loadInProgress);
 
   if (error) {
     return <ErrorState message={error} onRetry={reload} />;
@@ -238,7 +257,17 @@ function SetDetailLoader({ setId }: { setId: string }) {
   if (!data) {
     return <p role="status">Đang tải thông tin bộ đề...</p>;
   }
-  return <SetDetailContent key={data.id} setId={setId} data={data} />;
+  return (
+    <SetDetailContent
+      key={data.id}
+      setId={setId}
+      data={data}
+      submittedHistory={submittedHistory}
+      inProgressHistory={inProgressHistory}
+      historyPage={historyPage}
+      onHistoryPageChange={setHistoryPage}
+    />
+  );
 }
 
 export function ToeicSetDetail({ setId }: { setId: string }) {

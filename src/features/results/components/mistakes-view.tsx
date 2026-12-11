@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchMistakes, mistakeRetryInput } from "../lib/mistake-client";
 import { apiErrorMessage } from "@/lib/http";
 import { useStartAttempt } from "@/features/practice";
@@ -33,17 +33,38 @@ export function MistakesView() {
   const { data, error, isLoading, reload } = useApiResource(load);
   const { start, pending, failure } = useStartAttempt();
   const [retryError, setRetryError] = useState<string | null>(null);
+  const [preparing, setPreparing] = useState(false);
+  const retryController = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      retryController.current?.abort();
+    };
+  }, [category]);
 
   async function retryMistakes() {
+    if (!category || preparing || pending) return;
+    retryController.current?.abort();
+    const ctrl = new AbortController();
+    retryController.current = ctrl;
+    setPreparing(true);
     setRetryError(null);
-    const res = await fetchMistakes({ category, size: 100 });
-    if (!res.ok) return setRetryError(apiErrorMessage(res));
-    const input = mistakeRetryInput(res.data.items, category);
-    if (!input)
-      return setRetryError(
-        "Không còn câu sai nào có thể luyện lại trong phân hệ này."
-      );
-    await start(input);
+    try {
+      const res = await fetchMistakes({ category, size: 100 }, ctrl.signal);
+      if (ctrl.signal.aborted) return;
+      if (!res.ok) return setRetryError(apiErrorMessage(res));
+      const input = mistakeRetryInput(res.data.items, category);
+      if (!input)
+        return setRetryError(
+          "Không còn câu sai nào có thể luyện lại trong phân hệ này."
+        );
+      await start(input);
+    } finally {
+      if (retryController.current === ctrl) {
+        retryController.current = null;
+      }
+      setPreparing(false);
+    }
   }
 
   return (
@@ -68,10 +89,10 @@ export function MistakesView() {
       <button
         type="button"
         className="btn-primary"
-        disabled={!category || pending}
+        disabled={!category || preparing || pending}
         onClick={() => void retryMistakes()}
       >
-        {pending ? "Đang tạo lượt luyện..." : "Luyện lại các câu này"}
+        {preparing || pending ? "Đang tạo lượt luyện..." : "Luyện lại các câu này"}
       </button>
       {(retryError || failure) && (
         <p role="alert">{retryError ?? failure}</p>

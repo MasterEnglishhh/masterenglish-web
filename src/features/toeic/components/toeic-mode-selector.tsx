@@ -17,6 +17,7 @@ export function ToeicModeSelector({
   availability,
   availabilityChecking = false,
   availabilityError = null,
+  onRetryAvailability,
   blocked,
 }: {
   setId: string;
@@ -24,6 +25,7 @@ export function ToeicModeSelector({
   availability: PracticeSetAvailability | null;
   availabilityChecking?: boolean;
   availabilityError?: string | null;
+  onRetryAvailability?: () => void;
   blocked: boolean;
 }) {
   const launch = useStartAttempt();
@@ -33,6 +35,8 @@ export function ToeicModeSelector({
   );
   const [timeLimitMinutes, setTimeLimitMinutes] = useState<string>("");
 
+  const supportsExam = data.partNumber === null;
+  const effectiveTab = supportsExam ? activeTab : "PRACTICE";
   const canPickParts =
     data.partBreakdown.length > 1 &&
     data.selectionMode === "FIXED" &&
@@ -103,24 +107,26 @@ export function ToeicModeSelector({
           id="tab-practice"
           type="button"
           role="tab"
-          aria-selected={activeTab === "PRACTICE"}
+          aria-selected={effectiveTab === "PRACTICE"}
           aria-controls="panel-practice"
           className="toeic-tab"
           onClick={() => switchTab("PRACTICE")}
         >
           Luyện tập
         </button>
-        <button
-          id="tab-exam"
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "EXAM"}
-          aria-controls="panel-exam"
-          className="toeic-tab"
-          onClick={() => switchTab("EXAM")}
-        >
-          Làm full test
-        </button>
+        {supportsExam && (
+          <button
+            id="tab-exam"
+            type="button"
+            role="tab"
+            aria-selected={effectiveTab === "EXAM"}
+            aria-controls="panel-exam"
+            className="toeic-tab"
+            onClick={() => switchTab("EXAM")}
+          >
+            Làm full test
+          </button>
+        )}
       </div>
 
       {availabilityChecking && (
@@ -129,7 +135,11 @@ export function ToeicModeSelector({
         </p>
       )}
       {!availabilityChecking && availabilityError && (
-        <ErrorState variant="inline" message={availabilityError} />
+        <ErrorState
+          variant="inline"
+          message={availabilityError}
+          onRetry={onRetryAvailability}
+        />
       )}
       {!availabilityChecking && !availabilityError && blocked && availability && (
         <p role="status" className="practice-notice">
@@ -137,7 +147,7 @@ export function ToeicModeSelector({
         </p>
       )}
 
-      {activeTab === "PRACTICE" ? (
+      {effectiveTab === "PRACTICE" ? (
         <div
           id="panel-practice"
           role="tabpanel"

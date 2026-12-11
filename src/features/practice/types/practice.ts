@@ -66,6 +66,7 @@ export interface ActiveAttempt {
   startedAt: string;
   lastActiveAt: string;
   deadlineAt: string | null;
+  serverNow?: string | null;
   groups: PracticeGroup[];
   questions: Question[];
   savedAnswers: Record<string, SavedAnswer>;

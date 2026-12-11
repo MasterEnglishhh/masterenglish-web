@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Question } from "../types/practice";
 
 type SheetFilter = "ALL" | "UNANSWERED" | "FLAGGED";
 
-export function AnswerSheet({
+export const AnswerSheet = memo(function AnswerSheet({
   questions,
   selected,
   flagged,
@@ -23,6 +23,61 @@ export function AnswerSheet({
   onJumpToQuestion: (snapshotId: string) => void;
 }) {
   const [filter, setFilter] = useState<SheetFilter>("ALL");
+  const isMobileViewport = useSyncExternalStore(
+    (onStoreChange) => {
+      const mq = window.matchMedia("(max-width: 1023px)");
+      mq.addEventListener("change", onStoreChange);
+      return () => mq.removeEventListener("change", onStoreChange);
+    },
+    () => window.innerWidth < 1024,
+    () => false
+  );
+  const mobileDrawer = open && isMobileViewport;
+  const sheetRef = useRef<HTMLElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!mobileDrawer || typeof window === "undefined") return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    requestAnimationFrame(() => closeBtnRef.current?.focus());
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (e.key === "Tab" && sheetRef.current) {
+        const focusables = Array.from(
+          sheetRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileDrawer, onClose]);
+
+  useEffect(() => {
+    if (!open || !sheetRef.current) return;
+    const activeCell = sheetRef.current.querySelector<HTMLElement>(
+      ".exam-sheet-cell.active"
+    );
+    activeCell?.scrollIntoView?.({ block: "nearest" });
+  }, [open, activeQuestionIds]);
 
   const filtered = questions.filter((q) => {
     if (filter === "UNANSWERED") return !selected[q.snapshotId];
@@ -48,14 +103,18 @@ export function AnswerSheet({
         />
       )}
       <aside
+        ref={sheetRef}
         id="exam-answer-sheet"
         hidden={!open}
+        role={mobileDrawer ? "dialog" : undefined}
+        aria-modal={mobileDrawer ? true : undefined}
         className={`glass-card exam-sheet ${open ? "open" : ""}`}
         aria-label="Phiếu trả lời"
       >
         <div className="exam-sheet-head">
           <h2>Phiếu trả lời</h2>
           <button
+            ref={closeBtnRef}
             type="button"
             className="btn-ghost btn-sm exam-sheet-close"
             onClick={onClose}
@@ -80,6 +139,7 @@ export function AnswerSheet({
             <button
               key={key}
               type="button"
+              aria-pressed={filter === key}
               className={`exam-filter-pill ${filter === key ? "active" : ""}`}
               onClick={() => setFilter(key)}
             >
@@ -112,6 +172,11 @@ export function AnswerSheet({
                         }}
                       >
                         {q.displayNumber}
+                        {isFlagged && (
+                          <span className="exam-sheet-cell-flag" aria-hidden="true">
+                            ★
+                          </span>
+                        )}
                       </button>
                     );
                   })}
@@ -135,4 +200,4 @@ export function AnswerSheet({
       </aside>
     </>
   );
-}
+});

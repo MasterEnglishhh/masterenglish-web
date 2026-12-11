@@ -36,6 +36,12 @@ export function useExamShortcuts({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.isComposing)
         return;
+      if (
+        typeof document !== "undefined" &&
+        document.querySelector('dialog[open], [aria-modal="true"]')
+      ) {
+        return;
+      }
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName;
       if (
@@ -43,6 +49,8 @@ export function useExamShortcuts({
           !["radio", "checkbox"].includes((target as HTMLInputElement).type)) ||
         tag === "TEXTAREA" ||
         tag === "SELECT" ||
+        tag === "AUDIO" ||
+        tag === "VIDEO" ||
         target?.isContentEditable
       ) {
         return;

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ProgressView } from "@/features/vocabulary";
 import {
@@ -113,6 +113,8 @@ function GrammarStatistics({ from, to }: { from?: string; to?: string }) {
   );
 }
 
+const subscribeNoop = () => () => {};
+
 function History() {
   const params = useSearchParams();
   const router = useRouter();
@@ -123,8 +125,12 @@ function History() {
     : 0;
   const fromDraft = params.get("from") ?? "";
   const toDraft = params.get("to") ?? "";
-  const today = new Date().toLocaleDateString("en-CA");
-  const picked = dateRange(fromDraft, toDraft, today);
+  const today = useSyncExternalStore(
+    subscribeNoop,
+    () => new Date().toLocaleDateString("en-CA"),
+    () => ""
+  );
+  const picked = today ? dateRange(fromDraft, toDraft, today) : {};
   const from = picked.range?.from;
   const to = picked.range?.to;
   const load = useCallback(

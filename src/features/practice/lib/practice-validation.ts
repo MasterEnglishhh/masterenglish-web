@@ -201,6 +201,7 @@ export function isActiveAttempt(v: unknown): v is ActiveAttempt {
     date(v.startedAt) &&
     date(v.lastActiveAt) &&
     nullableDate(v.deadlineAt) &&
+    (v.serverNow === undefined || nullableDate(v.serverNow)) &&
     v.groups.every((g) => group(g, v.id, false)) &&
     v.questions.every((q) => question(q, v.id, false)) &&
     isRecord(v.savedAnswers) &&

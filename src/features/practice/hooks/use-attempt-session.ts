@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -18,6 +19,12 @@ import {
   submitAttempt,
 } from "../lib/practice-client";
 import type { ActiveAttempt, AttemptStatus } from "../types/practice";
+
+function computeClockOffset(serverNow?: string | null): number {
+  if (!serverNow) return 0;
+  const parsed = Date.parse(serverNow);
+  return Number.isFinite(parsed) ? parsed - Date.now() : 0;
+}
 
 export function useAttemptSession(attempt: ActiveAttempt) {
   const router = useRouter();
@@ -50,6 +57,10 @@ export function useAttemptSession(attempt: ActiveAttempt) {
     queue.getSnapshot
   );
   const [now, setNow] = useState(() => Date.now());
+  const clockOffset = useMemo(
+    () => computeClockOffset(attempt.serverNow),
+    [attempt.serverNow]
+  );
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitUncertain, setSubmitUncertain] = useState(false);
@@ -57,7 +68,9 @@ export function useAttemptSession(attempt: ActiveAttempt) {
   const busy = useRef(false);
   const deadline = attempt.deadlineAt ? Date.parse(attempt.deadlineAt) : null;
   const remaining =
-    deadline === null ? null : Math.max(0, Math.ceil((deadline - now) / 1000));
+    deadline === null
+      ? null
+      : Math.max(0, Math.ceil((deadline - (now + clockOffset)) / 1000));
   const expired = remaining === 0;
   const study = useStudySession(
     "PRACTICE",
@@ -102,10 +115,14 @@ export function useAttemptSession(attempt: ActiveAttempt) {
     }
   }, [attempt, queue]);
   useEffect(() => {
-    if (deadline === null) return;
-    const timer = setInterval(() => setNow(Date.now()), 1000);
+    if (deadline === null || expired || closedStatus !== "IN_PROGRESS") return;
+    const timer = setInterval(() => {
+      const current = Date.now();
+      setNow(current);
+      if (current + clockOffset >= deadline) clearInterval(timer);
+    }, 1000);
     return () => clearInterval(timer);
-  }, [deadline]);
+  }, [deadline, clockOffset, expired, closedStatus]);
   useEffect(() => {
     if (!expired || closedStatus !== "IN_PROGRESS") return;
     void Promise.resolve().then(checkDeadline);
@@ -155,15 +172,18 @@ export function useAttemptSession(attempt: ActiveAttempt) {
       if (mounted.current) setSubmitting(false);
     }
   }
-  function select(id: string, value: string | null) {
-    if (
-      !busy.current &&
-      !uncertain.current &&
-      closedStatus === "IN_PROGRESS" &&
-      !expired
-    )
-      queue.choose(id, value);
-  }
+  const select = useCallback(
+    (id: string, value: string | null) => {
+      if (
+        !busy.current &&
+        !uncertain.current &&
+        closedStatus === "IN_PROGRESS" &&
+        !expired
+      )
+        queue.choose(id, value);
+    },
+    [closedStatus, expired, queue]
+  );
   return {
     saves,
     select,

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { ErrorState } from "@/components/error-state";
 import {
   fetchPartStatistics,
   fetchStatisticsOverview,
@@ -20,6 +21,7 @@ export function StatisticsPanel({
   to?: string;
 }) {
   const [granularity, setGranularity] = useState<"DAY" | "WEEK">("WEEK");
+  const showParts = !category || category === "TOEIC";
   const loadOverview = useCallback(
     (signal: AbortSignal) =>
       fetchStatisticsOverview(
@@ -31,8 +33,14 @@ export function StatisticsPanel({
   );
   const loadParts = useCallback(
     (signal: AbortSignal) =>
-      fetchPartStatistics(signal, from && to ? { from, to } : undefined),
-    [from, to]
+      showParts
+        ? fetchPartStatistics(signal, from && to ? { from, to } : undefined)
+        : Promise.resolve({
+            ok: true as const,
+            status: 200,
+            data: { view: "PART" as const, items: [] },
+          }),
+    [showParts, from, to]
   );
   const loadTrends = useCallback(
     (signal: AbortSignal) =>
@@ -47,7 +55,9 @@ export function StatisticsPanel({
   const parts = useApiResource(loadParts);
   const trends = useApiResource(loadTrends);
 
-  if (!overview.data && !parts.data && !trends.data) return null;
+  const statsError =
+    overview.error ?? (showParts ? parts.error : null) ?? trends.error;
+  if (!overview.data && !parts.data && !trends.data && !statsError) return null;
 
   const totals = overview.data?.totals;
   const wrongCount = totals
@@ -56,6 +66,17 @@ export function StatisticsPanel({
 
   return (
     <div className="results-stats-stack">
+      {statsError && (
+        <ErrorState
+          variant="inline"
+          message={`Không tải được thống kê: ${statsError}`}
+          onRetry={() => {
+            if (overview.error) overview.reload();
+            if (showParts && parts.error) parts.reload();
+            if (trends.error) trends.reload();
+          }}
+        />
+      )}
       {totals && (
         <section className="glass-card results-stats-card">
           <div className="results-stats-head">
@@ -95,7 +116,7 @@ export function StatisticsPanel({
         </section>
       )}
 
-      {parts.data && parts.data.items.length > 0 && (
+      {showParts && parts.data && parts.data.items.length > 0 && (
         <section className="glass-card results-stats-card">
           <div className="results-stats-head">
             <h3>Thống kê tỷ lệ đúng sai theo từng Part TOEIC</h3>

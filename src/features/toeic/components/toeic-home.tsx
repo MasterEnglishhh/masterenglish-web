@@ -17,20 +17,9 @@ import { EmptyState } from "@/components/empty-state";
 import { Pagination } from "@/components/pagination";
 import { useApiResource } from "@/lib/use-api-resource";
 import { fetchHistory, fetchPracticeSets } from "@/features/practice";
+import { difficultyClass, difficultyLabel } from "../lib/difficulty";
 import { ToeicSetDetail } from "./toeic-set-detail";
 import "../styles/toeic.css";
-
-const difficultyLabel: Record<string, string> = {
-  EASY: "Dễ",
-  MEDIUM: "Vừa",
-  HARD: "Khó",
-};
-
-const difficultyClass: Record<string, string> = {
-  EASY: "toeic-badge-easy",
-  MEDIUM: "toeic-badge-medium",
-  HARD: "toeic-badge-hard",
-};
 
 const partFilterChips = [
   { value: "", label: "Tất cả" },
@@ -70,29 +59,40 @@ function ToeicCatalogView() {
   );
   const { data, error, isLoading, reload } = useApiResource(loadSets);
 
-  const loadHistory = useCallback(
-    (signal: AbortSignal) => fetchHistory({ category: "TOEIC", page: 0 }, signal),
+  const loadInProgress = useCallback(
+    (signal: AbortSignal) =>
+      fetchHistory({ category: "TOEIC", status: "IN_PROGRESS", page: 0 }, signal),
     []
   );
-  const history = useApiResource(loadHistory);
+  const inProgressHistory = useApiResource(loadInProgress);
+
+  const loadSubmitted = useCallback(
+    (signal: AbortSignal) =>
+      fetchHistory({ category: "TOEIC", status: "SUBMITTED", page: 0 }, signal),
+    []
+  );
+  const submittedHistory = useApiResource(loadSubmitted);
 
   const statusBySetId = useMemo(() => {
     const map = new Map<
       string,
-      { hasInProgress: boolean; submittedCount: number }
+      { hasInProgress: boolean; hasSubmitted: boolean }
     >();
-    for (const item of history.data?.items ?? []) {
+    for (const item of inProgressHistory.data?.items ?? []) {
+      if (!item.sourceSetId) continue;
+      map.set(item.sourceSetId, { hasInProgress: true, hasSubmitted: false });
+    }
+    for (const item of submittedHistory.data?.items ?? []) {
       if (!item.sourceSetId) continue;
       const prev = map.get(item.sourceSetId) ?? {
         hasInProgress: false,
-        submittedCount: 0,
+        hasSubmitted: false,
       };
-      if (item.status === "IN_PROGRESS") prev.hasInProgress = true;
-      if (item.status === "SUBMITTED") prev.submittedCount += 1;
+      prev.hasSubmitted = true;
       map.set(item.sourceSetId, prev);
     }
     return map;
-  }, [history.data]);
+  }, [inProgressHistory.data, submittedHistory.data]);
 
   const hasActiveFilter = Boolean(q || part || difficulty);
 
@@ -226,18 +226,21 @@ function ToeicCatalogView() {
         </Link>
       </div>
 
-      {history.error && (
+      {(inProgressHistory.error || submittedHistory.error) && (
         <ErrorState
           variant="inline"
-          message={`Không tải được trạng thái tiến độ TOEIC: ${history.error}`}
-          onRetry={history.reload}
+          message={`Không tải được trạng thái tiến độ TOEIC: ${inProgressHistory.error ?? submittedHistory.error}`}
+          onRetry={() => {
+            if (inProgressHistory.error) inProgressHistory.reload();
+            if (submittedHistory.error) submittedHistory.reload();
+          }}
         />
       )}
 
       {error && <ErrorState message={error} onRetry={reload} />}
-      {isLoading && <p role="status">Đang tải bộ đề...</p>}
+      {!data && isLoading && <p role="status">Đang tải bộ đề...</p>}
 
-      {data && !isLoading && !error && (
+      {data && !error && (
         <>
           {data.items.length === 0 ? (
             <EmptyState
@@ -253,7 +256,10 @@ function ToeicCatalogView() {
               Thử thay bộ lọc hoặc quay lại khi có nội dung mới.
             </EmptyState>
           ) : (
-            <div className="toeic-catalog">
+            <div
+              className={`toeic-catalog ${isLoading ? "is-loading" : ""}`}
+              aria-busy={isLoading}
+            >
               {data.items.map((item) => {
                 const status = statusBySetId.get(item.id);
                 const isFull = item.partNumber === null;
@@ -281,10 +287,10 @@ function ToeicCatalogView() {
                             <PlayCircle size={13} aria-hidden />
                             Đang làm dở
                           </span>
-                        ) : status && status.submittedCount > 0 ? (
+                        ) : status?.hasSubmitted ? (
                           <span className="toeic-status-badge submitted">
                             <CheckCircle2 size={13} aria-hidden />
-                            Đã làm ({status.submittedCount} lần)
+                            Đã làm
                           </span>
                         ) : null}
                       </div>

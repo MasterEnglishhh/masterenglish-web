@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { useApiResource } from "@/lib/use-api-resource";
 import { isUuid } from "@/lib/api-validation";
@@ -30,26 +30,46 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
     !session.saves.settled || session.submitting
   );
   const [confirm, setConfirm] = useState(false);
-  const [sheetOpen, setSheetOpen] = useState(() =>
-    typeof window === "undefined" ? true : window.innerWidth >= 1024
+  const [sheetOverride, setSheetOverride] = useState<boolean | null>(null);
+  const isDesktop = useSyncExternalStore(
+    (onStoreChange) => {
+      const mq = window.matchMedia("(min-width: 1024px)");
+      mq.addEventListener("change", onStoreChange);
+      return () => mq.removeEventListener("change", onStoreChange);
+    },
+    () => window.innerWidth >= 1024,
+    () => false
+  );
+  const sheetOpen = sheetOverride ?? isDesktop;
+  const setSheetOpen = useCallback(
+    (next: boolean | ((prev: boolean) => boolean)) => {
+      setSheetOverride((prev) =>
+        typeof next === "function" ? next(prev ?? isDesktop) : next
+      );
+    },
+    [isDesktop]
   );
   const [unitIndex, setUnitIndex] = useState(0);
   const [focusedQuestionId, setFocusedQuestionId] = useState<string | null>(
     attempt.questions[0]?.snapshotId ?? null
   );
   const flagStorageKey = `exam-flags:${attempt.id}`;
-  const [flagged, setFlagged] = useState<Set<string>>(() => {
-    if (typeof window === "undefined") return new Set();
+  const [flagged, setFlagged] = useState<Set<string>>(() => new Set());
+
+  useEffect(() => {
     try {
       const raw = window.sessionStorage.getItem(flagStorageKey);
       const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed)
-        ? new Set(parsed.filter((v): v is string => typeof v === "string"))
-        : new Set();
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- khôi phục danh sách gắn cờ từ sessionStorage sau hydrate
+      setFlagged(
+        Array.isArray(parsed)
+          ? new Set(parsed.filter((v): v is string => typeof v === "string"))
+          : new Set()
+      );
     } catch {
-      return new Set();
+      setFlagged(new Set());
     }
-  });
+  }, [flagStorageKey]);
 
   const units = useMemo(
     () => buildExamUnits(attempt.groups, attempt.questions),
@@ -76,6 +96,11 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
     session.closedStatus !== "IN_PROGRESS" ||
     session.expired;
 
+  const saveState = session.saves.saving
+    ? "saving"
+    : session.saves.failed
+      ? "failed"
+      : "saved";
   const saveStatus = session.saves.saving
     ? "Đang lưu..."
     : session.saves.failed
@@ -97,6 +122,16 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
           document
             .getElementById(`question-${targetQuestionId}`)
             ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      } else {
+        requestAnimationFrame(() => {
+          const pane = document.querySelector(".exam-main-pane");
+          if (pane && pane.scrollTop > 0) {
+            pane.scrollTo({ top: 0, behavior: "smooth" });
+          }
+          if (typeof window !== "undefined" && window.scrollY > 0) {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
         });
       }
     },
@@ -123,8 +158,39 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
     [flagStorageKey]
   );
 
+  const findNextQuestion = useCallback(
+    (predicate: (qId: string) => boolean) => {
+      const list = attempt.questions;
+      if (list.length === 0) return null;
+      const start = Math.max(
+        0,
+        list.findIndex((q) => q.snapshotId === focusedQuestionId) + 1
+      );
+      for (let offset = 0; offset < list.length; offset++) {
+        const candidate = list[(start + offset) % list.length];
+        if (predicate(candidate.snapshotId)) return candidate.snapshotId;
+      }
+      return null;
+    },
+    [attempt.questions, focusedQuestionId]
+  );
+
+  const nextUnansweredId = findNextQuestion(
+    (id) => !session.saves.selected[id]
+  );
+  const nextFlaggedId = findNextQuestion((id) => flagged.has(id));
+
+  const jumpToQuestion = useCallback(
+    (snapshotId: string | null) => {
+      if (!snapshotId) return;
+      const idx = findUnitIndexForQuestion(units, snapshotId);
+      if (idx >= 0) goToUnit(idx, snapshotId);
+    },
+    [units, goToUnit]
+  );
+
   useExamShortcuts({
-    enabled: !locked && !confirm,
+    enabled: !locked && !confirm && !navigation.destination,
     unitIndex: safeUnitIndex,
     currentUnit,
     focusedQuestionId,
@@ -171,6 +237,8 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
         answered={answered}
         totalCount={attempt.totalCount}
         saveStatus={saveStatus}
+        saveState={saveState}
+        onRetrySave={session.saves.failed ? session.retrySave : undefined}
         remaining={session.remaining}
         locked={locked}
         submitting={session.submitting}
@@ -214,33 +282,42 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
           Đã hết thời gian. Đang xác nhận kết quả trên máy chủ...
         </p>
       )}
-      {session.closedStatus === "ABANDONED" && (
+      {session.closedStatus === "ABANDONED" ? (
         <EmptyState
           title="Bài luyện đã đóng"
           action={
-            <Link className="btn-primary" href="/learn/toeic">
+            <Link
+              className="btn-primary"
+              href={
+                attempt.category === "VOCABULARY"
+                  ? "/learn/vocabulary"
+                  : attempt.category === "GRAMMAR"
+                    ? "/learn/grammar"
+                    : "/learn/toeic"
+              }
+            >
               Chọn bài luyện khác
             </Link>
           }
         >
           Bài đã bỏ dở và không thể tiếp tục hoặc xem đáp án.
         </EmptyState>
-      )}
-
-      <div className={`exam-workspace ${sheetOpen ? "sheet-open" : ""}`}>
-        <div className="exam-main-pane">
-          {currentUnit && (
-            <ExamUnitView
-              unit={currentUnit}
-              selected={session.saves.selected}
-              flagged={flagged}
-              focusedQuestionId={focusedQuestionId}
-              disabled={locked}
-              onSelect={session.select}
-              onToggleFlag={toggleFlag}
-              onFocusQuestion={setFocusedQuestionId}
-            />
-          )}
+      ) : (
+        <div className={`exam-workspace ${sheetOpen ? "sheet-open" : ""}`}>
+          <div className="exam-main-pane">
+            {currentUnit && (
+              <ExamUnitView
+                key={currentUnit.id}
+                unit={currentUnit}
+                selected={session.saves.selected}
+                flagged={flagged}
+                focusedQuestionId={focusedQuestionId}
+                disabled={locked}
+                onSelect={session.select}
+                onToggleFlag={toggleFlag}
+                onFocusQuestion={setFocusedQuestionId}
+              />
+            )}
 
           <div className="exam-unit-pager">
             <button
@@ -255,6 +332,26 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
               Mục {safeUnitIndex + 1} / {units.length} · Phím tắt: A–D chọn đáp
               án, ←/→ chuyển câu, F gắn cờ
             </span>
+            <div className="exam-pager-jumps">
+              {nextUnansweredId && (
+                <button
+                  type="button"
+                  className="btn-ghost btn-sm"
+                  onClick={() => jumpToQuestion(nextUnansweredId)}
+                >
+                  Câu chưa làm tiếp
+                </button>
+              )}
+              {nextFlaggedId && (
+                <button
+                  type="button"
+                  className="btn-ghost btn-sm"
+                  onClick={() => jumpToQuestion(nextFlaggedId)}
+                >
+                  Câu gắn cờ tiếp
+                </button>
+              )}
+            </div>
             <button
               type="button"
               className="btn-primary"
@@ -285,7 +382,8 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
             }
           }}
         />
-      </div>
+        </div>
+      )}
 
       {confirm && (
         <SubmitAttemptDialog

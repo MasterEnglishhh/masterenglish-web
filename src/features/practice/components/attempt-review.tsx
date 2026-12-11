@@ -11,7 +11,6 @@ import "../styles/practice.css";
 export function AttemptReview({ attempt }: { attempt: AttemptResult }) {
   const [revealed, setRevealed] = useState(false);
   const [wrongOnly, setWrongOnly] = useState(false);
-  const [selectedPart, setSelectedPart] = useState<number | "ALL">("ALL");
 
   const availableParts = useMemo(() => {
     const set = new Set<number>();
@@ -20,6 +19,10 @@ export function AttemptReview({ attempt }: { attempt: AttemptResult }) {
     }
     return Array.from(set).sort((a, b) => a - b);
   }, [attempt.questions]);
+
+  const [selectedPart, setSelectedPart] = useState<number | "ALL">(() =>
+    availableParts.length > 1 ? availableParts[0] : "ALL"
+  );
 
   const wrongCount = useMemo(
     () => attempt.questions.filter((q) => !q.answer.isCorrect).length,
@@ -110,6 +113,10 @@ export function AttemptReview({ attempt }: { attempt: AttemptResult }) {
         {attempt.category === "VOCABULARY" ? (
           <Link className="btn-primary" href="/learn/vocabulary">
             Quay lại từ vựng
+          </Link>
+        ) : attempt.category === "GRAMMAR" ? (
+          <Link className="btn-primary" href="/learn/grammar">
+            Quay lại ngữ pháp
           </Link>
         ) : (
           <Link className="btn-primary" href="/learn/toeic">

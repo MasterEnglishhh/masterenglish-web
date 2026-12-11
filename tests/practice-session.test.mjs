@@ -143,3 +143,84 @@ test("late deadline response after leaving the page does not navigate", async ()
   globalThis.window = originalWindow;
   assert.deepEqual(routes, []);
 });
+
+test("expired deadline locks selection, polls fetchAttempt, and navigates on SUBMITTED", async () => {
+  const originalWindow = globalThis.window;
+  globalThis.window = { addEventListener() {}, removeEventListener() {} };
+  let writes = 0;
+  let polls = 0;
+  const routes = [];
+  const router = { replace: (path) => routes.push(path) };
+  const useAttemptSession = loadHook(
+    "src/features/practice/hooks/use-attempt-session.ts",
+    "useAttemptSession",
+    {
+      AnswerQueue,
+      useRouter: () => router,
+      useStudySession: () => ({ warning: null }),
+      fetchAttempt: async () => {
+        polls += 1;
+        return { ok: true, data: { ...attempt, status: "SUBMITTED" } };
+      },
+      saveAnswer: async () => {
+        writes += 1;
+        return { ok: true };
+      },
+    }
+  );
+  const expiredAttempt = {
+    ...attempt,
+    deadlineAt: new Date(Date.now() - 1_000).toISOString(),
+  };
+  const fixture = await mountHook(
+    (props) => useAttemptSession(props),
+    expiredAttempt
+  );
+  try {
+    await act(async () => {
+      await Promise.resolve();
+    });
+    assert.equal(fixture.current().expired, true);
+    await act(async () => fixture.current().select("q", "a"));
+    assert.equal(writes, 0);
+    assert.ok(polls >= 1);
+    assert.ok(routes.includes("/learn/results?attempt=attempt"));
+  } finally {
+    await fixture.close();
+    globalThis.window = originalWindow;
+  }
+});
+
+test("serverNow clock offset computes remaining time against server clock", async () => {
+  const originalWindow = globalThis.window;
+  globalThis.window = { addEventListener() {}, removeEventListener() {} };
+  const router = { replace() {} };
+  const clientNow = Date.now();
+  const serverNowMs = clientNow + 180_000;
+  const deadlineMs = serverNowMs + 60_000;
+  const useAttemptSession = loadHook(
+    "src/features/practice/hooks/use-attempt-session.ts",
+    "useAttemptSession",
+    {
+      AnswerQueue,
+      useRouter: () => router,
+      useStudySession: () => ({ warning: null }),
+    }
+  );
+  const fixture = await mountHook(
+    () =>
+      useAttemptSession({
+        ...attempt,
+        serverNow: new Date(serverNowMs).toISOString(),
+        deadlineAt: new Date(deadlineMs).toISOString(),
+      }),
+    {}
+  );
+  try {
+    const remaining = fixture.current().remaining;
+    assert.ok(remaining !== null && remaining >= 58 && remaining <= 61);
+  } finally {
+    await fixture.close();
+    globalThis.window = originalWindow;
+  }
+});

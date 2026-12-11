@@ -70,9 +70,22 @@ function AnswerView({
   answer: TutorAnswer;
 }) {
   const [note, setNote] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   async function feedback(helpful: boolean) {
-    const res = await sendAiFeedback({ requestId: result.id, helpful });
-    setNote(res.ok ? "Cảm ơn phản hồi của bạn." : "Chưa gửi được phản hồi.");
+    if (sending || submitted) return;
+    setSending(true);
+    try {
+      const res = await sendAiFeedback({ requestId: result.id, helpful });
+      if (res.ok) {
+        setSubmitted(true);
+        setNote("Cảm ơn phản hồi của bạn.");
+      } else {
+        setNote("Chưa gửi được phản hồi.");
+      }
+    } finally {
+      setSending(false);
+    }
   }
   return (
     <div className="ai-answer">
@@ -126,6 +139,7 @@ function AnswerView({
         <button
           type="button"
           className="btn-ghost"
+          disabled={sending || submitted}
           onClick={() => void feedback(true)}
         >
           Hữu ích
@@ -133,6 +147,7 @@ function AnswerView({
         <button
           type="button"
           className="btn-ghost"
+          disabled={sending || submitted}
           onClick={() => void feedback(false)}
         >
           Chưa hữu ích
@@ -230,8 +245,12 @@ export function AiExplain({
   }
 
   async function recheck(id: string) {
+    controller.current?.abort();
+    const ctrl = new AbortController();
+    controller.current = ctrl;
     setPhase({ kind: "loading" });
-    const res = await fetchAiRequest(id);
+    const res = await fetchAiRequest(id, ctrl.signal);
+    if (ctrl.signal.aborted) return;
     if (!res.ok) {
       if (lastBody.current) clearIdempotencyKey(lastBody.current);
       return setPhase({

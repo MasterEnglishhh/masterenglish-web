@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { Dialog } from "@/components/dialog";
 import { useMediaTicket } from "@/lib/use-media-ticket";
 import { formatSpeakerLabel } from "../lib/review-format";
 import type { Material } from "../types/practice";
@@ -69,10 +70,24 @@ function Media({ material }: { material: Material }) {
   const [revision, setRevision] = useState(0);
   const [zoomed, setZoomed] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const autoRetried = useRef(false);
+  const resumeTime = useRef<number | null>(null);
   const { url: resolvedUrl, loading: ticketLoading, failed: ticketFailed } = useMediaTicket(
     material.mediaUrl,
     revision
   );
+  function retryTicket(isAudio: boolean) {
+    if (!autoRetried.current) {
+      if (isAudio) {
+        resumeTime.current = audioRef.current?.currentTime ?? null;
+      }
+      autoRetried.current = true;
+      setFailed(false);
+      setRevision((v) => v + 1);
+      return;
+    }
+    setFailed(true);
+  }
   useEffect(() => {
     const element = audioRef.current;
     return () => {
@@ -80,14 +95,6 @@ function Media({ material }: { material: Material }) {
       releasePracticeAudio(element);
     };
   }, [revision, resolvedUrl]);
-  useEffect(() => {
-    if (!zoomed) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setZoomed(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [zoomed]);
   if (!material.mediaUrl)
     return <p role="status">Học liệu chưa có đường dẫn phát.</p>;
   const imageTitle = string(material.body.title);
@@ -106,8 +113,14 @@ function Media({ material }: { material: Material }) {
             controls
             preload="none"
             src={resolvedUrl}
+            onLoadedMetadata={(e) => {
+              if (resumeTime.current !== null && resumeTime.current > 0) {
+                e.currentTarget.currentTime = resumeTime.current;
+                resumeTime.current = null;
+              }
+            }}
             onPlay={(e) => claimPracticeAudio(e.currentTarget)}
-            onError={() => setFailed(true)}
+            onError={() => retryTicket(true)}
             aria-label="Nghe học liệu"
           />
         </>
@@ -123,7 +136,7 @@ function Media({ material }: { material: Material }) {
             alt={imageAlt}
             loading="lazy"
             onClick={() => setZoomed(true)}
-            onError={() => setFailed(true)}
+            onError={() => retryTicket(false)}
           />
           {imageCaption && <p className="material-caption">{imageCaption}</p>}
           <button
@@ -135,26 +148,10 @@ function Media({ material }: { material: Material }) {
             Phóng to ảnh
           </button>
           {zoomed && (
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-label={imageAlt}
-              className="material-lightbox-backdrop"
-              onClick={(e) => {
-                if (e.target === e.currentTarget) setZoomed(false);
-              }}
-            >
-              <div className="material-lightbox-card">
-                {imageTitle && <strong>{imageTitle}</strong>}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="material-lightbox-img" src={resolvedUrl} alt={imageAlt} />
-                <div className="material-lightbox-actions">
-                  <button type="button" className="btn-ghost btn-sm" onClick={() => setZoomed(false)}>
-                    Đóng
-                  </button>
-                </div>
-              </div>
-            </div>
+            <Dialog title={imageTitle || imageAlt} onClose={() => setZoomed(false)}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="material-lightbox-img" src={resolvedUrl} alt={imageAlt} />
+            </Dialog>
           )}
         </>
       ) : null}
@@ -166,6 +163,7 @@ function Media({ material }: { material: Material }) {
           <button
             className="btn-ghost btn-sm"
             onClick={() => {
+              autoRetried.current = false;
               setFailed(false);
               setRevision((v) => v + 1);
             }}

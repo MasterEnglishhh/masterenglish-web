@@ -14,6 +14,9 @@
   min-width: 0;
   scroll-margin-top: 210px;
 }
+.practice-group-material {
+  background: #fcfcf9;
+}
 .practice-question {
   content-visibility: auto;
   contain-intrinsic-size: auto 320px;
@@ -74,8 +77,8 @@
   background: var(--lavender-wash);
 }
 .practice-option.correct {
-  outline: 2px solid var(--success);
-  outline-offset: 1px;
+  border-color: var(--success);
+  background: rgba(39, 112, 84, 0.08);
 }
 .practice-option:focus-within {
   outline: 3px solid var(--indigo);
@@ -184,7 +187,9 @@
   padding: 0 8px;
   margin-inline: 3px;
   font-weight: 700;
+  color: var(--indigo-deep);
   background: var(--lavender-wash);
+  border: 1px solid var(--lavender-line);
   border-radius: 4px;
 }
 .material-chat {
@@ -215,34 +220,11 @@
 .material-zoom-btn {
   margin-top: 8px;
 }
-.material-lightbox-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  background: rgba(15, 23, 42, 0.78);
-}
-.material-lightbox-card {
-  display: grid;
-  gap: 12px;
-  max-width: min(960px, 96vw);
-  max-height: 92vh;
-  padding: 16px;
-  overflow: auto;
-  border-radius: 16px;
-  background: #fff;
-}
 .material-lightbox-img {
   max-width: 100%;
   max-height: 76vh;
   height: auto;
   object-fit: contain;
-}
-.material-lightbox-actions {
-  display: flex;
-  justify-content: flex-end;
 }
 .practice-references {
   display: flex;
@@ -342,10 +324,6 @@
   margin-bottom: 16px;
 }
 @media (max-width: 700px) {
-  .practice-toolbar {
-    position: static;
-    padding: 16px;
-  }
   .practice-result-summary {
     grid-template-columns: 1fr;
     gap: 12px;
@@ -440,8 +418,30 @@
 }
 
 .exam-save-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 0.85rem;
-  color: var(--ink-muted);
+  color: var(--text-muted);
+}
+
+.exam-save-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.exam-save-dot.saved {
+  background: var(--success);
+}
+
+.exam-save-dot.saving {
+  background: var(--warning);
+}
+
+.exam-save-dot.failed {
+  background: var(--danger);
 }
 
 .exam-timer {
@@ -499,6 +499,10 @@
   color: #fff;
 }
 
+.exam-part-tab.active small {
+  opacity: 0.92;
+}
+
 .exam-workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -542,7 +546,7 @@
 .exam-flag-btn {
   border: 1px solid var(--border-subtle);
   background: transparent;
-  color: var(--ink-muted);
+  color: var(--text-muted);
   border-radius: var(--radius-sm);
   padding: 4px 10px;
   font-size: 0.85rem;
@@ -551,9 +555,9 @@
 }
 
 .exam-flag-btn.flagged {
-  border-color: #d97706;
-  background: rgba(245, 158, 11, 0.14);
-  color: #b45309;
+  border-color: var(--warning);
+  background: var(--warning-soft);
+  color: var(--warning-ink);
 }
 
 .practice-option.wrong {
@@ -570,9 +574,15 @@
   padding-top: 8px;
 }
 
+.exam-pager-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .exam-unit-counter {
   font-size: 0.85rem;
-  color: var(--ink-muted);
+  color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -597,7 +607,6 @@
   flex-direction: column;
   gap: 14px;
   transform: translateX(100%);
-  transition: transform 0.2s ease;
 }
 
 .exam-sheet.open {
@@ -653,7 +662,7 @@
 .exam-sheet-section h3 {
   margin: 0 0 8px;
   font-size: 0.85rem;
-  color: var(--ink-muted);
+  color: var(--text-muted);
 }
 
 .exam-sheet-grid {
@@ -686,14 +695,24 @@
 }
 
 .exam-sheet-cell.flagged {
-  box-shadow: inset 0 0 0 2px #d97706;
+  box-shadow: inset 0 0 0 2px var(--warning);
+}
+
+.exam-sheet-cell-flag {
+  font-size: 0.65rem;
+  color: var(--warning-ink);
+  margin-left: 2px;
+}
+
+.exam-sheet-cell.active .exam-sheet-cell-flag {
+  color: var(--lime);
 }
 
 .exam-sheet-legend {
   display: flex;
   gap: 12px;
   font-size: 0.8rem;
-  color: var(--ink-muted);
+  color: var(--text-muted);
   border-top: 1px solid var(--border-subtle);
   padding-top: 10px;
 }
@@ -712,7 +731,7 @@
 }
 
 .legend-dot.flagged {
-  background: #f59e0b;
+  background: var(--warning);
 }
 
 .legend-dot.active {
@@ -746,7 +765,7 @@
     position: sticky;
     top: 196px;
     width: auto;
-    max-height: calc(100vh - 216px);
+    max-height: calc(100dvh - 216px);
     transform: none;
     z-index: 5;
   }
@@ -760,8 +779,24 @@
   .exam-stimulus-pane {
     position: sticky;
     top: 196px;
-    max-height: calc(100vh - 216px);
+    max-height: calc(100dvh - 216px);
     overflow-y: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  .exam-header {
+    top: 60px;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+}
+
+@media (pointer: coarse) {
+  .exam-flag-btn,
+  .exam-filter-pill,
+  .exam-sheet-cell {
+    min-height: 44px;
   }
 }
 
