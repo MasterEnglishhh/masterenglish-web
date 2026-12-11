@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight, Mail, ShieldCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useRegisterForm } from "../hooks/use-register-form";
 import { AuthField } from "./auth-field";
 import { PasswordChecklist } from "./password-checklist";
@@ -134,8 +135,10 @@ export function RegisterForm() {
         </p>
       </div>
 
-      <button
-        className="button button-dark auth-submit register-submit"
+      <Button
+        variant="primary"
+        size="lg"
+        className="auth-submit register-submit w-full mt-1.5 min-h-[54px] border-0"
         type="submit"
         disabled={pending !== null || sendCooldown > 0}
         aria-busy={pending === "register"}
@@ -152,7 +155,7 @@ export function RegisterForm() {
         ) : (
           <ArrowRight size={18} aria-hidden="true" />
         )}
-      </button>
+      </Button>
 
       <p className="register-privacy-note">
         <ShieldCheck size={15} aria-hidden="true" />

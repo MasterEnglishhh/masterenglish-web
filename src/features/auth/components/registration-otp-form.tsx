@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight, MailCheck, RotateCcw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type { useRegisterForm } from "../hooks/use-register-form";
 
 export function RegistrationOtpForm({
@@ -112,8 +113,10 @@ export function RegistrationOtpForm({
             <span role="status">Mã đã hết hạn. Hãy yêu cầu mã mới.</span>
           )}
         </div>
-        <button
-          className="button button-dark auth-submit"
+        <Button
+          variant="primary"
+          size="lg"
+          className="auth-submit w-full mt-1.5 min-h-[54px] border-0"
           type="submit"
           disabled={busy || verifyCooldown > 0 || expiresIn === 0}
           aria-busy={pending === "verify"}
@@ -130,7 +133,7 @@ export function RegistrationOtpForm({
           ) : (
             <ArrowRight size={18} aria-hidden="true" />
           )}
-        </button>
+        </Button>
         <div className="registration-resend">
           <span>Chưa thấy email? Kiểm tra cả mục thư rác nhé.</span>
           <button

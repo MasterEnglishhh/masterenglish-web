@@ -6,6 +6,7 @@ import {
   StatusLine,
   type SaveStatus,
 } from "@/components/shared/save-status";
+import { Button } from "@/components/ui/button";
 import { AuthField } from "./auth-field";
 import {
   deactivateAccount,
@@ -114,24 +115,24 @@ export function ActiveSessionsCard() {
       )}
       <StatusLine status={status} />
       <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-        <button
-          className="button button-light"
-          type="button"
+        <Button
+          variant="secondary"
+          size="lg"
           disabled={status.kind === "saving" || loading || sessions.length <= 1}
           onClick={() => void onRevoke(false)}
         >
           Đăng xuất thiết bị khác
-        </button>
-        <button
-          className="button button-dark"
-          type="button"
+        </Button>
+        <Button
+          variant="primary"
+          size="lg"
           disabled={
             status.kind === "saving" || loading || sessions.length === 0
           }
           onClick={() => void onRevoke(true)}
         >
           Đăng xuất tất cả thiết bị
-        </button>
+        </Button>
       </div>
     </section>
   );
@@ -204,14 +205,16 @@ export function DeactivateAccountCard() {
         Tôi hiểu tài khoản sẽ bị vô hiệu hóa và không thể tự đăng nhập lại.
       </label>
       <StatusLine status={status} />
-      <button
-        className="button button-dark auth-submit"
+      <Button
+        variant="primary"
+        size="lg"
+        className="auth-submit w-full mt-1.5 min-h-[54px] border-0"
         type="submit"
         disabled={status.kind === "saving" || !currentPassword || !confirmed}
         aria-busy={status.kind === "saving"}
       >
         {status.kind === "saving" ? "Đang xử lý..." : "Vô hiệu hóa tài khoản"}
-      </button>
+      </Button>
     </form>
   );
 }

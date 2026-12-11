@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Volume2, Pause } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { fetchPronunciationTicket } from "../lib/vocabulary-client";
 import styles from "./pronunciation-player.module.css";
 
@@ -86,9 +87,14 @@ export function PronunciationPlayer({
   return (
     <div className={`${styles.player} ${compact ? styles.compact : ""}`}>
       <div className={styles.actions}>
-        <button
-          type="button"
-          className="button button-light"
+        <Button
+          variant="secondary"
+          size={compact ? "icon" : "lg"}
+          className={
+            compact
+              ? "rounded-full border-[#e2ddf7] bg-[#f3f0ff] text-[#6251c7] shadow-none"
+              : undefined
+          }
           disabled={loading || !audioUrl}
           aria-label={`Nghe phát âm từ ${lemma}`}
           title={
@@ -102,17 +108,17 @@ export function PronunciationPlayer({
             <Volume2 size={18} aria-hidden="true" />
           )}
           {!compact && (loading ? "Đang tải..." : "Nghe phát âm")}
-        </button>
+        </Button>
         {!compact && (
-          <button
-            type="button"
-            className="button button-light"
+          <Button
+            variant="secondary"
+            size="lg"
             disabled={loading || !audioUrl}
             aria-label={`Nghe chậm từ ${lemma}`}
             onClick={() => void play(0.8)}
           >
             Nghe chậm
-          </button>
+          </Button>
         )}
       </div>
       {!compact && (

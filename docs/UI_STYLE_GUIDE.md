@@ -306,3 +306,21 @@ Các mục dưới đây là nợ kỹ thuật/mở rộng có thể thực hi�
 3. **Tailwind chỉ làm reset:** Chưa đo dung lượng CSS do Tailwind sinh ra. Nếu chỉ là preflight, cân nhắc thay bằng reset riêng và gỡ `tailwindcss`, `@tailwindcss/postcss`, `@tailwindcss/turbopack`.
 4. **Hai nơi còn đếm lùi trùng ý:** các hook `use-login-form`, `use-register-form`, `use-forgot-password-form` cùng lặp mẫu `syncNow() + retryAfterSeconds` khi bị giới hạn tần suất; có thể gom thành một hook nhỏ.
 5. **Hook chưa có test:** `use-register-form`, `use-forgot-password-form`, `use-admin-content`, `use-admin-system` (phần thuần của đăng ký đã có test ở `lib/form-validation.ts` và `lib/password-rules.ts`).
+
+
+---
+
+## Hệ Primitive UI (`shadcn/ui` + Tailwind v4 — từ PR 3 / PR 4)
+
+- **Lớp CSS bắt buộc (`globals.css`):** `@layer theme, base, legacy, components, utilities;` với `:root` nằm trong `src/styles/tokens.css` và ánh xạ `@theme inline` trong `src/styles/theme.css`. Cấm tạo `.css` mới trong `src/features/**` và cấm dùng lớp cũ `.button-dark`, `.button-light`, `.button-lime`.
+- **Utility ghép lớp:** Dùng `cn(...)` từ `@/lib/cn` (`clsx` + `tailwind-merge`).
+- **8 nhóm Core Primitive trong `src/components/ui/`:**
+  1. `button.tsx` (`Button`, `buttonVariants`): biến thể `primary | secondary | lime | ghost | outline | danger | link`, cỡ `sm | md | lg | icon` (vùng chạm tối thiểu `44px` trên `pointer: coarse` và chế độ `md`/`lg`/`icon`), hỗ trợ `motion-reduce:*`.
+  2. `card.tsx` (`Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`): biến thể `glass | solid | soft` — chỉ bật `backdrop-blur` từ `md:` (`>= 768px`), mobile giữ nền đặc.
+  3. `badge.tsx` (`Badge`, `badgeVariants`): biến thể `neutral | indigo | success | warning | danger | lime`.
+  4. `dialog.tsx` (`Dialog`): hộp thoại `<dialog>` gốc; `busy` chặn `Esc` và click nền; giữ chọn chữ kéo từ ô nhập ra nền không đóng nhầm; tự trả focus về nút mở khi đóng.
+  5. `input.tsx`, `textarea.tsx`, `field.tsx` (`Input`, `Textarea`, `Field`): cỡ chữ `text-base sm:text-sm` (`>= 16px` ở mobile `<= 600px` chống iOS zoom), tự gắn `aria-invalid` và `aria-describedby`.
+  6. `skeleton.tsx` (`Skeleton`): giữ chỗ `line | line-lg | line-sm | card` tắt nhịp khi `prefers-reduced-motion`.
+  7. `pagination.tsx` (`Pagination`): phân trang dùng `<Button variant="ghost" size="sm">`, có `aria-live="polite"`.
+  8. `filter-bar.tsx` (`FilterBar`): khung lọc dùng chung kèm nút `Xóa bộ lọc`.
+- **Hợp đồng kết quả API (`src/lib/http/result.ts`):** Mọi client mới hoặc chuyển đổi dần chuẩn hóa về `ApiResult<T>` qua `toApiResult(outcome, options)` — không rò rỉ chi tiết lỗi `5xx` nội bộ ra UI.

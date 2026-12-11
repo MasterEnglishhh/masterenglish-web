@@ -1,5 +1,6 @@
 "use client";
 import { ArrowRight, KeyRound, MailCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useForgotPasswordForm } from "../hooks/use-forgot-password-form";
 import { AuthField } from "./auth-field";
 import { PasswordChecklist } from "./password-checklist";
@@ -199,8 +200,10 @@ export function ForgotPasswordForm() {
           )}
         </div>
       )}
-      <button
-        className="button button-dark auth-submit"
+      <Button
+        variant="primary"
+        size="lg"
+        className="auth-submit w-full mt-1.5 min-h-[54px] border-0"
         type="submit"
         disabled={
           pending ||
@@ -228,7 +231,7 @@ export function ForgotPasswordForm() {
         ) : (
           <ArrowRight size={18} aria-hidden="true" />
         )}
-      </button>
+      </Button>
       {stage === "otp" && (
         <div className="registration-resend">
           <button

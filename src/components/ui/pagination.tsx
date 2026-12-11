@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { cn } from "@/lib/cn";
+import { Button } from "./button";
 
 interface PaginationProps {
   /** Trang hiện tại, đánh số từ 1. */
@@ -24,22 +26,38 @@ export function Pagination({
   hasNext = page < totalPages,
   label = "Phân trang",
   summary,
-  className = "",
+  className,
 }: PaginationProps) {
   if (totalPages <= 1 && page <= 1 && !summary) return null;
   return (
-    <nav aria-label={label} className={`pager ${className}`.trim()}>
-      {summary && <span className="pager-summary">{summary}</span>}
-      <div className="pager-controls">
-        <button type="button" className="btn-ghost btn-sm" disabled={busy || page <= 1} onClick={() => onChange(page - 1)}>
+    <nav
+      aria-label={label}
+      className={cn(
+        "pager mt-7 flex flex-wrap items-center justify-center gap-x-4 gap-y-2.5 text-sm font-bold text-text-muted",
+        className
+      )}
+    >
+      {summary && <span className="pager-summary mr-auto">{summary}</span>}
+      <div className="pager-controls flex flex-wrap items-center justify-center gap-x-4 gap-y-2.5">
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={busy || page <= 1}
+          onClick={() => onChange(page - 1)}
+        >
           Trang trước
-        </button>
+        </Button>
         <span aria-live="polite">
           Trang <strong>{page}</strong> / <strong>{Math.max(totalPages, 1)}</strong>
         </span>
-        <button type="button" className="btn-ghost btn-sm" disabled={busy || !hasNext} onClick={() => onChange(page + 1)}>
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={busy || !hasNext}
+          onClick={() => onChange(page + 1)}
+        >
           Trang tiếp
-        </button>
+        </Button>
       </div>
     </nav>
   );

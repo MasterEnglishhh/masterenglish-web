@@ -69,9 +69,19 @@ function scan(directory) {
       if (repoRel.startsWith("src/features/") && !FEATURE_CSS_ALLOWLIST.has(repoRel)) {
         violations.push(`New feature CSS file forbidden from PR 3: ${repoRel}`);
       }
+      const cssSource = readFileSync(file, "utf8");
+      if (/\bbutton-(dark|light|lime)\b/.test(cssSource)) {
+        violations.push(`Legacy .button-dark/light/lime class forbidden from PR 4: ${repoRel}`);
+      }
       continue;
     }
     if (!/\.(ts|tsx)$/.test(file) || isTestFile(file)) continue;
+
+    const rawSource = readFileSync(file, "utf8");
+    if (/\bbutton-(dark|light|lime)\b/.test(rawSource)) {
+      const repoRel = toPosix(relative(process.cwd(), file));
+      violations.push(`Legacy button-dark/light/lime class forbidden from PR 4: ${repoRel}`);
+    }
 
     const dirRel = toPosix(relative(process.cwd(), dirname(file)));
     dirFileCounts.set(dirRel, (dirFileCounts.get(dirRel) ?? 0) + 1);

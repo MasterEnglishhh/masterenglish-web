@@ -3,6 +3,8 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 import { useLoginForm } from "../hooks/use-login-form";
 import { AuthField } from "./auth-field";
 
@@ -154,10 +156,13 @@ export function LoginForm() {
       />
 
       {/* Submit button with loading state */}
-      <button
-        className={`button button-dark auth-submit ${
-          isSubmitting ? "is-submitting" : ""
-        }`}
+      <Button
+        variant="primary"
+        size="lg"
+        className={cn(
+          "auth-submit w-full mt-1.5 min-h-[54px] border-0",
+          isSubmitting && "is-submitting"
+        )}
         type="submit"
         disabled={isSubmitDisabled}
         aria-busy={isSubmitting}
@@ -174,7 +179,7 @@ export function LoginForm() {
         ) : (
           <ArrowRight size={18} aria-hidden="true" />
         )}
-      </button>
+      </Button>
     </form>
   );
 }

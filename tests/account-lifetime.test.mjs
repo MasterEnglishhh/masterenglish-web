@@ -20,6 +20,7 @@ function accountSettings(dependencies) {
   ).outputText;
   const mod = { exports: {} };
   const stubs = {
+    Button: ({ children, ...props }) => React.createElement("button", props, children),
     AuthField: (props) => React.createElement("input", props),
     StatusLine: () => null,
     PasswordChecklist: () => null,

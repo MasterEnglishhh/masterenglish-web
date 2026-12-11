@@ -2,6 +2,7 @@
 
 import { Trophy } from "lucide-react";
 import { useEffect, useMemo } from "react";
+import { Button } from "@/components/ui/button";
 import type { ShooterSaveState } from "../../hooks/use-typing-shooter";
 import type { TypingSessionSummaryDto } from "../../lib/typing-shooter-client";
 import type { ShooterSessionSummary, ShooterWordItem } from "../../types/typing-shooter";
@@ -95,14 +96,9 @@ export function ShooterSummary({
         <div className={styles.saveStatusError} role="alert">
           <span>{saveError}</span>
           {canRetrySave && onRetrySave && (
-            <button
-              type="button"
-              className="button button-light"
-              style={{ minHeight: 34, padding: "0 12px" }}
-              onClick={onRetrySave}
-            >
+            <Button variant="secondary" size="sm" onClick={onRetrySave}>
               Thử lưu lại
-            </button>
+            </Button>
           )}
         </div>
       )}
@@ -166,14 +162,9 @@ export function ShooterSummary({
                   </div>
                 </div>
                 {w.audioUrl && (
-                  <button
-                    type="button"
-                    className="button button-light"
-                    style={{ minHeight: 36, padding: "0 14px" }}
-                    onClick={() => onPlayPronunciation(w.audioUrl)}
-                  >
+                  <Button variant="secondary" size="sm" onClick={() => onPlayPronunciation(w.audioUrl)}>
                     Nghe lại
-                  </button>
+                  </Button>
                 )}
               </div>
             ))}
@@ -195,14 +186,9 @@ export function ShooterSummary({
                   </div>
                 </div>
                 {word.audioUrl && (
-                  <button
-                    type="button"
-                    className="button button-light"
-                    style={{ minHeight: 36, padding: "0 14px" }}
-                    onClick={() => onPlayPronunciation(word.audioUrl)}
-                  >
+                  <Button variant="secondary" size="sm" onClick={() => onPlayPronunciation(word.audioUrl)}>
                     Nghe lại
-                  </button>
+                  </Button>
                 )}
               </div>
             ))}
@@ -211,21 +197,17 @@ export function ShooterSummary({
       )}
 
       <div className={styles.actionsRow}>
-        <button type="button" className="button button-dark" onClick={onReplay}>
+        <Button variant="primary" size="lg" onClick={onReplay}>
           Chơi lại ngay
-        </button>
+        </Button>
         {summary.missedWords.length >= 2 && (
-          <button
-            type="button"
-            className="button button-lime"
-            onClick={() => onPracticeMissed(summary.missedWords)}
-          >
+          <Button variant="lime" size="lg" onClick={() => onPracticeMissed(summary.missedWords)}>
             Bắn lại riêng {summary.missedWords.length} từ vừa trượt
-          </button>
+          </Button>
         )}
-        <button type="button" className="button button-light" onClick={onBackToLobby}>
+        <Button variant="secondary" size="lg" onClick={onBackToLobby}>
           Đổi bộ thẻ / chế độ
-        </button>
+        </Button>
       </div>
     </div>
   );

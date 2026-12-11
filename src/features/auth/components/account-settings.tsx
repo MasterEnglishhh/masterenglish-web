@@ -12,6 +12,7 @@ import {
   StatusLine,
   type SaveStatus,
 } from "@/components/shared/save-status";
+import { Button } from "@/components/ui/button";
 import { useAuthSession } from "../hooks/use-auth-session";
 import { AuthField } from "./auth-field";
 import { PasswordChecklist } from "./password-checklist";
@@ -118,14 +119,16 @@ function ProfileForm({ user }: { user: AuthUser }) {
         error={fieldError(status, "phone")}
       />
       <StatusLine status={status} />
-      <button
-        className="button button-dark auth-submit"
+      <Button
+        variant="primary"
+        size="lg"
+        className="auth-submit w-full mt-1.5 min-h-[54px] border-0"
         type="submit"
         disabled={status.kind === "saving"}
         aria-busy={status.kind === "saving"}
       >
         {status.kind === "saving" ? "Đang lưu..." : "Lưu hồ sơ"}
-      </button>
+      </Button>
     </form>
   );
 }
@@ -197,14 +200,16 @@ function PasswordForm() {
       />
       <PasswordChecklist rules={passwordRules} />
       <StatusLine status={status} />
-      <button
-        className="button button-dark auth-submit"
+      <Button
+        variant="primary"
+        size="lg"
+        className="auth-submit w-full mt-1.5 min-h-[54px] border-0"
         type="submit"
         disabled={status.kind === "saving" || !currentPassword || !newPassword}
         aria-busy={status.kind === "saving"}
       >
         {status.kind === "saving" ? "Đang đổi mật khẩu..." : "Đổi mật khẩu"}
-      </button>
+      </Button>
     </form>
   );
 }

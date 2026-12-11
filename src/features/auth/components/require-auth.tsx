@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Button } from "@/components/ui/button";
 import { useAuthSession } from "../hooks/use-auth-session";
 import { getRoleHome } from "../lib/redirect";
 
@@ -45,13 +46,13 @@ function AuthGate({ children }: { children: ReactNode }) {
     return (
       <main className="session-status" role="alert">
         <p>{error}</p>
-        <button
-          className="button button-dark"
-          type="button"
+        <Button
+          variant="primary"
+          size="lg"
           onClick={() => void refreshSession()}
         >
           Thử lại
-        </button>
+        </Button>
       </main>
     );
   }

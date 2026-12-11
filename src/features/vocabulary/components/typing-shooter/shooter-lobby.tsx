@@ -1,6 +1,7 @@
 "use client";
 
 import { Mascot, type MascotExpression } from "@/components/shared/mascot";
+import { Button } from "@/components/ui/button";
 import {
   BookOpen,
   Brain,
@@ -329,9 +330,10 @@ export function ShooterLobby({
       </div>
 
       <div className={styles.actionsRow}>
-        <button
-          type="button"
-          className={`button button-dark ${styles.startButton}`}
+        <Button
+          variant="primary"
+          size="lg"
+          className={styles.startButton}
           disabled={isLoadingWords || wordCount === 0}
           onClick={onStart}
         >
@@ -339,7 +341,7 @@ export function ShooterLobby({
           <span>
             {isLoadingWords ? "Đang nạp từ vựng..." : `Bắt đầu bắn (${wordCount} từ sẵn sàng)`}
           </span>
-        </button>
+        </Button>
         <div className={styles.shortcutRow}>
           <span><kbd className={styles.kbd}>Esc</kbd> nhả khóa / tạm dừng</span>
           <span><kbd className={styles.kbd}>Tab</kbd> đổi mục tiêu</span>

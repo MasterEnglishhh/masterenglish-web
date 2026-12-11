@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { fieldError, StatusLine, type SaveStatus } from "@/components/shared/save-status";
+import { Button } from "@/components/ui/button";
 import { fetchLearningGoal, updateLearningGoal } from "../lib/goal-client";
 import { toLocalIsoDate, validateGoalInput } from "../lib/goal-validation";
 
@@ -81,9 +82,14 @@ export function AccountGoalForm() {
       ) : loadError ? (
         <div role="alert">
           <p className="account-status account-status-error">{loadError}</p>
-          <button className="button button-dark auth-submit" type="button" onClick={retryLoad}>
+          <Button
+            variant="primary"
+            size="lg"
+            className="auth-submit w-full mt-1.5 min-h-[54px] border-0"
+            onClick={retryLoad}
+          >
             Thử lại
-          </button>
+          </Button>
         </div>
       ) : (
         <>
@@ -105,9 +111,16 @@ export function AccountGoalForm() {
             {fieldError(status, "targetDate") && <small id="goal-date-error" className="auth-error" role="alert">{fieldError(status, "targetDate")}</small>}
           </div>
           <StatusLine status={status} />
-          <button className="button button-dark auth-submit" type="submit" disabled={status.kind === "saving" || !targetScore || !dailyMinutes} aria-busy={status.kind === "saving"}>
+          <Button
+            variant="primary"
+            size="lg"
+            className="auth-submit w-full mt-1.5 min-h-[54px] border-0"
+            type="submit"
+            disabled={status.kind === "saving" || !targetScore || !dailyMinutes}
+            aria-busy={status.kind === "saving"}
+          >
             {status.kind === "saving" ? "Đang lưu..." : "Lưu mục tiêu"}
-          </button>
+          </Button>
         </>
       )}
     </form>

@@ -3,6 +3,7 @@
 import { Gamepad2, Keyboard } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useRef, useState, type MouseEvent } from "react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { useDeckLibrary } from "../../hooks/use-deck-library";
 import { useShooterDeckSource } from "../../hooks/use-shooter-deck-source";
 import { useTypingShooter } from "../../hooks/use-typing-shooter";
@@ -113,7 +114,7 @@ export function TypingShooterPage() {
             </p>
           </div>
         </div>
-        <Link href="/learn/vocabulary" className="button button-light" style={{ minHeight: 40, padding: "0 16px" }}>
+        <Link href="/learn/vocabulary" className={buttonVariants({ variant: "secondary", size: "md" })}>
           ← Quay lại Từ vựng
         </Link>
       </header>
@@ -224,12 +225,12 @@ export function TypingShooterPage() {
               <h2 style={{ margin: 0 }}>Đang tạm dừng</h2>
               <p className={styles.pauseHint}>Nhấn Esc hoặc Enter để tiếp tục</p>
               <div className={styles.actionsRow}>
-                <button type="button" className="button button-dark" onClick={resumeSession}>
+                <Button variant="primary" size="lg" onClick={resumeSession}>
                   Tiếp tục bắn
-                </button>
-                <button type="button" className="button button-light" onClick={returnToLobby}>
+                </Button>
+                <Button variant="secondary" size="lg" onClick={returnToLobby}>
                   Thoát về sảnh
-                </button>
+                </Button>
               </div>
             </div>
           )}

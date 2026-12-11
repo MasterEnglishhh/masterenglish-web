@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { cn } from "@/lib/cn";
 
 interface DialogProps {
   title: ReactNode;
@@ -12,6 +13,7 @@ interface DialogProps {
   /** Đang gửi: Esc và nhấp nền không đóng được, để không mất kết quả. */
   busy?: boolean;
   onClose: () => void;
+  className?: string;
   children: ReactNode;
 }
 
@@ -26,6 +28,7 @@ export function Dialog({
   description,
   busy = false,
   onClose,
+  className,
   children,
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -36,35 +39,48 @@ export function Dialog({
     const dialog = ref.current;
     if (!dialog) return;
     const opener = document.activeElement as HTMLElement | null;
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open && typeof dialog.showModal === "function") {
+      dialog.showModal();
+    } else if (!dialog.open) {
+      dialog.setAttribute("open", "");
+    }
     return () => {
-      if (dialog.open) dialog.close();
-      opener?.focus?.(); // unmount không tự trả focus về nút đã mở hộp thoại
+      if (dialog.open && typeof dialog.close === "function") {
+        dialog.close();
+      } else {
+        dialog.removeAttribute("open");
+      }
+      opener?.focus?.();
     };
   }, []);
 
   return (
     <dialog
       ref={ref}
-      className="dialog"
+      className={cn("dialog", className)}
       aria-labelledby={titleId}
+      aria-modal="true"
       onCancel={(event) => {
-        // Luôn chặn đóng mặc định: React unmount khi `onClose` đổi state.
         event.preventDefault();
         if (!busy) onClose();
       }}
-      // Nhấp nền (::backdrop) trả về chính thẻ dialog. Phải bấm VÀ nhả trên nền, để việc
-      // bôi đen chữ trong ô nhập rồi nhả chuột ra ngoài không đóng nhầm hộp thoại.
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          if (!busy) onClose();
+        }
+      }}
       onPointerDown={(event) => {
         pressedOnBackdrop.current = event.target === event.currentTarget;
       }}
+      onMouseDown={(event) => {
+        pressedOnBackdrop.current = event.target === event.currentTarget;
+      }}
       onClick={(event) => {
-        if (
-          pressedOnBackdrop.current &&
-          event.target === event.currentTarget &&
-          !busy
-        )
+        if (pressedOnBackdrop.current && event.target === event.currentTarget && !busy) {
           onClose();
+        }
+        pressedOnBackdrop.current = false;
       }}
     >
       <div className="dialog-card">
