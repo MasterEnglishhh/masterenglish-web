@@ -9,7 +9,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 function accountSettings(dependencies) {
   const compiled = ts.transpileModule(
-    readFileSync("src/features/auth/components/account-settings.tsx", "utf8"),
+    readFileSync("src/features/auth/account/account-settings.tsx", "utf8"),
     {
       compilerOptions: {
         module: ts.ModuleKind.CommonJS,

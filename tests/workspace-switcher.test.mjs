@@ -12,7 +12,7 @@ let session;
 function load(name) {
   const mod = { exports: {} };
   const source = readFileSync(
-    new URL(`../src/features/auth/components/${name}.tsx`, import.meta.url),
+    new URL(`../src/features/auth/account/${name}.tsx`, import.meta.url),
     "utf8"
   );
   const compiled = ts.transpileModule(source, {

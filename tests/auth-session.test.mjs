@@ -19,7 +19,7 @@ test("switching the authenticated account clears private feature state while a p
   let account = { id: "account-a", roles: ["LEARNER"] };
   const source = readFileSync(
     new URL(
-      "../src/features/auth/components/auth-session-provider.tsx",
+      "../src/features/auth/session/auth-session-provider.tsx",
       import.meta.url
     ),
     "utf8"

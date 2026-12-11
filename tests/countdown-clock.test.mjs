@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { act, loadHook, mountHook } from "./helpers/load-hook.mjs";
 
 const countdownClock = loadHook(
-  "src/features/auth/hooks/use-countdown-clock.ts",
+  "src/features/auth/sign-in/use-countdown-clock.ts",
   "useCountdownClock"
 );
 const useClock = (p) => countdownClock(p.keepTicking, p.blockedUntil);

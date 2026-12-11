@@ -19,7 +19,7 @@ const failure = (message, status = 500) => ({
 
 function loadGoal(mocks) {
   return loadHook(
-    "src/features/learning/hooks/use-learning-goal.ts",
+    "src/features/learning/goal/use-learning-goal.ts",
     "useLearningGoal",
     mocks
   );

@@ -1,19 +1,7 @@
-// Components
-export { AuthSessionProvider } from "./components/auth-session-provider";
-export { RequireAuth } from "./components/require-auth";
-export { AccountActions, AccountMenu } from "./components/account-menu";
-export { AccountSettings } from "./components/account-settings";
-export { AuthLayout } from "./components/auth-layout";
-export { AuthField } from "./components/auth-field";
-export { LoginForm } from "./components/login-form";
-export { RegisterForm } from "./components/register-form";
-export { ForgotPasswordForm } from "./components/forgot-password-form";
-
-// Hooks
-export { useLoginForm } from "./hooks/use-login-form";
-export { useAuthSession } from "./hooks/use-auth-session";
-
-// Lib
+// Session
+export { AuthSessionProvider } from "./session/auth-session-provider";
+export { RequireAuth } from "./session/require-auth";
+export { useAuthSession } from "./session/use-auth-session";
 export {
   fetchCsrfToken,
   login,
@@ -26,8 +14,19 @@ export {
   requestPasswordReset,
   verifyPasswordResetOtp,
   resetPassword,
-} from "./lib/auth-client";
-export { getRoleHome, getSafeRedirectUrl } from "./lib/redirect";
+} from "./session/auth-client";
+export { getRoleHome, getSafeRedirectUrl } from "./session/redirect";
+
+// Sign-in
+export { AuthLayout } from "./sign-in/auth-layout";
+export { LoginForm } from "./sign-in/login-form";
+export { RegisterForm } from "./sign-in/register-form";
+export { ForgotPasswordForm } from "./sign-in/forgot-password-form";
+export { useLoginForm } from "./sign-in/use-login-form";
+
+// Account
+export { AccountActions, AccountMenu } from "./account/account-menu";
+export { AccountSettings } from "./account/account-settings";
 
 // Types
 export type {
@@ -42,4 +41,4 @@ export type {
   PasswordResetChallenge,
   PasswordResetGrant,
   AuthActionResult,
-} from "./types/auth";
+} from "./session/auth";

@@ -1,9 +1,9 @@
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { act, loadHook, mountHook } from "./helpers/load-hook.mjs";
-import { getRoleHome, getSafeRedirectUrl } from "../src/features/auth/lib/redirect.ts";
+import { getRoleHome, getSafeRedirectUrl } from "../src/features/auth/session/redirect.ts";
 
-const useCountdownClock = loadHook("src/features/auth/hooks/use-countdown-clock.ts", "useCountdownClock");
+const useCountdownClock = loadHook("src/features/auth/sign-in/use-countdown-clock.ts", "useCountdownClock");
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const user = { id: "u1", email: "an@example.com", roles: ["LEARNER"] };
 const submit = { preventDefault() {} };
@@ -32,7 +32,7 @@ async function setup({ result = { success: true, user }, redirectTo } = {}) {
       return result;
     },
   };
-  const useLoginForm = loadHook("src/features/auth/hooks/use-login-form.ts", "useLoginForm", mocks);
+  const useLoginForm = loadHook("src/features/auth/sign-in/use-login-form.ts", "useLoginForm", mocks);
   const fixture = await mountHook(useLoginForm, { redirectTo });
   mounted.push(fixture);
   const type = (field, value) => act(async () => fixture.current().handleFieldChange(field, value));

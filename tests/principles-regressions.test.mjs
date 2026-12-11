@@ -168,7 +168,7 @@ test("a stopped heartbeat releases the study lock for another tab", async () => 
   };
   globalThis.clearInterval = () => {};
   const useStudy = loadHook(
-    "src/features/learning/hooks/use-study-session.ts",
+    "src/features/learning/use-study-session.ts",
     "useStudySession",
     {
       startStudySession: async () =>

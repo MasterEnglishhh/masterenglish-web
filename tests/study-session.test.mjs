@@ -23,7 +23,7 @@ test("study heartbeat is serialized and stops after a conflict", async () => {
     removeEventListener() {},
   };
   const useStudySession = loadHook(
-    "src/features/learning/hooks/use-study-session.ts",
+    "src/features/learning/use-study-session.ts",
     "useStudySession",
     {
       startStudySession: async () => ({
@@ -76,7 +76,7 @@ test("study tracking starts when an initially hidden lesson becomes visible", as
     },
   };
   const useStudySession = loadHook(
-    "src/features/learning/hooks/use-study-session.ts",
+    "src/features/learning/use-study-session.ts",
     "useStudySession",
     {
       startStudySession: async () => {
@@ -114,7 +114,7 @@ test("phiên học flashcard gửi wordSenseId để tính vào phút học", as
   const { loadModule } = await import("./helpers/load-module.mjs");
   const sent = [];
   const { startStudySession } = loadModule(
-    "src/features/learning/lib/study-session-client.ts",
+    "src/features/learning/study-session.api.ts",
     {
       "@/lib/http/http": {
         requestJson: async (path, options) => {

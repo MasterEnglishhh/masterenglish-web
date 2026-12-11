@@ -92,7 +92,7 @@ test("AiTutorPreview khi AI đã bật dẫn sang kết quả luyện tập", as
   });
   t.after(restore);
   const { AiTutorPreview } = loadModule(
-    "src/features/learning/components/ai-tutor-preview.tsx"
+    "src/features/learning/dashboard/ai-tutor-preview.tsx"
   );
   const renderer = await mount(t, React.createElement(AiTutorPreview));
   const text = collectText(renderer.toJSON());
@@ -110,7 +110,7 @@ test("AiTutorPreview khi AI tắt giữ nguyên bản giới thiệu", async (t)
   });
   t.after(restore);
   const { AiTutorPreview } = loadModule(
-    "src/features/learning/components/ai-tutor-preview.tsx"
+    "src/features/learning/dashboard/ai-tutor-preview.tsx"
   );
   const renderer = await mount(t, React.createElement(AiTutorPreview));
   const text = collectText(renderer.toJSON());

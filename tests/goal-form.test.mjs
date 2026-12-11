@@ -3,13 +3,13 @@ import assert from "node:assert/strict";
 import { act, loadHook, mountHook } from "./helpers/load-hook.mjs";
 
 // goal-validation là hàm thuần: nạp bản thật để hook kiểm tra bằng luật thật.
-const validation = "src/features/learning/lib/goal-validation.ts";
+const validation = "src/features/learning/goal/goal.model.ts";
 const mocks = {
   validateGoalInput: loadHook(validation, "validateGoalInput"),
   toLocalIsoDate: loadHook(validation, "toLocalIsoDate"),
 };
 const loadGoalForm = () =>
-  loadHook("src/features/learning/hooks/use-goal-form.ts", "useGoalForm", mocks);
+  loadHook("src/features/learning/goal/use-goal-form.ts", "useGoalForm", mocks);
 const event = { preventDefault() {} };
 
 function setup(goal, onSave) {
