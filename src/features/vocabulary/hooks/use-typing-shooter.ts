@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { apiErrorMessage } from "../../../lib/http";
+import { apiErrorMessage } from "../../../lib/http/http";
 import { TypingShooterAudio } from "../lib/typing-shooter-audio";
 import {
   fetchTypingSessionSummary,

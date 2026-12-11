@@ -1,7 +1,7 @@
 // Toàn bộ chữ trên landing nằm ở đây. Quy tắc trung thực: không số liệu người dùng,
 // không đánh giá/lời chứng thực/logo đối tác; mọi giao diện mô phỏng gắn "Ví dụ minh họa".
 
-import type { Status } from "@/components/status-badge";
+import type { Status } from "@/components/shared/status-badge";
 
 export const CTA_NOTE = "Miễn phí hoàn toàn · Đăng ký bằng email";
 

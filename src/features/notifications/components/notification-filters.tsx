@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ErrorState } from "@/components/error-state";
-import { apiErrorMessage } from "@/lib/http";
+import { ErrorState } from "@/components/shared/error-state";
+import { apiErrorMessage } from "@/lib/http/http";
 import { findUserIdByEmail } from "../lib/notification-client";
 import type {
   NotificationFilters,

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 // và CSS chung (ui.css) phải nạp trước CSS riêng của từng feature.
 import "./globals.css";
 import { AuthSessionProvider } from "@/features/auth";
-import { nunito, serif } from "@/lib/fonts";
+import { nunito, serif } from "./fonts";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://masterenglish.app";
 

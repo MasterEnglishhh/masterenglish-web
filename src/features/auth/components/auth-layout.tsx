@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useRef } from "react";
-import { BrandLogo } from "@/components/brand";
-import { Mascot } from "@/components/mascot";
-import { RouteTransition } from "@/components/route-transition";
-import { useSlidingIndicator } from "@/lib/use-sliding-indicator";
+import { BrandLogo } from "@/components/shared/brand";
+import { Mascot } from "@/components/shared/mascot";
+import { RouteTransition } from "@/components/shared/route-transition";
+import { useSlidingIndicator } from "@/hooks/use-sliding-indicator";
 import { AuthStage } from "./auth-stage";
 import type { AuthMode } from "../types/auth";
 import "../styles/auth.css";

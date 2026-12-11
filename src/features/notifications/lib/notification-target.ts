@@ -1,5 +1,5 @@
 import { getSafeRedirectUrl } from "@/features/auth";
-import { isUuid } from "@/lib/api-validation";
+import { isUuid } from "@/lib/http/api-validation";
 
 const routes = new Set([
   "/learn",

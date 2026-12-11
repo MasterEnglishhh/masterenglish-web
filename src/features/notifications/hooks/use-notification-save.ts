@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { apiErrorMessage, type HttpOutcome } from "@/lib/http";
+import { apiErrorMessage, type HttpOutcome } from "@/lib/http/http";
 
 /** Hai form thông báo chỉ nhận bản lưu đã được máy chủ xác nhận. */
 export function useNotificationSave<TInput, TData>(

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { fieldError, StatusLine, type SaveStatus } from "@/components/save-status";
+import { fieldError, StatusLine, type SaveStatus } from "@/components/shared/save-status";
 import { fetchLearningGoal, updateLearningGoal } from "../lib/goal-client";
 import { toLocalIsoDate, validateGoalInput } from "../lib/goal-validation";
 

@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowIcon } from "@/components/arrow-icon";
-import { EmptyState } from "@/components/empty-state";
-import { StatusBadge } from "@/components/status-badge";
+import { ArrowIcon } from "@/components/shared/arrow-icon";
+import { EmptyState } from "@/components/shared/empty-state";
+import { StatusBadge } from "@/components/shared/status-badge";
 import {
   fetchAiTutorStatus,
   type AiTutorStatus,

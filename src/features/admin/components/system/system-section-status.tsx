@@ -1,4 +1,4 @@
-import { ErrorState } from "@/components/error-state";
+import { ErrorState } from "@/components/shared/error-state";
 import type { SystemResource } from "../../types/system-policy";
 
 interface SystemSectionStatusProps {

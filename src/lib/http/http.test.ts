@@ -1,7 +1,7 @@
 import { test, mock } from "node:test";
 import assert from "node:assert/strict";
 import { requestJson, retryAfterSeconds } from "./http.ts";
-import { sessionIdentity } from "./session.ts";
+import { sessionIdentity } from "../session.ts";
 
 const csrf = () =>
   new Response(

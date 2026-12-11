@@ -1,4 +1,4 @@
-import { Mascot } from "@/components/mascot";
+import { Mascot } from "@/components/shared/mascot";
 import { Suspense } from "react";
 import { VocabularyView } from "./vocabulary-view";
 import styles from "./vocabulary.module.css";

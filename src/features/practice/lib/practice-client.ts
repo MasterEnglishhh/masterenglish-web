@@ -2,12 +2,12 @@ import {
   requestJson,
   type HttpOutcome,
   type PageResponse,
-} from "../../../lib/http.ts";
+} from "../../../lib/http/http.ts";
 import {
   isRecord,
   isUuid,
   isPageResponse,
-} from "../../../lib/api-validation.ts";
+} from "../../../lib/http/api-validation.ts";
 import type {
   ActiveAttempt,
   AttemptHistory,

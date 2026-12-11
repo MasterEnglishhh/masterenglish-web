@@ -10,12 +10,12 @@ import {
   fetchResults,
   fetchTopicStatistics,
 } from "@/features/practice";
-import { isRecord } from "@/lib/api-validation";
-import { requestJson } from "@/lib/http";
-import { useApiResource } from "@/lib/use-api-resource";
-import { EmptyState } from "@/components/empty-state";
-import { ErrorState } from "@/components/error-state";
-import { Pagination } from "@/components/pagination";
+import { isRecord } from "@/lib/http/api-validation";
+import { requestJson } from "@/lib/http/http";
+import { useApiResource } from "@/hooks/use-api-resource";
+import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
+import { Pagination } from "@/components/ui/pagination";
 import { StatisticsPanel } from "./statistics-panel";
 import { dateRange } from "../lib/date-range";
 import { MistakesView } from "./mistakes-view";

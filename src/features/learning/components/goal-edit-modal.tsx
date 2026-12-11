@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Dialog } from "@/components/dialog";
+import { Dialog } from "@/components/ui/dialog";
 import type { LearningGoal } from "../lib/goal-client";
 import { useGoalForm } from "../hooks/use-goal-form";
 import type { LearningGoalInput } from "../hooks/use-learning-goal";

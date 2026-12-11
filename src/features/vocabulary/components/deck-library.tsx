@@ -4,9 +4,9 @@ import { useState } from "react";
 import { Search } from "lucide-react";
 import { useDeckLibrary, type DeckFilter } from "../hooks/use-deck-library";
 import { DeckSelector } from "./deck-selector";
-import { EmptyState } from "@/components/empty-state";
-import { ErrorState } from "@/components/error-state";
-import { Pagination } from "@/components/pagination";
+import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
+import { Pagination } from "@/components/ui/pagination";
 import { VocabularyLoading } from "./vocabulary-status";
 import styles from "./vocabulary.module.css";
 

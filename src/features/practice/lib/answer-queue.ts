@@ -1,4 +1,4 @@
-import type { HttpOutcome } from "../../../lib/http.ts";
+import type { HttpOutcome } from "../../../lib/http/http.ts";
 import type {
   AttemptStatus,
   SavedAnswer,

@@ -2,8 +2,8 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ErrorState } from "@/components/error-state";
-import { Mascot } from "@/components/mascot";
+import { ErrorState } from "@/components/shared/error-state";
+import { Mascot } from "@/components/shared/mascot";
 import { useAuthSession } from "@/features/auth";
 
 function AdminSignIn() {

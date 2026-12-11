@@ -1,5 +1,5 @@
-import { Mascot, type MascotExpression } from "@/components/mascot";
-import { RouteTransition } from "@/components/route-transition";
+import { Mascot, type MascotExpression } from "@/components/shared/mascot";
+import { RouteTransition } from "@/components/shared/route-transition";
 import type { AuthMode } from "../types/auth";
 
 const STAGE: Record<

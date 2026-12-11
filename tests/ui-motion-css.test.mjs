@@ -151,7 +151,7 @@ test("useSlidingIndicator bọc scrollIntoView trong requestAnimationFrame và h
   const indicator = { style: {} };
 
   const useSlidingIndicator = loadHook(
-    "src/lib/use-sliding-indicator.ts",
+    "src/hooks/use-sliding-indicator.ts",
     "useSlidingIndicator"
   );
 

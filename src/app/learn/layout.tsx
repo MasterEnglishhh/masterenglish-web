@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { RequireAuth } from "@/features/auth";
 import { LearningShell } from "@/features/learning";
-import "@/components/study.css";
+import "@/styles/study.css";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },

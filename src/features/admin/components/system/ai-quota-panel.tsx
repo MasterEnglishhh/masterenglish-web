@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { ErrorState } from "@/components/error-state";
+import { ErrorState } from "@/components/shared/error-state";
 import {
   fetchAiQuotaConfig,
   fetchAiQuotaPolicy,

@@ -1,6 +1,6 @@
 "use client";
 
-import { ErrorState } from "@/components/error-state";
+import { ErrorState } from "@/components/shared/error-state";
 import { useGrammarPractice } from "../hooks/use-grammar-practice";
 
 export function GrammarPracticeLauncher({ topicId }: { topicId: string }) {

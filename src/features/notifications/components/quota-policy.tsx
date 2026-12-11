@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useState, type FormEvent } from "react";
-import { ErrorState } from "@/components/error-state";
-import { useApiResource } from "@/lib/use-api-resource";
+import { ErrorState } from "@/components/shared/error-state";
+import { useApiResource } from "@/hooks/use-api-resource";
 import { useNotificationSave } from "../hooks/use-notification-save";
 import {
   fetchQuotaPolicy,

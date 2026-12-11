@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Bookmark, Check } from "lucide-react";
-import { EmptyState } from "@/components/empty-state";
+import { EmptyState } from "@/components/shared/empty-state";
 import { useStudySession } from "@/features/learning";
 import type { WordSenseCardDto } from "../types/vocabulary";
 import { useFlashcardHotkeys } from "../hooks/use-flashcard-hotkeys";

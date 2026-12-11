@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { ErrorState } from "@/components/error-state";
+import { ErrorState } from "@/components/shared/error-state";
 import {
   useStartAttempt,
   type PracticeSetAvailability,

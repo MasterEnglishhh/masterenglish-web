@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { EmptyState } from "@/components/empty-state";
-import { ErrorState } from "@/components/error-state";
-import { Pagination } from "@/components/pagination";
-import type { PageResponse } from "@/lib/http";
+import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
+import { Pagination } from "@/components/ui/pagination";
+import type { PageResponse } from "@/lib/http/http";
 import {
   fetchImportJobs,
   type ImportJobView,

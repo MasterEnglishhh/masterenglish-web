@@ -4,11 +4,11 @@ import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useAuthSession } from "@/features/auth";
-import { ErrorState } from "@/components/error-state";
-import { EmptyState } from "@/components/empty-state";
-import { Pagination } from "@/components/pagination";
-import { useApiResource } from "@/lib/use-api-resource";
-import { isUuid } from "@/lib/api-validation";
+import { ErrorState } from "@/components/shared/error-state";
+import { EmptyState } from "@/components/shared/empty-state";
+import { Pagination } from "@/components/ui/pagination";
+import { useApiResource } from "@/hooks/use-api-resource";
+import { isUuid } from "@/lib/http/api-validation";
 import { useUserEmails } from "../hooks/use-user-emails";
 import {
   fetchAdminDeliveries,

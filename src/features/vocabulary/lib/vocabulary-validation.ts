@@ -1,4 +1,4 @@
-import { isRecord, isPageResponse } from "../../../lib/api-validation.ts";
+import { isRecord, isPageResponse } from "../../../lib/http/api-validation.ts";
 
 const text = (v: unknown) => typeof v === "string";
 const nullableText = (v: unknown) => v === null || text(v);

@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { RouteTransition } from "@/components/route-transition";
+import { RouteTransition } from "@/components/shared/route-transition";
 import { learningNavigation } from "../data/navigation";
 
 /** Bọc nội dung các trang /learn/*: trượt dọc nhẹ theo chiều chuyển mục trong thanh điều hướng. */

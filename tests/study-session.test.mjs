@@ -116,13 +116,13 @@ test("phiên học flashcard gửi wordSenseId để tính vào phút học", as
   const { startStudySession } = loadModule(
     "src/features/learning/lib/study-session-client.ts",
     {
-      "../../../lib/http.ts": {
+      "../../../lib/http/http.ts": {
         requestJson: async (path, options) => {
           sent.push([path, options.body]);
           return { ok: true };
         },
       },
-      "../../../lib/api-validation.ts": {
+      "../../../lib/http/api-validation.ts": {
         isRecord: () => true,
         isUuid: () => true,
       },
@@ -163,7 +163,7 @@ test("màn flashcard ghi một phiên học cho cả lượt, dừng khi xong", 
       "./flashcard-card": { FlashcardCard: stub },
       "./flashcard-finished": { FlashcardFinished: stub },
       "./pronunciation-player": { PronunciationPlayer: stub },
-      "@/components/empty-state": { EmptyState: stub },
+      "@/components/shared/empty-state": { EmptyState: stub },
     }
   );
   const cards = [{ wordSenseId: "sense-1" }, { wordSenseId: "sense-2" }];

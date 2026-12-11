@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { RATINGS, SAMPLE_WORDS } from "../data/content";
-import { SampleTag } from "@/components/sample-tag";
+import { SampleTag } from "@/components/shared/sample-tag";
 
 const FLY_MS = 420;
 const FLY_CLASS = ["is-fly-left", "is-fly-down", "is-fly-right"]; // Quên, Khó, Đã nhớ

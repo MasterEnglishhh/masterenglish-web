@@ -2,13 +2,13 @@
 
 import { useCallback, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { pageFromQuery } from "@/lib/pagination";
+import { pageFromQuery } from "@/lib/http/pagination";
 import type { WordFilter, WordListMode } from "../hooks/use-word-list";
 import { WordDetail } from "./word-detail";
 import { WordFilterBar } from "./word-filter-bar";
 import { WordPage } from "./word-page";
-import { isUuid } from "@/lib/api-validation";
-import { ErrorState } from "@/components/error-state";
+import { isUuid } from "@/lib/http/api-validation";
+import { ErrorState } from "@/components/shared/error-state";
 
 /** Tra từ / sổ tay: giữ bộ lọc và trang trên URL, hiện chi tiết khi có `?word=`. */
 export function WordCatalog({ mode }: { mode: WordListMode }) {

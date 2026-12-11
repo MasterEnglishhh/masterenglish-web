@@ -1,6 +1,6 @@
 "use client";
 
-import { Mascot, type MascotExpression } from "@/components/mascot";
+import { Mascot, type MascotExpression } from "@/components/shared/mascot";
 import {
   BookOpen,
   Brain,

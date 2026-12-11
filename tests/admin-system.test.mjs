@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { act, loadHook, mountHook } from "./helpers/load-hook.mjs";
 
 const createLatestRequestTracker = loadHook(
-  "src/lib/latest-request.ts",
+  "src/lib/http/latest-request.ts",
   "createLatestRequestTracker"
 );
 const ok = (data) => ({ success: true, data });
@@ -134,9 +134,9 @@ test("chỉ hiện cờ điều khiển được và chỉ đổi sau khi xác n
   const { FeatureFlagsPanel } = loadModule(
     "src/features/admin/components/system/feature-flags-panel.tsx",
     {
-      "@/components/empty-state": { EmptyState: () => null },
-      "@/components/error-state": { ErrorState: () => null },
-      "@/components/dialog": { Dialog: ({ children }) => children },
+      "@/components/shared/empty-state": { EmptyState: () => null },
+      "@/components/shared/error-state": { ErrorState: () => null },
+      "@/components/ui/dialog": { Dialog: ({ children }) => children },
       "./system-section-status": { SystemSectionStatus: () => null },
     }
   );

@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowIcon } from "@/components/arrow-icon";
-import { Mascot } from "@/components/mascot";
-import { StatusBadge, type Status } from "@/components/status-badge";
+import { ArrowIcon } from "@/components/shared/arrow-icon";
+import { Mascot } from "@/components/shared/mascot";
+import { StatusBadge, type Status } from "@/components/shared/status-badge";
 import { useAuthSession } from "@/features/auth";
 import { GoalCard } from "./goal-card";
 import { DashboardPanel } from "./dashboard-panel";

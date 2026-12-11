@@ -2,8 +2,8 @@ import {
   requestJson,
   type HttpOutcome,
   type PageResponse,
-} from "../../../lib/http.ts";
-import { isPageResponse } from "../../../lib/api-validation.ts";
+} from "../../../lib/http/http.ts";
+import { isPageResponse } from "../../../lib/http/api-validation.ts";
 import {
   isAdminKpi,
   isAdminMessage,

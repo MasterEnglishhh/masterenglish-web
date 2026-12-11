@@ -1,6 +1,6 @@
 import { SAMPLE_WORDS } from "../data/content";
-import { Mascot } from "@/components/mascot";
-import { SampleTag } from "@/components/sample-tag";
+import { Mascot } from "@/components/shared/mascot";
+import { SampleTag } from "@/components/shared/sample-tag";
 import { SparkleCanvas } from "./sparkle-canvas";
 import { StarIcon } from "./star-icon";
 

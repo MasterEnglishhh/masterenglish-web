@@ -1,6 +1,6 @@
-import { requestJson } from "../../../lib/http.ts";
-import { toUserResult, type UserResult } from "../../../lib/user-result.ts";
-import { isRecord } from "../../../lib/api-validation.ts";
+import { requestJson } from "../../../lib/http/http.ts";
+import { toUserResult, type UserResult } from "../../../lib/http/user-result.ts";
+import { isRecord } from "../../../lib/http/api-validation.ts";
 
 export interface LearningGoal {
   targetScore: number;

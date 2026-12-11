@@ -1,4 +1,4 @@
-import { Reveal } from "@/components/reveal";
+import { Reveal } from "@/components/shared/reveal";
 import { AUDIENCE } from "../data/content";
 import { TiltGlassCard } from "./tilt-glass-card";
 

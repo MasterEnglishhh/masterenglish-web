@@ -1,8 +1,8 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Dialog } from "@/components/dialog";
-import { ErrorState } from "@/components/error-state";
+import { Dialog } from "@/components/ui/dialog";
+import { ErrorState } from "@/components/shared/error-state";
 import { useUserModalSave } from "../../hooks/use-user-modal-save";
 import type { AdminUser } from "../../types/user-management";
 

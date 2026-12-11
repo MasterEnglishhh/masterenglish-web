@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Brand } from "@/components/brand";
+import { Brand } from "@/components/shared/brand";
 import { AccountActions, useAuthSession } from "@/features/auth";
 import {
   getAdminArea,

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Brand } from "@/components/brand";
-import { Mascot } from "@/components/mascot";
+import { Brand } from "@/components/shared/brand";
+import { Mascot } from "@/components/shared/mascot";
 import { AccountActions } from "@/features/auth";
 import { LearningContentTransition } from "./learning-content-transition";
 import { LearningNav } from "./learning-nav";

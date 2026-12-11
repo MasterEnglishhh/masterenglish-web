@@ -1,4 +1,4 @@
-import { Dialog } from "@/components/dialog";
+import { Dialog } from "@/components/ui/dialog";
 import type { AdminUser } from "../../types/user-management";
 
 export function RevokeSessionsDialog({

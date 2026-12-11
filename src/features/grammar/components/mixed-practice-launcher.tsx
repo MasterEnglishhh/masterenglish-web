@@ -1,6 +1,6 @@
 "use client";
 
-import { ErrorState } from "@/components/error-state";
+import { ErrorState } from "@/components/shared/error-state";
 import {
   MIXED_MAX_TOPICS,
   MIXED_MIN_TOPICS,

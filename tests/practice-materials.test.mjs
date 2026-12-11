@@ -26,7 +26,7 @@ function load(file) {
           ? load("../src/features/practice/components/material-references.tsx")
           : name === "../lib/review-format"
             ? load("../src/features/practice/lib/review-format.ts")
-            : name === "@/components/dialog"
+            : name === "@/components/ui/dialog"
               ? {
                   Dialog: ({ title, children, onClose }) =>
                     React.createElement(
@@ -36,7 +36,7 @@ function load(file) {
                       React.createElement("button", { type: "button", onClick: onClose }, "Đóng")
                     ),
                 }
-              : name === "@/lib/use-media-ticket"
+              : name === "@/hooks/use-media-ticket"
               ? {
                   useMediaTicket: (mediaUrl) => ({
                     url: mediaUrl,

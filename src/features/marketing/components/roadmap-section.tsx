@@ -1,7 +1,7 @@
-import { Reveal } from "@/components/reveal";
+import { Reveal } from "@/components/shared/reveal";
 import { ROADMAP } from "../data/content";
-import { Mascot } from "@/components/mascot";
-import { StatusBadge } from "@/components/status-badge";
+import { Mascot } from "@/components/shared/mascot";
+import { StatusBadge } from "@/components/shared/status-badge";
 
 export function RoadmapSection() {
   return (

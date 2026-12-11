@@ -1,8 +1,8 @@
 "use client";
 
 import { Calendar, Clock, Edit3, Target } from "lucide-react";
-import { Mascot } from "@/components/mascot";
-import { Skeleton } from "@/components/skeleton";
+import { Mascot } from "@/components/shared/mascot";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useFocusReturn } from "../hooks/use-focus-return";
 import { useLearningGoal } from "../hooks/use-learning-goal";
 import { daysUntil, formatGoalDate, GOAL_LIMITS } from "../lib/goal-validation";

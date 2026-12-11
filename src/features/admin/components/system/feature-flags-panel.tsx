@@ -2,9 +2,9 @@
 
 import { Check, X } from "lucide-react";
 import { useState } from "react";
-import { Dialog } from "@/components/dialog";
-import { EmptyState } from "@/components/empty-state";
-import { ErrorState } from "@/components/error-state";
+import { Dialog } from "@/components/ui/dialog";
+import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
 import type { FeatureFlag, SystemResource } from "../../types/system-policy";
 import { SystemSectionStatus } from "./system-section-status";
 

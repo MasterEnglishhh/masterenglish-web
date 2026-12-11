@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Pagination } from "@/components/pagination";
+import { Pagination } from "@/components/ui/pagination";
 import { useAuthSession } from "@/features/auth";
-import { isUuid } from "@/lib/api-validation";
-import { createLatestRequestTracker } from "@/lib/latest-request";
+import { isUuid } from "@/lib/http/api-validation";
+import { createLatestRequestTracker } from "@/lib/http/latest-request";
 import {
   canConfirmImport,
   confirmImportJob,

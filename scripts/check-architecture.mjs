@@ -7,7 +7,6 @@ const MAX_FILES_PER_DIR = 12;
 
 /** Ratchet: thu hẹp về [] ở PR 12 (6 → 5 → 3 → 2 → 1 → 0). */
 const OVER_12_ALLOWLIST = new Set([
-  "src/components",
   "src/features/admin/components",
   "src/features/admin/components/content",
   "src/features/auth/components",

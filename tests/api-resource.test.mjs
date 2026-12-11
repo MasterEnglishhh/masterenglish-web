@@ -5,7 +5,7 @@ import { act, loadHook, mountHook } from "./helpers/load-hook.mjs";
 test("resource ignores stale responses and retries a failed load", async () => {
   let resolveOld;
   const old = new Promise(resolve => { resolveOld = resolve; });
-  const useApiResource = loadHook("src/lib/use-api-resource.ts", "useApiResource", { apiErrorMessage: () => "Lỗi tải" });
+  const useApiResource = loadHook("src/hooks/use-api-resource.ts", "useApiResource", { apiErrorMessage: () => "Lỗi tải" });
   const fresh = async () => ({ ok: true, data: { id: "fresh" }, status: 200 });
   const fixture = await mountHook(({ load }) => useApiResource(load), { load: () => old });
   try {

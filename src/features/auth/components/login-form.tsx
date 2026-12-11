@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowIcon } from "@/components/arrow-icon";
+import { ArrowIcon } from "@/components/shared/arrow-icon";
 import { useLoginForm } from "../hooks/use-login-form";
 import { AuthField } from "./auth-field";
 

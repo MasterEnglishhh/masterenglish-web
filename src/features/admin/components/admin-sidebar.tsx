@@ -14,10 +14,10 @@ import {
   Upload,
   Users,
 } from "lucide-react";
-import { Brand } from "@/components/brand";
-import { Mascot } from "@/components/mascot";
+import { Brand } from "@/components/shared/brand";
+import { Mascot } from "@/components/shared/mascot";
 import { useAuthSession } from "@/features/auth";
-import { useSlidingIndicator } from "@/lib/use-sliding-indicator";
+import { useSlidingIndicator } from "@/hooks/use-sliding-indicator";
 import {
   getAdminAreaMeta,
   getAdminAreaNavItems,

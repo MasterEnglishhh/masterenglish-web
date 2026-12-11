@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ErrorState } from "@/components/error-state";
+import { ErrorState } from "@/components/shared/error-state";
 import { useAuthSession } from "@/features/auth";
-import { useApiResource } from "@/lib/use-api-resource";
+import { useApiResource } from "@/hooks/use-api-resource";
 import {
   fetchNotificationPreferences,
   updateNotificationPreferences,

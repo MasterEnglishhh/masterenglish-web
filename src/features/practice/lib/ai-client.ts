@@ -1,5 +1,5 @@
-import { requestJson, type HttpOutcome } from "../../../lib/http.ts";
-import { isRecord, isUuid } from "../../../lib/api-validation.ts";
+import { requestJson, type HttpOutcome } from "../../../lib/http/http.ts";
+import { isRecord, isUuid } from "../../../lib/http/api-validation.ts";
 
 export type AiIntent =
   | "EXPLAIN_MISTAKE"

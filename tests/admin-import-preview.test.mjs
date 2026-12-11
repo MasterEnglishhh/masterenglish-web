@@ -219,7 +219,7 @@ test("ContentPreviewModal hiển thị riêng Đã duyệt vs Chưa đủ điề
   const { ContentPreviewModal } = loadModule(
     "src/features/admin/components/content/content-preview-modal.tsx",
     {
-      "@/components/dialog": {
+      "@/components/ui/dialog": {
         Dialog: ({ kickerAside, children }) =>
           React.createElement("div", null, kickerAside, children),
       },

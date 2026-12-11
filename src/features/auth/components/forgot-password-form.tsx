@@ -1,6 +1,6 @@
 "use client";
 import { KeyRound, MailCheck } from "lucide-react";
-import { ArrowIcon } from "@/components/arrow-icon";
+import { ArrowIcon } from "@/components/shared/arrow-icon";
 import { useForgotPasswordForm } from "../hooks/use-forgot-password-form";
 import { AuthField } from "./auth-field";
 import { PasswordChecklist } from "./password-checklist";

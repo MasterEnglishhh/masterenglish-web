@@ -10,7 +10,7 @@ const normalizeNotificationTarget = loadHook(
       "src/features/auth/lib/redirect.ts",
       "getSafeRedirectUrl"
     ),
-    isUuid: loadHook("src/lib/api-validation.ts", "isUuid"),
+    isUuid: loadHook("src/lib/http/api-validation.ts", "isUuid"),
   }
 );
 const id = "e9970000-0001-4000-8000-000000000001";

@@ -2,7 +2,7 @@ import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { act, loadHook, mountHook } from "./helpers/load-hook.mjs";
 
-const createLatestRequestTracker = loadHook("src/lib/latest-request.ts", "createLatestRequestTracker");
+const createLatestRequestTracker = loadHook("src/lib/http/latest-request.ts", "createLatestRequestTracker");
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const DEBOUNCE = 320; // hook chờ 250ms sau mỗi lần đổi bộ lọc
 

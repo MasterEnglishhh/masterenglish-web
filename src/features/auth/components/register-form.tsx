@@ -1,7 +1,7 @@
 "use client";
 
 import { Mail, ShieldCheck } from "lucide-react";
-import { ArrowIcon } from "@/components/arrow-icon";
+import { ArrowIcon } from "@/components/shared/arrow-icon";
 import { useRegisterForm } from "../hooks/use-register-form";
 import { AuthField } from "./auth-field";
 import { PasswordChecklist } from "./password-checklist";

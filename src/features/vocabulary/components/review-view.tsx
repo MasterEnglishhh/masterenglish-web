@@ -6,10 +6,10 @@ import { useAuthSession } from "@/features/auth";
 import type { DueQueueResponse } from "../types/vocabulary";
 import { fetchDueQueue } from "../lib/vocabulary-client";
 import { FlashcardView } from "./flashcard-view";
-import { EmptyState } from "@/components/empty-state";
-import { ErrorState } from "@/components/error-state";
+import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
 import Link from "next/link";
-import { isUuid } from "@/lib/api-validation";
+import { isUuid } from "@/lib/http/api-validation";
 
 export function ReviewView() {
   const params = useSearchParams();

@@ -1,7 +1,7 @@
 "use client";
 
-import { Dialog } from "@/components/dialog";
-import { ErrorState } from "@/components/error-state";
+import { Dialog } from "@/components/ui/dialog";
+import { ErrorState } from "@/components/shared/error-state";
 
 export function SubmitAttemptDialog({
   answered,

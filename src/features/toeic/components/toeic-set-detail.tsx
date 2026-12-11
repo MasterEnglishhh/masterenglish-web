@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Clock, FileText, Layers, PlayCircle } from "lucide-react";
-import { ErrorState } from "@/components/error-state";
-import { apiErrorMessage, type PageResponse } from "@/lib/http";
-import { isUuid } from "@/lib/api-validation";
-import { useApiResource } from "@/lib/use-api-resource";
+import { ErrorState } from "@/components/shared/error-state";
+import { apiErrorMessage, type PageResponse } from "@/lib/http/http";
+import { isUuid } from "@/lib/http/api-validation";
+import { useApiResource } from "@/hooks/use-api-resource";
 import {
   fetchHistory,
   fetchPracticeSet,

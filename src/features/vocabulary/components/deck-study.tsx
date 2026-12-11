@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { useDeckBatch } from "../hooks/use-deck-batch";
 import { FlashcardView } from "./flashcard-view";
-import { ErrorState } from "@/components/error-state";
-import { EmptyState } from "@/components/empty-state";
-import { Pagination } from "@/components/pagination";
-import { useApiResource } from "@/lib/use-api-resource";
+import { ErrorState } from "@/components/shared/error-state";
+import { EmptyState } from "@/components/shared/empty-state";
+import { Pagination } from "@/components/ui/pagination";
+import { useApiResource } from "@/hooks/use-api-resource";
 import { fetchPracticeSets, useStartAttempt } from "@/features/practice";
 import { VocabularyLoading } from "./vocabulary-status";
 import styles from "./vocabulary.module.css";

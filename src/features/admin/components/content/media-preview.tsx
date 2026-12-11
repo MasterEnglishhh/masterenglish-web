@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Dialog } from "@/components/dialog";
-import { useMediaTicket } from "@/lib/use-media-ticket";
+import { Dialog } from "@/components/ui/dialog";
+import { useMediaTicket } from "@/hooks/use-media-ticket";
 import { mediaContentUrl } from "../../lib/content-lookup-client";
 
 /** Xem ảnh (có phóng to), nghe audio đã tải lên; loại khác mở trong tab mới. */

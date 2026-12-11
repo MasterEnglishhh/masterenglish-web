@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ErrorState } from "@/components/error-state";
+import { ErrorState } from "@/components/shared/error-state";
 import { useStudySession } from "@/features/learning";
 import { useGrammarLesson } from "../hooks/use-grammar-lesson";
 import type { LessonBlock } from "../lib/grammar-client";

@@ -9,7 +9,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { useRouter } from "next/navigation";
-import { apiErrorMessage } from "@/lib/http";
+import { apiErrorMessage } from "@/lib/http/http";
 import { useStudySession } from "@/features/learning";
 import { AnswerQueue } from "../lib/answer-queue";
 import {

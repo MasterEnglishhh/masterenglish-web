@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchMistakes, mistakeRetryInput } from "../lib/mistake-client";
-import { apiErrorMessage } from "@/lib/http";
+import { apiErrorMessage } from "@/lib/http/http";
 import { useStartAttempt } from "@/features/practice";
-import { useApiResource } from "@/lib/use-api-resource";
-import { EmptyState } from "@/components/empty-state";
-import { ErrorState } from "@/components/error-state";
-import { Pagination } from "@/components/pagination";
+import { useApiResource } from "@/hooks/use-api-resource";
+import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
+import { Pagination } from "@/components/ui/pagination";
 
 const CATEGORY_LABELS: Record<string, string> = {
   TOEIC: "TOEIC",

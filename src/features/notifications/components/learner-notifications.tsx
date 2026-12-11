@@ -3,10 +3,10 @@
 import { useCallback, useState } from "react";
 import Link from "next/link";
 import { RequireAuth } from "@/features/auth";
-import { ErrorState } from "@/components/error-state";
-import { EmptyState } from "@/components/empty-state";
-import { Pagination } from "@/components/pagination";
-import { useApiResource } from "@/lib/use-api-resource";
+import { ErrorState } from "@/components/shared/error-state";
+import { EmptyState } from "@/components/shared/empty-state";
+import { Pagination } from "@/components/ui/pagination";
+import { useApiResource } from "@/hooks/use-api-resource";
 import { useLearnerNotifications } from "../hooks/use-learner-notifications";
 import { fetchReminderHistory } from "../lib/notification-client";
 import { NotificationFiltersForm, typeLabels } from "./notification-filters";

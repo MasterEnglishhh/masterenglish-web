@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { RotateCw } from "lucide-react";
-import { Skeleton } from "@/components/skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAuthSession } from "@/features/auth";
 import { useAdminOverview } from "../hooks/use-admin-overview";
 import { ActivityStream } from "./overview/activity-stream";

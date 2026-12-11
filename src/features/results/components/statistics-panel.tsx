@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { ErrorState } from "@/components/error-state";
+import { ErrorState } from "@/components/shared/error-state";
 import {
   fetchPartStatistics,
   fetchStatisticsOverview,
   fetchStatisticsTrends,
 } from "@/features/practice";
-import { useApiResource } from "@/lib/use-api-resource";
+import { useApiResource } from "@/hooks/use-api-resource";
 import { AccuracyGauge, TrendLineChart } from "./statistics-charts";
 import "../styles/results.css";
 

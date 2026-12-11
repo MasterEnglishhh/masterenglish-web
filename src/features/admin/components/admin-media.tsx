@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Upload } from "lucide-react";
-import { EmptyState } from "@/components/empty-state";
-import { ErrorState } from "@/components/error-state";
-import { Pagination } from "@/components/pagination";
+import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
+import { Pagination } from "@/components/ui/pagination";
 import { useAuthSession } from "@/features/auth";
-import type { PageResponse } from "@/lib/http";
+import type { PageResponse } from "@/lib/http/http";
 import {
   archiveMediaAsset,
   completeMediaUpload,

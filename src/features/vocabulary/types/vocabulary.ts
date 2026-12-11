@@ -117,7 +117,7 @@ export interface ReviewResponse {
   progressVersion: number;
 }
 
-export type { PageResponse } from "../../../lib/http.ts";
+export type { PageResponse } from "../../../lib/http/http.ts";
 
 export interface SessionSummary {
   totalReviewed: number;

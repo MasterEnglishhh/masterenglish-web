@@ -1,4 +1,4 @@
-import { Reveal } from "@/components/reveal";
+import { Reveal } from "@/components/shared/reveal";
 import { HOW } from "../data/content";
 import { FlipCardDemo } from "./flip-card-demo";
 

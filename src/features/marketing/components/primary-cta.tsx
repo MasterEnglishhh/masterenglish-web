@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowIcon } from "@/components/arrow-icon";
+import { ArrowIcon } from "@/components/shared/arrow-icon";
 import { getRoleHome, useAuthSession } from "@/features/auth";
 
 /**

@@ -3,8 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Key, LogOut, ShieldAlert } from "lucide-react";
-import { EmptyState } from "@/components/empty-state";
-import { Pagination } from "@/components/pagination";
+import { EmptyState } from "@/components/shared/empty-state";
+import { Pagination } from "@/components/ui/pagination";
 import { AdminFilterBar } from "../admin-filter-bar";
 import type {
   AdminUser,

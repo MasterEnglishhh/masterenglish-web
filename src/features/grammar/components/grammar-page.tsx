@@ -3,12 +3,12 @@
 import { useCallback, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
-import { isUuid } from "@/lib/api-validation";
-import { useApiResource } from "@/lib/use-api-resource";
-import { EmptyState } from "@/components/empty-state";
-import { ErrorState } from "@/components/error-state";
-import { Pagination } from "@/components/pagination";
-import { pageFromQuery } from "@/lib/pagination";
+import { isUuid } from "@/lib/http/api-validation";
+import { useApiResource } from "@/hooks/use-api-resource";
+import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
+import { Pagination } from "@/components/ui/pagination";
+import { pageFromQuery } from "@/lib/http/pagination";
 import {
   fetchTopics,
   fetchLessons,

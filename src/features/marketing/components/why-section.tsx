@@ -1,6 +1,6 @@
 import { WHY } from "../data/content";
-import { Reveal } from "@/components/reveal";
-import { StatusBadge } from "@/components/status-badge";
+import { Reveal } from "@/components/shared/reveal";
+import { StatusBadge } from "@/components/shared/status-badge";
 
 export function WhySection() {
   return (

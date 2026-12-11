@@ -1,6 +1,6 @@
 "use client";
 
-import { isRecord } from "@/lib/api-validation";
+import { isRecord } from "@/lib/http/api-validation";
 import type { ImportJobRowView, ImportReviewItem } from "../lib/admin-import-client";
 import { MediaPreview } from "./content/media-preview";
 

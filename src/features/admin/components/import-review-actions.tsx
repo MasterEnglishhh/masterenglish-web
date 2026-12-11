@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Dialog } from "@/components/dialog";
+import { Dialog } from "@/components/ui/dialog";
 import type { ImportReviewAction } from "../lib/admin-import-client";
 
 const SUMMARY_LABELS: Record<string, string> = {

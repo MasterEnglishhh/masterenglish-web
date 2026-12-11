@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Dialog } from "@/components/dialog";
+import { Dialog } from "@/components/ui/dialog";
 import { useCreateContent } from "../../hooks/use-create-content";
 import type { ContentType } from "../../types/content-ops";
 import { DeckDraftFields } from "./deck-draft-fields";

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useAuthSession } from "@/features/auth";
-import { ErrorState } from "@/components/error-state";
+import { ErrorState } from "@/components/shared/error-state";
 import { useContentSources } from "../../hooks/use-content-sources";
 import { setContentSourceAiPermission } from "../../lib/content-lookup-client";
 

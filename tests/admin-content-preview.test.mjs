@@ -42,7 +42,7 @@ test("bản đọc hiện tên mục liên kết thay cho mã, và phát đượ
     "src/features/admin/components/content/content-data-preview.tsx",
     {
       "../../hooks/use-content-refs": { useContentRefs: (ids) => (asked.push(ids), refs) },
-      "@/lib/use-media-ticket": {
+      "@/hooks/use-media-ticket": {
         useMediaTicket: (mediaUrl) => ({ url: mediaUrl, loading: false, failed: false }),
       },
     }
@@ -74,7 +74,7 @@ test("QUESTION_GROUP hiện khối học liệu chung lên đầu và bật đư
     "src/features/admin/components/content/content-data-preview.tsx",
     {
       "../../hooks/use-content-refs": { useContentRefs: () => new Map() },
-      "@/lib/use-media-ticket": {
+      "@/hooks/use-media-ticket": {
         useMediaTicket: (mediaUrl) => ({ url: mediaUrl, loading: false, failed: false }),
       },
     }

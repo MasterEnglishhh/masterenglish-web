@@ -5,7 +5,7 @@ import {
   fieldError,
   StatusLine,
   type SaveStatus,
-} from "@/components/save-status";
+} from "@/components/shared/save-status";
 import { AuthField } from "./auth-field";
 import {
   deactivateAccount,

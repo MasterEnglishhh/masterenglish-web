@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { Eye, Plus } from "lucide-react";
-import { EmptyState } from "@/components/empty-state";
-import { Pagination } from "@/components/pagination";
+import { EmptyState } from "@/components/shared/empty-state";
+import { Pagination } from "@/components/ui/pagination";
 import { AdminFilterBar } from "../admin-filter-bar";
 import type {
   ContentFilterState,

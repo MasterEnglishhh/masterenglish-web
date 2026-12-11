@@ -1,7 +1,7 @@
 "use client";
 
 import { MailCheck, RotateCcw } from "lucide-react";
-import { ArrowIcon } from "@/components/arrow-icon";
+import { ArrowIcon } from "@/components/shared/arrow-icon";
 import type { useRegisterForm } from "../hooks/use-register-form";
 
 export function RegistrationOtpForm({

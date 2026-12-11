@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useState, type FormEvent } from "react";
-import { ErrorState } from "@/components/error-state";
-import { EmptyState } from "@/components/empty-state";
-import { useApiResource } from "@/lib/use-api-resource";
+import { ErrorState } from "@/components/shared/error-state";
+import { EmptyState } from "@/components/shared/empty-state";
+import { useApiResource } from "@/hooks/use-api-resource";
 import { useNotificationSave } from "../hooks/use-notification-save";
 import {
   fetchReminderRule,

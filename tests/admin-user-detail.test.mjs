@@ -22,8 +22,8 @@ test("trang chi tiết hiện lý do khóa, mở khóa rồi đọc lại từ m
   };
   const { UserDetailContent } = loadModule("src/features/admin/components/admin-user-detail.tsx", {
     "next/navigation": { useSearchParams: () => new URLSearchParams() },
-    "@/components/error-state": { ErrorState: () => null },
-    "@/components/empty-state": { EmptyState: () => null },
+    "@/components/shared/error-state": { ErrorState: () => null },
+    "@/components/shared/empty-state": { EmptyState: () => null },
     "./require-admin": { RequireSystemAdmin: ({ children }) => children },
     "./users/revoke-sessions-dialog": { RevokeSessionsDialog: () => null },
     "./users/user-role-modal": { UserRoleModal: () => null },

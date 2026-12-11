@@ -1,4 +1,4 @@
-import { Reveal } from "@/components/reveal";
+import { Reveal } from "@/components/shared/reveal";
 import { FAQ } from "../data/content";
 
 export function FaqSection() {

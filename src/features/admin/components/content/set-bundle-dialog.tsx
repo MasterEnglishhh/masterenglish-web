@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Dialog } from "@/components/dialog";
+import { Dialog } from "@/components/ui/dialog";
 import { runSetBundle, type BundleResult } from "../../lib/admin-content-client";
 import type { ContentItem } from "../../types/content-ops";
 

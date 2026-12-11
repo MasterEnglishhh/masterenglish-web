@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AccountMenu, useAuthSession } from "@/features/auth";
 import { NAV_LINKS } from "../data/content";
-import { BrandLogo } from "@/components/brand";
+import { BrandLogo } from "@/components/shared/brand";
 import { PrimaryCta } from "./primary-cta";
 
 export function NavbarSection() {

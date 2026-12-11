@@ -1,5 +1,5 @@
 import { FEATURES, SAMPLE_WORDS } from "../data/content";
-import { SampleTag } from "@/components/sample-tag";
+import { SampleTag } from "@/components/shared/sample-tag";
 
 /** Sổ tay từ vựng mẫu: đủ năm trường của một từ đã lưu (từ, phiên âm, cấp CEFR, loại từ, nghĩa). */
 export function NotebookMock() {

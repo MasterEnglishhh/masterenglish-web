@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ErrorState } from "@/components/error-state";
-import { useApiResource } from "@/lib/use-api-resource";
+import { ErrorState } from "@/components/shared/error-state";
+import { useApiResource } from "@/hooks/use-api-resource";
 import { getSafeRedirectUrl } from "@/features/auth";
 import { fetchDashboard, type ToeicSkillProgress } from "../lib/dashboard-client";
 

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
 import { act, loadHook, mountHook } from "./helpers/load-hook.mjs";
-import { createLatestRequestTracker } from "../src/lib/latest-request.ts";
+import { createLatestRequestTracker } from "../src/lib/http/latest-request.ts";
 import { runTimedWorkers } from "../scripts/acceptance/backend-soak.mjs";
 
 const ok = (data) => ({ ok: true, status: 200, data });
@@ -100,7 +100,7 @@ test("opening a new grammar lesson starts once; reload and completion do not res
   const writes = [];
   let progress = [];
   const useApiResource = loadHook(
-    "src/lib/use-api-resource.ts",
+    "src/hooks/use-api-resource.ts",
     "useApiResource",
     {}
   );

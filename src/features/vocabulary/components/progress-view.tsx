@@ -13,9 +13,9 @@ import type {
   RatingType,
   ReviewHistoryItemDto,
 } from "../types/vocabulary";
-import { EmptyState } from "@/components/empty-state";
-import { ErrorState } from "@/components/error-state";
-import { Pagination } from "@/components/pagination";
+import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
+import { Pagination } from "@/components/ui/pagination";
 import "../styles/vocabulary.css";
 
 const ratingLabels: Record<RatingType, string> = {

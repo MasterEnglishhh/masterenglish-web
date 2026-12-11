@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createLatestRequestTracker } from "@/lib/latest-request";
+import { createLatestRequestTracker } from "@/lib/http/latest-request";
 import { fetchContentItems } from "../lib/admin-client";
 import type { ContentFilterState, ContentItem } from "../types/content-ops";
 

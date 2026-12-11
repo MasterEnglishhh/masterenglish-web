@@ -2,8 +2,8 @@ import {
   isPageResponse,
   isRecord,
   isUuid,
-} from "../../../lib/api-validation.ts";
-import type { PageResponse } from "../../../lib/http.ts";
+} from "../../../lib/http/api-validation.ts";
+import type { PageResponse } from "../../../lib/http/http.ts";
 import { requestWithAuth, type AdminResult } from "./admin-client.ts";
 
 const MiB = 1024 * 1024;

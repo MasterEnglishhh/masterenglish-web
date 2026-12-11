@@ -12,7 +12,7 @@ const failed = {
 };
 const apiErrorMessage = () => "Không tải được thông báo.";
 const useApiResource = loadHook(
-  "src/lib/use-api-resource.ts",
+  "src/hooks/use-api-resource.ts",
   "useApiResource",
   { apiErrorMessage }
 );

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState, type FormEvent } from "react";
-import { useApiResource } from "@/lib/use-api-resource";
+import { useApiResource } from "@/hooks/use-api-resource";
 import { useStartAttempt } from "@/features/practice";
 import { fetchExercises } from "../lib/grammar-client";
 

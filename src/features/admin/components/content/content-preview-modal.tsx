@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import { Dialog } from "@/components/dialog";
+import { Dialog } from "@/components/ui/dialog";
 import { useContentReview } from "../../hooks/use-content-review";
 import type { ContentItem } from "../../types/content-ops";
 import { ContentDataPreview } from "./content-data-preview";

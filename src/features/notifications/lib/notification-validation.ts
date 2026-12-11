@@ -1,4 +1,4 @@
-import { isRecord, isUuid } from "../../../lib/api-validation.ts";
+import { isRecord, isUuid } from "../../../lib/http/api-validation.ts";
 import type { NotificationPreferencesInput, QuotaPolicy } from "../types/notification.ts";
 
 export const notificationTypes = [

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
-import { useSlidingIndicator } from "@/lib/use-sliding-indicator";
+import { useSlidingIndicator } from "@/hooks/use-sliding-indicator";
 import { useAuthSession } from "@/features/auth";
 import {
   getAdminAreaNavItems,

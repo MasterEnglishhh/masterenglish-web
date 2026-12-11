@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ErrorState } from "@/components/error-state";
-import { Pagination } from "@/components/pagination";
+import { ErrorState } from "@/components/shared/error-state";
+import { Pagination } from "@/components/ui/pagination";
 import type { AttemptHistory } from "@/features/practice";
 
 export function formatDuration(seconds: number | null | undefined): string {

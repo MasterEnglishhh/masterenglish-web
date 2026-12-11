@@ -1,4 +1,4 @@
-import { Skeleton } from "@/components/skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 import styles from "./vocabulary.module.css";
 
 /** Ba thẻ giữ chỗ trong lưới từ vựng/bộ từ khi đang tải. */

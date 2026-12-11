@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fetchMediaTicket } from "./media-ticket";
+import { fetchMediaTicket } from "@/lib/media-ticket";
 
 interface TicketState {
   key: string;

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { RotateCcw } from "lucide-react";
-import { Mascot } from "@/components/mascot";
+import { Mascot } from "@/components/shared/mascot";
 import styles from "./vocabulary.module.css";
 
 interface FinishedSummary {

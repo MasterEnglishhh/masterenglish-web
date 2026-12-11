@@ -20,7 +20,7 @@ import {
   waitForRefresh,
   withAuthLock,
 } from "../../../lib/session.ts";
-import { readProblem, retryAfterSeconds } from "../../../lib/http.ts";
+import { readProblem, retryAfterSeconds } from "../../../lib/http/http.ts";
 
 // Giữ API cũ: các client khác và `auth/index.ts` vẫn import từ file này.
 export { fetchCsrfToken, refreshSession };

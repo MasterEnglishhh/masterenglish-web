@@ -1,5 +1,5 @@
-import { requestJson } from "../../../lib/http.ts";
-import { isRecord, isUuid } from "../../../lib/api-validation.ts";
+import { requestJson } from "../../../lib/http/http.ts";
+import { isRecord, isUuid } from "../../../lib/http/api-validation.ts";
 
 export interface StudySession { sessionId: string; creditToken: string; version: number; todayActiveMinutes: number; closedAt: string | null; rolledOver: boolean }
 export type StudySource = "LESSON" | "PRACTICE" | "FLASHCARD";

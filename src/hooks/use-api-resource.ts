@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { apiErrorMessage, type HttpOutcome } from "./http";
+import { apiErrorMessage, type HttpOutcome } from "@/lib/http/http";
 
 /** Dữ liệu chỉ thuộc lần tải hiện tại; giữ bản xác nhận cũ khi tải lại thất bại. */
 export function useApiResource<T>(load: (signal: AbortSignal) => Promise<HttpOutcome<T>>) {

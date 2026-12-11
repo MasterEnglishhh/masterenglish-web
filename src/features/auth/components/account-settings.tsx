@@ -11,7 +11,7 @@ import {
   fieldError,
   StatusLine,
   type SaveStatus,
-} from "@/components/save-status";
+} from "@/components/shared/save-status";
 import { useAuthSession } from "../hooks/use-auth-session";
 import { AuthField } from "./auth-field";
 import { PasswordChecklist } from "./password-checklist";

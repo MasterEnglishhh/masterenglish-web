@@ -1,7 +1,7 @@
 "use client";
 
 import { Activity, BarChart3, BookOpenCheck, Users } from "lucide-react";
-import { Skeleton } from "@/components/skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { OverviewAnalyticsDays } from "../../hooks/use-admin-overview";
 import type { AdminLabelCount, AdminOverviewAnalytics } from "../../types/admin";
 

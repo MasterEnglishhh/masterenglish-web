@@ -134,10 +134,10 @@ test("AdminTopbar, AdminSidebar, AdminMobileNav, and AdminContentTransition shar
       }),
       AccountActions: () => React.createElement("div", null, "AccountActions"),
     },
-    "@/components/brand": {
+    "@/components/shared/brand": {
       Brand: () => React.createElement("span", null, "Brand"),
     },
-    "@/lib/use-sliding-indicator": {
+    "@/hooks/use-sliding-indicator": {
       useSlidingIndicator: () => {},
     },
   };
@@ -154,10 +154,10 @@ test("AdminTopbar, AdminSidebar, AdminMobileNav, and AdminContentTransition shar
     "next/navigation": {
       usePathname: () => "/admin/content/revisions",
     },
-    "@/components/mascot": {
+    "@/components/shared/mascot": {
       Mascot: () => React.createElement("span", null, "Mascot"),
     },
-    "@/components/route-transition": {
+    "@/components/shared/route-transition": {
       RouteTransition: ({ order, children }) =>
         React.createElement("div", { "data-order": order }, children),
     },
@@ -226,9 +226,9 @@ test("Admin areas tách riêng Quản trị nội dung và Quản trị người
       useAuthSession: () => ({ user: { roles } }),
       AccountActions: () => React.createElement("div", null, "AccountActions"),
     },
-    "@/components/brand": { Brand: () => React.createElement("span", null, "Brand") },
-    "@/components/mascot": { Mascot: () => React.createElement("span", null, "Mascot") },
-    "@/lib/use-sliding-indicator": { useSlidingIndicator: () => {} },
+    "@/components/shared/brand": { Brand: () => React.createElement("span", null, "Brand") },
+    "@/components/shared/mascot": { Mascot: () => React.createElement("span", null, "Mascot") },
+    "@/hooks/use-sliding-indicator": { useSlidingIndicator: () => {} },
   });
 
   const { AdminTopbar } = loadModule("src/features/admin/components/admin-topbar.tsx", makeMocks("/admin/notifications", ["SYSTEM_ADMIN"]));

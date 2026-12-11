@@ -4,15 +4,15 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRef } from "react";
 import { BookOpen, Bookmark, Crosshair, LibraryBig, Search } from "lucide-react";
-import { RouteTransition } from "@/components/route-transition";
-import { useSlidingIndicator } from "@/lib/use-sliding-indicator";
+import { RouteTransition } from "@/components/shared/route-transition";
+import { useSlidingIndicator } from "@/hooks/use-sliding-indicator";
 import styles from "./vocabulary.module.css";
 import { useAuthSession } from "@/features/auth";
 import { DeckLibrary } from "./deck-library";
 import { DeckStudy } from "./deck-study";
 import { WordCatalog } from "./word-catalog";
-import { isUuid } from "@/lib/api-validation";
-import { ErrorState } from "@/components/error-state";
+import { isUuid } from "@/lib/http/api-validation";
+import { ErrorState } from "@/components/shared/error-state";
 
 const VIEWS = ["decks", "words", "saved"] as const;
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FOOTER_LINKS } from "../data/content";
-import { BrandLogo } from "@/components/brand";
+import { BrandLogo } from "@/components/shared/brand";
 
 export function FooterSection() {
   return (

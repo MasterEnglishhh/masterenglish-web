@@ -7,7 +7,7 @@ import ts from "typescript";
 import { act, loadHook } from "./helpers/load-hook.mjs";
 
 const createLatestRequestTracker = loadHook(
-  "src/lib/latest-request.ts",
+  "src/lib/http/latest-request.ts",
   "createLatestRequestTracker"
 );
 const useUserModalSave = loadHook(

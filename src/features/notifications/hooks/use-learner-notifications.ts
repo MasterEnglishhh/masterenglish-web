@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { apiErrorMessage } from "@/lib/http";
-import { useApiResource } from "@/lib/use-api-resource";
+import { apiErrorMessage } from "@/lib/http/http";
+import { useApiResource } from "@/hooks/use-api-resource";
 import {
   fetchNotifications,
   fetchUnreadCount,

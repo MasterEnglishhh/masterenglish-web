@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Dialog } from "@/components/dialog";
-import { ErrorState } from "@/components/error-state";
-import { createLatestRequestTracker } from "@/lib/latest-request";
+import { Dialog } from "@/components/ui/dialog";
+import { ErrorState } from "@/components/shared/error-state";
+import { createLatestRequestTracker } from "@/lib/http/latest-request";
 import { useUserModalSave } from "../../hooks/use-user-modal-save";
 import { fetchAdminUser } from "../../lib/admin-client";
 import type { AdminUser, UserRole } from "../../types/user-management";

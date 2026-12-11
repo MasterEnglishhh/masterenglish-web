@@ -1,8 +1,8 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
-import { Dialog } from "@/components/dialog";
-import { useMediaTicket } from "@/lib/use-media-ticket";
+import { Dialog } from "@/components/ui/dialog";
+import { useMediaTicket } from "@/hooks/use-media-ticket";
 import { formatSpeakerLabel } from "../lib/review-format";
 import type { Material } from "../types/practice";
 
