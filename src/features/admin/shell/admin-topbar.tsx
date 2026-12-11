@@ -22,22 +22,25 @@ export function AdminTopbar() {
     (area === "content" || area === "users") && pathname !== meta.homeHref;
 
   return (
-    <header className="admin-topbar glass-card">
-      <div className="admin-topbar-brand">
+    <header className="glass-card sticky top-2.5 z-[var(--z-sticky)] mx-4 mt-2.5 flex items-center justify-between gap-4 rounded-pill py-1.5 pr-2 pl-[18px] min-[900px]:mx-8 min-[900px]:mt-4 max-[479px]:[&:has(.workspace-switcher)_.brand-logo-word]:hidden">
+      <div className="block min-[900px]:hidden">
         <Brand />
       </div>
-      <div className="admin-topbar-breadcrumb">
+      <div className="flex min-w-0 items-center gap-2 text-xs font-extrabold tracking-[0.1em] text-indigo-deep">
         <span aria-hidden="true">✳</span>
         {showAreaCrumb ? (
           <>
-            <Link href={meta.homeHref} className="admin-breadcrumb-area">
+            <Link
+              href={meta.homeHref}
+              className="truncate text-indigo-deep underline decoration-indigo/35 underline-offset-4 hover:text-indigo"
+            >
               {meta.kicker}
             </Link>
             <span aria-hidden="true">/</span>
-            <span>{sectionLabel}</span>
+            <span className="truncate">{sectionLabel}</span>
           </>
         ) : (
-          <span>{sectionLabel}</span>
+          <span className="truncate">{sectionLabel}</span>
         )}
       </div>
       <AccountActions />

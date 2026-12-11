@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useContentSources } from "../hooks/use-content-sources";
+import { ErrorState } from "@/components/shared/error-state";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/forms/input";
 import {
   canEditSource,
   sourceDraftError,
@@ -10,7 +12,14 @@ import {
   visibleSources,
   type SourceDraft,
 } from "../api/content-lookup.api";
-import { DraftField, DraftRow } from "../drafts/draft-field";
+import {
+  ADMIN_FIELDSET_CLASS,
+  ADMIN_NOTE_CLASS,
+  ADMIN_SELECT_CLASS,
+  DraftField,
+  DraftRow,
+} from "../drafts/draft-field";
+import { useContentSources } from "../hooks/use-content-sources";
 
 const EMPTY: Required<SourceDraft> = {
   title: "",
@@ -96,10 +105,10 @@ export function SourceSelect({ value, onChange }: { value: string; onChange: (id
   }
 
   return (
-    <div className="admin-source-picker">
+    <div className="space-y-2.5">
       <DraftField label="Nguồn trích dẫn *">
         <select
-          className="admin-select field-select"
+          className={ADMIN_SELECT_CLASS}
           value={value}
           disabled={isLoading || mode === "edit"}
           onChange={(event) => {
@@ -120,16 +129,12 @@ export function SourceSelect({ value, onChange }: { value: string; onChange: (id
           ))}
         </select>
       </DraftField>
-      {error && (
-        <p role="alert" className="form-alert-error">
-          {error}
-        </p>
-      )}
+      {error && <ErrorState variant="inline" message={error} />}
       {mode === "idle" ? (
-        <div className="admin-tabs">
-          <button
-            type="button"
-            className="btn-ghost btn-sm"
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => {
               setAddError(null);
               setDraft(EMPTY);
@@ -137,42 +142,38 @@ export function SourceSelect({ value, onChange }: { value: string; onChange: (id
             }}
           >
             Thêm nguồn mới
-          </button>
+          </Button>
           {selectedSource && canEditSource(selectedSource) && (
             <>
-              <button type="button" className="btn-ghost btn-sm" onClick={openEdit}>
+              <Button variant="ghost" size="sm" onClick={openEdit}>
                 Sửa nguồn đang chọn
-              </button>
+              </Button>
               {selectedSource.status !== "ARCHIVED" && (
-                <button
-                  type="button"
-                  className="btn-danger-soft btn-sm"
+                <Button
+                  variant="danger"
+                  size="sm"
                   onClick={() => {
                     setAddError(null);
                     setMode("confirm-archive");
                   }}
                 >
                   Lưu trữ nguồn
-                </button>
+                </Button>
               )}
             </>
           )}
         </div>
       ) : mode === "confirm-archive" ? (
-        <fieldset className="admin-source-form">
-          <legend className="field-label">Lưu trữ nguồn</legend>
-          <p className="admin-card-note">
+        <fieldset className={ADMIN_FIELDSET_CLASS}>
+          <legend className="px-1 text-sm font-extrabold text-ink">Lưu trữ nguồn</legend>
+          <p className={ADMIN_NOTE_CLASS}>
             Lưu trữ nguồn &ldquo;{selectedSource?.title}&rdquo;? Nguồn sẽ ẩn khỏi danh sách chọn mới nhưng vẫn được giữ trên các nội dung đã gắn.
           </p>
-          {addError && (
-            <p role="alert" className="form-alert-error">
-              {addError}
-            </p>
-          )}
-          <div className="admin-form-actions">
-            <button
-              type="button"
-              className="btn-ghost btn-sm"
+          {addError && <ErrorState variant="inline" message={addError} />}
+          <div className="flex flex-wrap justify-end gap-2 pt-1">
+            <Button
+              variant="ghost"
+              size="sm"
               disabled={saving}
               onClick={() => {
                 setAddError(null);
@@ -180,34 +181,41 @@ export function SourceSelect({ value, onChange }: { value: string; onChange: (id
               }}
             >
               Hủy
-            </button>
-            <button
-              type="button"
-              className="btn-danger-soft btn-sm"
+            </Button>
+            <Button
+              variant="danger"
+              size="sm"
               disabled={saving}
               onClick={() => void confirmArchive()}
             >
               {saving ? "Đang lưu..." : "Xác nhận lưu trữ"}
-            </button>
+            </Button>
           </div>
         </fieldset>
       ) : (
-        <fieldset className="admin-source-form">
-          <legend className="field-label">{mode === "edit" ? "Cập nhật nguồn" : "Nguồn mới"}</legend>
+        <fieldset className={ADMIN_FIELDSET_CLASS}>
+          <legend className="px-1 text-sm font-extrabold text-ink">
+            {mode === "edit" ? "Cập nhật nguồn" : "Nguồn mới"}
+          </legend>
           <DraftField label="Tên nguồn *">
-            <input className="field-input" maxLength={255} value={draft.title} onChange={set("title")} />
+            <Input maxLength={255} value={draft.title} onChange={set("title")} />
           </DraftField>
           <DraftField label="Loại nguồn">
-            <select className="admin-select field-select" value={draft.sourceType} onChange={set("sourceType")}>
+            <select
+              className={ADMIN_SELECT_CLASS}
+              value={draft.sourceType}
+              onChange={set("sourceType")}
+            >
               <option value="EXTERNAL">Nguồn bên ngoài</option>
               <option value="SELF_AUTHORED">Tự biên soạn</option>
             </select>
           </DraftField>
-          <p className="admin-card-note">Cần giấy phép hoặc ghi chú cấp phép thì nội dung mới xuất bản được.</p>
+          <p className={ADMIN_NOTE_CLASS}>
+            Cần giấy phép hoặc ghi chú cấp phép thì nội dung mới xuất bản được.
+          </p>
           <DraftRow>
             <DraftField label="Giấy phép">
-              <input
-                className="field-input"
+              <Input
                 maxLength={100}
                 placeholder="ví dụ: CC-BY, EDITORIAL_CITATION"
                 value={draft.licenseCode}
@@ -215,35 +223,33 @@ export function SourceSelect({ value, onChange }: { value: string; onChange: (id
               />
             </DraftField>
             <DraftField label="Ghi chú cấp phép">
-              <input className="field-input" value={draft.permissionNote} onChange={set("permissionNote")} />
+              <Input value={draft.permissionNote} onChange={set("permissionNote")} />
             </DraftField>
           </DraftRow>
-          <DraftField label={draft.sourceType === "EXTERNAL" && mode === "add" ? "Dòng ghi công *" : "Dòng ghi công"}>
-            <input className="field-input" value={draft.attribution} onChange={set("attribution")} />
+          <DraftField
+            label={draft.sourceType === "EXTERNAL" && mode === "add" ? "Dòng ghi công *" : "Dòng ghi công"}
+          >
+            <Input value={draft.attribution} onChange={set("attribution")} />
           </DraftField>
           <DraftRow>
             <DraftField label="Tác giả">
-              <input className="field-input" maxLength={255} value={draft.author} onChange={set("author")} />
+              <Input maxLength={255} value={draft.author} onChange={set("author")} />
             </DraftField>
             <DraftField label="URL nguồn">
-              <input className="field-input" type="url" placeholder="https://" value={draft.sourceUrl} onChange={set("sourceUrl")} />
+              <Input type="url" placeholder="https://" value={draft.sourceUrl} onChange={set("sourceUrl")} />
             </DraftField>
           </DraftRow>
           <DraftField label="URL giấy phép">
-            <input className="field-input" type="url" placeholder="https://" value={draft.licenseUrl} onChange={set("licenseUrl")} />
+            <Input type="url" placeholder="https://" value={draft.licenseUrl} onChange={set("licenseUrl")} />
           </DraftField>
-          {addError && (
-            <p role="alert" className="form-alert-error">
-              {addError}
-            </p>
-          )}
-          <div className="admin-form-actions">
-            <button type="button" className="btn-ghost btn-sm" disabled={saving} onClick={() => setMode("idle")}>
+          {addError && <ErrorState variant="inline" message={addError} />}
+          <div className="flex flex-wrap justify-end gap-2 pt-1">
+            <Button variant="ghost" size="sm" disabled={saving} onClick={() => setMode("idle")}>
               Hủy
-            </button>
-            <button type="button" className="btn-lime btn-sm" disabled={saving} onClick={() => void save()}>
+            </Button>
+            <Button variant="lime" size="sm" disabled={saving} onClick={() => void save()}>
               {saving ? "Đang lưu..." : "Lưu nguồn"}
-            </button>
+            </Button>
           </div>
         </fieldset>
       )}

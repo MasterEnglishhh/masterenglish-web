@@ -1,7 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { Bell, BookOpen, FileText, FileUp, Image as ImageIcon, Layers, PlusCircle, Sliders, UserPlus } from "lucide-react";
+import {
+  Bell,
+  BookOpen,
+  FileText,
+  FileUp,
+  Image as ImageIcon,
+  Layers,
+  PlusCircle,
+  Sliders,
+  UserPlus,
+} from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { useAuthSession } from "@/features/auth";
 
 /** Lối tắt theo hai khu vực quản trị tách biệt (nội dung vs người dùng & hệ thống). */
@@ -12,46 +23,48 @@ export function QuickActions() {
   const isContentAdmin = roles.includes("CONTENT_ADMIN");
 
   return (
-    <section className="glass-card admin-card">
-      <div className="admin-card-head">
+    <section className="glass-card rounded-card-lg px-6 py-5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span className="admin-kicker">HAI KHU VỰC QUẢN TRỊ</span>
-          <h2>
-            Chọn phân khu <em>làm việc</em>
+          <span className="mb-1 block text-xs font-extrabold tracking-[0.14em] text-indigo-deep uppercase">
+            HAI KHU VỰC QUẢN TRỊ
+          </span>
+          <h2 className="m-0 font-display text-lg font-black text-ink">
+            Chọn phân khu <em className="text-indigo">làm việc</em>
           </h2>
         </div>
       </div>
-      <div className="admin-actions-grid">
+      <div className="flex flex-wrap gap-3">
         {isContentAdmin && (
           <>
-            <Link href="/admin/content" className="btn-lime">
+            <Link href="/admin/content" className={buttonVariants({ variant: "lime" })}>
               <Layers size={16} aria-hidden="true" /> Quản trị nội dung
             </Link>
-            <Link href="/admin/import" className="btn-primary">
-              <FileUp size={16} aria-hidden="true" /> Nhập học liệu & đề
+            <Link href="/admin/import" className={buttonVariants({ variant: "primary" })}>
+              <FileUp size={16} aria-hidden="true" /> Nhập học liệu &amp; đề
             </Link>
-            <Link href="/admin/media" className="btn-ghost">
+            <Link href="/admin/media" className={buttonVariants({ variant: "ghost" })}>
               <ImageIcon size={16} aria-hidden="true" /> Thư viện Media
             </Link>
           </>
         )}
         {isSystemAdmin && (
           <>
-            <Link href="/admin/users" className="btn-primary">
+            <Link href="/admin/users" className={buttonVariants({ variant: "primary" })}>
               <UserPlus size={16} aria-hidden="true" /> Quản trị người dùng
             </Link>
-            <Link href="/admin/system" className="btn-ghost">
-              <Sliders size={16} aria-hidden="true" /> Chính sách & Nhật ký
+            <Link href="/admin/system" className={buttonVariants({ variant: "ghost" })}>
+              <Sliders size={16} aria-hidden="true" /> Chính sách &amp; Nhật ký
             </Link>
-            <Link href="/admin/notifications" className="btn-ghost">
-              <Bell size={16} aria-hidden="true" /> Thông báo & Nhắc học
+            <Link href="/admin/notifications" className={buttonVariants({ variant: "ghost" })}>
+              <Bell size={16} aria-hidden="true" /> Thông báo &amp; Nhắc học
             </Link>
             {!isContentAdmin && (
               <>
-                <Link href="/admin/content" className="btn-lime">
+                <Link href="/admin/content" className={buttonVariants({ variant: "lime" })}>
                   <PlusCircle size={16} aria-hidden="true" /> Kiểm duyệt học liệu
                 </Link>
-                <Link href="/admin/system" className="btn-ghost">
+                <Link href="/admin/system" className={buttonVariants({ variant: "ghost" })}>
                   <FileText size={16} aria-hidden="true" /> Xem nhật ký kiểm toán
                 </Link>
               </>
@@ -59,7 +72,7 @@ export function QuickActions() {
           </>
         )}
         {user?.roles.includes("LEARNER") && (
-          <Link href="/learn/vocabulary" className="btn-ghost">
+          <Link href="/learn/vocabulary" className={buttonVariants({ variant: "ghost" })}>
             <BookOpen size={16} aria-hidden="true" /> Góc nhìn học viên
           </Link>
         )}

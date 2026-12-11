@@ -1,6 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/forms/input";
+import { Textarea } from "@/components/ui/forms/textarea";
+import { ImportItemCard } from "../../shared/item-preview";
 import {
   buildGroupData,
   childRange,
@@ -8,9 +12,14 @@ import {
   emptyPart7Doc,
   type QuestionGroupDraft,
 } from "../model/content-payloads.model";
-import { ImportItemCard } from "../../shared/item-preview";
-import { DraftField } from "./draft-field";
 import { MediaPicker } from "../pickers/media-picker";
+import {
+  ADMIN_FIELDSET_CLASS,
+  ADMIN_NOTE_CLASS,
+  ADMIN_SELECT_CLASS,
+  DraftField,
+  DraftRow,
+} from "./draft-field";
 import { Part7DocumentsField } from "./part7-documents-field";
 import { ChoiceFields } from "./practice-draft-fields";
 
@@ -33,20 +42,19 @@ export function QuestionGroupDraftFields({
     });
   };
   return (
-    <>
+    <div className="space-y-3.5">
       <DraftField label="Tiêu đề nhóm câu hỏi *">
-        <input
-          className="field-input"
+        <Input
           value={value.title}
           onChange={(e) => onChange({ title: e.target.value })}
           placeholder="Ví dụ: P7 - Thông báo lịch họp"
           required
         />
       </DraftField>
-      <div className="admin-form-grid">
+      <DraftRow>
         <DraftField label="Part TOEIC">
           <select
-            className="admin-select"
+            className={ADMIN_SELECT_CLASS}
             value={part}
             onChange={(e) => resize(Number(e.target.value) as QuestionGroupDraft["partNumber"])}
           >
@@ -58,7 +66,7 @@ export function QuestionGroupDraftFields({
         </DraftField>
         <DraftField label="Độ khó">
           <select
-            className="admin-select"
+            className={ADMIN_SELECT_CLASS}
             value={value.difficulty}
             onChange={(e) =>
               onChange({ difficulty: e.target.value as QuestionGroupDraft["difficulty"] })
@@ -69,11 +77,11 @@ export function QuestionGroupDraftFields({
             <option value="HARD">Khó</option>
           </select>
         </DraftField>
-      </div>
-      <fieldset key={part} className="admin-preview-meta">
-        <legend className="field-label">Học liệu chung</legend>
+      </DraftRow>
+      <fieldset key={part} className={ADMIN_FIELDSET_CLASS}>
+        <legend className="px-1 text-sm font-extrabold text-ink">Học liệu chung</legend>
         {part <= 4 ? (
-          <>
+          <div className="space-y-3">
             <MediaPicker
               label="File âm thanh *"
               mediaType="AUDIO"
@@ -88,27 +96,24 @@ export function QuestionGroupDraftFields({
             />
             {value.image && (
               <DraftField label="Mô tả ảnh *">
-                <input
-                  className="field-input"
+                <Input
                   value={value.imageAlt}
                   onChange={(e) => onChange({ imageAlt: e.target.value })}
                 />
               </DraftField>
             )}
             <DraftField label="Transcript * · mỗi dòng: W-Am: lời thoại">
-              <textarea
-                className="admin-textarea"
+              <Textarea
                 value={value.transcriptText}
                 onChange={(e) => onChange({ transcriptText: e.target.value })}
                 placeholder={"W-Am: Did you book the room?\nM-Cn: Yes, for ten o'clock."}
               />
             </DraftField>
-          </>
+          </div>
         ) : part === 6 ? (
-          <>
+          <div className="space-y-3">
             <DraftField label="Đoạn văn * · đánh dấu 4 chỗ trống: {{blank:b1}} … {{blank:b4}}">
-              <textarea
-                className="admin-textarea"
+              <Textarea
                 value={value.passageText}
                 onChange={(e) => onChange({ passageText: e.target.value })}
               />
@@ -121,35 +126,30 @@ export function QuestionGroupDraftFields({
             />
             {value.image && (
               <DraftField label="Mô tả ảnh *">
-                <input
-                  className="field-input"
+                <Input
                   value={value.imageAlt}
                   onChange={(e) => onChange({ imageAlt: e.target.value })}
                 />
               </DraftField>
             )}
-          </>
+          </div>
         ) : (
           <Part7DocumentsField value={value} onChange={onChange} />
         )}
-        <div className="admin-tabs">
-          <button
-            type="button"
-            className="btn-ghost btn-sm"
-            onClick={() => setPreviewOpen((open) => !open)}
-          >
+        <div className="flex flex-wrap gap-2 pt-1">
+          <Button variant="ghost" size="sm" onClick={() => setPreviewOpen((open) => !open)}>
             {previewOpen ? "Ẩn xem trước" : "Xem trước như học viên"}
-          </button>
+          </Button>
         </div>
         {previewOpen && (
-          <div className="admin-section-gap">
+          <div className="space-y-2.5 pt-2">
             {part <= 4 && (
-              <p className="admin-modal-note">
+              <p className={ADMIN_NOTE_CLASS}>
                 Lưu ý: Bản chép lời và giải thích chỉ hiển thị cho học viên sau khi nộp bài.
               </p>
             )}
             {part >= 6 && (
-              <p className="admin-modal-note">
+              <p className={ADMIN_NOTE_CLASS}>
                 Lưu ý: Giải thích đáp án chỉ hiển thị cho học viên sau khi nộp bài.
               </p>
             )}
@@ -158,8 +158,8 @@ export function QuestionGroupDraftFields({
         )}
       </fieldset>
       {value.children.map((child, index) => (
-        <fieldset key={index} className="admin-preview-meta">
-          <legend className="field-label">Câu {index + 1}</legend>
+        <fieldset key={index} className={ADMIN_FIELDSET_CLASS}>
+          <legend className="px-1 text-sm font-extrabold text-ink">Câu {index + 1}</legend>
           <ChoiceFields
             value={child}
             count={4}
@@ -167,7 +167,7 @@ export function QuestionGroupDraftFields({
             onChange={(patch) =>
               onChange({
                 children: value.children.map((old, i) =>
-                  i === index ? { ...old, ...patch } : old
+                  i === index ? { ...old, ...patch } : old,
                 ),
               })
             }
@@ -175,25 +175,25 @@ export function QuestionGroupDraftFields({
         </fieldset>
       ))}
       {min !== max && (
-        <div className="admin-tabs">
-          <button
-            type="button"
-            className="btn-ghost btn-sm"
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
             disabled={value.children.length >= max}
             onClick={() => onChange({ children: [...value.children, emptyChoice()] })}
           >
             Thêm câu
-          </button>
-          <button
-            type="button"
-            className="btn-ghost btn-sm"
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
             disabled={value.children.length <= min}
             onClick={() => onChange({ children: value.children.slice(0, -1) })}
           >
             Bỏ câu cuối
-          </button>
+          </Button>
         </div>
       )}
-    </>
+    </div>
   );
 }

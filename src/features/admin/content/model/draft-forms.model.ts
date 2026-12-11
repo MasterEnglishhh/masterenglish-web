@@ -4,6 +4,7 @@
  * Hàm `applyXDraft` ghép giá trị form lên snapshot gốc nên trường form không hiển thị vẫn còn.
  */
 import type { CreateWordDraftPayload } from "./content.model";
+import { buildSetItems, type SetItemDraft } from "./content-payloads.model";
 
 type Json = Record<string, unknown>;
 
@@ -272,3 +273,52 @@ export const applyDeckDraft = (data: Json, draft: DeckDraft): Json => ({
   description: optional(draft.description),
   level: draft.level,
 });
+
+// ---------- Bộ đề luyện tập ----------
+
+export interface PracticeSetDraft {
+  category: "TOEIC" | "GRAMMAR" | "VOCABULARY";
+  title: string;
+  description: string;
+  partNumber: string;
+  difficulty: "EASY" | "MEDIUM" | "HARD";
+  selectionMode: "FIXED" | "DYNAMIC";
+  questionCount: number;
+  timeLimitMinutes: string;
+  items: SetItemDraft[];
+}
+
+export const emptyPracticeSet = (): PracticeSetDraft => ({
+  category: "TOEIC",
+  title: "",
+  description: "",
+  partNumber: "",
+  difficulty: "MEDIUM",
+  selectionMode: "FIXED",
+  questionCount: 10,
+  timeLimitMinutes: "",
+  items: [],
+});
+
+export function practiceSetError(draft: PracticeSetDraft): string | null {
+  if (!draft.title.trim()) return "Vui lòng nhập Tiêu đề bộ đề.";
+  if (draft.selectionMode === "FIXED" && draft.items.length === 0) {
+    return "Vui lòng chọn ít nhất một câu hoặc nhóm cho bộ đề.";
+  }
+  return null;
+}
+
+export function practiceSetData(draft: PracticeSetDraft): Json {
+  return {
+    category: draft.category,
+    title: draft.title.trim(),
+    description: draft.description.trim() || null,
+    part_number: draft.partNumber ? Number(draft.partNumber) : null,
+    difficulty: draft.difficulty,
+    selection_mode: draft.selectionMode,
+    selection_config:
+      draft.selectionMode === "DYNAMIC" ? { questionCount: draft.questionCount } : {},
+    time_limit_seconds: draft.timeLimitMinutes ? Number(draft.timeLimitMinutes) * 60 : null,
+    items: draft.selectionMode === "FIXED" ? buildSetItems(draft.items) : [],
+  };
+}

@@ -1,14 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/forms/input";
+import { Textarea } from "@/components/ui/forms/textarea";
 import {
   emptyPart7Doc,
   type Part7DocMode,
   type Part7DocumentDraft,
   type QuestionGroupDraft,
 } from "../model/content-payloads.model";
-import { DraftField } from "./draft-field";
 import { MediaPicker } from "../pickers/media-picker";
+import { ADMIN_FIELDSET_CLASS, ADMIN_SELECT_CLASS, DraftField, DraftRow } from "./draft-field";
 
 const PART7_KINDS: [string, string][] = [
   ["NOTICE", "Thông báo"],
@@ -62,9 +65,7 @@ export function Part7DocumentsField({
   };
   const patchDocById = (docId: string, patch: Partial<Part7DocumentDraft>) =>
     commit((docs) =>
-      docs.some((d) => d.id === docId)
-        ? docs.map((d) => (d.id === docId ? { ...d, ...patch } : d))
-        : docs,
+      docs.some((d) => d.id === docId) ? docs.map((d) => (d.id === docId ? { ...d, ...patch } : d)) : docs,
     );
   const moveDocById = (docId: string, delta: -1 | 1) =>
     commit((docs) => {
@@ -78,14 +79,14 @@ export function Part7DocumentsField({
     });
 
   return (
-    <>
+    <div className="space-y-3">
       {part7Docs.map((doc, docIndex) => (
-        <fieldset key={doc.id} className="admin-preview-meta">
-          <legend className="field-label">Tài liệu {docIndex + 1}</legend>
-          <div className="admin-form-grid">
+        <fieldset key={doc.id} className={ADMIN_FIELDSET_CLASS}>
+          <legend className="px-1 text-sm font-extrabold text-ink">Tài liệu {docIndex + 1}</legend>
+          <DraftRow>
             <DraftField label="Định dạng tài liệu">
               <select
-                className="admin-select"
+                className={ADMIN_SELECT_CLASS}
                 value={doc.mode}
                 onChange={(e) => patchDocById(doc.id, { mode: e.target.value as Part7DocMode })}
               >
@@ -96,7 +97,7 @@ export function Part7DocumentsField({
             </DraftField>
             <DraftField label="Loại tài liệu">
               <select
-                className="admin-select"
+                className={ADMIN_SELECT_CLASS}
                 value={doc.documentKind}
                 onChange={(e) => patchDocById(doc.id, { documentKind: e.target.value })}
               >
@@ -107,10 +108,9 @@ export function Part7DocumentsField({
                 ))}
               </select>
             </DraftField>
-          </div>
+          </DraftRow>
           <DraftField label="Tiêu đề tài liệu">
-            <input
-              className="field-input"
+            <Input
               value={doc.title}
               onChange={(e) => patchDocById(doc.id, { title: e.target.value })}
               placeholder="Ví dụ: Invoice #2026"
@@ -118,8 +118,7 @@ export function Part7DocumentsField({
           </DraftField>
           {(doc.mode === "TEXT" || doc.mode === "IMAGE_TEXT") && (
             <DraftField label="Nội dung văn bản *">
-              <textarea
-                className="admin-textarea"
+              <Textarea
                 value={doc.text}
                 onChange={(e) => patchDocById(doc.id, { text: e.target.value })}
               />
@@ -135,8 +134,7 @@ export function Part7DocumentsField({
               />
               {doc.image && (
                 <DraftField label="Mô tả ảnh *">
-                  <input
-                    className="field-input"
+                  <Input
                     value={doc.imageAlt}
                     onChange={(e) => patchDocById(doc.id, { imageAlt: e.target.value })}
                   />
@@ -144,41 +142,41 @@ export function Part7DocumentsField({
               )}
             </>
           )}
-          <div className="admin-tabs">
-            <button
-              type="button"
-              className="btn-ghost btn-sm"
+          <div className="flex flex-wrap gap-2 pt-1">
+            <Button
+              variant="ghost"
+              size="sm"
               disabled={docIndex === 0}
               onClick={() => moveDocById(doc.id, -1)}
             >
               Lên
-            </button>
-            <button
-              type="button"
-              className="btn-ghost btn-sm"
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
               disabled={docIndex === part7Docs.length - 1}
               onClick={() => moveDocById(doc.id, 1)}
             >
               Xuống
-            </button>
-            <button
-              type="button"
-              className="btn-ghost btn-sm"
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
               disabled={part7Docs.length <= 1}
               onClick={() =>
                 commit((docs) => (docs.length <= 1 ? docs : docs.filter((d) => d.id !== doc.id)))
               }
             >
               Xóa tài liệu
-            </button>
+            </Button>
           </div>
         </fieldset>
       ))}
       {part7Docs.length < 3 && (
-        <div className="admin-tabs">
-          <button
-            type="button"
-            className="btn-ghost btn-sm"
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() =>
               commit((docs) =>
                 docs.length >= 3 ? docs : [...docs, { ...emptyPart7Doc(), id: crypto.randomUUID() }],
@@ -186,9 +184,9 @@ export function Part7DocumentsField({
             }
           >
             + Thêm tài liệu
-          </button>
+          </Button>
         </div>
       )}
-    </>
+    </div>
   );
 }

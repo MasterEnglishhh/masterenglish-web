@@ -1,13 +1,14 @@
 "use client";
 
 import { Activity } from "lucide-react";
+import { cn } from "@/lib/cn";
 import { formatShortDate } from "../shared/labels.model";
 import type { AdminOverviewAnalytics } from "./overview.model";
 
 export function DailyTrendCard({ analytics }: { analytics: AdminOverviewAnalytics }) {
   const registrations = analytics.users.dailyRegistrations;
   const attemptByDate = new Map(
-    analytics.practice.dailyAttempts.map((d) => [d.date, d.submittedCount])
+    analytics.practice.dailyAttempts.map((d) => [d.date, d.submittedCount]),
   );
   const points = registrations.map((d) => ({
     date: d.date,
@@ -19,33 +20,37 @@ export function DailyTrendCard({ analytics }: { analytics: AdminOverviewAnalytic
   const labelStep = points.length > 16 ? 5 : points.length > 9 ? 2 : 1;
 
   return (
-    <article className="admin-analytics-card">
-      <div className="admin-analytics-card-head">
+    <article className="flex flex-col gap-3.5 rounded-card-md border border-[var(--glass-line)] bg-white/85 p-4">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <h3>Xu hướng theo ngày ({analytics.periodDays} ngày)</h3>
-          <p className="admin-analytics-sub">
+          <h3 className="m-0 text-base font-black text-ink">
+            Xu hướng theo ngày ({analytics.periodDays} ngày)
+          </h3>
+          <p className="mt-1 mb-0 text-xs font-semibold text-text-muted">
             {analytics.users.newUsersInPeriod} đăng ký mới · {totalAttemptsInPeriod} lượt nộp bài
           </p>
         </div>
-        <span className="admin-analytics-icon">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-card-sm bg-lavender text-indigo-deep">
           <Activity size={18} aria-hidden="true" />
         </span>
       </div>
 
-      <div className="admin-legend" aria-hidden="true">
-        <span className="admin-legend-item">
-          <i className="admin-legend-dot is-indigo" /> Đăng ký mới
+      <div className="flex flex-wrap gap-3 text-xs font-bold text-text-muted" aria-hidden="true">
+        <span className="inline-flex items-center gap-1.5">
+          <i className="inline-block h-2.5 w-2.5 rounded-full bg-indigo not-italic" /> Đăng ký mới
         </span>
-        <span className="admin-legend-item">
-          <i className="admin-legend-dot is-mint" /> Lượt nộp bài
+        <span className="inline-flex items-center gap-1.5">
+          <i className="inline-block h-2.5 w-2.5 rounded-full bg-success not-italic" /> Lượt nộp bài
         </span>
       </div>
 
       {points.length === 0 ? (
-        <p className="admin-analytics-empty">Chưa có dữ liệu theo ngày.</p>
+        <p className="mt-2 mb-0 text-[13px] font-semibold text-text-muted">
+          Chưa có dữ liệu theo ngày.
+        </p>
       ) : (
         <div
-          className="admin-chart-bars"
+          className="flex h-[156px] items-end gap-1 pt-2"
           role="img"
           aria-label={`Biểu đồ ${analytics.periodDays} ngày gần đây: ${analytics.users.newUsersInPeriod} người dùng mới và ${totalAttemptsInPeriod} lượt nộp bài`}
         >
@@ -59,20 +64,26 @@ export function DailyTrendCard({ analytics }: { analytics: AdminOverviewAnalytic
             return (
               <div
                 key={point.date}
-                className="admin-chart-col"
+                className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1"
                 title={`${formatShortDate(point.date)}: ${point.users} đăng ký, ${point.attempts} lượt nộp bài`}
               >
-                <div className="admin-chart-pair">
+                <div className="flex w-full flex-1 items-end justify-center gap-0.5">
                   <span
-                    className={`admin-chart-bar is-indigo ${point.users === 0 ? "is-zero" : ""}`}
+                    className={cn(
+                      "w-2 max-w-[45%] rounded-t bg-indigo transition-[height]",
+                      point.users === 0 && "opacity-30",
+                    )}
                     style={{ height: `${userHeight}%` }}
                   />
                   <span
-                    className={`admin-chart-bar is-mint ${point.attempts === 0 ? "is-zero" : ""}`}
+                    className={cn(
+                      "w-2 max-w-[45%] rounded-t bg-success transition-[height]",
+                      point.attempts === 0 && "opacity-30",
+                    )}
                     style={{ height: `${attemptHeight}%` }}
                   />
                 </div>
-                <span className="admin-chart-label">
+                <span className="h-4 text-[10px] font-bold text-text-muted">
                   {showLabel ? formatShortDate(point.date) : ""}
                 </span>
               </div>

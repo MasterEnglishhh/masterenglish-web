@@ -1,32 +1,14 @@
 "use client";
 
 import { useId } from "react";
-import type { SetItemDraft } from "../model/content-payloads.model";
+import { Input } from "@/components/ui/forms/input";
+import { Textarea } from "@/components/ui/forms/textarea";
+import { emptyPracticeSet, type PracticeSetDraft } from "../model/draft-forms.model";
 import { SetItemPicker } from "../pickers/set-item-picker";
+import { ADMIN_SELECT_CLASS, DraftRow } from "./draft-field";
 
-export interface PracticeSetDraft {
-  category: "TOEIC" | "GRAMMAR" | "VOCABULARY";
-  title: string;
-  description: string;
-  partNumber: string;
-  difficulty: "EASY" | "MEDIUM" | "HARD";
-  selectionMode: "FIXED" | "DYNAMIC";
-  questionCount: number;
-  timeLimitMinutes: string;
-  items: SetItemDraft[];
-}
-
-export const emptyPracticeSet: PracticeSetDraft = {
-  category: "TOEIC",
-  title: "",
-  description: "",
-  partNumber: "",
-  difficulty: "MEDIUM",
-  selectionMode: "FIXED",
-  questionCount: 10,
-  timeLimitMinutes: "",
-  items: [],
-};
+export type { PracticeSetDraft };
+export { emptyPracticeSet };
 
 export function PracticeSetDraftFields({
   value,
@@ -37,28 +19,27 @@ export function PracticeSetDraftFields({
 }) {
   const id = useId();
   return (
-    <>
+    <div className="space-y-3.5">
       <div>
-        <label htmlFor={`${id}-title`} className="field-label">
+        <label htmlFor={`${id}-title`} className="mb-1.5 block text-sm font-extrabold text-ink">
           Tiêu đề bộ đề *
         </label>
-        <input
+        <Input
           id={`${id}-title`}
-          className="field-input"
           value={value.title}
           onChange={(e) => onChange({ title: e.target.value })}
           placeholder="Ví dụ: Bộ đề TOEIC Part 5 cơ bản"
           required
         />
       </div>
-      <div className="admin-form-grid">
+      <DraftRow>
         <div>
-          <label htmlFor={`${id}-cat`} className="field-label">
+          <label htmlFor={`${id}-cat`} className="mb-1.5 block text-sm font-extrabold text-ink">
             Phân hệ
           </label>
           <select
             id={`${id}-cat`}
-            className="admin-select"
+            className={ADMIN_SELECT_CLASS}
             value={value.category}
             onChange={(e) =>
               onChange({
@@ -72,17 +53,16 @@ export function PracticeSetDraftFields({
           </select>
         </div>
         <div>
-          <label htmlFor={`${id}-mode`} className="field-label">
+          <label htmlFor={`${id}-mode`} className="mb-1.5 block text-sm font-extrabold text-ink">
             Chế độ chọn câu
           </label>
           <select
             id={`${id}-mode`}
-            className="admin-select"
+            className={ADMIN_SELECT_CLASS}
             value={value.selectionMode}
             onChange={(e) =>
               onChange({
-                selectionMode: e.target
-                  .value as PracticeSetDraft["selectionMode"],
+                selectionMode: e.target.value as PracticeSetDraft["selectionMode"],
               })
             }
           >
@@ -90,67 +70,61 @@ export function PracticeSetDraftFields({
             <option value="DYNAMIC">Động</option>
           </select>
         </div>
-      </div>
-      <div className="admin-form-grid">
+      </DraftRow>
+      <DraftRow>
         <div>
-          <label htmlFor={`${id}-part`} className="field-label">
+          <label htmlFor={`${id}-part`} className="mb-1.5 block text-sm font-extrabold text-ink">
             Part · để trống nếu nhiều Part
           </label>
-          <input
+          <Input
             id={`${id}-part`}
             type="number"
             min={1}
             max={7}
-            className="field-input"
             value={value.partNumber}
             onChange={(e) => onChange({ partNumber: e.target.value })}
           />
         </div>
         <div>
-          <label htmlFor={`${id}-time`} className="field-label">
+          <label htmlFor={`${id}-time`} className="mb-1.5 block text-sm font-extrabold text-ink">
             Giới hạn thời gian (phút, để trống = không giới hạn)
           </label>
-          <input
+          <Input
             id={`${id}-time`}
             type="number"
             min={1}
-            className="field-input"
             value={value.timeLimitMinutes}
             onChange={(e) => onChange({ timeLimitMinutes: e.target.value })}
           />
         </div>
-      </div>
+      </DraftRow>
       {value.selectionMode === "DYNAMIC" ? (
         <div>
-          <label htmlFor={`${id}-count`} className="field-label">
+          <label htmlFor={`${id}-count`} className="mb-1.5 block text-sm font-extrabold text-ink">
             Số câu chọn động
           </label>
-          <input
+          <Input
             id={`${id}-count`}
             type="number"
             min={1}
             max={100}
-            className="field-input"
             value={value.questionCount}
-            onChange={(e) =>
-              onChange({ questionCount: Number(e.target.value) || 10 })
-            }
+            onChange={(e) => onChange({ questionCount: Number(e.target.value) || 10 })}
           />
         </div>
       ) : (
         <SetItemPicker items={value.items} onChange={(items) => onChange({ items })} />
       )}
       <div>
-        <label htmlFor={`${id}-desc`} className="field-label">
+        <label htmlFor={`${id}-desc`} className="mb-1.5 block text-sm font-extrabold text-ink">
           Mô tả bộ đề
         </label>
-        <textarea
+        <Textarea
           id={`${id}-desc`}
-          className="admin-textarea"
           value={value.description}
           onChange={(e) => onChange({ description: e.target.value })}
         />
       </div>
-    </>
+    </div>
   );
 }

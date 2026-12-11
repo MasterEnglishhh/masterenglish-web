@@ -1,15 +1,9 @@
+import { Badge } from "@/components/ui/badge";
+import { CONTENT_STATUS_META, REVISION_STATUS_LABELS } from "../../shared/labels.model";
 import type { ContentRevisionStatus } from "../model/content.model";
 
-const BADGES: Record<string, { className: string; label: string }> = {
-  DRAFT: { className: "badge-draft", label: "Bản nháp" },
-  IN_REVIEW: { className: "badge-review", label: "Đang thẩm định" },
-  APPROVED: { className: "badge-approved", label: "Đã duyệt" },
-  REJECTED: { className: "badge-locked", label: "Bị từ chối" },
-  PUBLISHED: { className: "badge-published", label: "Đã xuất bản" },
-  ARCHIVED: { className: "badge-archived", label: "Lưu trữ" },
-};
-
 export function ContentStatusBadge({ status }: { status: ContentRevisionStatus }) {
-  const badge = BADGES[status];
-  return <span className={`admin-badge ${badge?.className ?? ""}`}>{badge?.label ?? status}</span>;
+  const meta = CONTENT_STATUS_META[status];
+  const label = REVISION_STATUS_LABELS[status] ?? meta?.label ?? status;
+  return <Badge variant={meta?.badgeVariant ?? "neutral"}>{label}</Badge>;
 }

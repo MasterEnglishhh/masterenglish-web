@@ -1,7 +1,9 @@
 "use client";
 
+import { Input } from "@/components/ui/forms/input";
+import { Textarea } from "@/components/ui/forms/textarea";
 import type { DeckDraft } from "../model/draft-forms.model";
-import { CEFR_OPTIONS, DraftField } from "./draft-field";
+import { ADMIN_SELECT_CLASS, CEFR_OPTIONS, DraftField } from "./draft-field";
 
 /** Bộ thẻ chỉ có các cấp độ A1–C1 (không có C2). */
 const DECK_LEVELS = CEFR_OPTIONS.filter(([code]) => code !== "C2");
@@ -14,12 +16,11 @@ export function DeckDraftFields({
   onChange: (patch: Partial<DeckDraft>) => void;
 }) {
   return (
-    <>
+    <div className="space-y-3.5">
       <DraftField label="Tiêu đề bộ thẻ Flashcard *">
-        <input
+        <Input
           type="text"
           required
-          className="field-input"
           placeholder="ví dụ: 600 Từ Vựng TOEIC Căn Bản"
           value={value.title}
           onChange={(e) => onChange({ title: e.target.value })}
@@ -27,8 +28,7 @@ export function DeckDraftFields({
       </DraftField>
 
       <DraftField label="Mô tả bộ thẻ">
-        <textarea
-          className="admin-textarea"
+        <Textarea
           placeholder="Mô tả nội dung, mục tiêu của bộ thẻ từ vựng..."
           value={value.description}
           onChange={(e) => onChange({ description: e.target.value })}
@@ -37,7 +37,7 @@ export function DeckDraftFields({
 
       <DraftField label="Cấp độ bộ thẻ">
         <select
-          className="admin-select field-select"
+          className={ADMIN_SELECT_CLASS}
           value={value.level}
           onChange={(e) => onChange({ level: e.target.value })}
         >
@@ -48,6 +48,6 @@ export function DeckDraftFields({
           ))}
         </select>
       </DraftField>
-    </>
+    </div>
   );
 }

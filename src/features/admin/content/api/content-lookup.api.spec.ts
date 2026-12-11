@@ -35,7 +35,7 @@ test("tìm nghĩa đã xuất bản: mã hóa từ khóa và trải mỗi nghĩa
     async (urls) => {
       const res = await searchPublishedSenses(" sched ule&x ");
       assert.deepEqual(urls, ["GET /api/v1/admin/content/lookup/senses?q=sched%20ule%26x"]);
-      assert.ok(res.success);
+      assert.ok(res.ok);
       assert.deepEqual(
         res.data.map((sense) => [sense.senseId, sense.lemma, sense.partOfSpeech]),
         [
@@ -52,7 +52,7 @@ test("tìm nghĩa lỗi máy chủ: trả lỗi để hộp thoại hiện thôn
     () => json({ detail: "Lỗi tạm thời" }, 503),
     async () => {
       const res = await searchPublishedSenses("x");
-      assert.equal(res.success, false);
+      assert.equal(res.ok, false);
     }
   );
 });
@@ -62,8 +62,8 @@ test("nghĩa thiếu trường được báo lỗi thay vì làm hỏng bộ ch�
     () => json([{ senseId: senseId1, lemma: "keep" }]),
     async () => {
       const res = await searchPublishedSenses("keep");
-      assert.equal(res.success, false);
-      if (!res.success) assert.equal(res.error.code, "INVALID_RESPONSE");
+      assert.equal(res.ok, false);
+      if (!res.ok) assert.equal(res.error.code, "INVALID_RESPONSE");
     }
   );
 });
@@ -75,7 +75,7 @@ test("thêm nguồn mới gửi POST tới đúng đường dẫn quản trị",
     async (urls) => {
       const res = await createContentSource({ title: "N", sourceType: "EXTERNAL", licenseCode: "CC-BY", attribution: "a" });
       assert.deepEqual(urls, ["POST /api/v1/admin/content/sources"]);
-      assert.ok(res.success && res.data.id === id);
+      assert.ok(res.ok && res.data.id === id);
     }
   );
 });
@@ -130,7 +130,7 @@ test("cấp hoặc thu hồi quyền AI gửi PUT đúng đường dẫn, lý do
     },
     async (urls) => {
       const result = await setContentSourceAiPermission(aiSourceId, { allowed: true, reason: "  Tác giả đồng ý  " });
-      assert.equal(result.success, true);
+      assert.equal(result.ok, true);
       assert.deepEqual(urls, [`PUT /api/v1/admin/content/sources/${aiSourceId}/ai-permission`]);
       assert.deepEqual(JSON.parse(sent), { allowed: true, reason: "Tác giả đồng ý" });
     }
@@ -143,8 +143,8 @@ test("lý do rỗng hoặc dài 501 ký tự bị chặn trước khi gửi yêu
     async (urls) => {
       const blank = await setContentSourceAiPermission(aiSourceId, { allowed: true, reason: "   " });
       const long = await setContentSourceAiPermission(aiSourceId, { allowed: false, reason: "x".repeat(501) });
-      assert.equal(blank.success, false);
-      assert.equal(long.success, false);
+      assert.equal(blank.ok, false);
+      assert.equal(long.ok, false);
       assert.deepEqual(urls, []);
     }
   );
@@ -155,7 +155,7 @@ test("lý do đúng 500 ký tự vẫn được gửi", async () => {
     () => new Response(null, { status: 204 }),
     async (urls) => {
       const result = await setContentSourceAiPermission(aiSourceId, { allowed: false, reason: "x".repeat(500) });
-      assert.equal(result.success, true);
+      assert.equal(result.ok, true);
       assert.equal(urls.length, 1);
     }
   );

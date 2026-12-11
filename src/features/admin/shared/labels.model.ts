@@ -49,16 +49,18 @@ export const CONTENT_TYPE_LABELS: Record<string, string> = {
   PRACTICE_SET: "Bộ đề luyện tập",
 };
 
+export type AdminBadgeVariant = "neutral" | "indigo" | "success" | "warning" | "danger" | "lime";
+
 export const CONTENT_STATUS_META: Record<
   string,
-  { label: string; tone: string; badgeClass: string }
+  { label: string; tone: string; badgeVariant: AdminBadgeVariant }
 > = {
-  DRAFT: { label: "Bản nháp", tone: "lavender", badgeClass: "badge-draft" },
-  IN_REVIEW: { label: "Chờ duyệt", tone: "amber", badgeClass: "badge-review" },
-  APPROVED: { label: "Đã duyệt", tone: "mint", badgeClass: "badge-approved" },
-  REJECTED: { label: "Từ chối", tone: "rose", badgeClass: "badge-locked" },
-  PUBLISHED: { label: "Đã xuất bản", tone: "mint", badgeClass: "badge-published" },
-  ARCHIVED: { label: "Lưu trữ", tone: "slate", badgeClass: "badge-archived" },
+  DRAFT: { label: "Bản nháp", tone: "lavender", badgeVariant: "indigo" },
+  IN_REVIEW: { label: "Chờ duyệt", tone: "amber", badgeVariant: "warning" },
+  APPROVED: { label: "Đã duyệt", tone: "mint", badgeVariant: "success" },
+  REJECTED: { label: "Từ chối", tone: "rose", badgeVariant: "danger" },
+  PUBLISHED: { label: "Đã xuất bản", tone: "mint", badgeVariant: "lime" },
+  ARCHIVED: { label: "Lưu trữ", tone: "slate", badgeVariant: "neutral" },
 };
 
 export const REVISION_STATUS_LABELS: Record<string, string> = {

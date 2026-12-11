@@ -1,10 +1,14 @@
 "use client";
 
+import { ErrorState } from "@/components/shared/error-state";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/forms/input";
 import { useDeckSenseSearch } from "../hooks/use-deck-senses";
 import type { PublishedSense } from "../api/content-lookup.api";
-import { DraftField } from "../drafts/draft-field";
+import { ADMIN_FIELDSET_CLASS, ADMIN_LIST_CLASS, DraftField } from "../drafts/draft-field";
 
-const label = (sense: PublishedSense) => `${sense.lemma} (${sense.partOfSpeech}, ${sense.cefrLevel}) — ${sense.meaningVi}`;
+const label = (sense: PublishedSense) =>
+  `${sense.lemma} (${sense.partOfSpeech}, ${sense.cefrLevel}) — ${sense.meaningVi}`;
 
 /** Chọn các nghĩa từ đã xuất bản làm thẻ của bộ: tìm theo từ rồi bấm Thêm. */
 export function DeckSensePicker({
@@ -18,11 +22,10 @@ export function DeckSensePicker({
 }) {
   const { query, setQuery, results, isSearching, error, search } = useDeckSenseSearch();
   return (
-    <section className="admin-sense-picker" aria-label="Chọn thẻ cho bộ">
+    <section className={ADMIN_FIELDSET_CLASS} aria-label="Chọn thẻ cho bộ">
       <DraftField label="Tìm từ đã xuất bản *">
-        <input
+        <Input
           type="search"
-          className="field-input"
           placeholder="Gõ một từ rồi bấm Tìm"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -34,41 +37,46 @@ export function DeckSensePicker({
           }}
         />
       </DraftField>
-      <button type="button" className="btn-ghost btn-sm" disabled={isSearching || !query.trim()} onClick={() => void search()}>
-        {isSearching ? "Đang tìm..." : "Tìm"}
-      </button>
-      {error && (
-        <p role="alert" className="form-alert-error">
-          {error}
-        </p>
-      )}
+      <div>
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={isSearching || !query.trim()}
+          onClick={() => void search()}
+        >
+          {isSearching ? "Đang tìm..." : "Tìm"}
+        </Button>
+      </div>
+      {error && <ErrorState variant="inline" message={error} />}
       {results && (
-        <ul className="admin-sense-list" aria-label="Kết quả tìm">
-          {results.length === 0 && <li>Không thấy từ đã xuất bản phù hợp.</li>}
+        <ul className={ADMIN_LIST_CLASS} aria-label="Kết quả tìm">
+          {results.length === 0 && (
+            <li className="text-text-muted">Không thấy từ đã xuất bản phù hợp.</li>
+          )}
           {results.map((sense) => (
-            <li key={sense.senseId}>
-              <span>{label(sense)}</span>
-              <button
-                type="button"
-                className="btn-ghost btn-sm"
+            <li key={sense.senseId} className="flex items-center justify-between gap-2">
+              <span className="min-w-0 text-ink">{label(sense)}</span>
+              <Button
+                variant="ghost"
+                size="sm"
                 disabled={selected.some((item) => item.senseId === sense.senseId)}
                 onClick={() => onAdd(sense)}
               >
                 Thêm
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
       )}
-      <h3 className="field-label">Đã chọn · {selected.length}</h3>
-      <ul className="admin-sense-list" aria-label="Thẻ đã chọn">
-        {selected.length === 0 && <li>Chưa chọn thẻ nào.</li>}
+      <h3 className="m-0 text-sm font-extrabold text-ink">Đã chọn · {selected.length}</h3>
+      <ul className={ADMIN_LIST_CLASS} aria-label="Thẻ đã chọn">
+        {selected.length === 0 && <li className="text-text-muted">Chưa chọn thẻ nào.</li>}
         {selected.map((sense) => (
-          <li key={sense.senseId}>
-            <span>{label(sense)}</span>
-            <button type="button" className="btn-ghost btn-sm" onClick={() => onRemove(sense.senseId)}>
+          <li key={sense.senseId} className="flex items-center justify-between gap-2">
+            <span className="min-w-0 text-ink">{label(sense)}</span>
+            <Button variant="ghost" size="sm" onClick={() => onRemove(sense.senseId)}>
               Bỏ
-            </button>
+            </Button>
           </li>
         ))}
       </ul>

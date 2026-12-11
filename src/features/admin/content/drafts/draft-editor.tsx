@@ -1,167 +1,90 @@
 "use client";
 
 import { useState, type Dispatch, type SetStateAction } from "react";
+import { ErrorState } from "@/components/shared/error-state";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/forms/input";
+import { Textarea } from "@/components/ui/forms/textarea";
 import { useContentRefs } from "../hooks/use-content-refs";
-import {
-  applyGroupEdit,
-  applyQuestionEdit,
-  applySetEdit,
-  groupEditError,
-  questionEditError,
-  toGroupEdit,
-  toQuestionEdit,
-  toSetEdit,
-  type GroupEdit,
-  type QuestionEdit,
-  type SetEdit,
-} from "../model/draft-edits.model";
-import {
-  applyDeckDraft,
-  applyLessonDraft,
-  applyWordDraft,
-  lessonError,
-  toDeckDraft,
-  toLessonDraft,
-  topicData,
-  toTopicDraft,
-  toWordDraft,
-  wordError,
-  type DeckDraft,
-  type GrammarLessonDraft,
-  type GrammarTopicDraft,
-  type WordDraft,
-} from "../model/draft-forms.model";
 import type { ContentType } from "../model/content.model";
+import {
+  applyDraftForm,
+  createDraftForm,
+  validateDraftForm,
+  type DraftFormModel,
+} from "../model/content-type-registry";
+import type { GroupEdit, QuestionEdit, SetEdit } from "../model/draft-edits.model";
+import type {
+  DeckDraft,
+  GrammarLessonDraft,
+  GrammarTopicDraft,
+  WordDraft,
+} from "../model/draft-forms.model";
+import { MediaUploadCountContext } from "../pickers/media-upload-count";
+import { SetItemPicker } from "../pickers/set-item-picker";
 import { DeckDraftFields } from "./deck-draft-fields";
-import { DraftField } from "./draft-field";
+import { ADMIN_NOTE_CLASS, DraftField } from "./draft-field";
 import { GrammarLessonDraftFields, GrammarTopicDraftFields } from "./grammar-draft-fields";
 import { GroupFields } from "./group-edit-fields";
-import { MediaUploadCountContext } from "../pickers/media-upload-count";
 import { ChoiceFields } from "./practice-draft-fields";
-import { SetItemPicker } from "../pickers/set-item-picker";
 import { WordDraftFields } from "./word-draft-fields";
 
 type Json = Record<string, unknown>;
 
-type Form =
-  | { type: "WORD"; draft: WordDraft }
-  | { type: "DECK"; draft: DeckDraft }
-  | { type: "GRAMMAR_TOPIC"; draft: GrammarTopicDraft }
-  | { type: "GRAMMAR_LESSON"; draft: GrammarLessonDraft }
-  | { type: "QUESTION"; draft: QuestionEdit }
-  | { type: "QUESTION_GROUP"; draft: GroupEdit }
-  | { type: "PRACTICE_SET"; draft: SetEdit };
-
-/** null: snapshot có phần form không giữ được, chỉ sửa bằng JSON để không làm mất dữ liệu. */
-export function formFor(type: ContentType, data: Json): Form | null {
-  switch (type) {
-    case "WORD": {
-      const draft = toWordDraft(data);
-      return draft && { type, draft };
-    }
-    case "DECK":
-      return { type, draft: toDeckDraft(data) };
-    case "GRAMMAR_TOPIC":
-      return { type, draft: toTopicDraft(data) };
-    case "GRAMMAR_LESSON": {
-      const draft = toLessonDraft(data);
-      return draft && { type, draft };
-    }
-    case "QUESTION": {
-      const draft = toQuestionEdit(data);
-      return draft && { type, draft };
-    }
-    case "QUESTION_GROUP":
-      return { type, draft: toGroupEdit(data) };
-    case "PRACTICE_SET":
-      return { type, draft: toSetEdit(data) };
-    default:
-      return null;
-  }
-}
-
-function formError(form: Form, data: Json): string | null {
-  switch (form.type) {
-    case "WORD":
-      return wordError(form.draft);
-    case "DECK":
-      return form.draft.title.trim() ? null : "Vui lòng nhập tiêu đề bộ thẻ.";
-    case "GRAMMAR_TOPIC":
-      return form.draft.name.trim() && form.draft.slug.trim() ? null : "Vui lòng nhập tên và slug chủ điểm.";
-    case "GRAMMAR_LESSON":
-      return lessonError(form.draft);
-    case "QUESTION":
-      return questionEditError(form.draft);
-    case "QUESTION_GROUP":
-      return groupEditError(data, form.draft);
-    case "PRACTICE_SET":
-      return form.draft.title.trim() ? null : "Vui lòng nhập tiêu đề bộ đề.";
-  }
-}
-
-/** Ghép giá trị form lên snapshot gốc. */
-export function applyForm(form: Form, data: Json): Json {
-  switch (form.type) {
-    case "WORD":
-      return applyWordDraft(data, form.draft);
-    case "DECK":
-      return applyDeckDraft(data, form.draft);
-    case "GRAMMAR_TOPIC":
-      return { ...data, ...topicData(form.draft) };
-    case "GRAMMAR_LESSON":
-      return applyLessonDraft(data, form.draft);
-    case "QUESTION":
-      return applyQuestionEdit(data, form.draft);
-    case "QUESTION_GROUP":
-      return applyGroupEdit(data, form.draft);
-    case "PRACTICE_SET":
-      return applySetEdit(data, form.draft);
-  }
-}
+export { createDraftForm as formFor, applyDraftForm as applyForm };
 
 function SetFields({ value, onChange }: { value: SetEdit; onChange: (patch: Partial<SetEdit>) => void }) {
   const refs = useContentRefs(value.items?.map((item) => item.id) ?? []);
-  const items = value.items?.map((item) => ({ ...item, title: item.title || refs.get(item.id)?.title || item.id }));
+  const items = value.items?.map((item) => ({
+    ...item,
+    title: item.title || refs.get(item.id)?.title || item.id,
+  }));
   return (
-    <>
+    <div className="space-y-3.5">
       <DraftField label="Tiêu đề bộ đề *">
-        <input className="field-input" value={value.title} onChange={(e) => onChange({ title: e.target.value })} />
+        <Input value={value.title} onChange={(e) => onChange({ title: e.target.value })} />
       </DraftField>
       <DraftField label="Giới hạn thời gian · phút, để trống = không giới hạn">
-        <input
+        <Input
           type="number"
           min={1}
-          className="field-input"
           value={value.timeLimitMinutes}
           onChange={(e) => onChange({ timeLimitMinutes: e.target.value })}
         />
       </DraftField>
       <DraftField label="Mô tả">
-        <textarea
-          className="admin-textarea"
+        <Textarea
           value={value.description}
           onChange={(e) => onChange({ description: e.target.value })}
         />
       </DraftField>
       {items ? (
-        <SetItemPicker items={items} onChange={(next) => onChange({ items: next })} />
+        <SetItemPicker items={items} onChange={(picked) => onChange({ items: picked })} />
       ) : (
-        <p className="admin-modal-note">Danh sách câu của bộ đề này chỉ sửa được ở phần JSON.</p>
+        <p className={ADMIN_NOTE_CLASS}>
+          Danh sách câu của bộ đề này chỉ sửa được ở phần JSON.
+        </p>
       )}
-    </>
+    </div>
   );
 }
 
-function FormFields({ form, onChange }: { form: Form; onChange: Dispatch<SetStateAction<Form | null>> }) {
+function FormFields({
+  form,
+  onChange,
+}: {
+  form: DraftFormModel;
+  onChange: Dispatch<SetStateAction<DraftFormModel | null>>;
+}) {
   const patchForm = <D extends object>(
-    type: Form["type"],
+    type: DraftFormModel["type"],
     updater: Partial<D> | ((prev: D) => Partial<D>),
   ) =>
     onChange((prev) => {
       if (!prev || prev.type !== type) return prev;
       const current = prev.draft as unknown as D;
       const resolved = typeof updater === "function" ? updater(current) : updater;
-      return { ...prev, draft: { ...current, ...resolved } } as unknown as Form;
+      return { ...prev, draft: { ...current, ...resolved } } as unknown as DraftFormModel;
     });
 
   switch (form.type) {
@@ -200,7 +123,12 @@ function FormFields({ form, onChange }: { form: Form; onChange: Dispatch<SetStat
         />
       );
     case "PRACTICE_SET":
-      return <SetFields value={form.draft} onChange={(p) => patchForm<SetEdit>("PRACTICE_SET", p)} />;
+      return (
+        <SetFields
+          value={form.draft}
+          onChange={(p) => patchForm<SetEdit>("PRACTICE_SET", p)}
+        />
+      );
   }
 }
 
@@ -220,7 +148,7 @@ export function DraftEditor({
 }) {
   // Snapshot gốc để ghép form vào; đổi khi người dùng sửa JSON rồi quay lại form.
   const [base, setBase] = useState(data);
-  const [form, setForm] = useState(() => formFor(type, data));
+  const [form, setForm] = useState(() => createDraftForm(type, data));
   const [json, setJson] = useState(() => JSON.stringify(data, null, 2));
   const [pendingUploads, setPendingUploads] = useState(0);
   const [useJson, setUseJson] = useState(form === null);
@@ -242,13 +170,15 @@ export function DraftEditor({
   function toggle() {
     setError(null);
     if (!useJson && form) {
-      setJson(JSON.stringify(applyForm(form, base), null, 2));
+      setJson(JSON.stringify(applyDraftForm(form, base), null, 2));
       return setUseJson(true);
     }
     const parsed = parseJson();
-    const next = parsed && formFor(type, parsed);
+    const next = parsed && createDraftForm(type, parsed);
     if (!parsed) return;
-    if (!next) return setError("JSON vừa sửa có phần form không thể hiện được; hãy lưu bằng JSON.");
+    if (!next) {
+      return setError("JSON vừa sửa có phần form không thể hiện được; hãy lưu bằng JSON.");
+    }
     setBase(parsed);
     setForm(next);
     setUseJson(false);
@@ -262,46 +192,46 @@ export function DraftEditor({
       if (parsed) onSave(parsed);
       return;
     }
-    const problem = formError(form, base);
+    const problem = validateDraftForm(form, base);
     if (problem) return setError(problem);
-    onSave(applyForm(form, base));
+    onSave(applyDraftForm(form, base));
   }
 
   return (
-    <div className="admin-form">
-      {error && (
-        <div role="alert" className="form-alert-error">
-          {error}
-        </div>
-      )}
+    <div className="space-y-4">
+      {error && <ErrorState variant="inline" message={error} />}
       {form && !useJson ? (
         <MediaUploadCountContext.Provider value={setPendingUploads}>
-          <FormFields form={form} onChange={setForm} />
+          <div className="space-y-3.5">
+            <FormFields form={form} onChange={setForm} />
+          </div>
         </MediaUploadCountContext.Provider>
       ) : (
-        <>
+        <div className="space-y-3">
           {!form && (
-            <p className="admin-modal-note">
+            <p className={ADMIN_NOTE_CLASS}>
               Bản nháp này có phần form chưa thể hiện được, nên chỉ sửa bằng JSON để không làm mất dữ liệu.
             </p>
           )}
           <DraftField label="Dữ liệu bản nháp · JSON">
-            <textarea className="admin-textarea" rows={12} value={json} onChange={(e) => setJson(e.target.value)} />
+            <Textarea rows={12} value={json} onChange={(e) => setJson(e.target.value)} className="font-mono text-xs" />
           </DraftField>
-        </>
+        </div>
       )}
       {form && (
-        <button type="button" className="btn-ghost btn-sm" disabled={pendingUploads > 0} onClick={toggle}>
-          {useJson ? "Quay lại form" : "Nâng cao: sửa JSON"}
-        </button>
+        <div>
+          <Button variant="ghost" size="sm" disabled={pendingUploads > 0} onClick={toggle}>
+            {useJson ? "Quay lại form" : "Nâng cao: sửa JSON"}
+          </Button>
+        </div>
       )}
-      <div className="admin-form-actions">
-        <button type="button" className="btn-ghost btn-sm" disabled={busy} onClick={onCancel}>
+      <div className="flex flex-wrap justify-end gap-2.5 pt-2">
+        <Button variant="ghost" size="sm" disabled={busy} onClick={onCancel}>
           Hủy sửa
-        </button>
-        <button type="button" className="btn-lime btn-sm" disabled={busy || pendingUploads > 0} onClick={save}>
+        </Button>
+        <Button variant="lime" size="sm" disabled={busy || pendingUploads > 0} onClick={save}>
           Lưu cập nhật nháp
-        </button>
+        </Button>
       </div>
     </div>
   );

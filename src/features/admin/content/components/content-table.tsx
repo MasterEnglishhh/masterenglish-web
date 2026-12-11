@@ -1,10 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import type { ColumnDef } from "@tanstack/react-table";
+import { useMemo, useState } from "react";
 import { Eye, Plus } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { DataTable, type DataTableColumnMeta } from "@/components/ui/data-table";
 import { Pagination } from "@/components/ui/pagination";
 import { AdminFilterBar } from "../../shared/admin-filter-bar";
+import { CreateContentModal } from "../drafts/create-content-modal";
+import { ADMIN_CODE_CLASS, ADMIN_NOTE_CLASS, ADMIN_SELECT_CLASS } from "../drafts/draft-field";
 import type {
   ContentFilterState,
   ContentItem,
@@ -13,7 +19,6 @@ import type {
 } from "../model/content.model";
 import { ContentPreviewModal } from "./content-preview-modal";
 import { ContentStatusBadge } from "./content-status-badge";
-import { CreateContentModal } from "../drafts/create-content-modal";
 import { SetBundleDialog } from "./set-bundle-dialog";
 
 interface ContentTableProps {
@@ -52,42 +57,96 @@ export function ContentTable({
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [bundleItem, setBundleItem] = useState<ContentItem | null>(null);
 
+  const columns = useMemo<ColumnDef<ContentItem, unknown>[]>(
+    () => [
+      {
+        accessorKey: "title",
+        header: "Mã / Tiêu đề",
+        cell: ({ row }) => (
+          <div>
+            <div className="font-bold text-ink">{row.original.title}</div>
+            <code className={ADMIN_CODE_CLASS}>{row.original.code}</code>
+          </div>
+        ),
+      },
+      {
+        accessorKey: "module",
+        header: "Phân hệ",
+        cell: ({ row }) => <span className="font-semibold text-ink">{row.original.module}</span>,
+      },
+      {
+        accessorKey: "level",
+        header: "Cấp độ",
+        cell: ({ row }) => <Badge variant="neutral">{row.original.level || "Tất cả"}</Badge>,
+      },
+      {
+        accessorKey: "versionNo",
+        header: "Phiên bản",
+        cell: ({ row }) => <strong>v{row.original.versionNo}</strong>,
+      },
+      {
+        accessorKey: "status",
+        header: "Trạng thái",
+        cell: ({ row }) => <ContentStatusBadge status={row.original.status} />,
+      },
+      {
+        accessorKey: "author",
+        header: "Biên soạn",
+        cell: ({ row }) => <span className="text-text-muted">{row.original.author}</span>,
+      },
+      {
+        id: "actions",
+        header: "Thao tác",
+        meta: {
+          headerClassName: "text-right",
+          cellClassName: "text-right whitespace-nowrap",
+        } satisfies DataTableColumnMeta,
+        cell: ({ row }) => (
+          <div className="inline-flex flex-wrap justify-end gap-1.5">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setPreviewItem(row.original)}
+              title="Xem chi tiết & thẩm định"
+            >
+              <Eye size={13} aria-hidden="true" /> Thẩm định
+            </Button>
+            {row.original.type === "PRACTICE_SET" && row.original.status !== "ARCHIVED" && (
+              <Button variant="ghost" size="sm" onClick={() => setBundleItem(row.original)}>
+                Cả bộ
+              </Button>
+            )}
+          </div>
+        ),
+      },
+    ],
+    [],
+  );
+
   return (
-    <div>
-      <div
-        role="group"
-        aria-label="Lọc theo loại nội dung"
-        className="admin-tabs"
-      >
+    <div className="space-y-4">
+      <div role="group" aria-label="Lọc theo loại nội dung" className="flex flex-wrap gap-2">
         {TABS.map((tab) => (
-          <button
+          <Button
             key={tab.value}
-            type="button"
+            variant={filters.contentType === tab.value ? "primary" : "ghost"}
+            size="sm"
             aria-pressed={filters.contentType === tab.value}
-            className={
-              filters.contentType === tab.value
-                ? "btn-primary btn-sm"
-                : "btn-ghost btn-sm"
-            }
-            onClick={() =>
-              onFilterChange({ ...filters, contentType: tab.value, page: 1 })
-            }
+            onClick={() => onFilterChange({ ...filters, contentType: tab.value, page: 1 })}
           >
             {tab.label}
-          </button>
+          </Button>
         ))}
       </div>
 
       <AdminFilterBar
         search={filters.search}
-        onSearchChange={(search) =>
-          onFilterChange({ ...filters, search, page: 1 })
-        }
+        onSearchChange={(search) => onFilterChange({ ...filters, search, page: 1 })}
         searchLabel="Tìm nội dung theo tiêu đề hoặc mã"
         placeholder="Tìm theo tiêu đề hoặc mã..."
       >
         <select
-          className="admin-select"
+          className={`${ADMIN_SELECT_CLASS} sm:w-auto`}
           aria-label="Lọc theo trạng thái"
           value={filters.status}
           onChange={(e) =>
@@ -106,107 +165,42 @@ export function ContentTable({
           <option value="PUBLISHED">Đã xuất bản</option>
           <option value="ARCHIVED">Đã lưu trữ</option>
         </select>
-        <button
-          type="button"
-          className="btn-lime btn-sm"
-          onClick={() => setIsCreateOpen(true)}
-        >
+        <Button variant="lime" size="sm" onClick={() => setIsCreateOpen(true)}>
           <Plus size={14} aria-hidden="true" /> Soạn nội dung mới
-        </button>
+        </Button>
       </AdminFilterBar>
 
       {isLoading && (
-        <p className="admin-card-note" role="status">
+        <p className={ADMIN_NOTE_CLASS} role="status">
           Đang tải nội dung...
         </p>
       )}
       {!isLoading && !hasLoadError && items.length === 0 && (
-        <EmptyState
-          className="admin-empty"
-          title="Không tìm thấy mục nội dung phù hợp"
-        />
+        <EmptyState title="Không tìm thấy mục nội dung phù hợp" />
       )}
       {(items.length > 0 || filters.page > 1) && (
-        <div className="admin-table-wrap">
-          {items.length > 0 && (
-            <div
-              className="admin-table-scroll"
-              tabIndex={0}
-              role="region"
-              aria-label="Bảng nội dung"
-            >
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Mã / Tiêu đề</th>
-                    <th>Phân hệ</th>
-                    <th>Cấp độ</th>
-                    <th>Phiên bản</th>
-                    <th>Trạng thái</th>
-                    <th>Biên soạn</th>
-                    <th className="cell-right">Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {items.map((it) => (
-                    <tr key={it.id}>
-                      <td>
-                        <div className="cell-name">{it.title}</div>
-                        <span className="cell-sub admin-code">{it.code}</span>
-                      </td>
-                      <td className="cell-name">{it.module}</td>
-                      <td>
-                        <span className="admin-badge">
-                          {it.level || "Tất cả"}
-                        </span>
-                      </td>
-                      <td>
-                        <strong>v{it.versionNo}</strong>
-                      </td>
-                      <td>
-                        <ContentStatusBadge status={it.status} />
-                      </td>
-                      <td className="cell-sub">{it.author}</td>
-                      <td className="cell-right">
-                        <button
-                          type="button"
-                          className="btn-ghost btn-sm"
-                          onClick={() => setPreviewItem(it)}
-                          title="Xem chi tiết & thẩm định"
-                        >
-                          <Eye size={13} aria-hidden="true" /> Thẩm định
-                        </button>
-                        {it.type === "PRACTICE_SET" && it.status !== "ARCHIVED" && (
-                          <button
-                            type="button"
-                            className="btn-ghost btn-sm"
-                            onClick={() => setBundleItem(it)}
-                          >
-                            Cả bộ
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-          <Pagination
-            className="admin-pagination"
-            label="Phân trang nội dung"
-            page={filters.page}
-            totalPages={totalPages}
-            busy={isLoading}
-            onChange={(page) => onFilterChange({ ...filters, page })}
-            summary={
-              <>
-                Hiển thị <strong>{items.length}</strong> /{" "}
-                <strong>{totalCount}</strong> mục nội dung
-              </>
-            }
-          />
-        </div>
+        <DataTable
+          data={items}
+          columns={columns}
+          label="Bảng nội dung"
+          getRowId={(row) => row.id}
+          footer={
+            <Pagination
+              className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/8 px-5 py-3.5 text-sm text-text-muted"
+              label="Phân trang nội dung"
+              page={filters.page}
+              totalPages={totalPages}
+              busy={isLoading}
+              onChange={(page) => onFilterChange({ ...filters, page })}
+              summary={
+                <>
+                  Hiển thị <strong>{items.length}</strong> /{" "}
+                  <strong>{totalCount}</strong> mục nội dung
+                </>
+              }
+            />
+          }
+        />
       )}
 
       {previewItem && (

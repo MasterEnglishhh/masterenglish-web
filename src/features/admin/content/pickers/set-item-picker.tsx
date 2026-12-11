@@ -1,10 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { fetchContentItems } from "../api/admin-client";
+import { ErrorState } from "@/components/shared/error-state";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/forms/input";
+import { fetchContentItems } from "../api/content.api";
+import {
+  ADMIN_CODE_CLASS,
+  ADMIN_FIELDSET_CLASS,
+  ADMIN_LIST_CLASS,
+  ADMIN_SELECT_CLASS,
+  DraftField,
+} from "../drafts/draft-field";
 import { countByPart, moveItem, type SetItemDraft } from "../model/content-payloads.model";
 import type { ContentItem } from "../model/content.model";
-import { DraftField } from "../drafts/draft-field";
 
 /** Chọn câu lẻ hoặc nhóm cho bộ đề cố định và sắp thứ tự. */
 export function SetItemPicker({
@@ -31,15 +40,15 @@ export function SetItemPicker({
       pageSize: 50,
     });
     setBusy(false);
-    if (!res.success) return setError(res.error.message);
+    if (!res.ok) return setError(res.error.message);
     setResults(res.data.items);
   }
 
   return (
-    <section className="admin-sense-picker" aria-label="Chọn câu cho bộ đề">
+    <section className={ADMIN_FIELDSET_CLASS} aria-label="Chọn câu cho bộ đề">
       <DraftField label="Loại cần tìm">
         <select
-          className="admin-select"
+          className={ADMIN_SELECT_CLASS}
           value={type}
           onChange={(event) => {
             setType(event.target.value as typeof type);
@@ -51,9 +60,8 @@ export function SetItemPicker({
         </select>
       </DraftField>
       <DraftField label="Tìm theo tiêu đề hoặc mã">
-        <input
+        <Input
           type="search"
-          className="field-input"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={(event) => {
@@ -64,25 +72,23 @@ export function SetItemPicker({
           }}
         />
       </DraftField>
-      <button type="button" className="btn-ghost btn-sm" disabled={busy} onClick={() => void search()}>
-        {busy ? "Đang tìm..." : "Tìm"}
-      </button>
-      {error && (
-        <p role="alert" className="form-alert-error">
-          {error}
-        </p>
-      )}
+      <div>
+        <Button variant="ghost" size="sm" disabled={busy} onClick={() => void search()}>
+          {busy ? "Đang tìm..." : "Tìm"}
+        </Button>
+      </div>
+      {error && <ErrorState variant="inline" message={error} />}
       {results && (
-        <ul className="admin-sense-list" aria-label="Kết quả tìm câu">
-          {results.length === 0 && <li>Không thấy mục phù hợp.</li>}
+        <ul className={ADMIN_LIST_CLASS} aria-label="Kết quả tìm câu">
+          {results.length === 0 && <li className="text-text-muted">Không thấy mục phù hợp.</li>}
           {results.map((item) => (
-            <li key={item.id}>
-              <span>
-                {item.title} <code className="admin-code">{item.code}</code>
+            <li key={item.id} className="flex items-center justify-between gap-2">
+              <span className="min-w-0 text-ink">
+                {item.title} <code className={ADMIN_CODE_CLASS}>{item.code}</code>
               </span>
-              <button
-                type="button"
-                className="btn-ghost btn-sm"
+              <Button
+                variant="ghost"
+                size="sm"
                 disabled={items.some((picked) => picked.id === item.id)}
                 onClick={() =>
                   onChange([
@@ -92,50 +98,50 @@ export function SetItemPicker({
                 }
               >
                 Thêm
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
       )}
-      <h3 className="field-label">
+      <h3 className="m-0 text-sm font-extrabold text-ink">
         Đã chọn ({items.length}){" "}
         {countByPart(items)
           .map(([part, count]) => `· ${part}: ${count}`)
           .join(" ")}
       </h3>
-      <ol className="admin-sense-list" aria-label="Thứ tự trong bộ đề">
-        {items.length === 0 && <li>Chưa chọn mục nào.</li>}
+      <ol className={ADMIN_LIST_CLASS} aria-label="Thứ tự trong bộ đề">
+        {items.length === 0 && <li className="text-text-muted">Chưa chọn mục nào.</li>}
         {items.map((item, index) => (
-          <li key={item.id}>
-            <span>
+          <li key={item.id} className="flex items-center justify-between gap-2">
+            <span className="min-w-0 text-ink">
               {index + 1}. {item.title}
             </span>
-            <span className="admin-tabs">
-              <button
-                type="button"
-                className="btn-ghost btn-sm"
+            <span className="flex shrink-0 flex-wrap gap-1.5">
+              <Button
+                variant="ghost"
+                size="sm"
                 aria-label={`Đưa mục ${index + 1} lên`}
                 disabled={index === 0}
                 onClick={() => onChange(moveItem(items, index, -1))}
               >
                 ↑
-              </button>
-              <button
-                type="button"
-                className="btn-ghost btn-sm"
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
                 aria-label={`Đưa mục ${index + 1} xuống`}
                 disabled={index === items.length - 1}
                 onClick={() => onChange(moveItem(items, index, 1))}
               >
                 ↓
-              </button>
-              <button
-                type="button"
-                className="btn-ghost btn-sm"
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={() => onChange(items.filter((picked) => picked.id !== item.id))}
               >
                 Bỏ
-              </button>
+              </Button>
             </span>
           </li>
         ))}

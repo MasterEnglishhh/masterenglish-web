@@ -1,6 +1,9 @@
 "use client";
 
 import { useId } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/forms/input";
+import { Textarea } from "@/components/ui/forms/textarea";
 import { moveItem } from "../model/content-payloads.model";
 import {
   emptyBlock,
@@ -8,8 +11,8 @@ import {
   type GrammarTopicDraft,
   type LessonBlock,
 } from "../model/draft-forms.model";
-import { DraftField } from "./draft-field";
 import { TopicSelect } from "../pickers/topic-select";
+import { ADMIN_FIELDSET_CLASS, ADMIN_SELECT_CLASS, DraftField, DraftRow } from "./draft-field";
 
 export type { GrammarLessonDraft, GrammarTopicDraft } from "../model/draft-forms.model";
 export { emptyGrammarLesson, emptyGrammarTopic } from "../model/draft-forms.model";
@@ -30,28 +33,26 @@ export function GrammarTopicDraftFields({
 }) {
   const id = useId();
   return (
-    <>
+    <div className="space-y-3.5">
       <div>
-        <label htmlFor={`${id}-name`} className="field-label">
+        <label htmlFor={`${id}-name`} className="mb-1.5 block text-sm font-extrabold text-ink">
           Tên chủ điểm ngữ pháp *
         </label>
-        <input
+        <Input
           id={`${id}-name`}
-          className="field-input"
           value={value.name}
           onChange={(e) => onChange({ name: e.target.value })}
           placeholder="Ví dụ: Thì hiện tại đơn"
           required
         />
       </div>
-      <div className="admin-form-grid">
+      <DraftRow>
         <div>
-          <label htmlFor={`${id}-slug`} className="field-label">
+          <label htmlFor={`${id}-slug`} className="mb-1.5 block text-sm font-extrabold text-ink">
             Slug (đường dẫn) *
           </label>
-          <input
+          <Input
             id={`${id}-slug`}
-            className="field-input"
             value={value.slug}
             onChange={(e) => onChange({ slug: e.target.value })}
             placeholder="present-simple"
@@ -59,12 +60,12 @@ export function GrammarTopicDraftFields({
           />
         </div>
         <div>
-          <label htmlFor={`${id}-diff`} className="field-label">
+          <label htmlFor={`${id}-diff`} className="mb-1.5 block text-sm font-extrabold text-ink">
             Độ khó
           </label>
           <select
             id={`${id}-diff`}
-            className="admin-select"
+            className={ADMIN_SELECT_CLASS}
             value={value.difficulty}
             onChange={(e) =>
               onChange({
@@ -77,33 +78,31 @@ export function GrammarTopicDraftFields({
             <option value="ADVANCED">Nâng cao</option>
           </select>
         </div>
-      </div>
+      </DraftRow>
       <div>
-        <label htmlFor={`${id}-order`} className="field-label">
+        <label htmlFor={`${id}-order`} className="mb-1.5 block text-sm font-extrabold text-ink">
           Thứ tự hiển thị
         </label>
-        <input
+        <Input
           id={`${id}-order`}
           type="number"
           min={0}
-          className="field-input"
           value={value.sortOrder}
           onChange={(e) => onChange({ sortOrder: Number(e.target.value) || 0 })}
         />
       </div>
       <div>
-        <label htmlFor={`${id}-desc`} className="field-label">
+        <label htmlFor={`${id}-desc`} className="mb-1.5 block text-sm font-extrabold text-ink">
           Mô tả chủ điểm
         </label>
-        <textarea
+        <Textarea
           id={`${id}-desc`}
-          className="admin-textarea"
           value={value.description}
           onChange={(e) => onChange({ description: e.target.value })}
           placeholder="Mô tả ngắn nội dung ngữ pháp sẽ học..."
         />
       </div>
-    </>
+    </div>
   );
 }
 
@@ -114,36 +113,24 @@ function BlockFields({
   block: LessonBlock;
   onChange: (block: LessonBlock) => void;
 }) {
-  if (block.kind === "example")
+  if (block.kind === "example") {
     return (
-      <div className="admin-form-grid">
+      <DraftRow>
         <DraftField label="Ví dụ tiếng Anh">
-          <input
-            className="field-input"
-            value={block.en}
-            onChange={(e) => onChange({ ...block, en: e.target.value })}
-          />
+          <Input value={block.en} onChange={(e) => onChange({ ...block, en: e.target.value })} />
         </DraftField>
         <DraftField label="Dịch nghĩa ví dụ">
-          <input
-            className="field-input"
-            value={block.vi}
-            onChange={(e) => onChange({ ...block, vi: e.target.value })}
-          />
+          <Input value={block.vi} onChange={(e) => onChange({ ...block, vi: e.target.value })} />
         </DraftField>
-      </div>
+      </DraftRow>
     );
+  }
   return (
     <DraftField label={BLOCK_LABELS[block.kind]}>
       {block.kind === "heading" ? (
-        <input
-          className="field-input"
-          value={block.text}
-          onChange={(e) => onChange({ ...block, text: e.target.value })}
-        />
+        <Input value={block.text} onChange={(e) => onChange({ ...block, text: e.target.value })} />
       ) : (
-        <textarea
-          className="admin-textarea"
+        <Textarea
           value={block.text}
           onChange={(e) => onChange({ ...block, text: e.target.value })}
         />
@@ -161,55 +148,55 @@ function LessonBlocks({
   onChange: (blocks: LessonBlock[]) => void;
 }) {
   return (
-    <section aria-label="Nội dung bài học">
+    <section aria-label="Nội dung bài học" className="space-y-3">
       {blocks.map((block, index) => (
-        <fieldset key={index} className="admin-preview-meta">
-          <legend className="field-label">
+        <fieldset key={index} className={ADMIN_FIELDSET_CLASS}>
+          <legend className="px-1 text-sm font-extrabold text-ink">
             Khối {index + 1} · {BLOCK_LABELS[block.kind]}
           </legend>
           <BlockFields
             block={block}
             onChange={(next) => onChange(blocks.map((old, i) => (i === index ? next : old)))}
           />
-          <div className="admin-tabs">
-            <button
-              type="button"
-              className="btn-ghost btn-sm"
+          <div className="flex flex-wrap gap-2 pt-1">
+            <Button
+              variant="ghost"
+              size="sm"
               aria-label={`Đưa khối ${index + 1} lên`}
               disabled={index === 0}
               onClick={() => onChange(moveItem(blocks, index, -1))}
             >
               ↑
-            </button>
-            <button
-              type="button"
-              className="btn-ghost btn-sm"
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
               aria-label={`Đưa khối ${index + 1} xuống`}
               disabled={index === blocks.length - 1}
               onClick={() => onChange(moveItem(blocks, index, 1))}
             >
               ↓
-            </button>
-            <button
-              type="button"
-              className="btn-ghost btn-sm"
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => onChange(blocks.filter((_, i) => i !== index))}
             >
               Bỏ khối {index + 1}
-            </button>
+            </Button>
           </div>
         </fieldset>
       ))}
-      <div className="admin-tabs">
+      <div className="flex flex-wrap gap-2">
         {(Object.keys(BLOCK_LABELS) as LessonBlock["kind"][]).map((kind) => (
-          <button
+          <Button
             key={kind}
-            type="button"
-            className="btn-ghost btn-sm"
+            variant="ghost"
+            size="sm"
             onClick={() => onChange([...blocks, emptyBlock(kind)])}
           >
             Thêm {BLOCK_LABELS[kind].toLowerCase()}
-          </button>
+          </Button>
         ))}
       </div>
     </section>
@@ -225,21 +212,20 @@ export function GrammarLessonDraftFields({
 }) {
   const id = useId();
   return (
-    <>
+    <div className="space-y-3.5">
       <TopicSelect
         label="Chủ điểm ngữ pháp *"
         value={value.topicId}
         required
         onChange={(topicId) => onChange({ topicId })}
       />
-      <div className="admin-form-grid">
+      <DraftRow>
         <div>
-          <label htmlFor={`${id}-title`} className="field-label">
+          <label htmlFor={`${id}-title`} className="mb-1.5 block text-sm font-extrabold text-ink">
             Tiêu đề bài học *
           </label>
-          <input
+          <Input
             id={`${id}-title`}
-            className="field-input"
             value={value.title}
             onChange={(e) => onChange({ title: e.target.value })}
             placeholder="Cách dùng at / on / in"
@@ -247,30 +233,28 @@ export function GrammarLessonDraftFields({
           />
         </div>
         <div>
-          <label htmlFor={`${id}-slug`} className="field-label">
+          <label htmlFor={`${id}-slug`} className="mb-1.5 block text-sm font-extrabold text-ink">
             Slug bài học *
           </label>
-          <input
+          <Input
             id={`${id}-slug`}
-            className="field-input"
             value={value.slug}
             onChange={(e) => onChange({ slug: e.target.value })}
             placeholder="at-on-in-basics"
             required
           />
         </div>
-      </div>
-      <div className="admin-form-grid">
+      </DraftRow>
+      <DraftRow>
         <div>
-          <label htmlFor={`${id}-min`} className="field-label">
+          <label htmlFor={`${id}-min`} className="mb-1.5 block text-sm font-extrabold text-ink">
             Thời lượng dự kiến (phút)
           </label>
-          <input
+          <Input
             id={`${id}-min`}
             type="number"
             min={1}
             max={120}
-            className="field-input"
             value={value.estimatedMinutes}
             onChange={(e) =>
               onChange({ estimatedMinutes: Number(e.target.value) || 5 })
@@ -278,20 +262,19 @@ export function GrammarLessonDraftFields({
           />
         </div>
         <div>
-          <label htmlFor={`${id}-order`} className="field-label">
+          <label htmlFor={`${id}-order`} className="mb-1.5 block text-sm font-extrabold text-ink">
             Thứ tự bài học
           </label>
-          <input
+          <Input
             id={`${id}-order`}
             type="number"
             min={0}
-            className="field-input"
             value={value.sortOrder}
             onChange={(e) => onChange({ sortOrder: Number(e.target.value) || 0 })}
           />
         </div>
-      </div>
+      </DraftRow>
       <LessonBlocks blocks={value.blocks} onChange={(blocks) => onChange({ blocks })} />
-    </>
+    </div>
   );
 }

@@ -57,15 +57,20 @@ function AdminContent() {
   );
   return (
     <div className="notification-page">
-      <Link href="/admin/users" className="admin-back-link">
+      <Link
+        href="/admin/users"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-pill px-3.5 text-sm font-extrabold text-text-muted transition-colors hover:bg-lavender hover:text-indigo-deep"
+      >
         ← Về Quản trị người dùng
       </Link>
-      <header className="admin-heading">
-        <span className="admin-kicker">GIÁM SÁT & NHẮC HỌC</span>
-        <h1 className="admin-title">
-          Quản trị <em>thông báo</em>
+      <header className="mb-7">
+        <span className="mb-2 block text-xs font-extrabold tracking-[0.14em] text-indigo-deep uppercase">
+          GIÁM SÁT & NHẮC HỌC
+        </span>
+        <h1 className="mt-0 mb-2.5 font-display text-[clamp(1.75rem,3.4vw,2.5rem)] font-black leading-[1.15] text-ink">
+          Quản trị <em className="italic text-indigo">thông báo</em>
         </h1>
-        <p className="admin-description">
+        <p className="m-0 max-w-[62ch] font-semibold text-text-muted">
           Theo dõi các lần gửi, điều chỉnh quy tắc và tra cứu lịch sử nhắc học.
         </p>
       </header>

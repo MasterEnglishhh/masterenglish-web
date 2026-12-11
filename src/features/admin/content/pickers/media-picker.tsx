@@ -1,14 +1,22 @@
 "use client";
 
 import { useContext, useEffect, useId, useRef, useState } from "react";
+import { ErrorState } from "@/components/shared/error-state";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/forms/input";
 import {
   fetchMediaAssets,
   uploadMediaAsset,
   type MediaAssetView,
 } from "../../media/media.api";
-import type { MediaPick } from "../model/content-payloads.model";
-import { DraftField } from "../drafts/draft-field";
 import { MediaPreview } from "../../media/media-preview";
+import {
+  ADMIN_FIELDSET_CLASS,
+  ADMIN_LIST_CLASS,
+  ADMIN_NOTE_CLASS,
+  DraftField,
+} from "../drafts/draft-field";
+import type { MediaPick } from "../model/content-payloads.model";
 import { MediaUploadCountContext } from "./media-upload-count";
 
 /** Chọn học liệu từ thư viện hoặc tải tệp mới trực tiếp ngay trong form. */
@@ -102,72 +110,51 @@ export function MediaPicker({
           if (picked) void handleUpload(picked);
         }}
       />
-      <button
-        type="button"
-        className="btn-ghost btn-sm"
-        disabled={busy}
-        onClick={() => fileRef.current?.click()}
-      >
+      <Button variant="ghost" size="sm" disabled={busy} onClick={() => fileRef.current?.click()}>
         {value ? "Tải tệp khác" : "Tải tệp mới"}
-      </button>
+      </Button>
     </>
   );
 
   const feedback = (
     <>
       {uploadStep && (
-        <p role="status" className="admin-modal-note">
+        <p role="status" className={ADMIN_NOTE_CLASS}>
           {uploadStep}
         </p>
       )}
       {error && (
-        <div role="alert" className="form-alert-error">
-          <span>{error}</span>
-          {lastFile && (
-            <>
-              {" "}
-              <button
-                type="button"
-                className="btn-ghost btn-sm"
-                disabled={busy}
-                onClick={() => void handleUpload(lastFile)}
-              >
-                Thử lại
-              </button>
-            </>
-          )}
-        </div>
+        <ErrorState
+          variant="inline"
+          message={error}
+          onRetry={lastFile ? () => void handleUpload(lastFile) : undefined}
+        />
       )}
     </>
   );
 
-  if (value)
+  if (value) {
     return (
-      <div>
-        <span className="field-label">{label}</span>
-        <p className="admin-modal-note">
-          {value.filename}{" "}
-          <button
-            type="button"
-            className="btn-ghost btn-sm"
-            disabled={busy}
-            onClick={() => onChange(null)}
-          >
+      <div className="space-y-2">
+        <span className="block text-sm font-extrabold text-ink">{label}</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={ADMIN_NOTE_CLASS}>{value.filename}</span>
+          <Button variant="ghost" size="sm" disabled={busy} onClick={() => onChange(null)}>
             Chọn từ thư viện
-          </button>{" "}
+          </Button>
           {uploadControl}
-        </p>
+        </div>
         {feedback}
         <MediaPreview id={value.id} mediaType={mediaType} alt={value.filename} />
       </div>
     );
+  }
 
   return (
-    <div className="admin-sense-picker">
+    <div className={ADMIN_FIELDSET_CLASS}>
       <DraftField label={label}>
-        <input
+        <Input
           type="search"
-          className="field-input"
           placeholder="Gõ một phần tên file để tìm từ thư viện"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -179,32 +166,29 @@ export function MediaPicker({
           }}
         />
       </DraftField>
-      <div className="admin-tabs">
-        <button
-          type="button"
-          className="btn-ghost btn-sm"
-          disabled={busy}
-          onClick={() => void search()}
-        >
+      <div className="flex flex-wrap gap-2">
+        <Button variant="ghost" size="sm" disabled={busy} onClick={() => void search()}>
           {busy && !uploadStep ? "Đang tìm..." : "Chọn từ thư viện"}
-        </button>
+        </Button>
         {uploadControl}
       </div>
       {feedback}
       {results && (
-        <ul className="admin-sense-list" aria-label={`Kết quả tìm ${label}`}>
+        <ul className={ADMIN_LIST_CLASS} aria-label={`Kết quả tìm ${label}`}>
           {results.length === 0 && (
-            <li>Không thấy tệp sẵn sàng. Bấm &quot;Tải tệp mới&quot; để thêm ngay tại đây.</li>
+            <li className="text-text-muted">
+              Không thấy tệp sẵn sàng. Bấm &quot;Tải tệp mới&quot; để thêm ngay tại đây.
+            </li>
           )}
           {results.map((item) => (
-            <li key={item.id}>
-              <span>
-                {item.originalFilename ?? item.id}
+            <li key={item.id} className="flex items-center justify-between gap-2">
+              <span className="min-w-0 space-y-1 text-ink">
+                <span className="block truncate">{item.originalFilename ?? item.id}</span>
                 <MediaPreview id={item.id} mediaType={mediaType} alt={item.originalFilename ?? undefined} />
               </span>
-              <button
-                type="button"
-                className="btn-ghost btn-sm"
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={() => {
                   onChange({
                     id: item.id,
@@ -215,7 +199,7 @@ export function MediaPicker({
                 }}
               >
                 Chọn
-              </button>
+              </Button>
             </li>
           ))}
         </ul>

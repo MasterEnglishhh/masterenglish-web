@@ -1,8 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { ErrorState } from "@/components/shared/error-state";
+import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { runSetBundle, type BundleResult } from "../api/content.api";
+import { ADMIN_NOTE_CLASS } from "../drafts/draft-field";
 import type { ContentItem } from "../model/content.model";
 
 const ACTIONS = {
@@ -23,9 +26,10 @@ export function SetBundleDialog({
   const [confirming, setConfirming] = useState<keyof typeof ACTIONS | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [outcome, setOutcome] = useState<{ action: keyof typeof ACTIONS; result: BundleResult } | null>(
-    null,
-  );
+  const [outcome, setOutcome] = useState<{
+    action: keyof typeof ACTIONS;
+    result: BundleResult;
+  } | null>(null);
 
   async function run(action: keyof typeof ACTIONS) {
     if (confirming !== action) return setConfirming(action);
@@ -35,7 +39,7 @@ export function SetBundleDialog({
     setOutcome(null);
     const res = await runSetBundle(item.id, action);
     setBusy(false);
-    if (!res.success) return setError(res.error.message);
+    if (!res.ok) return setError(res.error.message);
     setOutcome({ action, result: res.data });
     if (res.data.success) onReload();
   }
@@ -45,7 +49,7 @@ export function SetBundleDialog({
       kicker="CẢ BỘ ĐỀ"
       title={item.title}
       description={
-        <p className="admin-modal-note">
+        <p className={ADMIN_NOTE_CLASS}>
           Áp dụng cho bộ đề và mọi câu, nhóm bên trong. Người soạn không tự duyệt được bài của
           mình.
         </p>
@@ -53,46 +57,50 @@ export function SetBundleDialog({
       busy={busy}
       onClose={onClose}
     >
-      {error && (
-        <div role="alert" className="form-alert-error">
-          {error}
+      <div className="space-y-4">
+        {error && <ErrorState variant="inline" message={error} />}
+        <div className="flex flex-wrap gap-2">
+          {(Object.keys(ACTIONS) as (keyof typeof ACTIONS)[]).map((action) => (
+            <Button
+              key={action}
+              variant={action === "publish" ? "lime" : "ghost"}
+              size="sm"
+              disabled={busy}
+              onClick={() => void run(action)}
+            >
+              {confirming === action ? `Xác nhận: ${ACTIONS[action].label}` : ACTIONS[action].label}
+            </Button>
+          ))}
         </div>
-      )}
-      <div className="admin-form-actions">
-        {(Object.keys(ACTIONS) as (keyof typeof ACTIONS)[]).map((action) => (
-          <button
-            key={action}
-            type="button"
-            className={action === "publish" ? "btn-lime btn-sm" : "btn-ghost btn-sm"}
-            disabled={busy}
-            onClick={() => void run(action)}
+        {busy && (
+          <p role="status" className={ADMIN_NOTE_CLASS}>
+            Đang xử lý...
+          </p>
+        )}
+        {outcome?.result.success && (
+          <p
+            role="status"
+            className="rounded-card-sm border border-mint bg-mint/50 px-3.5 py-2.5 text-sm font-semibold text-success-ink"
           >
-            {confirming === action ? `Xác nhận: ${ACTIONS[action].label}` : ACTIONS[action].label}
-          </button>
-        ))}
+            {ACTIONS[outcome.action].done} {outcome.result.processed} mục.
+          </p>
+        )}
+        {outcome && !outcome.result.success && (
+          <div
+            role="alert"
+            className="rounded-card-md border border-[rgba(192,57,43,0.28)] bg-danger-soft p-3.5 text-sm text-danger-ink"
+          >
+            <p className="m-0 font-bold">Chưa thực hiện được, không có mục nào được xuất bản:</p>
+            <ul className="mt-2 mb-0 list-disc space-y-1 pl-5">
+              {outcome.result.issues.map((issue) => (
+                <li key={`${issue.itemId}-${issue.message}`}>
+                  <strong>{issue.code}</strong>: {issue.message}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
-      {busy && (
-        <p role="status" className="admin-modal-note">
-          Đang xử lý...
-        </p>
-      )}
-      {outcome?.result.success && (
-        <p role="status" className="admin-preview-meta">
-          {ACTIONS[outcome.action].done} {outcome.result.processed} mục.
-        </p>
-      )}
-      {outcome && !outcome.result.success && (
-        <div role="alert" className="form-alert-error">
-          <p>Chưa thực hiện được, không có mục nào được xuất bản:</p>
-          <ul>
-            {outcome.result.issues.map((issue) => (
-              <li key={`${issue.itemId}-${issue.message}`}>
-                <strong>{issue.code}</strong>: {issue.message}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
     </Dialog>
   );
 }

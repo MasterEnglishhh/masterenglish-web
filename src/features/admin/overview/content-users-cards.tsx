@@ -9,6 +9,14 @@ import {
 } from "../shared/labels.model";
 import type { AdminLabelCount, AdminOverviewAnalytics } from "./overview.model";
 
+const TONE_BG: Record<string, string> = {
+  lavender: "bg-indigo",
+  mint: "bg-success",
+  amber: "bg-[#c97a00]",
+  rose: "bg-danger",
+  slate: "bg-slate-500",
+};
+
 function sumCounts(items: AdminLabelCount[]): number {
   return items.reduce((acc, item) => acc + item.count, 0);
 }
@@ -19,43 +27,45 @@ export function ContentBreakdownCard({ analytics }: { analytics: AdminOverviewAn
   const maxType = Math.max(1, ...content.typeBreakdown.map((item) => item.count));
 
   return (
-    <article className="admin-analytics-card">
-      <div className="admin-analytics-card-head">
+    <article className="flex flex-col gap-3.5 rounded-card-md border border-[var(--glass-line)] bg-white/85 p-4">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <h3>Phân bố ngân hàng nội dung</h3>
-          <p className="admin-analytics-sub">
+          <h3 className="m-0 text-base font-black text-ink">Phân bố ngân hàng nội dung</h3>
+          <p className="mt-1 mb-0 text-xs font-semibold text-text-muted">
             {content.totalActiveItems} đang hoạt động · {content.publishedItems} đã xuất bản ·{" "}
             {content.archivedItems} lưu trữ
           </p>
         </div>
-        <span className="admin-analytics-icon tone-peach">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-card-sm bg-[var(--peach)] text-[#8a4b1e]">
           <BookOpenCheck size={18} aria-hidden="true" />
         </span>
       </div>
 
       {content.statusBreakdown.length > 0 && (
         <>
-          <div className="admin-stacked-bar" aria-hidden="true">
+          <div className="flex h-2.5 gap-0.5 overflow-hidden rounded-pill bg-slate-400/20" aria-hidden="true">
             {content.statusBreakdown.map((st) => {
               const meta = CONTENT_STATUS_META[st.key] ?? { label: st.key, tone: "slate" };
               const pct = Math.max(4, Math.round((st.count / totalStatuses) * 100));
               return (
                 <span
                   key={st.key}
-                  className={`admin-stacked-segment tone-${meta.tone}`}
+                  className={`h-full ${TONE_BG[meta.tone] ?? "bg-slate-500"}`}
                   style={{ width: `${pct}%` }}
                   title={`${meta.label}: ${st.count}`}
                 />
               );
             })}
           </div>
-          <div className="admin-status-chips">
+          <div className="flex flex-wrap gap-x-3.5 gap-y-2 text-xs text-text-muted">
             {content.statusBreakdown.map((st) => {
               const meta = CONTENT_STATUS_META[st.key] ?? { label: st.key, tone: "slate" };
               return (
-                <span key={st.key} className="admin-status-chip">
-                  <i className={`admin-legend-dot tone-${meta.tone}`} />
-                  {meta.label}: <strong>{st.count}</strong>
+                <span key={st.key} className="inline-flex items-center gap-1.5 font-semibold">
+                  <i
+                    className={`inline-block h-2.5 w-2.5 rounded-full not-italic ${TONE_BG[meta.tone] ?? "bg-slate-500"}`}
+                  />
+                  {meta.label}: <strong className="text-ink">{st.count}</strong>
                 </span>
               );
             })}
@@ -64,19 +74,23 @@ export function ContentBreakdownCard({ analytics }: { analytics: AdminOverviewAn
       )}
 
       {content.typeBreakdown.length === 0 ? (
-        <p className="admin-analytics-empty">Chưa có học liệu trong hệ thống.</p>
+        <p className="mt-2 mb-0 text-[13px] font-semibold text-text-muted">
+          Chưa có học liệu trong hệ thống.
+        </p>
       ) : (
-        <ul className="admin-breakdown-list">
+        <ul className="m-0 grid list-none gap-2.5 p-0">
           {content.typeBreakdown.map((item) => {
             const width = Math.max(6, Math.round((item.count / maxType) * 100));
             return (
-              <li key={item.key} className="admin-breakdown-row">
-                <div className="admin-breakdown-meta">
-                  <span>{CONTENT_TYPE_LABELS[item.key] ?? item.key}</span>
-                  <strong>{item.count}</strong>
+              <li key={item.key} className="space-y-1">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-bold text-ink">
+                    {CONTENT_TYPE_LABELS[item.key] ?? item.key}
+                  </span>
+                  <strong className="text-text-muted">{item.count}</strong>
                 </div>
-                <div className="admin-breakdown-track">
-                  <div className="admin-breakdown-fill is-indigo" style={{ width: `${width}%` }} />
+                <div className="h-[7px] overflow-hidden rounded-pill bg-slate-400/20">
+                  <div className="h-full rounded-pill bg-indigo" style={{ width: `${width}%` }} />
                 </div>
               </li>
             );
@@ -93,33 +107,37 @@ export function UsersBreakdownCard({ analytics }: { analytics: AdminOverviewAnal
   const totalUsers = Math.max(1, sumCounts(users.statusBreakdown));
 
   return (
-    <article className="admin-analytics-card">
-      <div className="admin-analytics-card-head">
+    <article className="flex flex-col gap-3.5 rounded-card-md border border-[var(--glass-line)] bg-white/85 p-4">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <h3>Cơ cấu người dùng</h3>
-          <p className="admin-analytics-sub">
+          <h3 className="m-0 text-base font-black text-ink">Cơ cấu người dùng</h3>
+          <p className="mt-1 mb-0 text-xs font-semibold text-text-muted">
             Phân bổ trạng thái tài khoản &amp; nhóm vai trò hệ thống
           </p>
         </div>
-        <span className="admin-analytics-icon">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-card-sm bg-lavender text-indigo-deep">
           <Users size={18} aria-hidden="true" />
         </span>
       </div>
 
-      <div className="admin-split-columns">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <h4 className="admin-mini-heading">Trạng thái tài khoản</h4>
-          <ul className="admin-breakdown-list">
+          <h4 className="mt-0 mb-2 text-xs font-extrabold tracking-wide text-text-muted uppercase">
+            Trạng thái tài khoản
+          </h4>
+          <ul className="m-0 grid list-none gap-2.5 p-0">
             {users.statusBreakdown.map((st) => {
               const pct = Math.max(6, Math.round((st.count / totalUsers) * 100));
               return (
-                <li key={st.key} className="admin-breakdown-row">
-                  <div className="admin-breakdown-meta">
-                    <span>{USER_STATUS_LABELS[st.key] ?? st.key}</span>
-                    <strong>{st.count}</strong>
+                <li key={st.key} className="space-y-1">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-ink">
+                      {USER_STATUS_LABELS[st.key] ?? st.key}
+                    </span>
+                    <strong className="text-text-muted">{st.count}</strong>
                   </div>
-                  <div className="admin-breakdown-track">
-                    <div className="admin-breakdown-fill is-mint" style={{ width: `${pct}%` }} />
+                  <div className="h-[7px] overflow-hidden rounded-pill bg-slate-400/20">
+                    <div className="h-full rounded-pill bg-success" style={{ width: `${pct}%` }} />
                   </div>
                 </li>
               );
@@ -128,18 +146,22 @@ export function UsersBreakdownCard({ analytics }: { analytics: AdminOverviewAnal
         </div>
 
         <div>
-          <h4 className="admin-mini-heading">Phân bổ vai trò</h4>
-          <ul className="admin-breakdown-list">
+          <h4 className="mt-0 mb-2 text-xs font-extrabold tracking-wide text-text-muted uppercase">
+            Phân bổ vai trò
+          </h4>
+          <ul className="m-0 grid list-none gap-2.5 p-0">
             {users.roleBreakdown.map((role) => {
               const pct = Math.max(6, Math.round((role.count / maxRole) * 100));
               return (
-                <li key={role.key} className="admin-breakdown-row">
-                  <div className="admin-breakdown-meta">
-                    <span>{ROLE_LABELS[role.key] ?? role.key}</span>
-                    <strong>{role.count}</strong>
+                <li key={role.key} className="space-y-1">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-ink">
+                      {ROLE_LABELS[role.key] ?? role.key}
+                    </span>
+                    <strong className="text-text-muted">{role.count}</strong>
                   </div>
-                  <div className="admin-breakdown-track">
-                    <div className="admin-breakdown-fill is-indigo" style={{ width: `${pct}%` }} />
+                  <div className="h-[7px] overflow-hidden rounded-pill bg-slate-400/20">
+                    <div className="h-full rounded-pill bg-indigo" style={{ width: `${pct}%` }} />
                   </div>
                 </li>
               );

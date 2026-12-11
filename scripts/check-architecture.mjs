@@ -7,22 +7,18 @@ const MAX_FILES_PER_DIR = 12;
 
 /** Ratchet: thu hẹp về [] ở PR 12 (6 → 5 → 3 → 2 → 1 → 0). */
 const OVER_12_ALLOWLIST = new Set([
-  "src/features/admin/components",
-  "src/features/admin/components/content",
   "src/features/auth/components",
   "src/features/marketing/components",
   "src/features/vocabulary/components",
 ]);
 
-/** Ratchet tạm cho chu kỳ thư mục ngang cũ trước khi chia slice (xóa dần ở PR 6d & PR 8). */
+/** Ratchet tạm cho chu kỳ thư mục ngang cũ trước khi chia slice (xóa dần ở PR 8). */
 const SLICE_CYCLE_ALLOWLIST = new Set([
-  "admin:components<->hooks",
   "auth:components<->hooks",
 ]);
 
 /** Ratchet CSS trong features/: cấm tạo .css mới từ PR 3, thu hẹp dần khi xóa CSS qua Pha 2. */
 const FEATURE_CSS_ALLOWLIST = new Set([
-  "src/features/admin/styles/admin.css",
   "src/features/auth/styles/account-menu.css",
   "src/features/auth/styles/auth.css",
   "src/features/learning/styles/learning.css",

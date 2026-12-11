@@ -16,8 +16,10 @@ import {
 } from "lucide-react";
 import { Brand } from "@/components/shared/brand";
 import { Mascot } from "@/components/shared/mascot";
+import { buttonVariants } from "@/components/ui/button";
 import { useAuthSession } from "@/features/auth";
 import { useSlidingIndicator } from "@/hooks/use-sliding-indicator";
+import { cn } from "@/lib/cn";
 import {
   getAdminAreaMeta,
   getAdminAreaNavItems,
@@ -62,38 +64,46 @@ export function AdminSidebar() {
 
   return (
     <aside
-      className="admin-sidebar glass-card"
+      className="glass-card hidden min-[900px]:sticky min-[900px]:top-4 min-[900px]:z-10 min-[900px]:my-4 min-[900px]:ml-4 min-[900px]:flex min-[900px]:h-[calc(100vh-32px)] min-[900px]:flex-col min-[900px]:gap-3.5 min-[900px]:overflow-y-auto min-[900px]:px-3.5 min-[900px]:py-5"
       aria-label="Điều hướng quản trị"
     >
-      <div className="admin-sidebar-brand">
+      <div className="grid gap-2 px-2">
         <Brand />
-        <span className="admin-brand-badge">{meta.badge}</span>
+        <span className="justify-self-start rounded-pill bg-lime px-2.5 py-0.5 text-xs font-extrabold tracking-[0.1em] text-ink">
+          {meta.badge}
+        </span>
       </div>
 
-      <span className="admin-sidebar-caption">{meta.kicker}</span>
+      <span className="px-3.5 text-xs font-extrabold tracking-[0.12em] text-text-muted">
+        {meta.kicker}
+      </span>
 
-      <nav ref={navRef} className="admin-nav">
+      <nav ref={navRef} className="relative grid gap-1">
         <span
           ref={indicatorRef}
-          className="slide-indicator"
+          className="slide-indicator rounded-pill bg-indigo shadow-[0_10px_22px_-10px_var(--indigo-glow)]"
           data-slot="slide-indicator"
           aria-hidden="true"
         />
         {navItems.map((item) => {
-          const Icon =
-            iconMap[item.iconName as keyof typeof iconMap] || LayoutDashboard;
+          const Icon = iconMap[item.iconName as keyof typeof iconMap] || LayoutDashboard;
           const isActive = isAdminRouteActive(pathname, item.href);
           return (
             <Link
               key={item.href}
               href={item.href}
-              className={`admin-nav-item ${isActive ? "active" : ""}`}
+              className={cn(
+                "relative z-[1] flex min-h-[46px] items-center gap-3 rounded-pill px-4 text-sm font-extrabold transition-[background,color,transform] duration-200",
+                isActive
+                  ? "active bg-indigo text-white shadow-[0_10px_22px_-10px_var(--indigo-glow)] [[data-slide=on]_&]:bg-transparent [[data-slide=on]_&]:shadow-none"
+                  : "text-ink hover:translate-x-[3px] hover:bg-[rgba(222,219,253,0.6)]",
+              )}
               aria-current={isActive ? "page" : undefined}
             >
               <Icon size={18} strokeWidth={2} aria-hidden="true" />
               <span>{item.label}</span>
               {isActive && (
-                <span className="admin-nav-dot" aria-hidden="true" />
+                <span className="ml-auto h-[7px] w-[7px] rounded-full bg-lime" aria-hidden="true" />
               )}
             </Link>
           );
@@ -101,23 +111,27 @@ export function AdminSidebar() {
       </nav>
 
       {areaSwitch && (
-        <Link href={areaSwitch.href} className="btn-ghost btn-sm admin-area-switch">
+        <Link
+          href={areaSwitch.href}
+          className={buttonVariants({ variant: "ghost", size: "sm", className: "justify-start" })}
+        >
           <ArrowLeftRight size={15} aria-hidden="true" />
           <span>{areaSwitch.label}</span>
         </Link>
       )}
 
-      <div className="admin-sidebar-bottom">
-        <div className="admin-role-card">
-          <Mascot
-            expression="happy"
-            idSuffix="-admin"
-            className="side-mascot"
-          />
-          <strong>{meta.roleTitle}</strong>
-          <p>{meta.roleDescription}</p>
+      <div className="mt-auto grid gap-2.5">
+        <div className="grid gap-1 rounded-[22px] bg-[linear-gradient(160deg,rgba(222,219,253,0.85),rgba(199,242,220,0.75))] px-4 py-3.5">
+          <Mascot expression="happy" idSuffix="-admin" className="w-[46px]" />
+          <strong className="text-[13px] font-black text-ink">{meta.roleTitle}</strong>
+          <p className="m-0 text-[13px] font-semibold leading-normal text-text-muted">
+            {meta.roleDescription}
+          </p>
         </div>
-        <Link href={backHref} className="admin-back-link">
+        <Link
+          href={backHref}
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-pill px-3.5 text-sm font-extrabold text-text-muted transition-colors hover:bg-lavender hover:text-indigo-deep"
+        >
           <ArrowLeft size={14} aria-hidden="true" /> {backLabel}
         </Link>
       </div>

@@ -4,15 +4,13 @@ import { useState, type FormEvent } from "react";
 import {
   buildGroupData,
   buildQuestionData,
-  groupError,
-  questionError,
-} from "../content/model/content-payloads.model";
-import {
   emptyQuestion,
   emptyQuestionGroup,
+  groupError,
+  questionError,
   type QuestionDraft,
   type QuestionGroupDraft,
-} from "../content/drafts/practice-draft-fields";
+} from "../content/model/content-payloads.model";
 import { IMPORT_TRACKS, type ImportTrack } from "./import-ui-helpers";
 
 type InputMode = "FILE" | "FORM";
@@ -39,12 +37,12 @@ export function useImportPrep(
   const [file, setFile] = useState<File | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
   const [qDraft, setQDraft] = useState<QuestionDraft>({
-    ...emptyQuestion,
+    ...emptyQuestion(),
     category: "GRAMMAR",
     partNumber: "",
   });
   const [gDraft, setGDraft] = useState<QuestionGroupDraft>({
-    ...emptyQuestionGroup,
+    ...emptyQuestionGroup(),
     partNumber: 7,
   });
   const [queuedItems, setQueuedItems] = useState<
@@ -70,11 +68,11 @@ export function useImportPrep(
     setQueuedItems([]);
     if (next !== "GRAMMAR") setDefaultTopicId("");
     setQDraft({
-      ...emptyQuestion,
+      ...emptyQuestion(),
       category: next === "GRAMMAR" ? "GRAMMAR" : "TOEIC",
       partNumber: next === "TOEIC_P5" ? "5" : "",
     });
-    setGDraft({ ...emptyQuestionGroup, partNumber: 7 });
+    setGDraft({ ...emptyQuestionGroup(), partNumber: 7 });
   }
 
   function buildFormItem(): { label: string; payload: Record<string, unknown> } | null {
@@ -109,10 +107,10 @@ export function useImportPrep(
     const built = buildFormItem();
     if (!built) return;
     setQueuedItems((prev) => [...prev, built]);
-    if (track === "TOEIC_P7") setGDraft({ ...emptyQuestionGroup, partNumber: 7 });
+    if (track === "TOEIC_P7") setGDraft({ ...emptyQuestionGroup(), partNumber: 7 });
     else {
       setQDraft({
-        ...emptyQuestion,
+        ...emptyQuestion(),
         category: track === "GRAMMAR" ? "GRAMMAR" : "TOEIC",
         partNumber: track === "TOEIC_P5" ? "5" : "",
       });

@@ -4,14 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   approveContentRevision,
   archiveContentItem,
-  publishContentRevision,
-  rejectContentRevision,
-  submitContentRevision,
-} from "../api/admin-client";
-import {
   createRevisionFromPublished,
   fetchContentItemDetail,
   fetchContentRevisions,
+  publishContentRevision,
+  rejectContentRevision,
+  submitContentRevision,
   unpublishContentItem,
   updateDraftRevision,
   validateContentRevision,
@@ -54,24 +52,24 @@ export function useContentReview(
       fetchContentItemDetail(item.id),
       typeof fetchContentRevisions === "function"
         ? fetchContentRevisions(item.id, 0, 10)
-        : Promise.resolve({ success: false as const, error: { code: "", message: "", status: 0 } }),
+        : Promise.resolve({ ok: false as const, error: { code: "", message: "", status: 0, retryable: false } }),
     ]);
     if (detailSeq.current !== reqId) return;
-    if (dRes.success) {
+    if (dRes.ok) {
       setDetail(dRes.data);
       setChangeSummary(dRes.data.changeSummary ?? "");
       setDraftSourceIds(dRes.data.sourceIds ?? []);
       if (dRes.data.status === "APPROVED" && typeof validateContentRevision === "function") {
         const vRes = await validateContentRevision(dRes.data.revisionId);
         if (detailSeq.current !== reqId) return;
-        if (vRes.success) setValidation(vRes.data);
+        if (vRes.ok) setValidation(vRes.data);
       } else {
         setValidation(null);
       }
     } else {
       setError(`Không tải được nội dung chi tiết. ${dRes.error.message}`);
     }
-    if (rRes.success) setRevisions(rRes.data.items);
+    if (rRes.ok) setRevisions(rRes.data.items);
   }, [item.id]);
 
   useEffect(() => {
@@ -83,7 +81,7 @@ export function useContentReview(
   }, [loadDetail]);
 
   async function run(
-    call: () => Promise<{ success: boolean; error?: { message: string } }>,
+    call: () => Promise<{ ok: boolean; error?: { message: string } }>,
     closeAfter = true,
     onFailure?: (message: string) => void
   ) {
@@ -94,7 +92,7 @@ export function useContentReview(
     setPublishError(null);
     try {
       const res = await call();
-      if (res.success) {
+      if (res.ok) {
         onReload();
         if (closeAfter) onClose();
         else void loadDetail();
@@ -112,7 +110,7 @@ export function useContentReview(
   function onRevision(
     call: (
       id: string
-    ) => Promise<{ success: boolean; error?: { message: string } }>,
+    ) => Promise<{ ok: boolean; error?: { message: string } }>,
     onFailure?: (message: string) => void
   ) {
     if (!revisionId) {
@@ -134,7 +132,7 @@ export function useContentReview(
     setPublishError(null);
     try {
       const res = await validateContentRevision(revisionId);
-      if (res.success) setValidation(res.data);
+      if (res.ok) setValidation(res.data);
       else setError(res.error.message);
     } finally {
       submittingRef.current = false;
@@ -154,7 +152,7 @@ export function useContentReview(
           sourceIds: draftSourceIds,
           changeSummary: changeSummary.trim() || undefined,
         });
-        saved = res.success;
+        saved = res.ok;
         return res;
       },
       false
@@ -219,7 +217,7 @@ export function useContentReview(
         setPublishError(message);
         if (revisionId && typeof validateContentRevision === "function") {
           void validateContentRevision(revisionId).then((res) => {
-            if (res.success) setValidation(res.data);
+            if (res.ok) setValidation(res.data);
           });
         }
       }),

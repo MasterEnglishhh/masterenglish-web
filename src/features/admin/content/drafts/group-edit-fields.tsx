@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { Input } from "@/components/ui/forms/input";
+import { Textarea } from "@/components/ui/forms/textarea";
 import type { GroupEdit, GroupMediaEdit } from "../model/draft-edits.model";
-import { DraftField } from "./draft-field";
 import { MediaPicker } from "../pickers/media-picker";
+import { ADMIN_FIELDSET_CLASS, ADMIN_NOTE_CLASS, DraftField } from "./draft-field";
 
 type GroupPatch = Partial<GroupEdit> | ((prev: GroupEdit) => Partial<GroupEdit>);
 
@@ -25,24 +27,20 @@ export function GroupFields({
 
   const patchMediaByIndex = (materialIndex: number, patch: Partial<GroupMediaEdit>) => {
     const next = latestMediaRef.current.map((item) =>
-      item.materialIndex === materialIndex ? { ...item, ...patch } : item
+      item.materialIndex === materialIndex ? { ...item, ...patch } : item,
     );
     latestMediaRef.current = next;
     latestOnChangeRef.current({ mediaItems: next });
   };
 
   return (
-    <>
+    <div className="space-y-3.5">
       <DraftField label="Tiêu đề nhóm *">
-        <input
-          className="field-input"
-          value={value.title}
-          onChange={(e) => onChange({ title: e.target.value })}
-        />
+        <Input value={value.title} onChange={(e) => onChange({ title: e.target.value })} />
       </DraftField>
       {mediaItems.map((item, idx) => (
-        <fieldset key={`${item.materialIndex}-${item.materialKey}`} className="admin-preview-meta">
-          <legend className="field-label">
+        <fieldset key={`${item.materialIndex}-${item.materialKey}`} className={ADMIN_FIELDSET_CLASS}>
+          <legend className="px-1 text-sm font-extrabold text-ink">
             {item.mediaType === "AUDIO"
               ? `File âm thanh${item.materialKey ? ` (${item.materialKey})` : ""}`
               : `Ảnh học liệu${mediaItems.length > 1 ? ` #${idx + 1}` : ""}${item.materialKey ? ` · ${item.materialKey}` : ""}`}
@@ -54,29 +52,26 @@ export function GroupFields({
             onChange={(media) => patchMediaByIndex(item.materialIndex, { media })}
           />
           {item.mediaType === "IMAGE" && (
-            <>
+            <div className="space-y-3 pt-1">
               <DraftField label="Mô tả ảnh *">
-                <input
-                  className="field-input"
+                <Input
                   value={item.altText}
                   onChange={(e) => patchMediaByIndex(item.materialIndex, { altText: e.target.value })}
                 />
               </DraftField>
               <DraftField label="Tiêu đề ảnh/tài liệu">
-                <input
-                  className="field-input"
+                <Input
                   value={item.title}
                   onChange={(e) => patchMediaByIndex(item.materialIndex, { title: e.target.value })}
                 />
               </DraftField>
-            </>
+            </div>
           )}
         </fieldset>
       ))}
       {value.transcriptText !== null && (
         <DraftField label="Transcript · mỗi dòng: W-Am: lời thoại">
-          <textarea
-            className="admin-textarea"
+          <Textarea
             value={value.transcriptText}
             onChange={(e) => onChange({ transcriptText: e.target.value })}
           />
@@ -84,17 +79,16 @@ export function GroupFields({
       )}
       {value.passageText !== null && (
         <DraftField label="Văn bản · giữ số dòng ---; ô trống viết {{blank:b1}}">
-          <textarea
-            className="admin-textarea"
+          <Textarea
             rows={10}
             value={value.passageText}
             onChange={(e) => onChange({ passageText: e.target.value })}
           />
         </DraftField>
       )}
-      <p className="admin-modal-note">
+      <p className={ADMIN_NOTE_CLASS}>
         Câu hỏi con là các mục riêng: mở từng câu để sửa. Bảng hoặc thêm/xóa khối học liệu mới sửa ở phần JSON.
       </p>
-    </>
+    </div>
   );
 }

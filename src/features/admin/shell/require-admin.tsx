@@ -1,25 +1,31 @@
 "use client";
 
-import type { ReactNode } from "react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { ErrorState } from "@/components/shared/error-state";
 import { Mascot } from "@/components/shared/mascot";
+import { buttonVariants } from "@/components/ui/button";
 import { useAuthSession } from "@/features/auth";
+
+const DENIED_CARD_CLASS =
+  "glass-card grid w-[min(100%,560px)] justify-items-center gap-2.5 p-[clamp(24px,5vw,40px)] text-center";
+const TITLE_CLASS =
+  "mt-1.5 mb-0 font-display text-[clamp(1.625rem,3.4vw,2.125rem)] font-black leading-[1.15] text-balance text-ink";
 
 function AdminSignIn() {
   return (
-    <div className="glass-card admin-denied-card">
-      <h1 className="admin-title">
-        Đăng nhập để vào <em>khu vực quản trị</em>
+    <div className={DENIED_CARD_CLASS}>
+      <h1 className={TITLE_CLASS}>
+        Đăng nhập để vào <em className="text-indigo">khu vực quản trị</em>
       </h1>
-      <p className="admin-description">
+      <p className="m-0 max-w-[62ch] font-semibold text-text-muted">
         Bạn cần phiên đăng nhập bằng tài khoản quản trị.
       </p>
-      <div className="admin-denied-actions">
-        <Link href="/login?redirect=/admin" className="btn-primary">
+      <div className="mt-3.5 flex w-full flex-wrap justify-center gap-3">
+        <Link href="/login?redirect=/admin" className={buttonVariants({ variant: "primary" })}>
           Đăng nhập tài khoản Admin
         </Link>
-        <Link href="/learn" className="btn-ghost">
+        <Link href="/learn" className={buttonVariants({ variant: "ghost" })}>
           Về Không gian học tập
         </Link>
       </div>
@@ -44,7 +50,7 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
 
   if (error || !user) {
     return (
-      <main className="admin-denied app-pastel-bg">
+      <main className="app-pastel-bg grid min-h-screen place-items-center px-5 py-8">
         {error ? (
           <ErrorState
             title="Chưa xác minh được phiên đăng nhập"
@@ -60,28 +66,26 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
   }
 
   const hasAdminRole = user.roles.some(
-    (role) => role === "SYSTEM_ADMIN" || role === "CONTENT_ADMIN"
+    (role) => role === "SYSTEM_ADMIN" || role === "CONTENT_ADMIN",
   );
   if (hasAdminRole) return <>{children}</>;
 
   return (
-    <div className="admin-denied app-pastel-bg">
-      <main className="glass-card admin-denied-card">
-        <Mascot
-          expression="thinking"
-          idSuffix="-denied"
-          className="admin-denied-mascot"
-        />
-        <span className="admin-kicker">403 / TRUY CẬP GIỚI HẠN</span>
-        <h1 className="admin-title">
-          Khu vực dành cho <em>Quản trị viên</em>
+    <div className="app-pastel-bg grid min-h-screen place-items-center px-5 py-8">
+      <main className={DENIED_CARD_CLASS}>
+        <Mascot expression="thinking" idSuffix="-denied" className="w-[120px]" />
+        <span className="block text-xs font-extrabold tracking-[0.14em] text-indigo-deep uppercase">
+          403 / TRUY CẬP GIỚI HẠN
+        </span>
+        <h1 className={TITLE_CLASS}>
+          Khu vực dành cho <em className="text-indigo">Quản trị viên</em>
         </h1>
-        <p className="admin-description">
+        <p className="m-0 max-w-[62ch] font-semibold text-text-muted">
           Tài khoản {user.email} cần vai trò SYSTEM_ADMIN hoặc CONTENT_ADMIN để
           truy cập khu vực này.
         </p>
-        <div className="admin-denied-actions">
-          <Link href="/learn" className="btn-ghost">
+        <div className="mt-3.5 flex w-full flex-wrap justify-center gap-3">
+          <Link href="/learn" className={buttonVariants({ variant: "ghost" })}>
             ← Quay về Không gian học tập
           </Link>
         </div>
@@ -95,13 +99,13 @@ export function RequireSystemAdmin({ children }: { children: ReactNode }) {
 
   if (isLoading) {
     return (
-      <p className="admin-card-note" role="status">
+      <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-text-muted" role="status">
         Đang xác thực quyền hạn...
       </p>
     );
   }
 
-  if (error)
+  if (error) {
     return (
       <ErrorState
         title="Chưa xác minh được phiên đăng nhập"
@@ -110,35 +114,36 @@ export function RequireSystemAdmin({ children }: { children: ReactNode }) {
         idSuffix="-system-admin-session"
       />
     );
+  }
   if (!user) return <AdminSignIn />;
   if (user.roles.includes("SYSTEM_ADMIN")) return <>{children}</>;
 
   return (
-    <div className="glass-card admin-denied-card">
-      <Mascot
-        expression="thinking"
-        idSuffix="-denied-sys"
-        className="admin-denied-mascot"
-      />
-      <span className="admin-kicker">403 / TRUY CẬP GIỚI HẠN</span>
-      <h2 className="admin-title">
-        Quyền hạn <em>SYSTEM_ADMIN</em>
-      </h2>
-      <p className="admin-description">
-        Tính năng này thuộc phần quản trị hệ thống, chỉ dành cho tài khoản Quản
-        trị viên tối cao. Giảng viên (CONTENT_ADMIN) có quyền biên soạn và thẩm
-        định học liệu ở phần Quản trị nội dung.
-      </p>
-      <div className="admin-denied-actions">
-        {user.roles.includes("CONTENT_ADMIN") ? (
-          <Link href="/admin/content" className="btn-lime">
-            ← Chuyển đến Quản trị Nội dung
-          </Link>
-        ) : (
-          <Link href="/learn" className="btn-ghost">
-            ← Về Không gian học tập
-          </Link>
-        )}
+    <div className="mx-auto my-6 w-[min(100%,560px)]">
+      <div className={DENIED_CARD_CLASS}>
+        <Mascot expression="thinking" idSuffix="-denied-sys" className="w-[120px]" />
+        <span className="block text-xs font-extrabold tracking-[0.14em] text-indigo-deep uppercase">
+          403 / TRUY CẬP GIỚI HẠN
+        </span>
+        <h2 className={TITLE_CLASS}>
+          Quyền hạn <em className="text-indigo">SYSTEM_ADMIN</em>
+        </h2>
+        <p className="m-0 max-w-[62ch] font-semibold text-text-muted">
+          Tính năng này thuộc phần quản trị hệ thống, chỉ dành cho tài khoản Quản
+          trị viên tối cao. Giảng viên (CONTENT_ADMIN) có quyền biên soạn và thẩm
+          định học liệu ở phần Quản trị nội dung.
+        </p>
+        <div className="mt-3.5 flex w-full flex-wrap justify-center gap-3">
+          {user.roles.includes("CONTENT_ADMIN") ? (
+            <Link href="/admin/content" className={buttonVariants({ variant: "lime" })}>
+              ← Chuyển đến Quản trị Nội dung
+            </Link>
+          ) : (
+            <Link href="/learn" className={buttonVariants({ variant: "ghost" })}>
+              ← Về Không gian học tập
+            </Link>
+          )}
+        </div>
       </div>
     </div>
   );

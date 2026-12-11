@@ -15,7 +15,7 @@ export function useDeckSenseSearch() {
     setIsSearching(true);
     setError(null);
     const res = await searchPublishedSenses(query);
-    if (res.success) setResults(res.data);
+    if (res.ok) setResults(res.data);
     else setError(res.error.message);
     setIsSearching(false);
   }

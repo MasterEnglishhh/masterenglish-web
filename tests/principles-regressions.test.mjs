@@ -15,7 +15,7 @@ test("content returns to the last valid page after an item leaves the filter", a
     {
       createLatestRequestTracker,
       fetchContentItems: async () => ({
-        success: true,
+        ok: true,
         data: first
           ? { items: [{ id: "last" }], totalItems: 11, totalPages: 2 }
           : { items: [], totalItems: 10, totalPages: 1 },

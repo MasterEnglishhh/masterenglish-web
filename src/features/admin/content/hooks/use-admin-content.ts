@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createLatestRequestTracker } from "@/lib/http/latest-request";
-import { fetchContentItems } from "../api/admin-client";
+import { fetchContentItems } from "../api/content.api";
 import type { ContentFilterState, ContentItem } from "../model/content.model";
 
 export function useAdminContent() {
@@ -30,7 +30,7 @@ export function useAdminContent() {
     try {
       const res = await fetchContentItems(filters);
       if (!requests.current.isCurrent(ticket)) return;
-      if (res.success) {
+      if (res.ok) {
         setItems(res.data.items);
         setTotalCount(res.data.totalItems);
         setTotalPages(Math.max(1, res.data.totalPages));

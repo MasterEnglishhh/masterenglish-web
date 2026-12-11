@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { useContentRefs } from "../hooks/use-content-refs";
-import type { ContentRef } from "../api/content-lookup.api";
-import { ImportItemCard, MaterialBlock } from "../../shared/item-preview";
+import { Button } from "@/components/ui/button";
 import { MediaPreview } from "../../media/media-preview";
+import { ImportItemCard, MaterialBlock } from "../../shared/item-preview";
+import type { ContentRef } from "../api/content-lookup.api";
+import { ADMIN_CODE_CLASS } from "../drafts/draft-field";
+import { useContentRefs } from "../hooks/use-content-refs";
 
 /** Nhãn tiếng Việt cho các trường của snapshot; trường lạ hiện nguyên tên để không giấu dữ liệu. */
 const LABELS: Record<string, string> = {
@@ -74,18 +76,18 @@ const isEmpty = (value: unknown): boolean =>
   (Array.isArray(value) && value.length === 0) ||
   (isObject(value) && Object.keys(value).length === 0);
 
-/** Trường chứa id của mục khác: hiện tên và trạng thái thay cho mã. */
 const REF_KEYS = new Set(["word_id", "word_sense_id", "question_id", "group_id", "topic_id", "topic_ids"]);
 const MEDIA_KEYS = new Set(["media_asset_id", "media_id"]);
 
 /** Gom mọi id nằm ở trường tham chiếu, ở mọi độ sâu. */
 export function collectRefIds(value: unknown, out: string[] = []): string[] {
   if (Array.isArray(value)) value.forEach((entry) => collectRefIds(entry, out));
-  else if (isObject(value))
+  else if (isObject(value)) {
     for (const [name, entry] of Object.entries(value)) {
       if (REF_KEYS.has(name)) [entry].flat().forEach((id) => typeof id === "string" && out.push(id));
       else collectRefIds(entry, out);
     }
+  }
   return out;
 }
 
@@ -99,11 +101,7 @@ const STATUS: Record<string, string> = {
 };
 
 const ENUM_VALUE_LABELS: Record<string, Record<string, string>> = {
-  category: {
-    TOEIC: "TOEIC",
-    GRAMMAR: "Ngữ pháp",
-    VOCABULARY: "Từ vựng",
-  },
+  category: { TOEIC: "TOEIC", GRAMMAR: "Ngữ pháp", VOCABULARY: "Từ vựng" },
   difficulty: {
     EASY: "Dễ",
     MEDIUM: "Vừa",
@@ -112,15 +110,8 @@ const ENUM_VALUE_LABELS: Record<string, Record<string, string>> = {
     INTERMEDIATE: "Trung cấp",
     ADVANCED: "Nâng cao",
   },
-  level: {
-    BASIC: "Cơ bản",
-    INTERMEDIATE: "Trung cấp",
-    ADVANCED: "Nâng cao",
-  },
-  selection_mode: {
-    FIXED: "Cố định",
-    DYNAMIC: "Động",
-  },
+  level: { BASIC: "Cơ bản", INTERMEDIATE: "Trung cấp", ADVANCED: "Nâng cao" },
+  selection_mode: { FIXED: "Cố định", DYNAMIC: "Động" },
   visibility: {
     BEFORE_SUBMIT: "Hiển thị khi làm bài",
     AFTER_SUBMIT: "Chỉ hiển thị sau khi nộp bài",
@@ -182,19 +173,20 @@ const ENUM_VALUE_LABELS: Record<string, Record<string, string>> = {
 
 function RefLabel({ id, refs }: { id: string; refs: Map<string, ContentRef> }) {
   const ref = refs.get(id);
-  if (!ref) return <code className="admin-code">{id}</code>;
+  if (!ref) return <code className={ADMIN_CODE_CLASS}>{id}</code>;
   return (
     <span>
       {ref.title}
       {ref.status && ref.status !== "PUBLISHED" ? ` · ${STATUS[ref.status] ?? ref.status}` : ""}{" "}
-      <code className="admin-code">{id.slice(0, 8)}</code>
+      <code className={ADMIN_CODE_CLASS}>{id.slice(0, 8)}</code>
     </span>
   );
 }
 
 function field(name: string, entry: unknown, owner: Json, refs: Map<string, ContentRef>, key: unknown) {
-  if (REF_KEYS.has(name))
+  if (REF_KEYS.has(name)) {
     return [entry].flat().map((id) => <RefLabel key={String(id)} id={String(id)} refs={refs} />);
+  }
   if (MEDIA_KEYS.has(name) && typeof entry === "string") {
     const body = isObject(owner.body) ? owner.body : {};
     return (
@@ -205,12 +197,17 @@ function field(name: string, entry: unknown, owner: Json, refs: Map<string, Cont
       />
     );
   }
-  if (name === "inlines" && Array.isArray(entry))
+  if (name === "inlines" && Array.isArray(entry)) {
     return entry
       .map((part) =>
-        isObject(part) ? (part.type === "blank" ? `[${String(part.blank_key)}]` : String(part.text ?? "")) : ""
+        isObject(part)
+          ? part.type === "blank"
+            ? `[${String(part.blank_key)}]`
+            : String(part.text ?? "")
+          : "",
       )
       .join("");
+  }
   if (typeof entry === "string" && ENUM_VALUE_LABELS[name]?.[entry]) {
     return ENUM_VALUE_LABELS[name][entry];
   }
@@ -225,27 +222,29 @@ function render(
 ): ReactNode {
   if (typeof value === "boolean") return value ? "Có" : "Không";
   if (!isObject(value) && !Array.isArray(value)) return String(value);
-  if (Array.isArray(value))
+  if (Array.isArray(value)) {
     return (
-      <ol>
+      <ol className="m-0 list-decimal space-y-2 pl-5">
         {value.map((entry, index) => (
-          <li key={index}>
-            {correctId !== undefined &&
-              isObject(entry) &&
-              entry.id === correctId && (
-                <strong className="admin-preview-correct">Đáp án đúng</strong>
-              )}
+          <li key={index} className="space-y-1">
+            {correctId !== undefined && isObject(entry) && entry.id === correctId && (
+              <strong
+                data-correct="true"
+                className="mb-1 inline-block rounded-pill border border-mint bg-mint/70 px-2 py-0.5 text-[11px] font-extrabold text-success-ink"
+              >
+                Đáp án đúng
+              </strong>
+            )}
             {render(entry, refs)}
           </li>
         ))}
       </ol>
     );
-  const key = isObject(value.answer_key)
-    ? value.answer_key.correctOptionId
-    : undefined;
+  }
+  const key = isObject(value.answer_key) ? value.answer_key.correctOptionId : undefined;
   const marked = key !== undefined && Array.isArray(value.options);
   return (
-    <dl>
+    <dl className="m-0 space-y-2">
       {Object.entries(value)
         .filter(
           ([name, entry]) =>
@@ -253,12 +252,14 @@ function render(
             name !== "position" &&
             !(hideMaterials && name === "materials") &&
             !(name === "answer_key" && marked) &&
-            !isEmpty(entry)
+            !isEmpty(entry),
         )
         .map(([name, entry]) => (
-          <div key={name}>
-            <dt>{LABELS[name] ?? name}</dt>
-            <dd>{field(name, entry, value, refs, key)}</dd>
+          <div key={name} className="grid gap-1 sm:grid-cols-[160px_minmax(0,1fr)]">
+            <dt className="text-xs font-extrabold text-text-muted">{LABELS[name] ?? name}</dt>
+            <dd className="m-0 min-w-0 break-words text-sm text-ink">
+              {field(name, entry, value, refs, key)}
+            </dd>
           </div>
         ))}
     </dl>
@@ -275,35 +276,36 @@ export function ContentDataPreview({ data }: { data: Json }) {
     ? (data.materials as unknown[]).filter(isObject)
     : [];
   return (
-    <section className="admin-content-preview" aria-label="Nội dung chi tiết">
-      <div className="admin-import-card-meta">
-        <strong>NỘI DUNG CHI TIẾT</strong>
+    <section
+      className="space-y-3 rounded-card-md border border-[var(--glass-line)] bg-white/80 p-4 text-sm"
+      aria-label="Nội dung chi tiết"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <strong className="text-xs font-extrabold tracking-wide text-indigo-deep uppercase">
+          NỘI DUNG CHI TIẾT
+        </strong>
         {isQuestionGroup && (
-          <button
-            type="button"
-            className="btn-ghost btn-sm"
-            onClick={() => setStudentPreview((open) => !open)}
-          >
+          <Button variant="ghost" size="sm" onClick={() => setStudentPreview((open) => !open)}>
             {studentPreview ? "Xem chi tiết bảng" : "Xem trước như học viên"}
-          </button>
+          </Button>
         )}
       </div>
       {isEmpty(data) ? (
-        <p>Phiên bản này chưa có dữ liệu.</p>
+        <p className="m-0 text-text-muted">Phiên bản này chưa có dữ liệu.</p>
       ) : isQuestionGroup && studentPreview ? (
         <ImportItemCard data={data} />
       ) : (
-        <>
+        <div className="space-y-3">
           {groupMaterials.length > 0 && (
-            <div className="admin-section-gap">
-              <strong>Học liệu chung</strong>
+            <div className="space-y-2.5">
+              <strong className="block text-sm font-extrabold text-ink">Học liệu chung</strong>
               {groupMaterials.map((mat, idx) => (
                 <MaterialBlock key={String(mat.material_key ?? idx)} material={mat} />
               ))}
             </div>
           )}
           {render(data, refs, undefined, groupMaterials.length > 0)}
-        </>
+        </div>
       )}
     </section>
   );

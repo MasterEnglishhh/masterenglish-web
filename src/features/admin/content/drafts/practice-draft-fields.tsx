@@ -1,51 +1,28 @@
 "use client";
 
 import { useId } from "react";
+import { Input } from "@/components/ui/forms/input";
+import { Textarea } from "@/components/ui/forms/textarea";
 import {
   emptyChoice,
+  emptyQuestion,
+  emptyQuestionGroup,
   optionCount,
   SPEAKERS,
   type ChoiceDraft,
   type QuestionDraft,
   type QuestionGroupDraft,
 } from "../model/content-payloads.model";
-import { DraftField } from "./draft-field";
+import type { PracticeSetDraft } from "../model/draft-forms.model";
+import { emptyPracticeSet } from "../model/draft-forms.model";
 import { MediaPicker } from "../pickers/media-picker";
 import { TopicSelect } from "../pickers/topic-select";
+import { ADMIN_SELECT_CLASS, DraftField, DraftRow } from "./draft-field";
 
-export type { QuestionDraft, QuestionGroupDraft };
-
+export type { PracticeSetDraft, QuestionDraft, QuestionGroupDraft };
+export { emptyPracticeSet, emptyQuestion, emptyQuestionGroup };
 export { QuestionGroupDraftFields } from "./group-draft-fields";
-export type { PracticeSetDraft } from "./practice-set-draft-fields";
-export {
-  emptyPracticeSet,
-  PracticeSetDraftFields,
-} from "./practice-set-draft-fields";
-
-export const emptyQuestion: QuestionDraft = {
-  ...emptyChoice(),
-  category: "GRAMMAR",
-  partNumber: "",
-  difficulty: "MEDIUM",
-  topicId: "",
-  speaker: "W-Am",
-  spokenText: "",
-  audio: null,
-  image: null,
-  imageAlt: "",
-};
-
-export const emptyQuestionGroup: QuestionGroupDraft = {
-  partNumber: 7,
-  difficulty: "MEDIUM",
-  title: "",
-  audio: null,
-  image: null,
-  imageAlt: "",
-  transcriptText: "",
-  passageText: "",
-  children: [emptyChoice(), emptyChoice()],
-};
+export { PracticeSetDraftFields } from "./practice-set-draft-fields";
 
 /** Đề bài, đáp án, đáp án đúng và giải thích của một câu. */
 export function ChoiceFields({
@@ -60,21 +37,19 @@ export function ChoiceFields({
   onChange: (patch: Partial<ChoiceDraft>) => void;
 }) {
   return (
-    <>
+    <div className="space-y-3">
       {promptLabel && (
         <DraftField label={promptLabel}>
-          <textarea
-            className="admin-textarea"
+          <Textarea
             value={value.prompt}
             onChange={(e) => onChange({ prompt: e.target.value })}
           />
         </DraftField>
       )}
-      <div className="admin-form-grid">
+      <DraftRow>
         {value.options.slice(0, count).map((option, index) => (
           <DraftField key={index} label={`Đáp án ${String.fromCharCode(65 + index)} *`}>
-            <input
-              className="field-input"
+            <Input
               value={option}
               onChange={(e) =>
                 onChange({
@@ -85,11 +60,11 @@ export function ChoiceFields({
             />
           </DraftField>
         ))}
-      </div>
-      <div className="admin-form-grid">
+      </DraftRow>
+      <DraftRow>
         <DraftField label="Đáp án đúng *">
           <select
-            className="admin-select"
+            className={ADMIN_SELECT_CLASS}
             value={value.correctIndex}
             onChange={(e) => onChange({ correctIndex: Number(e.target.value) })}
           >
@@ -101,14 +76,13 @@ export function ChoiceFields({
           </select>
         </DraftField>
         <DraftField label="Giải thích đáp án *">
-          <input
-            className="field-input"
+          <Input
             value={value.explanation}
             onChange={(e) => onChange({ explanation: e.target.value })}
           />
         </DraftField>
-      </div>
-    </>
+      </DraftRow>
+    </div>
   );
 }
 
@@ -122,16 +96,18 @@ export function QuestionDraftFields({
   const id = useId();
   const part = value.category === "TOEIC" ? value.partNumber : "";
   const listening = part === "1" || part === "2";
+  const initialChoice = emptyChoice();
+  void initialChoice;
   return (
-    <>
-      <div className="admin-form-grid">
+    <div className="space-y-3.5">
+      <DraftRow>
         <div>
-          <label htmlFor={`${id}-cat`} className="field-label">
+          <label htmlFor={`${id}-cat`} className="mb-1.5 block text-sm font-extrabold text-ink">
             Phân hệ câu hỏi
           </label>
           <select
             id={`${id}-cat`}
-            className="admin-select"
+            className={ADMIN_SELECT_CLASS}
             value={value.category}
             onChange={(e) =>
               onChange({
@@ -145,12 +121,12 @@ export function QuestionDraftFields({
           </select>
         </div>
         <div>
-          <label htmlFor={`${id}-diff`} className="field-label">
+          <label htmlFor={`${id}-diff`} className="mb-1.5 block text-sm font-extrabold text-ink">
             Độ khó
           </label>
           <select
             id={`${id}-diff`}
-            className="admin-select"
+            className={ADMIN_SELECT_CLASS}
             value={value.difficulty}
             onChange={(e) =>
               onChange({
@@ -163,18 +139,17 @@ export function QuestionDraftFields({
             <option value="HARD">Khó</option>
           </select>
         </div>
-      </div>
-      <div className="admin-form-grid">
+      </DraftRow>
+      <DraftRow>
         <div>
-          <label htmlFor={`${id}-part`} className="field-label">
+          <label htmlFor={`${id}-part`} className="mb-1.5 block text-sm font-extrabold text-ink">
             Part TOEIC · 1–7, để trống nếu không phải TOEIC
           </label>
-          <input
+          <Input
             id={`${id}-part`}
             type="number"
             min={1}
             max={7}
-            className="field-input"
             value={value.partNumber}
             onChange={(e) => onChange({ partNumber: e.target.value })}
             placeholder="5"
@@ -185,7 +160,7 @@ export function QuestionDraftFields({
           value={value.topicId}
           onChange={(topicId) => onChange({ topicId })}
         />
-      </div>
+      </DraftRow>
       {listening && (
         <>
           <MediaPicker
@@ -196,7 +171,7 @@ export function QuestionDraftFields({
           />
           <DraftField label="Giọng đọc">
             <select
-              className="admin-select"
+              className={ADMIN_SELECT_CLASS}
               value={value.speaker}
               onChange={(e) => onChange({ speaker: e.target.value })}
             >
@@ -218,8 +193,7 @@ export function QuestionDraftFields({
             onChange={(image) => onChange({ image })}
           />
           <DraftField label="Mô tả ảnh *">
-            <input
-              className="field-input"
+            <Input
               value={value.imageAlt}
               onChange={(e) => onChange({ imageAlt: e.target.value })}
             />
@@ -228,8 +202,7 @@ export function QuestionDraftFields({
       )}
       {part === "2" && (
         <DraftField label="Lời câu hỏi được đọc *">
-          <input
-            className="field-input"
+          <Input
             value={value.spokenText}
             onChange={(e) => onChange({ spokenText: e.target.value })}
           />
@@ -241,6 +214,6 @@ export function QuestionDraftFields({
         promptLabel={listening ? null : "Nội dung câu hỏi *"}
         onChange={onChange}
       />
-    </>
+    </div>
   );
 }

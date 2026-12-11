@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ContentBreakdownCard, UsersBreakdownCard } from "./content-users-cards";
 import { DailyTrendCard } from "./daily-trend-card";
@@ -24,51 +25,56 @@ export function AnalyticsPanel({
 }: AnalyticsPanelProps) {
   return (
     <section
-      className="glass-card admin-card admin-analytics-section"
+      className="glass-card rounded-card-lg px-6 py-5"
       aria-label="Phân tích hệ thống"
     >
-      <div className="admin-card-head">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span className="admin-kicker">PHÂN TÍCH HỆ THỐNG</span>
-          <h2>
-            Biểu đồ &amp; Phân bổ <em>vận hành</em>
+          <span className="mb-1 block text-xs font-extrabold tracking-[0.14em] text-indigo-deep uppercase">
+            PHÂN TÍCH HỆ THỐNG
+          </span>
+          <h2 className="m-0 font-display text-lg font-black text-ink">
+            Biểu đồ &amp; Phân bổ <em className="text-indigo">vận hành</em>
           </h2>
         </div>
 
         <div
-          className="admin-period-switch"
+          className="inline-flex flex-wrap gap-1.5 rounded-pill border border-[var(--glass-line)] bg-white/75 p-1"
           role="group"
           aria-label="Khung thời gian phân tích"
         >
           {PERIOD_OPTIONS.map((option) => (
-            <button
+            <Button
               key={option}
-              type="button"
-              className={`admin-period-btn ${days === option ? "active" : ""}`}
+              variant={days === option ? "primary" : "ghost"}
+              size="sm"
               aria-pressed={days === option}
               disabled={isLoading}
               onClick={() => onDaysChange(option)}
             >
               {option} ngày
-            </button>
+            </Button>
           ))}
         </div>
       </div>
 
       {isLoading && !analytics ? (
-        <div className="admin-analytics-grid" aria-hidden="true">
+        <div className="grid grid-cols-1 gap-[18px] min-[960px]:grid-cols-2" aria-hidden="true">
           {Array.from({ length: 4 }).map((_, index) => (
-            <div key={index} className="admin-analytics-card">
-              <Skeleton />
-              <Skeleton />
-              <Skeleton />
+            <div
+              key={index}
+              className="flex flex-col gap-3 rounded-card-md border border-[var(--glass-line)] bg-white/80 p-4"
+            >
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-24 w-full" />
+              <Skeleton className="h-4 w-28" />
             </div>
           ))}
         </div>
       ) : !analytics ? (
-        <p className="admin-description">Chưa có dữ liệu phân tích để hiển thị.</p>
+        <p className="m-0 font-semibold text-text-muted">Chưa có dữ liệu phân tích để hiển thị.</p>
       ) : (
-        <div className="admin-analytics-grid">
+        <div className="grid grid-cols-1 gap-[18px] min-[960px]:grid-cols-2">
           <DailyTrendCard analytics={analytics} />
           <PracticeBreakdownCard analytics={analytics} />
           <ContentBreakdownCard analytics={analytics} />

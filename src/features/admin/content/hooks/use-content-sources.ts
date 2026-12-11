@@ -21,7 +21,7 @@ export function useContentSources() {
     setIsLoading(true);
     setError(null);
     const res = await fetchContentSources();
-    if (res.success) setSources(res.data.items);
+    if (res.ok) setSources(res.data.items);
     else setError(res.error.message);
     setIsLoading(false);
   }, []);
@@ -34,14 +34,14 @@ export function useContentSources() {
   /** Trả về nguồn vừa tạo, hoặc lý do lỗi. */
   async function addSource(payload: CreateSourcePayload) {
     const res = await createContentSource(payload);
-    if (!res.success) return { source: null, error: res.error.message };
+    if (!res.ok) return { source: null, error: res.error.message };
     setSources((previous) => [res.data, ...previous]);
     return { source: res.data, error: null };
   }
 
   async function editSource(id: string, payload: UpdateSourcePayload) {
     const res = await updateContentSource(id, payload);
-    if (!res.success) return { source: null, error: res.error.message };
+    if (!res.ok) return { source: null, error: res.error.message };
     setSources((previous) =>
       previous.map((item) => (item.id === id ? res.data : item))
     );
@@ -50,7 +50,7 @@ export function useContentSources() {
 
   async function archiveSource(source: ContentSource) {
     const res = await updateContentSource(source.id, toArchivePayload(source));
-    if (!res.success) return { ok: false, error: res.error.message };
+    if (!res.ok) return { ok: false, error: res.error.message };
     setSources((previous) =>
       previous.map((item) => (item.id === source.id ? res.data : item))
     );
