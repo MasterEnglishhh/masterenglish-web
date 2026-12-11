@@ -156,9 +156,9 @@ test("cổng quản trị phân biệt lỗi phiên, khách và các tổ hợp 
       React.createElement("a", { href }, children),
     __esModule: true,
   };
-  const RequireAdmin = loadComponent("require-admin", "RequireAdmin", imports);
+  const RequireAdmin = loadComponent("../shell/require-admin", "RequireAdmin", imports);
   const RequireSystemAdmin = loadComponent(
-    "require-admin",
+    "../shell/require-admin",
     "RequireSystemAdmin",
     imports
   );
@@ -227,7 +227,7 @@ test("RequireSystemAdmin đưa người giữ CONTENT_ADMIN quay về /admin/con
     default: ({ children, href }) => React.createElement("a", { href }, children),
     __esModule: true,
   };
-  const RequireSystemAdmin = loadComponent("require-admin", "RequireSystemAdmin", imports);
+  const RequireSystemAdmin = loadComponent("../shell/require-admin", "RequireSystemAdmin", imports);
   const root = await render(t, RequireSystemAdmin, {
     children: React.createElement("div", { id: "users-only" }),
   });

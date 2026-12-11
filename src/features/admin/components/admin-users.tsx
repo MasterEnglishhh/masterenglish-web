@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useAdminUsers } from "../hooks/use-admin-users";
 import { ErrorState } from "@/components/shared/error-state";
 import { UserTable } from "./users/user-table";
-import { RequireSystemAdmin } from "./require-admin";
+import { RequireSystemAdmin } from "../shell/require-admin";
 
 export function AdminUsers() {
   return (

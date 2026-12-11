@@ -3,7 +3,7 @@
 import { AlertTriangle, Info, Search, ShieldAlert } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Pagination } from "@/components/ui/pagination";
-import { AUDIT_ACTION_LABELS, AUDIT_ENTITY_LABELS } from "../../data/audit-labels";
+import { AUDIT_ACTION_LABELS, AUDIT_ENTITY_LABELS } from "../../shared/labels.model";
 import type { PageResponse } from "../../lib/admin-client";
 import type {
   AuditEntityFilter,

@@ -23,7 +23,7 @@ import {
   getAdminAreaNavItems,
   getAdminAreaSwitch,
   isAdminRouteActive,
-} from "../data/navigation";
+} from "./navigation.model";
 
 const iconMap = {
   LayoutDashboard,

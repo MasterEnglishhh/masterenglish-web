@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 import { RotateCw } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuthSession } from "@/features/auth";
-import { useAdminOverview } from "../hooks/use-admin-overview";
-import { ActivityStream } from "./overview/activity-stream";
-import { AnalyticsPanel } from "./overview/analytics-panel";
-import { KpiCard } from "./overview/kpi-card";
-import { QuickActions } from "./overview/quick-actions";
+import { useAdminOverview } from "./use-admin-overview";
+import { ActivityStream } from "./activity-stream";
+import { AnalyticsPanel } from "./analytics-panel";
+import { KpiCard } from "./kpi-card";
+import { QuickActions } from "./quick-actions";
 
 export function AdminOverview() {
   const { user, isLoading: sessionLoading } = useAuthSession();

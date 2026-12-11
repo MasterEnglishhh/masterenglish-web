@@ -24,7 +24,7 @@ test("trang chi tiết hiện lý do khóa, mở khóa rồi đọc lại từ m
     "next/navigation": { useSearchParams: () => new URLSearchParams() },
     "@/components/shared/error-state": { ErrorState: () => null },
     "@/components/shared/empty-state": { EmptyState: () => null },
-    "./require-admin": { RequireSystemAdmin: ({ children }) => children },
+    "../shell/require-admin": { RequireSystemAdmin: ({ children }) => children },
     "./users/revoke-sessions-dialog": { RevokeSessionsDialog: () => null },
     "./users/user-role-modal": { UserRoleModal: () => null },
     "./users/user-lock-modal": {

@@ -83,7 +83,7 @@ const collectText = (node) => {
 const textOf = (renderer) => collectText(renderer.toJSON());
 
 test("getAdminSectionLabel returns expected labels including /admin/notifications", () => {
-  const nav = loadModule("src/features/admin/data/navigation.ts");
+  const nav = loadModule("src/features/admin/shell/navigation.model.ts");
   assert.equal(typeof nav.getAdminSectionLabel, "function");
   assert.equal(
     nav.getAdminSectionLabel("/admin/notifications"),
@@ -109,7 +109,7 @@ test("getAdminSectionLabel returns expected labels including /admin/notification
 });
 
 test("isAdminRouteActive matches sub-routes accurately without matching /admin prefix", () => {
-  const nav = loadModule("src/features/admin/data/navigation.ts");
+  const nav = loadModule("src/features/admin/shell/navigation.model.ts");
   assert.equal(typeof nav.isAdminRouteActive, "function");
   assert.equal(
     nav.isAdminRouteActive("/admin/content/revisions", "/admin/content"),
@@ -143,7 +143,7 @@ test("AdminTopbar, AdminSidebar, AdminMobileNav, and AdminContentTransition shar
   };
 
   const { AdminTopbar } = loadModule(
-    "src/features/admin/components/admin-topbar.tsx",
+    "src/features/admin/shell/admin-topbar.tsx",
     commonMocks
   );
   const topbar = await render(t, React.createElement(AdminTopbar));
@@ -164,7 +164,7 @@ test("AdminTopbar, AdminSidebar, AdminMobileNav, and AdminContentTransition shar
   };
 
   const { AdminMobileNav } = loadModule(
-    "src/features/admin/components/admin-mobile-nav.tsx",
+    "src/features/admin/shell/admin-mobile-nav.tsx",
     subrouteMocks
   );
   const mobileNav = await render(t, React.createElement(AdminMobileNav));
@@ -175,7 +175,7 @@ test("AdminTopbar, AdminSidebar, AdminMobileNav, and AdminContentTransition shar
   assert.equal(activeMobileLinks[0].props.href, "/admin/content");
 
   const { AdminSidebar } = loadModule(
-    "src/features/admin/components/admin-sidebar.tsx",
+    "src/features/admin/shell/admin-sidebar.tsx",
     subrouteMocks
   );
   const sidebar = await render(t, React.createElement(AdminSidebar));
@@ -186,7 +186,7 @@ test("AdminTopbar, AdminSidebar, AdminMobileNav, and AdminContentTransition shar
   assert.equal(activeSideLinks[0].props.href, "/admin/content");
 
   const { AdminContentTransition } = loadModule(
-    "src/features/admin/components/admin-content-transition.tsx",
+    "src/features/admin/shell/admin-content-transition.tsx",
     subrouteMocks
   );
   const transition = await render(
@@ -200,7 +200,7 @@ test("AdminTopbar, AdminSidebar, AdminMobileNav, and AdminContentTransition shar
 });
 
 test("Admin areas tách riêng Quản trị nội dung và Quản trị người dùng cùng nút chuyển khu theo vai trò", async (t) => {
-  const nav = loadModule("src/features/admin/data/navigation.ts");
+  const nav = loadModule("src/features/admin/shell/navigation.model.ts");
   assert.equal(nav.getAdminArea("/admin/content"), "content");
   assert.equal(nav.getAdminArea("/admin/import"), "content");
   assert.equal(nav.getAdminArea("/admin/media"), "content");
@@ -231,13 +231,13 @@ test("Admin areas tách riêng Quản trị nội dung và Quản trị người
     "@/hooks/use-sliding-indicator": { useSlidingIndicator: () => {} },
   });
 
-  const { AdminTopbar } = loadModule("src/features/admin/components/admin-topbar.tsx", makeMocks("/admin/notifications", ["SYSTEM_ADMIN"]));
+  const { AdminTopbar } = loadModule("src/features/admin/shell/admin-topbar.tsx", makeMocks("/admin/notifications", ["SYSTEM_ADMIN"]));
   const topbar = await render(t, React.createElement(AdminTopbar));
   const areaBreadcrumb = topbar.root.find((node) => node.type === "a" && node.props.href === "/admin/users");
   assert.match(collectText(areaBreadcrumb.children), /QUẢN TRỊ NGƯỜI DÙNG/);
 
   const { AdminSidebar: ContentOnlySidebar } = loadModule(
-    "src/features/admin/components/admin-sidebar.tsx",
+    "src/features/admin/shell/admin-sidebar.tsx",
     makeMocks("/admin/content", ["CONTENT_ADMIN"])
   );
   const contentOnly = await render(t, React.createElement(ContentOnlySidebar));
@@ -247,7 +247,7 @@ test("Admin areas tách riêng Quản trị nội dung và Quản trị người
   assert.equal(contentLinks.includes("/admin/import"), true);
 
   const { AdminSidebar: DualSidebar } = loadModule(
-    "src/features/admin/components/admin-sidebar.tsx",
+    "src/features/admin/shell/admin-sidebar.tsx",
     makeMocks("/admin/content", ["CONTENT_ADMIN", "SYSTEM_ADMIN"])
   );
   const dual = await render(t, React.createElement(DualSidebar));

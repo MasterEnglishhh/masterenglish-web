@@ -8,7 +8,7 @@ import {
   getAdminArea,
   getAdminAreaMeta,
   getAdminSectionLabel,
-} from "../data/navigation";
+} from "./navigation.model";
 
 export function AdminTopbar() {
   const pathname = usePathname();

@@ -9,7 +9,7 @@ import {
   getAdminAreaNavItems,
   getAdminAreaSwitch,
   isAdminRouteActive,
-} from "../data/navigation";
+} from "./navigation.model";
 
 /** Điều hướng quản trị trên màn hẹp theo khu vực hiện tại, kèm lối chuyển khu vực khi đủ quyền. */
 export function AdminMobileNav() {

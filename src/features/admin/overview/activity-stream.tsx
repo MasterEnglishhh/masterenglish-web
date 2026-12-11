@@ -1,6 +1,6 @@
 import { History } from "lucide-react";
-import { AUDIT_ACTION_LABELS, AUDIT_ENTITY_LABELS } from "../../data/audit-labels";
-import type { RecentActivity } from "../../types/admin";
+import { AUDIT_ACTION_LABELS, AUDIT_ENTITY_LABELS } from "../shared/labels.model";
+import type { RecentActivity } from "../types/admin";
 
 export function ActivityStream({ activities }: { activities: RecentActivity[] }) {
   return (
