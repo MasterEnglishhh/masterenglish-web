@@ -16,7 +16,7 @@ import {
   fetchTopicProgress,
   GRAMMAR_DIFFICULTIES,
   type TopicFilters,
-} from "../lib/grammar-client";
+} from "../grammar.api";
 import {
   useMixedPractice,
   MIXED_MAX_TOPICS,

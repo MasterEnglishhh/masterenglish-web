@@ -7,15 +7,15 @@ import { ErrorState } from "@/components/shared/error-state";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Pagination } from "@/components/ui/pagination";
 import { useApiResource } from "@/hooks/use-api-resource";
-import { useLearnerNotifications } from "../hooks/use-learner-notifications";
-import { fetchReminderHistory } from "../lib/notification-client";
-import { NotificationFiltersForm, typeLabels } from "./notification-filters";
+import { useLearnerNotifications } from "./use-learner-notifications";
+import { fetchReminderHistory } from "../shared/notifications.api";
+import { NotificationFiltersForm, typeLabels } from "../shared/notification-filters";
 import {
   DeliveryOutcomes,
   NotificationTarget,
   NotificationTime,
-} from "./notification-details";
-import type { NotificationFilters } from "../types/notification";
+} from "../shared/notification-details";
+import type { NotificationFilters } from "../shared/notifications.model";
 import "../styles/notifications.css";
 
 export function LearnerNotifications() {

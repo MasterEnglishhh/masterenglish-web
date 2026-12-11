@@ -28,7 +28,7 @@ const page = {
 test("feed shows a load failure and retries both feed and unread count", async () => {
   let calls = 0;
   const useNotifications = loadHook(
-    "src/features/notifications/hooks/use-learner-notifications.ts",
+    "src/features/notifications/learner/use-learner-notifications.ts",
     "useLearnerNotifications",
     {
       useApiResource,
@@ -52,7 +52,7 @@ test("mark read is submitted once while busy and keeps confirmed unread count on
   let finish;
   let sends = 0;
   const useNotifications = loadHook(
-    "src/features/notifications/hooks/use-learner-notifications.ts",
+    "src/features/notifications/learner/use-learner-notifications.ts",
     "useLearnerNotifications",
     {
       useApiResource,
@@ -91,7 +91,7 @@ test("mark read is submitted once while busy and keeps confirmed unread count on
 test("mark all read refreshes the authoritative feed and unread count", async () => {
   let count = 3;
   const useNotifications = loadHook(
-    "src/features/notifications/hooks/use-learner-notifications.ts",
+    "src/features/notifications/learner/use-learner-notifications.ts",
     "useLearnerNotifications",
     {
       useApiResource,
@@ -118,7 +118,7 @@ test("mark all read refreshes the authoritative feed and unread count", async ()
 test("filter changes ignore an older feed response even when transport completes after abort", async () => {
   let finish;
   const useNotifications = loadHook(
-    "src/features/notifications/hooks/use-learner-notifications.ts",
+    "src/features/notifications/learner/use-learner-notifications.ts",
     "useLearnerNotifications",
     {
       useApiResource,

@@ -40,7 +40,7 @@ test("content returns to the last valid page after an item leaves the filter", a
 test("a failed unread count does not block the feed", async () => {
   let loader;
   const useNotifications = loadHook(
-    "src/features/notifications/hooks/use-learner-notifications.ts",
+    "src/features/notifications/learner/use-learner-notifications.ts",
     "useLearnerNotifications",
     {
       useApiResource: (load) => {

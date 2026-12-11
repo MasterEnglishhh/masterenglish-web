@@ -63,9 +63,9 @@ function loadComponent(file, name, api, roles = ["LEARNER"]) {
           getSafeRedirectUrl: load("src/features/auth/lib/redirect.ts")
             .getSafeRedirectUrl,
         };
-      if (specifier.endsWith("notification-client"))
+      if (specifier.endsWith("notifications.api"))
         return {
-          ...load("src/features/notifications/lib/notification-validation.ts"),
+          ...load("src/features/notifications/shared/notification-validation.ts"),
           ...api,
         };
       if (specifier === "next/link")
@@ -92,7 +92,13 @@ function loadComponent(file, name, api, roles = ["LEARNER"]) {
     );
     return componentModule.exports;
   }
-  return load(`src/features/notifications/components/${file}.tsx`)[name];
+  const folder =
+    file === "notification-preferences-card"
+      ? "learner"
+      : file === "admin-notifications" || file === "reminder-rules"
+        ? "admin"
+        : "shared";
+  return load(`src/features/notifications/${folder}/${file}.tsx`)[name];
 }
 async function render(t, Component) {
   let renderer;

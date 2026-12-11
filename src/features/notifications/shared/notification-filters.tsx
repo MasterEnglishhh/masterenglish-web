@@ -3,16 +3,16 @@
 import { useState, type FormEvent } from "react";
 import { ErrorState } from "@/components/shared/error-state";
 import { apiErrorMessage } from "@/lib/http/http";
-import { findUserIdByEmail } from "../lib/notification-client";
+import { findUserIdByEmail } from "./notifications.api";
 import type {
   NotificationFilters,
   ReminderRule,
-} from "../types/notification";
+} from "./notifications.model";
 import {
   deliveryChannels,
   deliveryStatuses,
   notificationTypes,
-} from "../lib/notification-validation";
+} from "./notification-validation";
 
 export const typeLabels: Record<string, string> = {
   REVIEW_DUE: "Đến hạn ôn tập",

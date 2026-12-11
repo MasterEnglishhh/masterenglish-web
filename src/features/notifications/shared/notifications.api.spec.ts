@@ -17,7 +17,7 @@ import {
   updateQuotaPolicy,
   updateReminderRule,
   validatePreferences,
-} from "./notification-client";
+} from "./notifications.api";
 
 const preferences = {
   inAppEnabled: true,

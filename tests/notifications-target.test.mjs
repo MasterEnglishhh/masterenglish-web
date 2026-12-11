@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { loadHook } from "./helpers/load-hook.mjs";
 
 const normalizeNotificationTarget = loadHook(
-  "src/features/notifications/lib/notification-target.ts",
+  "src/features/notifications/shared/notification-target.ts",
   "normalizeNotificationTarget",
   {
     getSafeRedirectUrl: loadHook(

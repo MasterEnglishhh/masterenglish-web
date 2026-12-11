@@ -1,6 +1,6 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { fetchLesson, fetchTopics, isLesson } from "./grammar-client";
+import { fetchLesson, fetchTopics, isLesson } from "./grammar.api";
 
 test("lesson only accepts the five typed blocks with valid table rows", () => {
   const lesson = {

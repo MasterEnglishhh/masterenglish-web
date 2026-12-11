@@ -4,13 +4,13 @@ import { useCallback, useState, type FormEvent } from "react";
 import { ErrorState } from "@/components/shared/error-state";
 import { EmptyState } from "@/components/shared/empty-state";
 import { useApiResource } from "@/hooks/use-api-resource";
-import { useNotificationSave } from "../hooks/use-notification-save";
+import { useNotificationSave } from "../shared/use-notification-save";
 import {
   fetchReminderRule,
   fetchReminderRules,
   updateReminderRule,
-} from "../lib/notification-client";
-import type { ReminderRule } from "../types/notification";
+} from "../shared/notifications.api";
+import type { ReminderRule } from "../shared/notifications.model";
 
 const loadRules = (signal: AbortSignal) => fetchReminderRules(signal);
 

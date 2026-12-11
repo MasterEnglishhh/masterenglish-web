@@ -3,13 +3,13 @@
 import { useCallback, useState, type FormEvent } from "react";
 import { ErrorState } from "@/components/shared/error-state";
 import { useApiResource } from "@/hooks/use-api-resource";
-import { useNotificationSave } from "../hooks/use-notification-save";
+import { useNotificationSave } from "../shared/use-notification-save";
 import {
   fetchQuotaPolicy,
   fetchQuotaUsage,
   updateQuotaPolicy,
-} from "../lib/notification-client";
-import type { QuotaPolicy } from "../types/notification";
+} from "../shared/notifications.api";
+import type { QuotaPolicy } from "../shared/notifications.model";
 
 export function AdminQuota() {
   const loadPolicy = useCallback(

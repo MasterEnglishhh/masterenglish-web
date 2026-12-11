@@ -32,7 +32,7 @@ import type {
   QuotaUsage,
   ReminderHistory,
   ReminderRule,
-} from "../types/notification";
+} from "./notifications.model";
 
 export { validatePreferences } from "./notification-validation";
 const learner = "/api/v1/notifications";

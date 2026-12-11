@@ -9,22 +9,22 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { Pagination } from "@/components/ui/pagination";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { isUuid } from "@/lib/http/api-validation";
-import { useUserEmails } from "../hooks/use-user-emails";
+import { useUserEmails } from "./use-user-emails";
 import {
   fetchAdminDeliveries,
   fetchAdminReminderHistory,
   fetchReminderRules,
-} from "../lib/notification-client";
+} from "../shared/notifications.api";
 import {
   NotificationFiltersForm,
   channelLabels,
   statusLabels,
   typeLabels,
-} from "./notification-filters";
-import { DeliveryOutcomes, NotificationTime } from "./notification-details";
+} from "../shared/notification-filters";
+import { DeliveryOutcomes, NotificationTime } from "../shared/notification-details";
 import { ReminderRules } from "./reminder-rules";
 import { AdminQuota } from "./quota-policy";
-import type { NotificationFilters } from "../types/notification";
+import type { NotificationFilters } from "../shared/notifications.model";
 import "../styles/notifications.css";
 
 export function AdminNotifications() {

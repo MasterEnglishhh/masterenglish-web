@@ -9,7 +9,7 @@ import {
   updateLessonProgress,
   type GrammarLesson,
   type LessonProgress,
-} from "../lib/grammar-client";
+} from "../grammar.api";
 
 interface LessonData {
   lesson: GrammarLesson;

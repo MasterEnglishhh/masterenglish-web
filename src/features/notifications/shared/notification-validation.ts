@@ -1,5 +1,5 @@
 import { isRecord, isUuid } from "@/lib/http/api-validation";
-import type { NotificationPreferencesInput, QuotaPolicy } from "../types/notification";
+import type { NotificationPreferencesInput, QuotaPolicy } from "./notifications.model";
 
 export const notificationTypes = [
   "REVIEW_DUE",

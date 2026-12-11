@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { normalizeNotificationTarget } from "../lib/notification-target";
+import { normalizeNotificationTarget } from "./notification-target";
 import { channelLabels, statusLabels } from "./notification-filters";
-import type { DeliveryOutcome } from "../types/notification";
+import type { DeliveryOutcome } from "./notifications.model";
 
 export function NotificationTarget({
   targetUrl,

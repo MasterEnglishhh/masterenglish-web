@@ -8,12 +8,12 @@ import {
   fetchNotificationPreferences,
   updateNotificationPreferences,
   validatePreferences,
-} from "../lib/notification-client";
-import { useNotificationSave } from "../hooks/use-notification-save";
+} from "../shared/notifications.api";
+import { useNotificationSave } from "../shared/use-notification-save";
 import type {
   NotificationPreferences,
   NotificationPreferencesInput,
-} from "../types/notification";
+} from "../shared/notifications.model";
 import "../styles/notifications.css";
 
 const loadPreferences = (signal: AbortSignal) =>

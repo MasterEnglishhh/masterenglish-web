@@ -8,8 +8,8 @@ import {
   fetchUnreadCount,
   markAllNotificationsRead,
   markNotificationRead,
-} from "../lib/notification-client";
-import type { NotificationFilters } from "../types/notification";
+} from "../shared/notifications.api";
+import type { NotificationFilters } from "../shared/notifications.model";
 
 export function useLearnerNotifications({
   page = 0,

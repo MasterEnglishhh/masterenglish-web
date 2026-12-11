@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fetchUserEmail } from "../lib/notification-client";
+import { fetchUserEmail } from "../shared/notifications.api";
 
 /**
  * Đổi UUID người dùng trong một trang kết quả sang email; chưa tra được thì để trống.

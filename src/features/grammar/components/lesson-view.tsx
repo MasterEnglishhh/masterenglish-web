@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ErrorState } from "@/components/shared/error-state";
 import { useStudySession } from "@/features/learning";
 import { useGrammarLesson } from "../hooks/use-grammar-lesson";
-import type { LessonBlock } from "../lib/grammar-client";
+import type { LessonBlock } from "../grammar.api";
 
 function Block({ block, index }: { block: LessonBlock; index: number }) {
   if (block.type === "heading")
