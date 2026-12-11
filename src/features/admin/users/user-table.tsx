@@ -5,13 +5,13 @@ import Link from "next/link";
 import { Key, LogOut, ShieldAlert } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Pagination } from "@/components/ui/pagination";
-import { AdminFilterBar } from "../admin-filter-bar";
+import { AdminFilterBar } from "../shared/admin-filter-bar";
 import type {
   AdminUser,
   UserFilterState,
   UserRole,
   UserStatus,
-} from "../../types/user-management";
+} from "../types/user-management";
 import { RevokeSessionsDialog } from "./revoke-sessions-dialog";
 import { UserLockModal } from "./user-lock-modal";
 import { UserRoleModal } from "./user-role-modal";

@@ -11,7 +11,7 @@ const createLatestRequestTracker = loadHook(
   "createLatestRequestTracker"
 );
 const useUserModalSave = loadHook(
-  "src/features/admin/hooks/use-user-modal-save.ts",
+  "src/features/admin/users/use-user-modal-save.ts",
   "useUserModalSave"
 );
 
@@ -82,7 +82,7 @@ test("mở phân quyền tải vai trò mới nhất và chặn lưu cho đến 
   const ids = [];
   let release;
   let detail = new Promise((resolve) => (release = resolve));
-  const Modal = loadComponent("users/user-role-modal", "UserRoleModal", {
+  const Modal = loadComponent("../users/user-role-modal", "UserRoleModal", {
     ...dependencies,
     fetchAdminUser: (id) => (ids.push(id), detail),
   });
@@ -114,7 +114,7 @@ test("lưu khóa thất bại giữ lý do và hiển thị lỗi trong modal", 
   let closed = 0;
   let sentReason;
   const Modal = loadComponent(
-    "users/user-lock-modal",
+    "../users/user-lock-modal",
     "UserLockModal",
     dependencies
   );

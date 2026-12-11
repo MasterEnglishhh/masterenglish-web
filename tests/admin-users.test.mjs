@@ -28,7 +28,7 @@ async function setup(overrides = {}) {
     updateAdminUserRoles: async (id, roles) => (calls.push(["roles", id, roles]), { success: true, data: {} }),
     ...overrides,
   };
-  const useAdminUsers = loadHook("src/features/admin/hooks/use-admin-users.ts", "useAdminUsers", mocks);
+  const useAdminUsers = loadHook("src/features/admin/users/use-admin-users.ts", "useAdminUsers", mocks);
   const fixture = await mountHook(useAdminUsers, {});
   mounted.push(fixture);
   await act(async () => wait(DEBOUNCE));

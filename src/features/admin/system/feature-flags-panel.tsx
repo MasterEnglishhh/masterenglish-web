@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
-import type { FeatureFlag, SystemResource } from "../../types/system-policy";
+import type { FeatureFlag, SystemResource } from "../types/system-policy";
 import { SystemSectionStatus } from "./system-section-status";
 
 interface FeatureFlagsPanelProps {

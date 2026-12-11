@@ -3,8 +3,8 @@
 import { useId, useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { ErrorState } from "@/components/shared/error-state";
-import { useUserModalSave } from "../../hooks/use-user-modal-save";
-import type { AdminUser } from "../../types/user-management";
+import { useUserModalSave } from "./use-user-modal-save";
+import type { AdminUser } from "../types/user-management";
 
 interface UserLockModalProps {
   user: AdminUser;

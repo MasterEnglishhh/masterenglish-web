@@ -4,8 +4,8 @@ import {
   fetchAiQuotaConfig,
   fetchAiQuotaPolicy,
   updateAiQuotaPolicy,
-} from "../../lib/admin-quota-client";
-import type { AiQuotaConfig, AiQuotaPolicy } from "../../types/system-policy";
+} from "../lib/admin-quota-client";
+import type { AiQuotaConfig, AiQuotaPolicy } from "../types/system-policy";
 
 const CONDITIONS: { key: keyof AiQuotaConfig; label: string }[] = [
   { key: "masterEnabled", label: "Công tắc tổng AI" },

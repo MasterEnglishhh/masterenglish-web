@@ -16,9 +16,9 @@ import {
 } from "../lib/admin-client";
 import type { AdminUser, UserRole } from "../types/user-management";
 import { RequireSystemAdmin } from "../shell/require-admin";
-import { RevokeSessionsDialog } from "./users/revoke-sessions-dialog";
-import { UserLockModal } from "./users/user-lock-modal";
-import { UserRoleModal } from "./users/user-role-modal";
+import { RevokeSessionsDialog } from "./revoke-sessions-dialog";
+import { UserLockModal } from "./user-lock-modal";
+import { UserRoleModal } from "./user-role-modal";
 
 export function AdminUserDetail() {
   return (

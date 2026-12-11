@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useAdminSystem } from "../hooks/use-admin-system";
-import { FeatureFlagsPanel } from "./system/feature-flags-panel";
-import { AiQuotaPanel } from "./system/ai-quota-panel";
-import { SystemMeters } from "./system/system-meters";
-import { AuditLogsTable } from "./system/audit-logs-table";
+import { useAdminSystem } from "./use-admin-system";
+import { FeatureFlagsPanel } from "./feature-flags-panel";
+import { AiQuotaPanel } from "./ai-quota-panel";
+import { SystemMeters } from "./system-meters";
+import { AuditLogsTable } from "./audit-logs-table";
 import { RequireSystemAdmin } from "../shell/require-admin";
 
 export function AdminSystem() {

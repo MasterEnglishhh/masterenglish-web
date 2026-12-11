@@ -4,7 +4,7 @@ import type {
   AiQuotaMetric,
   StorageQuota,
   SystemResource,
-} from "../../types/system-policy";
+} from "../types/system-policy";
 import { SystemSectionStatus } from "./system-section-status";
 
 interface SystemMetersProps {

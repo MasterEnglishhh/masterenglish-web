@@ -16,9 +16,9 @@ test("chi phí AI nhập bằng USD và gửi đi bằng micro-USD nguyên", asy
     userConcurrency: 1,
     globalConcurrency: 4,
   };
-  const { AiQuotaPanel } = loadModule("src/features/admin/components/system/ai-quota-panel.tsx", {
+  const { AiQuotaPanel } = loadModule("src/features/admin/system/ai-quota-panel.tsx", {
     "@/components/shared/error-state": { ErrorState: () => null },
-    "../../lib/admin-quota-client": {
+    "../lib/admin-quota-client": {
       fetchAiQuotaConfig: async () => ({ success: true, data: {} }),
       fetchAiQuotaPolicy: async () => ({ success: true, data: policy }),
       updateAiQuotaPolicy: async (values) => (sent.push(values), { success: true, data: values }),

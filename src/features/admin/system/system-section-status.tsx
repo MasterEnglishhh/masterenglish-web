@@ -1,5 +1,5 @@
 import { ErrorState } from "@/components/shared/error-state";
-import type { SystemResource } from "../../types/system-policy";
+import type { SystemResource } from "../types/system-policy";
 
 interface SystemSectionStatusProps {
   resource: SystemResource<unknown>;

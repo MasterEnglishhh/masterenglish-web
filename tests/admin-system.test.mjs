@@ -36,7 +36,7 @@ const flag = {
 
 async function setup(t, overrides = {}) {
   const useAdminSystem = loadHook(
-    "src/features/admin/hooks/use-admin-system.ts",
+    "src/features/admin/system/use-admin-system.ts",
     "useAdminSystem",
     {
       createLatestRequestTracker,
@@ -132,7 +132,7 @@ test("chỉ hiện cờ điều khiển được và chỉ đổi sau khi xác n
   const { create } = await import("react-test-renderer");
   const { loadModule } = await import("./helpers/load-module.mjs");
   const { FeatureFlagsPanel } = loadModule(
-    "src/features/admin/components/system/feature-flags-panel.tsx",
+    "src/features/admin/system/feature-flags-panel.tsx",
     {
       "@/components/shared/empty-state": { EmptyState: () => null },
       "@/components/shared/error-state": { ErrorState: () => null },

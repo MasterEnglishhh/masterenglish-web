@@ -20,14 +20,14 @@ test("trang chi tiết hiện lý do khóa, mở khóa rồi đọc lại từ m
     lockReason: "Spam đăng ký",
     lockedUntil: "2099-12-31T23:59:59Z",
   };
-  const { UserDetailContent } = loadModule("src/features/admin/components/admin-user-detail.tsx", {
+  const { UserDetailContent } = loadModule("src/features/admin/users/admin-user-detail.tsx", {
     "next/navigation": { useSearchParams: () => new URLSearchParams() },
     "@/components/shared/error-state": { ErrorState: () => null },
     "@/components/shared/empty-state": { EmptyState: () => null },
     "../shell/require-admin": { RequireSystemAdmin: ({ children }) => children },
-    "./users/revoke-sessions-dialog": { RevokeSessionsDialog: () => null },
-    "./users/user-role-modal": { UserRoleModal: () => null },
-    "./users/user-lock-modal": {
+    "./revoke-sessions-dialog": { RevokeSessionsDialog: () => null },
+    "./user-role-modal": { UserRoleModal: () => null },
+    "./user-lock-modal": {
       UserLockModal: ({ user: target, onConfirm }) =>
         React.createElement("button", { id: "confirm", onClick: () => onConfirm(target, "") }),
     },
