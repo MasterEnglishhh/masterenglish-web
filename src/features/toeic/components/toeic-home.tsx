@@ -17,7 +17,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { Pagination } from "@/components/ui/pagination";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { fetchHistory, fetchPracticeSets } from "@/features/practice";
-import { difficultyClass, difficultyLabel } from "../lib/difficulty";
+import { difficultyClass, difficultyLabel } from "../toeic.model";
 import { ToeicSetDetail } from "./toeic-set-detail";
 import "../styles/toeic.css";
 

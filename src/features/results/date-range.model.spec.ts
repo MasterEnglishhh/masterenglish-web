@@ -1,6 +1,6 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { dateRange } from "./date-range";
+import { dateRange } from "./date-range.model";
 
 const today = "2026-12-04";
 

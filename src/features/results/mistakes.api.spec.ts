@@ -1,6 +1,6 @@
 import { test, vi } from "vitest";
 import assert from "node:assert/strict";
-import { fetchMistakes } from "./mistake-client";
+import { fetchMistakes } from "./mistakes.api";
 
 const ID = "e5000000-0070-4000-8000-000000000001";
 

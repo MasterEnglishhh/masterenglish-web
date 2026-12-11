@@ -1,6 +1,6 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { mistakeRetryInput, type MistakeItem } from "./mistake-client";
+import { mistakeRetryInput, type MistakeItem } from "./mistakes.api";
 
 const SOURCE_ATTEMPT = "e5000000-0070-4000-8000-000000000001";
 const uuid = (n: number) =>

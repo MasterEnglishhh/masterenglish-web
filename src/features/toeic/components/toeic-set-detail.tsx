@@ -15,7 +15,7 @@ import {
   type PracticeSetAvailability,
   type PracticeSetDetail,
 } from "@/features/practice";
-import { difficultyClass, difficultyLabel } from "../lib/difficulty";
+import { difficultyClass, difficultyLabel } from "../toeic.model";
 import { ToeicModeSelector } from "./toeic-mode-selector";
 import { formatAttemptModeAndParts, ToeicSetHistory } from "./toeic-set-history";
 import "../styles/toeic.css";

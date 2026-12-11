@@ -17,7 +17,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { Pagination } from "@/components/ui/pagination";
 import { StatisticsPanel } from "./statistics-panel";
-import { dateRange } from "../lib/date-range";
+import { dateRange } from "../date-range.model";
 import { MistakesView } from "./mistakes-view";
 
 function ResultDetail({ id }: { id: string }) {

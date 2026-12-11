@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchMistakes, mistakeRetryInput } from "../lib/mistake-client";
+import { fetchMistakes, mistakeRetryInput } from "../mistakes.api";
 import { apiErrorMessage } from "@/lib/http/http";
 import { useStartAttempt } from "@/features/practice";
 import { useApiResource } from "@/hooks/use-api-resource";
