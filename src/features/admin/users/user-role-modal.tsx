@@ -1,12 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Dialog } from "@/components/ui/dialog";
 import { ErrorState } from "@/components/shared/error-state";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { cn } from "@/lib/cn";
 import { createLatestRequestTracker } from "@/lib/http/latest-request";
 import { useUserModalSave } from "./use-user-modal-save";
-import { fetchAdminUser } from "../lib/admin-client";
-import type { AdminUser, UserRole } from "../types/user-management";
+import { fetchAdminUser } from "./users.api";
+import type { AdminUser, UserRole } from "./users.model";
 
 interface UserRoleModalProps {
   user: AdminUser;
@@ -49,11 +51,12 @@ export function UserRoleModal({
     try {
       const result = await fetchAdminUser(user.id);
       if (!tracker.isCurrent(ticket)) return;
-      if (result.success) setSelectedRoles(result.data.roles);
+      if (result.ok) setSelectedRoles(result.data.roles);
       else setDetailError(result.error.message);
     } catch {
-      if (tracker.isCurrent(ticket))
+      if (tracker.isCurrent(ticket)) {
         setDetailError("Không thể tải chi tiết tài khoản.");
+      }
     }
   }, [user.id]);
 
@@ -79,7 +82,7 @@ export function UserRoleModal({
       kicker="PHÂN QUYỀN HỆ THỐNG"
       title={`Cập nhật vai trò cho ${user.displayName}`}
       description={
-        <p className="admin-modal-note">
+        <p className="text-sm text-text-muted">
           Email: <strong>{user.email}</strong>
         </p>
       }
@@ -94,7 +97,7 @@ export function UserRoleModal({
         />
       )}
       {!selectedRoles && !detailError && (
-        <p className="admin-modal-note" role="status">
+        <p className="text-sm text-text-muted" role="status">
           Đang tải vai trò của tài khoản...
         </p>
       )}
@@ -105,52 +108,53 @@ export function UserRoleModal({
         />
       )}
       {selectedRoles && (
-        <div className="admin-role-list">
+        <div className="mt-3 grid gap-2.5">
           {ROLES.map(({ role, hint }) => {
             const isChecked = selectedRoles.includes(role);
             return (
               <label
                 key={role}
-                className={`admin-role-option ${isChecked ? "is-selected" : ""}`}
+                className={cn(
+                  "flex cursor-pointer items-start gap-3 rounded-card-sm border p-3.5 transition-colors",
+                  isChecked
+                    ? "border-indigo bg-lavender-wash"
+                    : "border-border-subtle bg-white hover:border-indigo/40"
+                )}
               >
                 <input
                   type="checkbox"
+                  className="mt-1 h-4 w-4 accent-indigo"
                   checked={isChecked}
                   disabled={busy}
                   onChange={() => toggleRole(role)}
                 />
-                <span>
-                  <strong>{role}</strong>
-                  <small>{hint}</small>
+                <span className="grid gap-0.5">
+                  <strong className="text-sm text-ink">{role}</strong>
+                  <small className="text-xs text-text-muted">{hint}</small>
                 </span>
               </label>
             );
           })}
         </div>
       )}
-      <p className="admin-modal-note">
+      <p className="mt-3 text-xs text-text-muted">
         Lưu vai trò sẽ hủy mọi phiên đăng nhập của tài khoản này; người dùng
         phải đăng nhập lại.
       </p>
-      <div className="admin-form-actions">
-        <button
-          type="button"
-          className="btn-ghost btn-sm"
-          disabled={busy}
-          onClick={onClose}
-        >
+      <div className="mt-5 flex justify-end gap-2">
+        <Button variant="ghost" size="sm" disabled={busy} onClick={onClose}>
           Hủy bỏ
-        </button>
-        <button
-          type="button"
-          className="btn-primary btn-sm"
+        </Button>
+        <Button
+          variant="primary"
+          size="sm"
           disabled={busy || !selectedRoles?.length}
           onClick={() =>
             selectedRoles?.length && save(() => onSave(user.id, selectedRoles))
           }
         >
           {busy ? "Đang lưu..." : "Lưu thay đổi vai trò"}
-        </button>
+        </Button>
       </div>
     </Dialog>
   );

@@ -7,18 +7,8 @@ import { isPageResponse } from "@/lib/http/api-validation";
 import {
   isAdminMessage,
   isAdminRevision,
-  isAdminUser,
-  isAiQuotaMetric,
-  isAuditLogEntry,
   isContentItem,
-  isFeatureFlag,
-  isStorageQuota,
 } from "./admin-validation";
-import type {
-  AdminUser,
-  UserFilterState,
-  UserRole,
-} from "../types/user-management";
 import type {
   ContentFilterState,
   ContentItem,
@@ -26,12 +16,6 @@ import type {
   CreateWordDraftPayload,
   CreateDeckDraftPayload,
 } from "../types/content-ops";
-import type {
-  AiQuotaMetric,
-  AuditLogEntry,
-  FeatureFlag,
-  StorageQuota,
-} from "../types/system-policy";
 
 export interface AdminClientError {
   code: string;
@@ -109,98 +93,6 @@ export async function requestWithAuth<T>(
   options?: Parameters<typeof requestJson>[1]
 ): Promise<AdminResult<T>> {
   return toResult(await requestJson<T>(path, options));
-}
-
-/* ==================== USERS APIS ==================== */
-
-export function fetchAdminUsers(
-  filter: UserFilterState
-): Promise<AdminResult<PageResponse<AdminUser>>> {
-  const params = new URLSearchParams();
-  if (filter.search && filter.search.trim()) {
-    params.set("search", filter.search.trim());
-  }
-  if (filter.role && filter.role !== "ALL") {
-    params.set("role", filter.role);
-  }
-  if (filter.status && filter.status !== "ALL") {
-    params.set("status", filter.status);
-  }
-  // Spring Pageable is 0-indexed; Frontend state is 1-indexed
-  const page0 = Math.max(0, (filter.page || 1) - 1);
-  params.set("page", page0.toString());
-  params.set("size", (filter.pageSize || 10).toString());
-  if (filter.sort) {
-    const [field, direction] = filter.sort.split(",");
-    params.set("sortBy", field);
-    params.set("sortDirection", direction);
-  }
-
-  return requestWithAuth<PageResponse<AdminUser>>(
-    `/api/v1/admin/users?${params.toString()}`,
-    { validate: (data) => isPageResponse(data, isAdminUser) }
-  );
-}
-
-export function fetchAdminUser(id: string): Promise<AdminResult<AdminUser>> {
-  return requestWithAuth<AdminUser>(
-    `/api/v1/admin/users/${encodeURIComponent(id)}`,
-    {
-      validate: (data) =>
-        isAdminUser(data) && data.id.toLowerCase() === id.toLowerCase(),
-    }
-  );
-}
-
-export function updateAdminUserRoles(
-  id: string,
-  roles: UserRole[]
-): Promise<AdminResult<AdminUser>> {
-  return requestWithAuth<AdminUser>(
-    `/api/v1/admin/users/${encodeURIComponent(id)}/roles`,
-    {
-      method: "PUT",
-      body: { roles },
-      validate: isAdminUser,
-    }
-  );
-}
-
-export function lockAdminUser(
-  id: string,
-  reason: string,
-  lockedUntil?: string | null
-): Promise<AdminResult<AdminUser>> {
-  return requestWithAuth<AdminUser>(
-    `/api/v1/admin/users/${encodeURIComponent(id)}/lock`,
-    {
-      method: "POST",
-      body: { reason, lockedUntil: lockedUntil || null },
-      validate: isAdminUser,
-    }
-  );
-}
-
-export function unlockAdminUser(id: string): Promise<AdminResult<AdminUser>> {
-  return requestWithAuth<AdminUser>(
-    `/api/v1/admin/users/${encodeURIComponent(id)}/unlock`,
-    {
-      method: "POST",
-      validate: isAdminUser,
-    }
-  );
-}
-
-export function revokeAdminUserSessions(
-  id: string
-): Promise<AdminResult<{ message: string }>> {
-  return requestWithAuth<{ message: string }>(
-    `/api/v1/admin/users/${encodeURIComponent(id)}/revoke-sessions`,
-    {
-      method: "POST",
-      validate: isAdminMessage,
-    }
-  );
 }
 
 /* ==================== CONTENT OPS APIS ==================== */
@@ -311,56 +203,5 @@ export function archiveContentItem(
       body: { reason },
       validate: isAdminMessage,
     }
-  );
-}
-
-/* ==================== SYSTEM & POLICY APIS ==================== */
-
-export function fetchFeatureFlags(): Promise<AdminResult<FeatureFlag[]>> {
-  return requestWithAuth<FeatureFlag[]>("/api/v1/admin/system/feature-flags", {
-    validate: (data) => Array.isArray(data) && data.every(isFeatureFlag),
-  });
-}
-
-export function updateFeatureFlag(
-  key: string,
-  enabled: boolean
-): Promise<AdminResult<FeatureFlag>> {
-  return requestWithAuth<FeatureFlag>(
-    `/api/v1/admin/system/feature-flags/${encodeURIComponent(key)}`,
-    {
-      method: "PUT",
-      body: { enabled },
-      validate: (data) => isFeatureFlag(data) && data.key === key,
-    }
-  );
-}
-
-export function fetchStorageQuota(): Promise<AdminResult<StorageQuota>> {
-  return requestWithAuth<StorageQuota>("/api/v1/admin/system/quotas/storage", {
-    validate: isStorageQuota,
-  });
-}
-
-export function fetchAiQuotaMetrics(): Promise<AdminResult<AiQuotaMetric[]>> {
-  return requestWithAuth<AiQuotaMetric[]>("/api/v1/admin/system/quotas/ai", {
-    validate: (data) => Array.isArray(data) && data.every(isAiQuotaMetric),
-  });
-}
-
-export function fetchAuditLogs(
-  search?: string,
-  entityType?: string,
-  page = 0,
-  size = 10
-): Promise<AdminResult<PageResponse<AuditLogEntry>>> {
-  const params = new URLSearchParams();
-  if (search && search.trim()) params.set("search", search.trim());
-  if (entityType && entityType !== "ALL") params.set("entityType", entityType);
-  params.set("page", page.toString());
-  params.set("size", size.toString());
-  return requestWithAuth<PageResponse<AuditLogEntry>>(
-    `/api/v1/admin/system/audit-logs?${params.toString()}`,
-    { validate: (data) => isPageResponse(data, isAuditLogEntry) }
   );
 }

@@ -11,12 +11,12 @@ import {
   CardHeader,
   CardTitle,
 } from "./card";
-import { Field } from "./field";
+import { Field } from "./forms/field";
 import { FilterBar } from "./filter-bar";
-import { Input } from "./input";
+import { Input } from "./forms/input";
 import { Pagination } from "./pagination";
 import { Skeleton } from "./skeleton";
-import { Textarea } from "./textarea";
+import { Textarea } from "./forms/textarea";
 
 describe("Core UI primitives", () => {
   it("renders Card, Badge, and Skeleton cleanly with mobile-safe glass rules", () => {

@@ -1,5 +1,6 @@
+import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import type { AdminUser } from "../types/user-management";
+import type { AdminUser } from "./users.model";
 
 export function RevokeSessionsDialog({
   user,
@@ -15,7 +16,7 @@ export function RevokeSessionsDialog({
       kicker="PHIÊN ĐĂNG NHẬP"
       title="Hủy mọi phiên đăng nhập?"
       description={
-        <p className="admin-modal-note">
+        <p className="text-sm text-text-muted">
           <strong>{user.email}</strong> đang có {user.activeSessionsCount} phiên
           và sẽ phải đăng nhập lại trên mọi thiết bị. Nếu đây là tài khoản của
           bạn, bạn cũng bị đăng xuất.
@@ -23,20 +24,20 @@ export function RevokeSessionsDialog({
       }
       onClose={onClose}
     >
-      <div className="admin-form-actions">
-        <button type="button" className="btn-ghost btn-sm" onClick={onClose}>
+      <div className="mt-5 flex justify-end gap-2">
+        <Button variant="ghost" size="sm" onClick={onClose}>
           Hủy bỏ
-        </button>
-        <button
-          type="button"
-          className="btn-danger-soft btn-sm"
+        </Button>
+        <Button
+          variant="danger"
+          size="sm"
           onClick={() => {
             onConfirm(user.id);
             onClose();
           }}
         >
           Xác nhận hủy phiên
-        </button>
+        </Button>
       </div>
     </Dialog>
   );

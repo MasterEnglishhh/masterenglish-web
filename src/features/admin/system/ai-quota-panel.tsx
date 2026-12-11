@@ -1,11 +1,14 @@
+"use client";
+
 import { useEffect, useState, type FormEvent } from "react";
 import { ErrorState } from "@/components/shared/error-state";
+import { Button } from "@/components/ui/button";
 import {
   fetchAiQuotaConfig,
   fetchAiQuotaPolicy,
   updateAiQuotaPolicy,
-} from "../lib/admin-quota-client";
-import type { AiQuotaConfig, AiQuotaPolicy } from "../types/system-policy";
+} from "./system.api";
+import type { AiQuotaConfig, AiQuotaPolicy } from "./system.model";
 
 const CONDITIONS: { key: keyof AiQuotaConfig; label: string }[] = [
   { key: "masterEnabled", label: "Công tắc tổng AI" },
@@ -46,13 +49,13 @@ export function AiQuotaPanel({ flagRefreshKey }: { flagRefreshKey?: boolean } = 
     let active = true;
     Promise.all([fetchAiQuotaConfig(), fetchAiQuotaPolicy()]).then(([c, p]) => {
       if (!active) return;
-      if (c.success && p.success) {
+      if (c.ok && p.ok) {
         setConfig(c.data);
         setPolicy(p.data);
         setLoadError(null);
       } else {
         setLoadError(
-          !c.success ? c.error.message : !p.success ? p.error.message : null
+          !c.ok ? c.error.message : !p.ok ? p.error.message : null
         );
       }
     });
@@ -62,14 +65,22 @@ export function AiQuotaPanel({ flagRefreshKey }: { flagRefreshKey?: boolean } = 
   }, [attempt, flagRefreshKey]);
 
   return (
-    <section className="glass-card admin-card" aria-labelledby="ai-quota-title">
-      <div className="admin-card-head">
-        <div>
-          <span className="admin-kicker">TRỢ LÝ AI</span>
-          <h2 id="ai-quota-title">Hạn mức AI Tutor</h2>
-        </div>
+    <section
+      className="glass-card mb-6 rounded-card-lg p-6"
+      aria-labelledby="ai-quota-title"
+    >
+      <div className="mb-4">
+        <span className="text-xs font-extrabold tracking-[0.14em] text-indigo-deep uppercase">
+          TRỢ LÝ AI
+        </span>
+        <h2
+          id="ai-quota-title"
+          className="mt-1 font-display text-xl font-extrabold text-ink"
+        >
+          Hạn mức AI Tutor
+        </h2>
       </div>
-      <div className="admin-form">
+      <div className="space-y-4">
         {loadError && (
           <ErrorState
             message={loadError}
@@ -79,13 +90,16 @@ export function AiQuotaPanel({ flagRefreshKey }: { flagRefreshKey?: boolean } = 
         )}
         {config && (
           <>
-            <p>AI Tutor chỉ hoạt động khi đủ bốn điều kiện:</p>
-            <ul className="admin-list">
+            <p className="text-sm text-text-muted">
+              AI Tutor chỉ hoạt động khi đủ bốn điều kiện:
+            </p>
+            <ul className="grid gap-2 sm:grid-cols-2">
               {CONDITIONS.map(({ key, label }) => (
-                <li key={key} className="admin-list-item">
-                  <span className="admin-list-body">
-                    {label}: <strong>{config[key] ? "Đạt" : "Chưa đạt"}</strong>
-                  </span>
+                <li
+                  key={key}
+                  className="rounded-card-sm border border-border-subtle bg-white/80 px-3.5 py-2.5 text-sm text-ink"
+                >
+                  {label}: <strong>{config[key] ? "Đạt" : "Chưa đạt"}</strong>
                 </li>
               ))}
             </ul>
@@ -133,7 +147,7 @@ function AiQuotaForm({
     setMessage(null);
     try {
       const result = await updateAiQuotaPolicy(values);
-      if (result.success) {
+      if (result.ok) {
         setMessage({ ok: true, text: "Đã lưu hạn mức AI." });
         onSaved?.();
       } else {
@@ -145,15 +159,17 @@ function AiQuotaForm({
   }
 
   return (
-    <form className="admin-form" onSubmit={save} aria-busy={busy}>
-      <div className="admin-form-grid">
+    <form className="space-y-4" onSubmit={save} aria-busy={busy}>
+      <div className="grid gap-4 sm:grid-cols-2">
         {FIELDS.map(({ key, label, usd }) => {
           const unit = usd ? MICROS : 1;
           return (
-            <label key={key} className="draft-field">
-              <span className="field-label">{label}</span>
+            <label key={key} className="grid gap-1.5">
+              <span className="text-xs font-extrabold tracking-wide text-ink">
+                {label}
+              </span>
               <input
-                className="field-input"
+                className="h-11 w-full rounded-card-sm border border-border-subtle bg-white px-3.5 text-sm text-ink focus:border-indigo focus:outline-none"
                 type="number"
                 name={key}
                 required
@@ -173,12 +189,23 @@ function AiQuotaForm({
           );
         })}
       </div>
-      <div className="admin-form-actions">
-        <button type="submit" className="btn-primary" disabled={busy}>
+      <div className="flex justify-end">
+        <Button type="submit" variant="primary" disabled={busy}>
           {busy ? "Đang lưu..." : "Lưu hạn mức AI"}
-        </button>
+        </Button>
       </div>
-      {message && <p role={message.ok ? "status" : "alert"}>{message.text}</p>}
+      {message && (
+        <p
+          role={message.ok ? "status" : "alert"}
+          className={
+            message.ok
+              ? "text-sm font-semibold text-success-ink"
+              : "text-sm font-semibold text-danger-ink"
+          }
+        >
+          {message.text}
+        </p>
+      )}
     </form>
   );
 }

@@ -12,21 +12,29 @@ interface AdminFilterBarProps {
 }
 
 /** Thanh công cụ của bảng quản trị: ô tìm kiếm bên trái, bộ lọc và hành động bên phải. */
-export function AdminFilterBar({ search, onSearchChange, searchLabel, placeholder, children }: AdminFilterBarProps) {
+export function AdminFilterBar({
+  search,
+  onSearchChange,
+  searchLabel,
+  placeholder,
+  children,
+}: AdminFilterBarProps) {
   return (
-    <div className="admin-toolbar">
-      <label className="admin-search-box">
-        <Search size={16} aria-hidden="true" />
+    <div className="mb-4 flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-card-md border border-[var(--glass-line)] bg-white/85 p-3 shadow-sm">
+      <label className="flex min-w-0 w-full items-center gap-2.5 rounded-pill border border-border-subtle bg-white px-4 py-2.5 text-text-muted focus-within:border-indigo sm:w-auto sm:min-w-60 sm:flex-1">
+        <Search size={16} aria-hidden="true" className="shrink-0" />
         <input
           type="text"
-          className="admin-search-input"
+          className="min-w-0 w-full border-0 bg-transparent text-sm text-ink placeholder:text-text-muted focus:outline-none"
           placeholder={placeholder}
           aria-label={searchLabel}
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
         />
       </label>
-      <div className="admin-filters">{children}</div>
+      <div className="flex min-w-0 w-full flex-wrap items-center gap-2 sm:w-auto">
+        {children}
+      </div>
     </div>
   );
 }

@@ -1,10 +1,6 @@
 import { isRecord, isUuid } from "@/lib/http/api-validation";
-import type { AdminUser } from "../types/user-management";
-import type { AiQuotaPolicy, FeatureFlag } from "../types/system-policy";
 
 const isString = (value: unknown): value is string => typeof value === "string";
-const isNumber = (value: unknown) =>
-  typeof value === "number" && Number.isFinite(value);
 const isCount = (value: unknown) =>
   typeof value === "number" && Number.isInteger(value) && value >= 0;
 const isDate = (value: unknown) =>
@@ -13,34 +9,6 @@ const isNullable = (value: unknown, check: (value: unknown) => boolean) =>
   value == null || check(value);
 const isOneOf = (value: unknown, ...choices: string[]) =>
   isString(value) && choices.includes(value);
-
-export function isAdminUser(value: unknown): value is AdminUser {
-  return (
-    isRecord(value) &&
-    isUuid(value.id) &&
-    [value.email, value.displayName].every(isString) &&
-    [value.firstName, value.lastName, value.phone, value.lockReason].every(
-      (field) => isNullable(field, isString)
-    ) &&
-    [value.lastLoginAt, value.lockedUntil].every((field) =>
-      isNullable(field, isDate)
-    ) &&
-    isOneOf(
-      value.status,
-      "ACTIVE",
-      "LOCKED",
-      "DISABLED",
-      "PENDING_VERIFICATION"
-    ) &&
-    Array.isArray(value.roles) &&
-    value.roles.every((role) =>
-      isOneOf(role, "LEARNER", "CONTENT_ADMIN", "SYSTEM_ADMIN")
-    ) &&
-    isCount(value.authVersion) &&
-    isCount(value.activeSessionsCount) &&
-    isDate(value.createdAt)
-  );
-}
 
 const isRevisionStatus = (value: unknown) =>
   isOneOf(
@@ -93,51 +61,6 @@ export function isAdminRevision(value: unknown) {
 
 export function isAdminMessage(value: unknown) {
   return isRecord(value) && isString(value.message);
-}
-
-export function isFeatureFlag(value: unknown): value is FeatureFlag {
-  return (
-    isRecord(value) &&
-    [value.key, value.name, value.description].every(isString) &&
-    typeof value.enabled === "boolean" &&
-    isString(value.category) &&
-    isDate(value.updatedAt) &&
-    (value.controllable === undefined || typeof value.controllable === "boolean")
-  );
-}
-
-export function isStorageQuota(value: unknown) {
-  return (
-    isRecord(value) &&
-    [value.bucket, value.usedFormatted, value.limitFormatted].every(isString) &&
-    [value.usedBytes, value.maxBytes, value.filesCount].every(isCount) &&
-    isNumber(value.percentUsed)
-  );
-}
-
-export function isAiQuotaMetric(value: unknown) {
-  return (
-    isRecord(value) &&
-    [value.provider, value.model].every(isString) &&
-    [value.dailyTokenUsage, value.dailyTokenLimit, value.resetHours].every(
-      isCount
-    ) &&
-    isNumber(value.percentUsed)
-  );
-}
-
-export function isAuditLogEntry(value: unknown) {
-  return (
-    isRecord(value) &&
-    isUuid(value.id) &&
-    [value.actorEmail, value.action, value.details, value.entityType].every(
-      isString
-    ) &&
-    isNullable(value.entityId, isUuid) &&
-    isNullable(value.ipAddress, isString) &&
-    isDate(value.timestamp) &&
-    isOneOf(value.severity, "INFO", "WARNING", "CRITICAL")
-  );
 }
 
 export function isContentSource(value: unknown) {
@@ -213,42 +136,4 @@ export function isAdminValidationResult(value: unknown) {
       (e) => isRecord(e) && isString(e.field) && isString(e.message)
     )
   );
-}
-
-export const AI_QUOTA_KEYS = [
-  "userDailyRequests",
-  "globalDailyRequests",
-  "userDailyTokens",
-  "globalDailyTokens",
-  "userDailyCostMicros",
-  "globalDailyCostMicros",
-  "userConcurrency",
-  "globalConcurrency",
-] as const satisfies readonly (keyof AiQuotaPolicy)[];
-
-const AI_QUOTA_MAX = 1_000_000_000_000;
-
-export function isAiQuotaLimit(value: unknown): value is number {
-  return (
-    typeof value === "number" &&
-    Number.isInteger(value) &&
-    value >= 0 &&
-    value <= AI_QUOTA_MAX
-  );
-}
-
-export function isAiQuotaConfig(value: unknown) {
-  return (
-    isRecord(value) &&
-    [
-      value.masterEnabled,
-      value.providerAvailable,
-      value.budgetConfigured,
-      value.flagEnabled,
-    ].every((flag) => typeof flag === "boolean")
-  );
-}
-
-export function isAiQuotaPolicy(value: unknown): value is AiQuotaPolicy {
-  return isRecord(value) && AI_QUOTA_KEYS.every((key) => isAiQuotaLimit(value[key]));
 }

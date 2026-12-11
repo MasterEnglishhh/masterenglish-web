@@ -1,10 +1,6 @@
 import { Database, Sparkles } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
-import type {
-  AiQuotaMetric,
-  StorageQuota,
-  SystemResource,
-} from "../types/system-policy";
+import type { AiQuotaMetric, StorageQuota, SystemResource } from "./system.model";
 import { SystemSectionStatus } from "./system-section-status";
 
 interface SystemMetersProps {
@@ -17,51 +13,65 @@ const formatCount = new Intl.NumberFormat("vi-VN");
 export function SystemMeters({ storage, ai }: SystemMetersProps) {
   const quota = storage.data;
   return (
-    <div className="meter-grid">
-      <section className="glass-card admin-card">
-        <div className="meter-head">
-          <div className="meter-title">
-            <span className="admin-kpi-icon tone-peach">
+    <div className="mb-6 grid min-w-0 gap-5 lg:grid-cols-2">
+      <section className="glass-card min-w-0 overflow-hidden rounded-card-lg p-6">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-peach text-ink">
               <Database size={18} aria-hidden="true" />
             </span>
-            <h2>Cloudflare R2 Storage</h2>
+            <h2 className="font-display text-lg font-extrabold text-ink">
+              Cloudflare R2 Storage
+            </h2>
           </div>
-          {quota && <span className="meter-percent">{quota.percentUsed}%</span>}
+          {quota && (
+            <span className="font-display text-lg font-extrabold text-indigo-deep">
+              {quota.percentUsed}%
+            </span>
+          )}
         </div>
         <SystemSectionStatus
           resource={storage}
           loadingLabel="Đang tải dung lượng lưu trữ..."
         />
         {quota && (
-          <>
+          <div className="mt-4">
             <div
-              className="meter-bar"
+              className="h-3 overflow-hidden rounded-pill bg-ink/8"
               role="img"
               aria-label={`Đã dùng ${quota.percentUsed}% dung lượng`}
             >
-              <span style={{ width: `${Math.min(quota.percentUsed, 100)}%` }} />
+              <span
+                className="block h-full rounded-pill bg-indigo transition-[width]"
+                style={{ width: `${Math.min(quota.percentUsed, 100)}%` }}
+              />
             </div>
-            <div className="meter-line">
+            <div className="mt-2.5 flex items-center justify-between text-xs text-text-muted">
               <span>
-                Đã dùng <strong>{quota.usedFormatted}</strong>
+                Đã dùng <strong className="text-ink">{quota.usedFormatted}</strong>
               </span>
               <span>Định mức {quota.limitFormatted}</span>
             </div>
-            <p className="meter-note">
-              Bucket <code className="admin-code">{quota.bucket}</code> ·{" "}
-              {formatCount.format(quota.filesCount)} tệp âm thanh và hình ảnh
+            <p className="mt-2 text-xs text-text-muted">
+              Bucket{" "}
+              <code className="rounded bg-lavender/40 px-1.5 py-0.5 font-mono text-[11px] text-indigo-deep">
+                {quota.bucket}
+              </code>{" "}
+              · {formatCount.format(quota.filesCount)} tệp âm thanh và hình ảnh
             </p>
-          </>
+          </div>
         )}
       </section>
 
-      <section className="glass-card admin-card">
-        <div className="meter-head">
-          <div className="meter-title">
-            <span className="admin-kpi-icon">
+      <section className="glass-card min-w-0 overflow-hidden rounded-card-lg p-6">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-lavender-wash text-indigo-deep">
               <Sparkles size={18} aria-hidden="true" />
             </span>
-            <h2>Hạn ngạch AI hằng ngày</h2>
+            <h2 className="font-display text-lg font-extrabold text-ink">
+              Hạn ngạch AI hằng ngày
+            </h2>
           </div>
         </div>
         <SystemSectionStatus
@@ -70,33 +80,37 @@ export function SystemMeters({ storage, ai }: SystemMetersProps) {
         />
         {ai.data?.length === 0 && (
           <EmptyState
-            className="admin-empty"
+            className="mt-4"
             title="Chưa có dữ liệu hạn ngạch AI"
           />
         )}
         {ai.data && ai.data.length > 0 && (
-          <div className="meter-ai-list">
+          <div className="mt-4 grid gap-4">
             {ai.data.map((metric) => (
               <div key={`${metric.provider}/${metric.model}`}>
-                <div className="meter-head">
+                <div className="flex items-center justify-between text-sm">
                   <span>
-                    <strong>{metric.provider}</strong> · {metric.model}
+                    <strong className="text-ink">{metric.provider}</strong> ·{" "}
+                    {metric.model}
                   </span>
-                  <span className="meter-percent">{metric.percentUsed}%</span>
+                  <span className="font-extrabold text-indigo-deep">
+                    {metric.percentUsed}%
+                  </span>
                 </div>
                 <div
-                  className="meter-bar is-ai"
+                  className="mt-1.5 h-3 overflow-hidden rounded-pill bg-ink/8"
                   role="img"
                   aria-label={`Đã dùng ${metric.percentUsed}% hạn ngạch`}
                 >
                   <span
+                    className="block h-full rounded-pill bg-lime-deep transition-[width]"
                     style={{ width: `${Math.min(metric.percentUsed, 100)}%` }}
                   />
                 </div>
-                <div className="meter-line">
+                <div className="mt-2 flex items-center justify-between text-xs text-text-muted">
                   <span>
                     Đã dùng{" "}
-                    <strong>
+                    <strong className="text-ink">
                       {formatCount.format(metric.dailyTokenUsage)}
                     </strong>{" "}
                     token
@@ -106,7 +120,7 @@ export function SystemMeters({ storage, ai }: SystemMetersProps) {
                     token/ngày
                   </span>
                 </div>
-                <p className="meter-note">
+                <p className="mt-1 text-xs text-text-muted">
                   Đặt lại sau {metric.resetHours} giờ
                 </p>
               </div>

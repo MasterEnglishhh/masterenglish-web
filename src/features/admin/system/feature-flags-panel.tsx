@@ -2,10 +2,13 @@
 
 import { Check, X } from "lucide-react";
 import { useState } from "react";
-import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
-import type { FeatureFlag, SystemResource } from "../types/system-policy";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { Switch } from "@/components/ui/forms/switch";
+import type { FeatureFlag, SystemResource } from "./system.model";
 import { SystemSectionStatus } from "./system-section-status";
 
 interface FeatureFlagsPanelProps {
@@ -27,17 +30,17 @@ export function FeatureFlagsPanel({
   const action = confirming?.enabled ? "Tắt" : "Bật";
 
   return (
-    <section className="glass-card admin-card">
-      <div className="admin-card-head">
-        <div>
-          <span className="admin-kicker">ĐIỀU PHỐI TÍNH NĂNG</span>
-          <h2>
-            Cờ tính năng hệ thống <em>(Feature Flags)</em>
-          </h2>
-          <p className="admin-card-note">
-            Thay đổi áp dụng cho toàn hệ thống và được ghi vào sổ kiểm toán.
-          </p>
-        </div>
+    <section className="glass-card mb-6 min-w-0 overflow-hidden rounded-card-lg p-6">
+      <div className="mb-4">
+        <span className="text-xs font-extrabold tracking-[0.14em] text-indigo-deep uppercase">
+          ĐIỀU PHỐI TÍNH NĂNG
+        </span>
+        <h2 className="mt-1 font-display text-xl font-extrabold text-ink">
+          Cờ tính năng hệ thống <em className="italic text-indigo">(Feature Flags)</em>
+        </h2>
+        <p className="mt-1 text-sm text-text-muted">
+          Thay đổi áp dụng cho toàn hệ thống và được ghi vào sổ kiểm toán.
+        </p>
       </div>
       <SystemSectionStatus
         resource={flags}
@@ -45,48 +48,54 @@ export function FeatureFlagsPanel({
         retryDisabled={pendingFlags.size > 0}
       />
       {controllable?.length === 0 && (
-        <EmptyState className="admin-empty" title="Chưa có cờ nào bật tắt được" />
+        <EmptyState className="mt-4" title="Chưa có cờ nào bật tắt được" />
       )}
-      <div className="admin-list">
+      <div className="mt-4 grid gap-3">
         {controllable?.map((flag) => {
           const error = flagErrors.get(flag.key);
+          const busy = flags.isLoading || pendingFlags.has(flag.key);
           return (
-            <div key={flag.key} className="flag-row">
-              <div className="flag-info">
-                <div className="flag-title">
-                  <strong>{flag.name}</strong>
-                  <span className="flag-category">{flag.category}</span>
+            <div
+              key={flag.key}
+              className="flex flex-wrap items-center justify-between gap-4 rounded-card-md border border-border-subtle bg-white/85 p-4"
+            >
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <strong className="text-sm font-extrabold text-ink">
+                    {flag.name}
+                  </strong>
+                  <Badge variant="indigo">{flag.category}</Badge>
                 </div>
-                <p>{flag.description}</p>
-                <span className="flag-key">
-                  Mã cờ: <code className="admin-code">{flag.key}</code> · Cập nhật{" "}
+                <p className="text-sm text-text-muted">{flag.description}</p>
+                <span className="block text-xs text-text-muted">
+                  Mã cờ:{" "}
+                  <code className="rounded bg-lavender/40 px-1.5 py-0.5 font-mono text-[11px] text-indigo-deep">
+                    {flag.key}
+                  </code>{" "}
+                  · Cập nhật{" "}
                   {new Date(flag.updatedAt).toLocaleDateString("vi-VN")}
                 </span>
                 {error && <ErrorState variant="inline" message={error} />}
               </div>
-              <span className="flag-state" aria-hidden="true">
-                {flag.enabled ? "Đang bật" : "Đang tắt"}
-              </span>
-              <button
-                type="button"
-                role="switch"
-                className="flag-switch"
-                onClick={() => setConfirming(flag)}
-                aria-checked={flag.enabled}
-                aria-busy={pendingFlags.has(flag.key)}
-                disabled={flags.isLoading || pendingFlags.has(flag.key)}
-                aria-label={flag.name}
-              >
-                <span className="flag-switch-track">
-                  <span className="flag-switch-thumb">
-                    {flag.enabled ? (
+              <div className="flex items-center gap-3">
+                <span className="text-xs font-bold text-text-muted" aria-hidden="true">
+                  {flag.enabled ? "Đang bật" : "Đang tắt"}
+                </span>
+                <Switch
+                  checked={flag.enabled}
+                  disabled={busy}
+                  aria-busy={pendingFlags.has(flag.key)}
+                  aria-label={flag.name}
+                  onCheckedChange={() => setConfirming(flag)}
+                  thumbContent={
+                    flag.enabled ? (
                       <Check size={14} strokeWidth={3} />
                     ) : (
                       <X size={14} strokeWidth={3} />
-                    )}
-                  </span>
-                </span>
-              </button>
+                    )
+                  }
+                />
+              </div>
             </div>
           );
         })}
@@ -96,30 +105,30 @@ export function FeatureFlagsPanel({
           kicker="XÁC NHẬN THAY ĐỔI"
           title={`${action} ${confirming.name}?`}
           description={
-            <p className="admin-modal-note">
+            <p className="text-sm text-text-muted">
               {confirming.description} Thay đổi áp dụng cho toàn hệ thống.
             </p>
           }
           onClose={() => setConfirming(null)}
         >
-          <div className="admin-form-actions">
-            <button
-              type="button"
-              className="btn-ghost btn-sm"
+          <div className="mt-5 flex justify-end gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => setConfirming(null)}
             >
               Hủy bỏ
-            </button>
-            <button
-              type="button"
-              className={confirming.enabled ? "btn-danger-soft btn-sm" : "btn-primary btn-sm"}
+            </Button>
+            <Button
+              variant={confirming.enabled ? "danger" : "primary"}
+              size="sm"
               onClick={() => {
                 onToggle(confirming.key);
                 setConfirming(null);
               }}
             >
               {action} tính năng
-            </button>
+            </Button>
           </div>
         </Dialog>
       )}

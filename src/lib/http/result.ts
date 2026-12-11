@@ -42,7 +42,7 @@ function resolveHttpMessage(
   const custom = options?.statusMessages?.[status];
   if (custom) return custom;
   if (status === 401) return "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
-  if (status === 403) return "Bạn chưa có quyền thực hiện thao tác này.";
+  if (status === 403) return problem?.detail ?? "Bạn chưa có quyền thực hiện thao tác này.";
   if (status === 404) return "Nội dung hoặc dịch vụ này chưa khả dụng.";
   if (status === 409) return "Dữ liệu đã thay đổi. Hãy tải lại trước khi tiếp tục.";
   if (status === 429) {

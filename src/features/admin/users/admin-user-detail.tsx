@@ -1,24 +1,31 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { isUuid } from "@/lib/http/api-validation";
+import type { ApiResult } from "@/lib/http/result";
+import { RequireSystemAdmin } from "../shell/require-admin";
+import { RevokeSessionsDialog } from "./revoke-sessions-dialog";
+import { UserLockModal } from "./user-lock-modal";
+import { UserRoleModal } from "./user-role-modal";
 import {
   fetchAdminUser,
   lockAdminUser,
   revokeAdminUserSessions,
   unlockAdminUser,
   updateAdminUserRoles,
-  type AdminResult,
-} from "../lib/admin-client";
-import type { AdminUser, UserRole } from "../types/user-management";
-import { RequireSystemAdmin } from "../shell/require-admin";
-import { RevokeSessionsDialog } from "./revoke-sessions-dialog";
-import { UserLockModal } from "./user-lock-modal";
-import { UserRoleModal } from "./user-role-modal";
+} from "./users.api";
+import {
+  formatLockExpiry,
+  formatUserDateTime,
+  USER_DETAIL_STATUS_LABELS,
+  type AdminUser,
+  type UserRole,
+} from "./users.model";
 
 export function AdminUserDetail() {
   return (
@@ -30,13 +37,16 @@ export function AdminUserDetail() {
 
 function UserDetailRoute() {
   const id = useSearchParams().get("id");
-  if (!id || !isUuid(id))
+  if (!id || !isUuid(id)) {
     return (
       <EmptyState
-        className="admin-empty"
+        className="mt-6"
         title="Chưa chọn người dùng"
         action={
-          <Link href="/admin/users" className="btn-primary btn-sm">
+          <Link
+            href="/admin/users"
+            className={buttonVariants({ variant: "primary", size: "sm" })}
+          >
             Về danh sách
           </Link>
         }
@@ -44,24 +54,9 @@ function UserDetailRoute() {
         Mở trang này từ danh sách người dùng.
       </EmptyState>
     );
+  }
   return <UserDetailContent key={id} id={id} />;
 }
-
-const dateTime = (value?: string | null) =>
-  value ? new Date(value).toLocaleString("vi-VN") : "Chưa có";
-
-/** Khóa không thời hạn được backend lưu thành mốc cuối năm 2099. */
-const lockExpiry = (value?: string | null) =>
-  !value || new Date(value).getUTCFullYear() >= 2099
-    ? "Không thời hạn"
-    : dateTime(value);
-
-const STATUS_LABELS: Record<string, string> = {
-  ACTIVE: "Hoạt động",
-  LOCKED: "Đã khóa",
-  DISABLED: "Vô hiệu",
-  PENDING_VERIFICATION: "Chờ OTP",
-};
 
 export function UserDetailContent({ id }: { id: string }) {
   const [user, setUser] = useState<AdminUser | null>(null);
@@ -72,10 +67,12 @@ export function UserDetailContent({ id }: { id: string }) {
 
   const load = useCallback(async () => {
     const result = await fetchAdminUser(id);
-    if (result.success) {
+    if (result.ok) {
       setUser(result.data);
       setLoadError(null);
-    } else setLoadError(result.error.message);
+    } else {
+      setLoadError(result.error.message);
+    }
   }, [id]);
 
   useEffect(() => {
@@ -85,13 +82,13 @@ export function UserDetailContent({ id }: { id: string }) {
 
   /** Đọc lại từ máy chủ sau mỗi thay đổi: phản hồi mutation không kèm lý do khóa. */
   async function change(
-    call: () => Promise<AdminResult<unknown>>,
+    call: () => Promise<ApiResult<unknown>>,
     report = setMutationError
   ) {
     setMutationError(null);
     setRevokeError(null);
     const result = await call();
-    if (!result.success) {
+    if (!result.ok) {
       report(result.error.message);
       return false;
     }
@@ -101,12 +98,17 @@ export function UserDetailContent({ id }: { id: string }) {
 
   return (
     <div>
-      <div className="admin-heading">
-        <Link href="/admin/users" className="btn-ghost btn-sm admin-back-link">
+      <div className="mb-6">
+        <Link
+          href="/admin/users"
+          className={buttonVariants({ variant: "ghost", size: "sm", className: "mb-3" })}
+        >
           ← Danh sách người dùng
         </Link>
-        <h1 className="admin-title">{user?.displayName ?? "Người dùng"}</h1>
-        {user && <p className="admin-description">{user.email}</p>}
+        <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink">
+          {user?.displayName ?? "Người dùng"}
+        </h1>
+        {user && <p className="mt-1 text-sm text-text-muted">{user.email}</p>}
       </div>
 
       {loadError && (
@@ -118,75 +120,99 @@ export function UserDetailContent({ id }: { id: string }) {
       {!user && !loadError && <p role="status">Đang tải tài khoản...</p>}
 
       {user && (
-        <section className="glass-card admin-card">
-          <dl className="admin-facts">
+        <section className="glass-card rounded-card-lg p-6">
+          <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div>
-              <dt>Trạng thái</dt>
-              <dd>{STATUS_LABELS[user.status] ?? user.status}</dd>
+              <dt className="text-xs font-extrabold tracking-wider text-text-muted uppercase">
+                Trạng thái
+              </dt>
+              <dd className="mt-1 font-semibold text-ink">
+                {USER_DETAIL_STATUS_LABELS[user.status] ?? user.status}
+              </dd>
             </div>
             <div>
-              <dt>Vai trò</dt>
-              <dd>{user.roles.join(", ")}</dd>
+              <dt className="text-xs font-extrabold tracking-wider text-text-muted uppercase">
+                Vai trò
+              </dt>
+              <dd className="mt-1 font-semibold text-ink">
+                {user.roles.join(", ")}
+              </dd>
             </div>
             <div>
-              <dt>Số điện thoại</dt>
-              <dd>{user.phone || "Chưa có"}</dd>
+              <dt className="text-xs font-extrabold tracking-wider text-text-muted uppercase">
+                Số điện thoại
+              </dt>
+              <dd className="mt-1 font-semibold text-ink">
+                {user.phone || "Chưa có"}
+              </dd>
             </div>
             <div>
-              <dt>Ngày đăng ký</dt>
-              <dd>{dateTime(user.createdAt)}</dd>
+              <dt className="text-xs font-extrabold tracking-wider text-text-muted uppercase">
+                Ngày đăng ký
+              </dt>
+              <dd className="mt-1 font-semibold text-ink">
+                {formatUserDateTime(user.createdAt)}
+              </dd>
             </div>
             <div>
-              <dt>Đăng nhập cuối</dt>
-              <dd>{dateTime(user.lastLoginAt)}</dd>
+              <dt className="text-xs font-extrabold tracking-wider text-text-muted uppercase">
+                Đăng nhập cuối
+              </dt>
+              <dd className="mt-1 font-semibold text-ink">
+                {formatUserDateTime(user.lastLoginAt)}
+              </dd>
             </div>
             <div>
-              <dt>Phiên đang hoạt động</dt>
-              <dd>{user.activeSessionsCount}</dd>
+              <dt className="text-xs font-extrabold tracking-wider text-text-muted uppercase">
+                Phiên đang hoạt động
+              </dt>
+              <dd className="mt-1 font-semibold text-ink">
+                {user.activeSessionsCount}
+              </dd>
             </div>
             {user.status === "LOCKED" && (
               <>
                 <div>
-                  <dt>Lý do khóa</dt>
-                  <dd>{user.lockReason || "Không có trong nhật ký"}</dd>
+                  <dt className="text-xs font-extrabold tracking-wider text-text-muted uppercase">
+                    Lý do khóa
+                  </dt>
+                  <dd className="mt-1 font-semibold text-danger-ink">
+                    {user.lockReason || "Không có trong nhật ký"}
+                  </dd>
                 </div>
                 <div>
-                  <dt>Khóa đến</dt>
-                  <dd>{lockExpiry(user.lockedUntil)}</dd>
+                  <dt className="text-xs font-extrabold tracking-wider text-text-muted uppercase">
+                    Khóa đến
+                  </dt>
+                  <dd className="mt-1 font-semibold text-ink">
+                    {formatLockExpiry(user.lockedUntil)}
+                  </dd>
                 </div>
               </>
             )}
           </dl>
-          <div className="admin-tabs">
-            <button
-              type="button"
-              className="btn-ghost btn-sm"
-              onClick={() => setModal("roles")}
-            >
+          <div className="mt-6 flex flex-wrap gap-2">
+            <Button variant="ghost" size="sm" onClick={() => setModal("roles")}>
               Đổi vai trò
-            </button>
+            </Button>
             {user.activeSessionsCount > 0 && (
-              <button
-                type="button"
-                className="btn-ghost btn-sm"
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={() => setModal("revoke")}
               >
                 Hủy phiên
-              </button>
+              </Button>
             )}
-            <button
-              type="button"
-              className={
-                user.status === "LOCKED"
-                  ? "btn-lime btn-sm"
-                  : "btn-danger-soft btn-sm"
-              }
+            <Button
+              variant={user.status === "LOCKED" ? "lime" : "danger"}
+              size="sm"
               onClick={() => setModal("lock")}
             >
               {user.status === "LOCKED" ? "Mở khóa" : "Khóa tài khoản"}
-            </button>
+            </Button>
             <Link
-              className="btn-ghost btn-sm"
+              className={buttonVariants({ variant: "ghost", size: "sm" })}
               href={`/admin/notifications?userId=${user.id}`}
             >
               Xem thông báo

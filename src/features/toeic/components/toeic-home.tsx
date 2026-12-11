@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { Input } from "@/components/ui/forms/input";
 import { Pagination } from "@/components/ui/pagination";
 import { fetchHistory, fetchPracticeSets } from "@/features/practice";
 import { useApiResource } from "@/hooks/use-api-resource";

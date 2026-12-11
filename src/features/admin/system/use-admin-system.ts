@@ -2,15 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createLatestRequestTracker } from "@/lib/http/latest-request";
+import type { ApiResult } from "@/lib/http/result";
 import {
   fetchAiQuotaMetrics,
   fetchAuditLogs,
   fetchFeatureFlags,
   fetchStorageQuota,
   updateFeatureFlag,
-  type AdminResult,
-} from "../lib/admin-client";
-import type { AuditEntityFilter } from "../types/system-policy";
+} from "./system.api";
+import type { AuditEntityFilter } from "./system.model";
 
 const LOG_PAGE_SIZE = 50;
 
@@ -21,7 +21,7 @@ interface SystemResourceState<T> {
 }
 
 function useSystemResource<T, Args extends unknown[]>(
-  fetchData: (...args: Args) => Promise<AdminResult<T>>
+  fetchData: (...args: Args) => Promise<ApiResult<T>>
 ) {
   const [state, setState] = useState<SystemResourceState<T>>({
     data: null,
@@ -38,14 +38,15 @@ function useSystemResource<T, Args extends unknown[]>(
       try {
         const result = await fetchData(...args);
         if (!tracker.isCurrent(ticket)) return;
-        if (result.success)
+        if (result.ok) {
           setState({ data: result.data, isLoading: false, error: null });
-        else
+        } else {
           setState((previous) => ({
             ...previous,
             isLoading: false,
             error: result.error.message,
           }));
+        }
       } catch {
         if (tracker.isCurrent(ticket)) {
           setState((previous) => ({
@@ -140,7 +141,7 @@ export function useAdminSystem() {
 
     try {
       const result = await updateFeatureFlag(key, !target.enabled);
-      if (result.success) {
+      if (result.ok) {
         flags.setState((previous) => ({
           ...previous,
           data:

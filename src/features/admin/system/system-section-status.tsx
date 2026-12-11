@@ -1,5 +1,5 @@
 import { ErrorState } from "@/components/shared/error-state";
-import type { SystemResource } from "../types/system-policy";
+import type { SystemResource } from "./system.model";
 
 interface SystemSectionStatusProps {
   resource: SystemResource<unknown>;
@@ -17,14 +17,15 @@ export function SystemSectionStatus({
     data !== null
       ? " Đang hiển thị dữ liệu từ lần tải thành công gần nhất."
       : "";
-  if (isLoading)
+  if (isLoading) {
     return (
-      <p className="admin-card-note" role="status">
+      <p className="mt-2 text-sm text-text-muted" role="status">
         {loadingLabel}
         {previous}
       </p>
     );
-  if (error)
+  }
+  if (error) {
     return (
       <ErrorState
         variant="inline"
@@ -32,5 +33,6 @@ export function SystemSectionStatus({
         onRetry={retryDisabled ? undefined : reload}
       />
     );
+  }
   return null;
 }

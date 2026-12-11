@@ -1,15 +1,20 @@
 "use client";
 
-import { AlertTriangle, Info, Search, ShieldAlert } from "lucide-react";
+import type { ColumnDef } from "@tanstack/react-table";
+import { AlertTriangle, Info, ShieldAlert } from "lucide-react";
+import { useMemo } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
+import { Badge } from "@/components/ui/badge";
+import { DataTable } from "@/components/ui/data-table";
 import { Pagination } from "@/components/ui/pagination";
+import type { PageResponse } from "@/lib/http/http";
+import { AdminFilterBar } from "../shared/admin-filter-bar";
 import { AUDIT_ACTION_LABELS, AUDIT_ENTITY_LABELS } from "../shared/labels.model";
-import type { PageResponse } from "../lib/admin-client";
 import type {
   AuditEntityFilter,
   AuditLogEntry,
   SystemResource,
-} from "../types/system-policy";
+} from "./system.model";
 import { SystemSectionStatus } from "./system-section-status";
 
 interface AuditLogsTableProps {
@@ -23,24 +28,96 @@ interface AuditLogsTableProps {
 }
 
 function SeverityIcon({ severity }: { severity: AuditLogEntry["severity"] }) {
-  if (severity === "CRITICAL")
+  if (severity === "CRITICAL") {
     return (
       <ShieldAlert
         size={14}
-        className="admin-list-icon is-warning"
+        className="shrink-0 text-danger-ink"
         aria-label="Nghiêm trọng"
       />
     );
-  if (severity === "WARNING")
+  }
+  if (severity === "WARNING") {
     return (
       <AlertTriangle
         size={14}
-        className="admin-list-icon"
+        className="shrink-0 text-warning-ink"
         aria-label="Cảnh báo"
       />
     );
-  return <Info size={14} className="admin-list-icon" aria-label="Thông tin" />;
+  }
+  return (
+    <Info
+      size={14}
+      className="shrink-0 text-indigo-deep"
+      aria-label="Thông tin"
+    />
+  );
 }
+
+const COLUMNS: ColumnDef<AuditLogEntry, unknown>[] = [
+  {
+    id: "timestamp",
+    header: "Mức độ / Thời gian",
+    cell: ({ row }) => {
+      const log = row.original;
+      return (
+        <div className="flex items-center gap-2 whitespace-nowrap">
+          <SeverityIcon severity={log.severity} />
+          <span className="text-xs font-medium text-text-muted">
+            {new Date(log.timestamp).toLocaleTimeString("vi-VN", {
+              hour: "2-digit",
+              minute: "2-digit",
+            })}{" "}
+            {new Date(log.timestamp).toLocaleDateString("vi-VN")}
+          </span>
+        </div>
+      );
+    },
+  },
+  {
+    accessorKey: "actorEmail",
+    header: "Người thực hiện",
+    cell: ({ row }) => (
+      <span className="font-bold text-ink">{row.original.actorEmail}</span>
+    ),
+  },
+  {
+    id: "action",
+    header: "Hành động",
+    cell: ({ row }) => (
+      <Badge variant="neutral" title={row.original.action}>
+        {AUDIT_ACTION_LABELS[row.original.action] ?? row.original.action}
+      </Badge>
+    ),
+  },
+  {
+    id: "entity",
+    header: "Đối tượng",
+    cell: ({ row }) => (
+      <span className="font-semibold text-ink">
+        {AUDIT_ENTITY_LABELS[row.original.entityType] ?? row.original.entityType}
+        {row.original.entityId && ` · ${row.original.entityId}`}
+      </span>
+    ),
+  },
+  {
+    accessorKey: "details",
+    header: "Chi tiết tác động",
+    cell: ({ row }) => (
+      <span className="text-xs text-text-muted">{row.original.details}</span>
+    ),
+  },
+  {
+    id: "ipAddress",
+    header: "Địa chỉ IP",
+    cell: ({ row }) => (
+      <span className="font-mono text-xs text-text-muted">
+        {row.original.ipAddress ?? "—"}
+      </span>
+    ),
+  },
+];
 
 export function AuditLogsTable({
   logs,
@@ -52,34 +129,31 @@ export function AuditLogsTable({
   onPageChange,
 }: AuditLogsTableProps) {
   const confirmed = logs.data;
+  const rows = useMemo(() => confirmed?.items ?? [], [confirmed?.items]);
+
   return (
-    <section className="glass-card admin-card">
-      <div className="admin-card-head">
-        <div>
-          <span className="admin-kicker">NHẬT KÝ KIỂM TOÁN</span>
-          <h2>
-            Sổ cái kiểm toán hệ thống <em>(Audit Ledger)</em>
-          </h2>
-          <p className="admin-card-note">
-            Ghi lại thao tác quản trị: phân quyền, khóa tài khoản, cấu hình và
-            vòng đời nội dung. Đăng nhập của người dùng không được ghi ở đây.
-          </p>
-        </div>
+    <section className="glass-card min-w-0 overflow-hidden rounded-card-lg p-6">
+      <div className="mb-4">
+        <span className="text-xs font-extrabold tracking-[0.14em] text-indigo-deep uppercase">
+          NHẬT KÝ KIỂM TOÁN
+        </span>
+        <h2 className="mt-1 font-display text-xl font-extrabold text-ink">
+          Sổ cái kiểm toán hệ thống{" "}
+          <em className="italic text-indigo">(Audit Ledger)</em>
+        </h2>
+        <p className="mt-1 text-sm text-text-muted">
+          Ghi lại thao tác quản trị: phân quyền, khóa tài khoản, cấu hình và
+          vòng đời nội dung. Đăng nhập của người dùng không được ghi ở đây.
+        </p>
       </div>
-      <div className="admin-toolbar">
-        <label className="admin-search-box">
-          <Search size={16} aria-hidden="true" />
-          <input
-            type="text"
-            className="admin-search-input"
-            placeholder="Tìm theo hành động hoặc lý do..."
-            aria-label="Tìm trong nhật ký kiểm toán"
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-          />
-        </label>
+      <AdminFilterBar
+        search={search}
+        onSearchChange={onSearchChange}
+        searchLabel="Tìm trong nhật ký kiểm toán"
+        placeholder="Tìm theo hành động hoặc lý do..."
+      >
         <select
-          className="admin-select"
+          className="h-11 w-full min-w-0 max-w-full rounded-pill border border-border-subtle bg-white px-4 text-sm font-semibold text-ink focus:border-indigo focus:outline-none sm:w-auto"
           aria-label="Lọc theo đối tượng tác động"
           value={selectedEntity}
           onChange={(e) => onEntityChange(e.target.value as AuditEntityFilter)}
@@ -91,90 +165,38 @@ export function AuditLogsTable({
             </option>
           ))}
         </select>
-      </div>
+      </AdminFilterBar>
       <SystemSectionStatus
         resource={logs}
         loadingLabel="Đang tải nhật ký kiểm toán..."
       />
       {confirmed?.items.length === 0 && (
-        <EmptyState
-          className="admin-empty"
-          title="Không tìm thấy bản ghi kiểm toán"
-        />
+        <EmptyState className="mt-4" title="Không tìm thấy bản ghi kiểm toán" />
       )}
       {confirmed && (confirmed.items.length > 0 || page > 1) && (
-        <div className="admin-table-wrap">
-          {confirmed.items.length > 0 && (
-            <div
-              className="admin-table-scroll"
-              tabIndex={0}
-              role="region"
-              aria-label="Bảng nhật ký kiểm toán"
-            >
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Mức độ / Thời gian</th>
-                    <th>Người thực hiện</th>
-                    <th>Hành động</th>
-                    <th>Đối tượng</th>
-                    <th>Chi tiết tác động</th>
-                    <th>Địa chỉ IP</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {confirmed.items.map((log) => (
-                    <tr key={log.id}>
-                      <td>
-                        <div className="admin-chip-row">
-                          <SeverityIcon severity={log.severity} />
-                          <span className="admin-time">
-                            {new Date(log.timestamp).toLocaleTimeString(
-                              "vi-VN",
-                              { hour: "2-digit", minute: "2-digit" }
-                            )}{" "}
-                            {new Date(log.timestamp).toLocaleDateString(
-                              "vi-VN"
-                            )}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="cell-name">{log.actorEmail}</td>
-                      <td>
-                        <span className="admin-badge" title={log.action}>
-                          {AUDIT_ACTION_LABELS[log.action] ?? log.action}
-                        </span>
-                      </td>
-                      <td className="cell-name">
-                        {AUDIT_ENTITY_LABELS[log.entityType] ?? log.entityType}
-                        {log.entityId && ` · ${log.entityId}`}
-                      </td>
-                      <td className="cell-sub">{log.details}</td>
-                      <td className="cell-sub admin-code">
-                        {log.ipAddress ?? "—"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-          <Pagination
-            className="admin-pagination"
-            label="Phân trang nhật ký kiểm toán"
-            page={page}
-            totalPages={confirmed.totalPages}
-            hasNext={confirmed.hasNext}
-            busy={logs.isLoading || Boolean(logs.error)}
-            onChange={onPageChange}
-            summary={
-              <>
-                Hiển thị <strong>{confirmed.items.length}</strong> /{" "}
-                <strong>{confirmed.totalItems}</strong> bản ghi
-              </>
-            }
-          />
-        </div>
+        <DataTable
+          label="Bảng nhật ký kiểm toán"
+          data={rows}
+          columns={COLUMNS}
+          getRowId={(log) => log.id}
+          footer={
+            <Pagination
+              className="border-t border-ink/6 px-5 py-3.5"
+              label="Phân trang nhật ký kiểm toán"
+              page={page}
+              totalPages={confirmed.totalPages}
+              hasNext={confirmed.hasNext}
+              busy={logs.isLoading || Boolean(logs.error)}
+              onChange={onPageChange}
+              summary={
+                <>
+                  Hiển thị <strong>{confirmed.items.length}</strong> /{" "}
+                  <strong>{confirmed.totalItems}</strong> bản ghi
+                </>
+              }
+            />
+          }
+        />
       )}
     </section>
   );

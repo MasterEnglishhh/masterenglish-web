@@ -1,10 +1,11 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Dialog } from "@/components/ui/dialog";
 import { ErrorState } from "@/components/shared/error-state";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { useUserModalSave } from "./use-user-modal-save";
-import type { AdminUser } from "../types/user-management";
+import type { AdminUser } from "./users.model";
 
 interface UserLockModalProps {
   user: AdminUser;
@@ -29,7 +30,7 @@ export function UserLockModal({
       kicker="TRẠNG THÁI TÀI KHOẢN"
       title={isLocking ? "Khóa tài khoản người dùng" : "Mở khóa tài khoản"}
       description={
-        <p className="admin-modal-note">
+        <p className="text-sm text-text-muted">
           Tài khoản: <strong>{user.email}</strong> ({user.displayName})
         </p>
       }
@@ -46,42 +47,40 @@ export function UserLockModal({
         />
       )}
       {isLocking ? (
-        <div>
-          <label htmlFor={reasonId} className="field-label">
+        <div className="mt-3">
+          <label
+            htmlFor={reasonId}
+            className="mb-1.5 block text-sm font-bold text-ink"
+          >
             Lý do khóa tài khoản (bắt buộc, được ghi vào nhật ký):
           </label>
           <textarea
             id={reasonId}
-            className="admin-textarea"
+            className="w-full rounded-card-sm border border-border-subtle bg-white p-3 text-sm text-ink focus:border-indigo focus:outline-none disabled:opacity-60"
             value={reason}
             disabled={busy}
             onChange={(e) => setReason(e.target.value)}
             rows={3}
             placeholder="Nhập lý do khóa..."
           />
-          <p className="field-error">
+          <p className="mt-2 text-xs font-semibold text-danger-ink">
             Lưu ý: khóa tài khoản sẽ đồng thời thu hồi mọi phiên đăng nhập
             (Active Sessions) ngay lập tức.
           </p>
         </div>
       ) : (
-        <p className="admin-modal-note">
+        <p className="mt-3 text-sm text-text-muted">
           Bạn có chắc chắn muốn mở khóa cho tài khoản này? Người dùng sẽ có thể
           đăng nhập bình thường.
         </p>
       )}
-      <div className="admin-form-actions">
-        <button
-          type="button"
-          className="btn-ghost btn-sm"
-          disabled={busy}
-          onClick={onClose}
-        >
+      <div className="mt-5 flex justify-end gap-2">
+        <Button variant="ghost" size="sm" disabled={busy} onClick={onClose}>
           Hủy bỏ
-        </button>
-        <button
-          type="button"
-          className={isLocking ? "btn-danger-soft btn-sm" : "btn-lime btn-sm"}
+        </Button>
+        <Button
+          variant={isLocking ? "danger" : "lime"}
+          size="sm"
           disabled={busy || (isLocking && !reason.trim())}
           onClick={() => save(() => onConfirm(user, reason))}
         >
@@ -90,7 +89,7 @@ export function UserLockModal({
             : isLocking
               ? "Xác nhận khóa"
               : "Xác nhận mở khóa"}
-        </button>
+        </Button>
       </div>
     </Dialog>
   );

@@ -1,20 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import type { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
+import { useMemo, useState } from "react";
 import { Key, LogOut, ShieldAlert } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { DataTable } from "@/components/ui/data-table";
 import { Pagination } from "@/components/ui/pagination";
 import { AdminFilterBar } from "../shared/admin-filter-bar";
-import type {
-  AdminUser,
-  UserFilterState,
-  UserRole,
-  UserStatus,
-} from "../types/user-management";
 import { RevokeSessionsDialog } from "./revoke-sessions-dialog";
 import { UserLockModal } from "./user-lock-modal";
 import { UserRoleModal } from "./user-role-modal";
+import {
+  formatUserDateTime,
+  ROLE_BADGE_VARIANT,
+  USER_TABLE_STATUS_META,
+  type AdminUser,
+  type UserFilterState,
+  type UserRole,
+  type UserStatus,
+} from "./users.model";
 
 interface UserTableProps {
   users: AdminUser[];
@@ -30,20 +37,12 @@ interface UserTableProps {
   onRevokeSessions: (userId: string) => void;
 }
 
-const ROLE_BADGE: Record<UserRole, string> = {
-  SYSTEM_ADMIN: "badge-role-admin",
-  CONTENT_ADMIN: "badge-role-content",
-  LEARNER: "badge-role-learner",
-};
+const selectClass =
+  "h-11 w-full min-w-0 max-w-full rounded-pill border border-border-subtle bg-white px-4 text-sm font-semibold text-ink focus:border-indigo focus:outline-none sm:w-auto";
 
 function StatusBadge({ status }: { status: UserStatus }) {
-  if (status === "ACTIVE")
-    return <span className="admin-badge badge-active">Hoạt động</span>;
-  if (status === "LOCKED")
-    return <span className="admin-badge badge-locked">Đã khóa</span>;
-  if (status === "PENDING_VERIFICATION")
-    return <span className="admin-badge badge-draft">Chờ OTP</span>;
-  return <span className="admin-badge">{status}</span>;
+  const meta = USER_TABLE_STATUS_META[status];
+  return <Badge variant={meta.variant}>{meta.label}</Badge>;
 }
 
 export function UserTable({
@@ -62,6 +61,117 @@ export function UserTable({
   const [roleModalUser, setRoleModalUser] = useState<AdminUser | null>(null);
   const [lockModalUser, setLockModalUser] = useState<AdminUser | null>(null);
   const [revokeUser, setRevokeUser] = useState<AdminUser | null>(null);
+  const actionsDisabled = isLoading || hasLoadError;
+
+  const columns = useMemo<ColumnDef<AdminUser, unknown>[]>(
+    () => [
+      {
+        id: "user",
+        header: "Người dùng",
+        cell: ({ row }) => {
+          const u = row.original;
+          return (
+            <div>
+              <Link
+                className="font-bold text-ink no-underline hover:text-indigo hover:underline"
+                href={`/admin/users/detail?id=${u.id}`}
+              >
+                {u.displayName}
+              </Link>
+              <div className="text-xs text-text-muted">{u.email}</div>
+              <Link
+                className="text-xs font-semibold text-indigo-deep no-underline hover:underline"
+                href={`/admin/notifications?userId=${u.id}`}
+              >
+                Xem thông báo
+              </Link>
+            </div>
+          );
+        },
+      },
+      {
+        id: "roles",
+        header: "Vai trò",
+        cell: ({ row }) => (
+          <div className="flex flex-wrap gap-1.5">
+            {row.original.roles.map((role) => (
+              <Badge key={role} variant={ROLE_BADGE_VARIANT[role] ?? "neutral"}>
+                {role}
+              </Badge>
+            ))}
+          </div>
+        ),
+      },
+      {
+        id: "status",
+        header: "Trạng thái",
+        cell: ({ row }) => <StatusBadge status={row.original.status} />,
+      },
+      {
+        id: "sessions",
+        header: "Phiên hoạt động",
+        cell: ({ row }) => (
+          <span>
+            <strong>{row.original.activeSessionsCount}</strong> phiên
+          </span>
+        ),
+      },
+      {
+        id: "lastLoginAt",
+        header: "Đăng nhập cuối",
+        cell: ({ row }) => (
+          <span className="text-xs text-text-muted">
+            {formatUserDateTime(row.original.lastLoginAt)}
+          </span>
+        ),
+      },
+      {
+        id: "actions",
+        header: "Thao tác",
+        meta: { headerClassName: "text-right", cellClassName: "text-right" },
+        cell: ({ row }) => {
+          const u = row.original;
+          return (
+            <div className="flex flex-wrap items-center justify-end gap-1.5">
+              <Button
+                variant="ghost"
+                size="sm"
+                title="Phân vai trò"
+                disabled={actionsDisabled}
+                onClick={() => setRoleModalUser(u)}
+              >
+                <Key size={13} aria-hidden="true" /> Vai trò
+              </Button>
+              {u.activeSessionsCount > 0 && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  title="Thu hồi phiên (Revoke Session)"
+                  disabled={actionsDisabled}
+                  onClick={() => setRevokeUser(u)}
+                >
+                  <LogOut size={13} aria-hidden="true" /> Hủy phiên
+                </Button>
+              )}
+              <Button
+                variant={u.status === "LOCKED" ? "lime" : "danger"}
+                size="sm"
+                title={
+                  u.status === "LOCKED" ? "Mở khóa tài khoản" : "Khóa tài khoản"
+                }
+                disabled={actionsDisabled}
+                onClick={() => setLockModalUser(u)}
+              >
+                <ShieldAlert size={13} aria-hidden="true" />{" "}
+                {u.status === "LOCKED" ? "Mở khóa" : "Khóa"}
+              </Button>
+            </div>
+          );
+        },
+      },
+    ],
+    [actionsDisabled]
+  );
 
   return (
     <div>
@@ -72,7 +182,7 @@ export function UserTable({
         placeholder="Tìm theo tên hoặc email..."
       >
         <select
-          className="admin-select"
+          className={selectClass}
           aria-label="Lọc theo vai trò"
           value={filters.role}
           onChange={(e) =>
@@ -88,7 +198,7 @@ export function UserTable({
           <option value="LEARNER">LEARNER</option>
         </select>
         <select
-          className="admin-select"
+          className={selectClass}
           aria-label="Lọc theo trạng thái"
           value={filters.status}
           onChange={(e) =>
@@ -104,7 +214,7 @@ export function UserTable({
           <option value="PENDING_VERIFICATION">Chờ OTP</option>
         </select>
         <select
-          className="admin-select"
+          className={selectClass}
           aria-label="Sắp xếp danh sách"
           value={filters.sort ?? ""}
           onChange={(e) =>
@@ -123,138 +233,39 @@ export function UserTable({
       </AdminFilterBar>
 
       {isLoading && (
-        <p className="admin-card-note" role="status">
+        <p className="mt-3 text-sm text-text-muted" role="status">
           Đang tải danh sách tài khoản...
         </p>
       )}
       {!isLoading && !hasLoadError && users.length === 0 && (
         <EmptyState
-          className="admin-empty"
+          className="mt-4"
           title="Không tìm thấy người dùng phù hợp"
         />
       )}
       {users.length > 0 && (
-        <div className="admin-table-wrap">
-          <div
-            className="admin-table-scroll"
-            tabIndex={0}
-            role="region"
-            aria-label="Bảng người dùng"
-          >
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <th>Người dùng</th>
-                  <th>Vai trò</th>
-                  <th>Trạng thái</th>
-                  <th>Phiên hoạt động</th>
-                  <th>Đăng nhập cuối</th>
-                  <th className="cell-right">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody>
-                {users.map((u) => (
-                  <tr key={u.id}>
-                    <td>
-                      <Link
-                        className="cell-name admin-text-link"
-                        href={`/admin/users/detail?id=${u.id}`}
-                      >
-                        {u.displayName}
-                      </Link>
-                      <div className="cell-sub">{u.email}</div>
-                      <Link
-                        className="cell-sub admin-text-link"
-                        href={`/admin/notifications?userId=${u.id}`}
-                      >
-                        Xem thông báo
-                      </Link>
-                    </td>
-                    <td>
-                      <div className="admin-chip-row">
-                        {u.roles.map((r) => (
-                          <span
-                            key={r}
-                            className={`admin-badge ${ROLE_BADGE[r] ?? "badge-role-learner"}`}
-                          >
-                            {r}
-                          </span>
-                        ))}
-                      </div>
-                    </td>
-                    <td>
-                      <StatusBadge status={u.status} />
-                    </td>
-                    <td>
-                      <strong>{u.activeSessionsCount}</strong> phiên
-                    </td>
-                    <td className="cell-sub">
-                      {u.lastLoginAt
-                        ? new Date(u.lastLoginAt).toLocaleString("vi-VN")
-                        : "Chưa có"}
-                    </td>
-                    <td className="cell-right">
-                      <div className="admin-row-actions admin-row-actions-wrap">
-                        <button
-                          type="button"
-                          className="btn-ghost btn-sm"
-                          title="Phân vai trò"
-                          disabled={isLoading || hasLoadError}
-                          onClick={() => setRoleModalUser(u)}
-                        >
-                          <Key size={13} aria-hidden="true" /> Vai trò
-                        </button>
-                        {u.activeSessionsCount > 0 && (
-                          <button
-                            type="button"
-                            className="btn-ghost btn-sm"
-                            title="Thu hồi phiên (Revoke Session)"
-                            disabled={isLoading || hasLoadError}
-                            onClick={() => setRevokeUser(u)}
-                          >
-                            <LogOut size={13} aria-hidden="true" /> Hủy phiên
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          className={
-                            u.status === "LOCKED"
-                              ? "btn-lime btn-sm"
-                              : "btn-danger-soft btn-sm"
-                          }
-                          title={
-                            u.status === "LOCKED"
-                              ? "Mở khóa tài khoản"
-                              : "Khóa tài khoản"
-                          }
-                          disabled={isLoading || hasLoadError}
-                          onClick={() => setLockModalUser(u)}
-                        >
-                          <ShieldAlert size={13} aria-hidden="true" />{" "}
-                          {u.status === "LOCKED" ? "Mở khóa" : "Khóa"}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <Pagination
-            className="admin-pagination"
-            label="Phân trang người dùng"
-            page={filters.page}
-            totalPages={totalPages}
-            busy={isLoading || hasLoadError}
-            onChange={(page) => onFilterChange({ ...filters, page })}
-            summary={
-              <>
-                Hiển thị <strong>{users.length}</strong> /{" "}
-                <strong>{totalCount}</strong> tài khoản
-              </>
-            }
-          />
-        </div>
+        <DataTable
+          label="Bảng người dùng"
+          data={users}
+          columns={columns}
+          getRowId={(u) => u.id}
+          footer={
+            <Pagination
+              className="border-t border-ink/6 px-5 py-3.5"
+              label="Phân trang người dùng"
+              page={filters.page}
+              totalPages={totalPages}
+              busy={actionsDisabled}
+              onChange={(page) => onFilterChange({ ...filters, page })}
+              summary={
+                <>
+                  Hiển thị <strong>{users.length}</strong> /{" "}
+                  <strong>{totalCount}</strong> tài khoản
+                </>
+              }
+            />
+          }
+        />
       )}
 
       {roleModalUser && (
