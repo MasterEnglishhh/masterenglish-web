@@ -1,39 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useState } from "react";
+import { ErrorState } from "@/components/shared/error-state";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination";
 import { useAuthSession } from "@/features/auth";
-import { isUuid } from "@/lib/http/api-validation";
-import { createLatestRequestTracker } from "@/lib/http/latest-request";
-import {
-  canConfirmImport,
-  confirmImportJob,
-  createImportJob,
-  fetchImportJob,
-  fetchImportJobRows,
-  reviewImportJob,
-  type ConfirmImportJobResult,
-  type ImportJobRowView,
-  type ImportJobView,
-  type ImportReviewAction,
-} from "../lib/admin-import-client";
-import {
-  summarizeRevisionStatuses,
-  toImportModalItem,
-} from "./import-ui-helpers";
-import type { ContentItem } from "../types/content-ops";
 import { ContentPreviewModal } from "../components/content/content-preview-modal";
+import type { ContentItem } from "../types/content-ops";
 import { ImportHistory } from "./import-history";
 import { ImportPrepPanel } from "./import-prep-panel";
 import { ImportReviewActions } from "./import-review-actions";
 import { ImportRowsTable } from "./import-rows-table";
-
-const REVIEW_MESSAGES = {
-  submit: ["Đã gửi duyệt", "Đợt này không còn bản nháp để gửi duyệt."],
-  approve: ["Đã duyệt", "Đợt này không có nội dung nào đang chờ duyệt."],
-  publish: ["Đã xuất bản", "Đợt này không còn nội dung cần xuất bản."],
-};
+import { summarizeRevisionStatuses, toImportModalItem } from "./import-ui-helpers";
+import { canConfirmImport } from "./import.model";
+import { useImportJob } from "./use-import-job";
 
 function failureText(code: string | null): string {
   if (code === "ALL_ROWS_INVALID") {
@@ -46,77 +28,44 @@ export function AdminImport() {
   const { user } = useAuthSession();
   const isContentAdmin = Boolean(user?.roles?.includes("CONTENT_ADMIN"));
   const isSystemAdmin = Boolean(user?.roles?.includes("SYSTEM_ADMIN"));
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [job, setJob] = useState<ImportJobView | null>(null);
-  const [rows, setRows] = useState<ImportJobRowView[]>([]);
-  const [rowStatus, setRowStatus] = useState("ALL");
-  const [rowPage, setRowPage] = useState(1);
-  const [rowPages, setRowPages] = useState(1);
-  const [confirmResult, setConfirmResult] = useState<ConfirmImportJobResult | null>(null);
-  const [reviewMessage, setReviewMessage] = useState<string | null>(null);
   const [editingItem, setEditingItem] = useState<ContentItem | null>(null);
-  const rowsTracker = useRef(createLatestRequestTracker());
-  const busyRef = useRef(false);
 
-  const ownsJob = Boolean(job && (!job.createdBy || job.createdBy === user?.id));
-  const reviewable = job?.status === "COMPLETED" || job?.status === "PARTIAL_SUCCESS";
-
-  async function loadRows(jobId: string, status = rowStatus, page = rowPage) {
-    const reqId = rowsTracker.current.begin();
-    const res = await fetchImportJobRows(jobId, {
-      status,
-      page: page - 1,
-      size: 50,
-    });
-    if (!rowsTracker.current.isCurrent(reqId)) return;
-    if (!res.success) return setError(res.error.message);
-    setRows(res.data.items);
-    setRowPages(Math.max(1, res.data.totalPages));
-    setRowPage(page);
-  }
-
-  function showJob(next: ImportJobView) {
-    setJob(next);
-    window.history.replaceState(null, "", `?job=${next.id}`);
-  }
-
-  async function openJob(jobId: string) {
-    setBusy(true);
-    setError(null);
-    setConfirmResult(null);
-    setReviewMessage(null);
-    const res = await fetchImportJob(jobId);
-    if (!res.success) {
-      setBusy(false);
-      return setError(res.error.message);
-    }
-    showJob(res.data);
-    setRowStatus("ALL");
-    await loadRows(jobId, "ALL", 1);
-    setBusy(false);
-  }
-
-  useEffect(() => {
-    if (!isContentAdmin) return;
-    const requested = new URLSearchParams(window.location.search).get("job");
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- khôi phục lượt import từ URL
-    if (requested && isUuid(requested)) void openJob(requested);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ đọc URL một lần sau khi có quyền
-  }, [isContentAdmin]);
+  const {
+    busy,
+    error,
+    job,
+    rows,
+    rowStatus,
+    setRowStatus,
+    rowPage,
+    rowPages,
+    confirmResult,
+    reviewMessage,
+    loadRows,
+    openJob,
+    handleCreateJob,
+    refreshJob,
+    handleConfirm,
+    handleReview,
+  } = useImportJob(isContentAdmin);
 
   if (!isContentAdmin) {
     const backHref = isSystemAdmin ? "/admin/users" : "/learn";
     const backLabel = isSystemAdmin ? "Về Quản trị người dùng" : "Về trang học";
     return (
-      <div className="glass-card admin-denied-card">
-        <span className="admin-kicker">403 / QUYỀN BIÊN SOẠN</span>
-        <h1 className="admin-title">Cần vai trò CONTENT_ADMIN</h1>
-        <p className="admin-description">
-          Tính năng Import hàng loạt chỉ dành cho tài khoản có quyền CONTENT_ADMIN theo cấu hình backend.
+      <div className="glass-card rounded-card-lg p-6">
+        <span className="text-xs font-extrabold tracking-[0.14em] text-indigo-deep uppercase">
+          403 / QUYỀN BIÊN SOẠN
+        </span>
+        <h1 className="mt-1 font-display text-2xl font-extrabold text-ink">
+          Cần vai trò CONTENT_ADMIN
+        </h1>
+        <p className="mt-1.5 text-sm text-text-muted">
+          Tính năng Import hàng loạt chỉ dành cho tài khoản có quyền
+          CONTENT_ADMIN theo cấu hình backend.
         </p>
-        <div className="admin-actions-row">
-          <Link href={backHref} className="btn-primary">
+        <div className="mt-4">
+          <Link href={backHref} className={buttonVariants({ variant: "primary" })}>
             {backLabel}
           </Link>
         </div>
@@ -124,147 +73,73 @@ export function AdminImport() {
     );
   }
 
-  async function handleCreateJob(input: {
-    file: File | Blob;
-    filename: string;
-    module: "VOCABULARY" | "QUESTION_BANK";
-    namespace: string;
-    sourceId?: string;
-    defaultTopicId?: string;
-  }): Promise<boolean> {
-    setBusy(true);
-    setError(null);
-    setConfirmResult(null);
-    setReviewMessage(null);
-    const res = await createImportJob({
-      ...input,
-      requestId: crypto.randomUUID(),
-    });
-    if (!res.success) {
-      setBusy(false);
-      setError(res.error.message);
-      return false;
-    }
-    showJob(res.data);
-    setRowStatus("ALL");
-    await loadRows(res.data.id, "ALL", 1);
-    setBusy(false);
-    return true;
-  }
-
-  async function refreshJobInternal(jobId: string) {
-    const res = await fetchImportJob(jobId);
-    if (res.success) {
-      setJob(res.data);
-      await loadRows(res.data.id);
-    } else setError(res.error.message);
-  }
-
-  async function refreshJob() {
-    if (!job || busyRef.current) return;
-    busyRef.current = true;
-    setBusy(true);
-    setError(null);
-    try {
-      await refreshJobInternal(job.id);
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
-    }
-  }
-
-  async function handleConfirm() {
-    if (!job || busyRef.current) return;
-    busyRef.current = true;
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await confirmImportJob(job.id);
-      if (res.success) {
-        setConfirmResult(res.data);
-        await refreshJobInternal(job.id);
-      } else {
-        setError(
-          res.error.status === 409
-            ? "Lượt import đang được xử lý, thử lại sau."
-            : res.error.message,
-        );
-      }
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
-    }
-  }
-
-  async function handleReview(action: ImportReviewAction) {
-    if (!job || busy) return;
-    setBusy(true);
-    setError(null);
-    setReviewMessage(null);
-    const result = await reviewImportJob(job.id, action);
-    if (!result.success) {
-      setError(result.error.message);
-    } else if (!result.data.success) {
-      setError(result.data.issues.map((issue) => `${issue.code} — ${issue.message}`).join(" "));
-    } else {
-      const { processed } = result.data;
-      const [done, empty] = REVIEW_MESSAGES[action];
-      setReviewMessage(processed > 0 ? `${done} ${processed} nội dung trong đợt.` : empty);
-      await loadRows(job.id);
-    }
-    setBusy(false);
-  }
-
+  const ownsJob = Boolean(job && (!job.createdBy || job.createdBy === user?.id));
+  const reviewable =
+    job?.status === "COMPLETED" || job?.status === "PARTIAL_SUCCESS";
   const authorName = user?.displayName || user?.email || "Biên tập viên";
 
   return (
-    <div>
-      <Link href="/admin/content" className="admin-back-link">
-        ← Về Quản trị nội dung
-      </Link>
-      <div className="admin-heading">
-        <span className="admin-kicker">NHẬP HỌC LIỆU &amp; ĐỀ LUYỆN</span>
-        <h1 className="admin-title">
-          Nhập dữ liệu <em>Ngữ pháp, TOEIC &amp; Từ vựng</em>
-        </h1>
+    <div className="space-y-6">
+      <div>
+        <Link
+          href="/admin/content"
+          className={buttonVariants({ variant: "ghost", size: "sm", className: "mb-3" })}
+        >
+          ← Về Quản trị nội dung
+        </Link>
+        <div>
+          <span className="text-xs font-extrabold tracking-[0.14em] text-indigo-deep uppercase">
+            NHẬP HỌC LIỆU &amp; ĐỀ LUYỆN
+          </span>
+          <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-ink">
+            Nhập dữ liệu <em className="italic text-indigo">Ngữ pháp, TOEIC &amp; Từ vựng</em>
+          </h1>
+        </div>
       </div>
 
-      {error && (
-        <div role="alert" className="admin-alert">
-          {error}
-        </div>
-      )}
+      {error && <ErrorState variant="inline" message={error} />}
 
       <ImportPrepPanel busy={busy} onCreateJob={handleCreateJob} />
 
       {job && (
-        <section className="glass-card admin-form admin-section-gap" aria-busy={busy}>
-          <div className="admin-pagination">
-            <div>
-              <span className="admin-kicker">BƯỚC 2 &amp; 3 · KIỂM TRA, TẠO NHÁP &amp; DUYỆT ĐỢT</span>
-              <h2>{job.originalFilename}</h2>
-              <strong>Mã đợt </strong>
-              <code className="admin-code">{job.id}</code> ·{" "}
-              <span className="admin-badge">{job.status}</span>
+        <section
+          className="glass-card min-w-0 space-y-4 overflow-hidden rounded-card-lg p-6"
+          aria-busy={busy}
+        >
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="space-y-1">
+              <span className="text-xs font-extrabold tracking-[0.14em] text-indigo-deep uppercase">
+                BƯỚC 2 &amp; 3 · KIỂM TRA, TẠO NHÁP &amp; DUYỆT ĐỢT
+              </span>
+              <h2 className="font-display text-xl font-extrabold text-ink">
+                {job.originalFilename}
+              </h2>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-text-muted">
+                <strong>Mã đợt</strong>
+                <code className="break-all rounded bg-lavender/40 px-1.5 py-0.5 font-mono text-indigo-deep">
+                  {job.id}
+                </code>
+                <Badge variant="neutral">{job.status}</Badge>
+              </div>
             </div>
-            <div className="admin-tabs">
-              <button
-                type="button"
-                className="btn-ghost btn-sm"
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
                 disabled={busy}
                 onClick={() => void refreshJob()}
               >
                 Làm mới
-              </button>
+              </Button>
               {ownsJob && !reviewable && (
-                <button
-                  type="button"
-                  className="btn-lime btn-sm"
+                <Button
+                  variant="lime"
+                  size="sm"
                   disabled={busy || !canConfirmImport(job.status)}
                   onClick={() => void handleConfirm()}
                 >
                   Xác nhận tạo bản nháp
-                </button>
+                </Button>
               )}
               {reviewable && (
                 <ImportReviewActions
@@ -279,48 +154,60 @@ export function AdminImport() {
             </div>
           </div>
 
-          <p className="admin-modal-note">
-            Tổng dòng: <strong>{job.totalRows}</strong>
+          <p className="text-sm text-text-muted">
+            Tổng dòng: <strong className="text-ink">{job.totalRows}</strong>
             {job.status === "READY" && (
               <>
-                {" "}· Hợp lệ: <strong>{job.totalRows - job.failedRows}</strong> · Lỗi:{" "}
-                <strong>{job.failedRows}</strong>
+                {" "}
+                · Hợp lệ: <strong className="text-ink">{job.totalRows - job.failedRows}</strong> ·
+                Lỗi: <strong className="text-danger-ink">{job.failedRows}</strong>
               </>
             )}
             {["COMPLETED", "PARTIAL_SUCCESS", "FAILED"].includes(job.status) && (
               <>
-                {" "}· Thành công: <strong>{job.successRows}</strong> · Lỗi:{" "}
-                <strong>{job.failedRows}</strong> · Bỏ qua: <strong>{job.skippedRows}</strong>
+                {" "}
+                · Thành công: <strong className="text-success-ink">{job.successRows}</strong> ·
+                Lỗi: <strong className="text-danger-ink">{job.failedRows}</strong> · Bỏ qua:{" "}
+                <strong className="text-ink">{job.skippedRows}</strong>
               </>
             )}
           </p>
 
           {job.status === "FAILED" && (
-            <p role="alert" className="admin-alert">
-              {failureText(job.failureCode)}
-            </p>
+            <ErrorState variant="inline" message={failureText(job.failureCode)} />
           )}
           {confirmResult && (
-            <p role="status" className="admin-notice">
-              Đã tạo bản nháp trong hệ thống. Kiểm tra cảnh báo (nếu có) và sửa trực tiếp từng mục trước khi gửi duyệt/xuất bản.
+            <p
+              role="status"
+              className="rounded-card-sm border border-mint bg-mint/55 px-4 py-2.5 text-sm font-semibold text-success-ink"
+            >
+              Đã tạo bản nháp trong hệ thống. Kiểm tra cảnh báo (nếu có) và sửa
+              trực tiếp từng mục trước khi gửi duyệt/xuất bản.
             </p>
           )}
           {reviewMessage && (
-            <p role="status" className="admin-notice">
+            <p
+              role="status"
+              className="rounded-card-sm border border-mint bg-mint/55 px-4 py-2.5 text-sm font-semibold text-success-ink"
+            >
               {reviewMessage}
             </p>
           )}
           {reviewable && (
-            <p className="admin-modal-note">
-              Thao tác duyệt/xuất bản áp dụng cho các câu hỏi &amp; nhóm trong đợt. Nếu tệp có mục bộ đề (set), hãy kiểm tra và xuất bản bộ đề tại màn Quản trị nội dung.
-              {ownsJob && !isSystemAdmin && " Lưu ý: cần quản trị viên khác duyệt bước Approve."}
+            <p className="text-xs text-text-muted">
+              Thao tác duyệt/xuất bản áp dụng cho các câu hỏi &amp; nhóm trong
+              đợt. Nếu tệp có mục bộ đề (set), hãy kiểm tra và xuất bản bộ đề
+              tại màn Quản trị nội dung.
+              {ownsJob &&
+                !isSystemAdmin &&
+                " Lưu ý: cần quản trị viên khác duyệt bước Approve."}
             </p>
           )}
 
           {ownsJob && (
             <div>
               <select
-                className="admin-select"
+                className="h-11 w-full min-w-0 max-w-full rounded-pill border border-border-subtle bg-white px-4 text-sm font-semibold text-ink focus:border-indigo focus:outline-none sm:w-auto"
                 aria-label="Lọc trạng thái dòng"
                 value={rowStatus}
                 disabled={busy}
@@ -344,14 +231,14 @@ export function AdminImport() {
             rows={rows}
             onInspectItem={
               reviewable
-                ? (item, row) => setEditingItem(toImportModalItem(item, row, job, authorName))
+                ? (item, row) =>
+                    setEditingItem(toImportModalItem(item, row, job, authorName))
                 : undefined
             }
           />
 
           {rowPages > 1 && (
             <Pagination
-              className="admin-pagination"
               label="Phân trang dòng import"
               page={rowPage}
               totalPages={rowPages}

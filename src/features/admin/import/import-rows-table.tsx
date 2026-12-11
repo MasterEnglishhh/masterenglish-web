@@ -1,13 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import type { ColumnDef } from "@tanstack/react-table";
+import { useMemo, useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { DataTable } from "@/components/ui/data-table";
+import { ImportRowPreview } from "./import-row-preview";
 import {
   rowErrors,
   type ImportJobRowView,
   type ImportReviewItem,
   type ImportRowIssue,
-} from "../lib/admin-import-client";
-import { ImportRowPreview } from "../shared/import-row-preview";
+} from "./import.model";
 
 type RowQuickFilter = "ALL" | "BLOCKING" | "PUBLISH_WARNINGS" | "READY";
 
@@ -75,26 +79,22 @@ function RowDiagnosticCell({ row }: { row: ImportJobRowView }) {
   const warnings = publishWarnings(row);
 
   if (blocking.length === 0 && warnings.length === 0) {
-    return (
-      <span className="admin-badge badge-published">
-        Sẵn sàng tạo nháp &amp; xuất bản
-      </span>
-    );
+    return <Badge variant="success">Sẵn sàng tạo nháp &amp; xuất bản</Badge>;
   }
 
   return (
-    <div className="admin-import-diagnostics">
+    <div className="space-y-2 text-xs">
       {blocking.length > 0 && (
-        <div className="admin-import-issue-box">
-          <strong className="admin-import-box-title">
+        <div className="rounded-card-sm border border-[rgba(192,57,43,0.25)] bg-danger-soft/55 p-2.5">
+          <strong className="block text-danger-ink">
             Lỗi chặn tạo bản nháp ({blocking.length})
           </strong>
-          <ul className="admin-import-issue-list">
+          <ul className="mt-1 list-disc space-y-1 pl-4 text-ink">
             {blocking.map((err, idx) => (
               <li key={`${err.field}-${idx}`}>
                 <strong>{FIELD_LABELS[err.field] ?? err.field}:</strong>{" "}
                 {err.message}
-                <p className="cell-sub">{defaultBlockingHint(err.field)}</p>
+                <p className="text-text-muted">{defaultBlockingHint(err.field)}</p>
               </li>
             ))}
           </ul>
@@ -102,16 +102,16 @@ function RowDiagnosticCell({ row }: { row: ImportJobRowView }) {
       )}
 
       {warnings.length > 0 && (
-        <div className="admin-import-warning-box">
-          <strong className="admin-import-box-title">
+        <div className="rounded-card-sm border border-amber-300/70 bg-warning-soft/70 p-2.5">
+          <strong className="block text-warning-ink">
             Cảnh báo trước khi xuất bản ({warnings.length})
           </strong>
-          <ul className="admin-import-warning-list">
+          <ul className="mt-1 list-disc space-y-1 pl-4 text-ink">
             {warnings.map((issue, idx) => (
               <li key={`${issue.field}-${idx}`}>
                 <strong>{FIELD_LABELS[issue.field] ?? issue.field}:</strong>{" "}
                 {issue.message}
-                {issue.hint && <p className="cell-sub">{issue.hint}</p>}
+                {issue.hint && <p className="text-text-muted">{issue.hint}</p>}
               </li>
             ))}
           </ul>
@@ -130,16 +130,53 @@ export function ImportRowsTable({
 }) {
   const [quickFilter, setQuickFilter] = useState<RowQuickFilter>("ALL");
 
+  const columns = useMemo<ColumnDef<ImportJobRowView, unknown>[]>(
+    () => [
+      { accessorKey: "rowNumber", header: "Dòng" },
+      {
+        id: "externalKey",
+        header: "Khóa ngoài",
+        cell: ({ row }) => (
+          <span className="font-mono text-xs text-indigo-deep">
+            {row.original.externalKey ?? "—"}
+          </span>
+        ),
+      },
+      {
+        id: "status",
+        header: "Trạng thái",
+        cell: ({ row }) => (
+          <Badge variant="neutral">
+            {ROW_STATUS_LABELS[row.original.status] ?? row.original.status}
+          </Badge>
+        ),
+      },
+      {
+        id: "preview",
+        header: "Nội dung & Thao tác",
+        cell: ({ row }) => (
+          <ImportRowPreview row={row.original} onInspectItem={onInspectItem} />
+        ),
+      },
+      {
+        id: "diagnostics",
+        header: "Kiểm tra lỗi & Xuất bản",
+        cell: ({ row }) => <RowDiagnosticCell row={row.original} />,
+      },
+    ],
+    [onInspectItem]
+  );
+
   if (!rows.length) {
-    return <p className="admin-modal-note">Không có dòng nào để hiển thị.</p>;
+    return <p className="text-sm text-text-muted">Không có dòng nào để hiển thị.</p>;
   }
 
   const blockingCount = rows.filter(hasBlockingError).length;
   const warningCount = rows.filter(
-    (r) => !hasBlockingError(r) && publishWarnings(r).length > 0,
+    (r) => !hasBlockingError(r) && publishWarnings(r).length > 0
   ).length;
   const readyCount = rows.filter(
-    (r) => !hasBlockingError(r) && publishWarnings(r).length === 0,
+    (r) => !hasBlockingError(r) && publishWarnings(r).length === 0
   ).length;
 
   const filtered = rows.filter((row) => {
@@ -154,80 +191,53 @@ export function ImportRowsTable({
   });
 
   return (
-    <div className="admin-import-rows-wrap">
-      <div className="admin-tabs" role="group" aria-label="Lọc nhanh theo loại vấn đề">
-        <button
-          type="button"
-          className={quickFilter === "ALL" ? "btn-primary btn-sm" : "btn-ghost btn-sm"}
+    <div className="space-y-3">
+      <div
+        className="flex flex-wrap items-center gap-2"
+        role="group"
+        aria-label="Lọc nhanh theo loại vấn đề"
+      >
+        <Button
+          variant={quickFilter === "ALL" ? "primary" : "ghost"}
+          size="sm"
           onClick={() => setQuickFilter("ALL")}
         >
           Tất cả ({rows.length})
-        </button>
-        <button
-          type="button"
-          className={quickFilter === "BLOCKING" ? "btn-primary btn-sm" : "btn-ghost btn-sm"}
+        </Button>
+        <Button
+          variant={quickFilter === "BLOCKING" ? "primary" : "ghost"}
+          size="sm"
           onClick={() => setQuickFilter("BLOCKING")}
         >
           Lỗi chặn tạo nháp ({blockingCount})
-        </button>
-        <button
-          type="button"
-          className={
-            quickFilter === "PUBLISH_WARNINGS" ? "btn-primary btn-sm" : "btn-ghost btn-sm"
-          }
+        </Button>
+        <Button
+          variant={quickFilter === "PUBLISH_WARNINGS" ? "primary" : "ghost"}
+          size="sm"
           onClick={() => setQuickFilter("PUBLISH_WARNINGS")}
         >
           Cảnh báo xuất bản ({warningCount})
-        </button>
-        <button
-          type="button"
-          className={quickFilter === "READY" ? "btn-primary btn-sm" : "btn-ghost btn-sm"}
+        </Button>
+        <Button
+          variant={quickFilter === "READY" ? "primary" : "ghost"}
+          size="sm"
           onClick={() => setQuickFilter("READY")}
         >
           Sẵn sàng ({readyCount})
-        </button>
+        </Button>
       </div>
 
       {filtered.length === 0 ? (
-        <p className="admin-modal-note">Không có dòng nào khớp bộ lọc đã chọn.</p>
+        <p className="text-sm text-text-muted">
+          Không có dòng nào khớp bộ lọc đã chọn.
+        </p>
       ) : (
-        <div
-          className="admin-table-scroll"
-          tabIndex={0}
-          role="region"
-          aria-label="Nội dung trong đợt import"
-        >
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Dòng</th>
-                <th>Khóa ngoài</th>
-                <th>Trạng thái</th>
-                <th>Nội dung &amp; Thao tác</th>
-                <th>Kiểm tra lỗi &amp; Xuất bản</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((row) => (
-                <tr key={row.rowNumber}>
-                  <td>{row.rowNumber}</td>
-                  <td className="admin-code">{row.externalKey ?? "—"}</td>
-                  <td>
-                    <span className="admin-badge">
-                      {ROW_STATUS_LABELS[row.status] ?? row.status}
-                    </span>
-                  </td>
-                  <td>
-                    <ImportRowPreview row={row} onInspectItem={onInspectItem} />
-                  </td>
-                  <td>
-                    <RowDiagnosticCell row={row} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          label="Nội dung trong đợt import"
+          data={filtered}
+          columns={columns}
+          getRowId={(r) => String(r.rowNumber)}
+        />
       )}
     </div>
   );

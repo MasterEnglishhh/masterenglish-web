@@ -1,14 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import type { ColumnDef } from "@tanstack/react-table";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { DataTable } from "@/components/ui/data-table";
 import { Pagination } from "@/components/ui/pagination";
 import type { PageResponse } from "@/lib/http/http";
-import {
-  fetchImportJobs,
-  type ImportJobView,
-} from "../lib/admin-import-client";
+import { fetchImportJobs } from "./import.api";
+import type { ImportJobView } from "./import.model";
 
 /** `version` đổi thì tải lại trang đang xem (sau khi tạo hoặc xác nhận lượt import). */
 export function ImportHistory({
@@ -26,10 +28,12 @@ export function ImportHistory({
 
   const load = useCallback(async () => {
     const result = await fetchImportJobs(page - 1);
-    if (result.success) {
+    if (result.ok) {
       setData(result.data);
       setError(null);
-    } else setError(result.error.message);
+    } else {
+      setError(result.error.message);
+    }
   }, [page]);
 
   useEffect(() => {
@@ -37,65 +41,72 @@ export function ImportHistory({
     void load();
   }, [load, version]);
 
+  const columns = useMemo<ColumnDef<ImportJobView, unknown>[]>(
+    () => [
+      {
+        accessorKey: "originalFilename",
+        header: "Tệp",
+        cell: ({ row }) => (
+          <span className="font-bold text-ink">{row.original.originalFilename}</span>
+        ),
+      },
+      {
+        accessorKey: "status",
+        header: "Trạng thái",
+        cell: ({ row }) => <Badge variant="neutral">{row.original.status}</Badge>,
+      },
+      {
+        accessorKey: "totalRows",
+        header: "Số dòng",
+      },
+      {
+        id: "createdAt",
+        header: "Tạo lúc",
+        cell: ({ row }) => (
+          <span className="text-xs text-text-muted">
+            {new Date(row.original.createdAt).toLocaleString("vi-VN")}
+          </span>
+        ),
+      },
+      {
+        id: "actions",
+        header: "Thao tác",
+        meta: { headerClassName: "text-right", cellClassName: "text-right" },
+        cell: ({ row }) => (
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={busy}
+            onClick={() => onOpen(row.original.id)}
+          >
+            Mở đợt
+          </Button>
+        ),
+      },
+    ],
+    [busy, onOpen]
+  );
+
   return (
     <section
-      className="glass-card admin-card admin-section-gap"
+      className="glass-card min-w-0 space-y-4 overflow-hidden rounded-card-lg p-6"
       aria-labelledby="import-history"
     >
-      <div className="admin-card-head">
-        <h2 id="import-history">Các đợt import</h2>
-      </div>
+      <h2 id="import-history" className="font-display text-xl font-extrabold text-ink">
+        Các đợt import
+      </h2>
       {error && <ErrorState variant="inline" message={error} onRetry={load} />}
       {!data && !error && <p role="status">Đang tải lịch sử import...</p>}
-      {data?.items.length === 0 && (
-        <EmptyState className="admin-empty" title="Chưa có lượt import nào" />
-      )}
+      {data?.items.length === 0 && <EmptyState title="Chưa có lượt import nào" />}
       {data && data.items.length > 0 && (
-        <div
-          className="admin-table-scroll"
-          tabIndex={0}
-          role="region"
-          aria-label="Bảng lịch sử import"
-        >
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Tệp</th>
-                <th>Trạng thái</th>
-                <th>Số dòng</th>
-                <th>Tạo lúc</th>
-                <th className="cell-right">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.items.map((job) => (
-                <tr key={job.id}>
-                  <td className="cell-name">{job.originalFilename}</td>
-                  <td>
-                    <span className="admin-badge">{job.status}</span>
-                  </td>
-                  <td>{job.totalRows}</td>
-                  <td className="cell-sub">
-                    {new Date(job.createdAt).toLocaleString("vi-VN")}
-                  </td>
-                  <td className="cell-right">
-                    <button
-                      type="button"
-                      className="btn-ghost btn-sm"
-                      disabled={busy}
-                      onClick={() => onOpen(job.id)}
-                    >
-                      Mở đợt
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          label="Bảng lịch sử import"
+          data={data.items}
+          columns={columns}
+          getRowId={(job) => job.id}
+        />
       )}
       <Pagination
-        className="admin-pagination"
         label="Phân trang lịch sử import"
         page={page}
         totalPages={data?.totalPages ?? 1}

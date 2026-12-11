@@ -1,7 +1,7 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import { isRecord } from "@/lib/http/api-validation";
-import type { ImportJobRowView, ImportReviewItem } from "../lib/admin-import-client";
 import { MediaPreview } from "../media/media-preview";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -13,13 +13,6 @@ const STATUS_LABELS: Record<string, string> = {
   RETIRED: "Ngừng xuất bản",
 };
 
-const TYPE_LABELS: Record<string, string> = {
-  QUESTION: "Câu hỏi",
-  QUESTION_GROUP: "Nhóm câu hỏi",
-  PRACTICE_SET: "Bộ đề luyện",
-  WORD: "Từ vựng",
-};
-
 const txt = (value: unknown): string => (typeof value === "string" ? value : "");
 const recs = (value: unknown): Record<string, unknown>[] =>
   Array.isArray(value) ? value.filter(isRecord) : [];
@@ -29,23 +22,26 @@ function RichTextMaterial({ body }: { body: Record<string, unknown> }) {
   const kind = txt(body.document_kind);
   const blocks = recs(body.blocks);
   return (
-    <div className="admin-import-doc">
+    <div className="space-y-1.5 rounded-card-sm border border-border-subtle bg-lavender/20 p-3 text-sm">
       {(kind || title) && (
-        <p className="admin-import-doc-title">
-          {kind ? <span className="admin-badge">{kind}</span> : null}{" "}
+        <p className="flex flex-wrap items-center gap-1.5 font-semibold text-ink">
+          {kind ? <Badge variant="neutral">{kind}</Badge> : null}
           {title ? <strong>{title}</strong> : null}
         </p>
       )}
       {blocks.map((block, bIdx) => (
-        <p key={bIdx} className="admin-import-doc-p">
+        <p key={bIdx} className="leading-relaxed text-ink">
           {recs(block.inlines).map((inline, iIdx) =>
             inline.type === "blank" ? (
-              <span key={iIdx} className="admin-blank-chip">
+              <span
+                key={iIdx}
+                className="mx-0.5 inline-block rounded bg-lavender-wash px-1.5 py-0.5 font-mono text-xs font-bold text-indigo-deep"
+              >
                 [ô trống: {txt(inline.blank_key) || txt(inline.key) || "?"}]
               </span>
             ) : (
               <span key={iIdx}>{txt(inline.text)}</span>
-            ),
+            )
           )}
         </p>
       ))}
@@ -62,8 +58,10 @@ export function MaterialBlock({ material }: { material: Record<string, unknown> 
 
   if (matType === "TEXT") {
     return (
-      <div className="admin-import-doc">
-        <p className="admin-import-doc-p">{txt(material.body) || txt(material.text)}</p>
+      <div className="rounded-card-sm border border-border-subtle bg-lavender/20 p-3 text-sm">
+        <p className="leading-relaxed text-ink">
+          {txt(material.body) || txt(material.text)}
+        </p>
       </div>
     );
   }
@@ -72,26 +70,35 @@ export function MaterialBlock({ material }: { material: Record<string, unknown> 
     const headers = Array.isArray(bodyObj.headers) ? bodyObj.headers : [];
     const rows = Array.isArray(bodyObj.rows) ? bodyObj.rows : [];
     return (
-      <table className="admin-table admin-import-mini-table">
-        {headers.length > 0 && (
-          <thead>
-            <tr>
-              {headers.map((h, i) => (
-                <th key={i}>{String(h)}</th>
-              ))}
-            </tr>
-          </thead>
-        )}
-        <tbody>
-          {rows.map((r, rIdx) => (
-            <tr key={rIdx}>
-              {(Array.isArray(r) ? r : []).map((cell, cIdx) => (
-                <td key={cIdx}>{String(cell)}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-left text-xs">
+          {headers.length > 0 && (
+            <thead>
+              <tr>
+                {headers.map((h, i) => (
+                  <th
+                    key={i}
+                    className="border-b border-ink/10 bg-lavender/35 px-2.5 py-1.5 font-extrabold text-ink"
+                  >
+                    {String(h)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+          )}
+          <tbody>
+            {rows.map((r, rIdx) => (
+              <tr key={rIdx}>
+                {(Array.isArray(r) ? r : []).map((cell, cIdx) => (
+                  <td key={cIdx} className="border-b border-ink/6 px-2.5 py-1.5">
+                    {String(cell)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     );
   }
 
@@ -100,15 +107,15 @@ export function MaterialBlock({ material }: { material: Record<string, unknown> 
     const title = bodyObj ? txt(bodyObj.title) : "";
     const kind = bodyObj ? txt(bodyObj.document_kind) : "";
     return (
-      <div className="admin-import-media">
+      <div className="space-y-1.5 rounded-card-sm border border-border-subtle bg-white/80 p-3">
         {(kind || title) && (
-          <p className="admin-import-doc-title">
-            {kind ? <span className="admin-badge">{kind}</span> : null}{" "}
-            {title ? <strong>{title}</strong> : null}
+          <p className="flex flex-wrap items-center gap-1.5 text-xs">
+            {kind ? <Badge variant="neutral">{kind}</Badge> : null}
+            {title ? <strong className="text-ink">{title}</strong> : null}
           </p>
         )}
         <MediaPreview id={mediaId} mediaType={matType} alt={alt || undefined} />
-        {alt && <p className="cell-sub">Mô tả ảnh: {alt}</p>}
+        {alt && <p className="text-xs text-text-muted">Mô tả ảnh: {alt}</p>}
       </div>
     );
   }
@@ -116,10 +123,10 @@ export function MaterialBlock({ material }: { material: Record<string, unknown> 
   if (matType === "TRANSCRIPT" && bodyObj) {
     const segments = recs(bodyObj.segments);
     return (
-      <div className="admin-import-doc">
-        <strong className="cell-sub">Lời thoại</strong>
+      <div className="space-y-1 rounded-card-sm border border-border-subtle bg-lavender/20 p-3 text-xs">
+        <strong className="text-text-muted">Lời thoại</strong>
         {segments.map((seg, i) => (
-          <p key={i} className="admin-import-doc-p">
+          <p key={i} className="text-ink">
             <strong>{txt(seg.speaker) ? `${txt(seg.speaker)}: ` : ""}</strong>
             {txt(seg.text)}
           </p>
@@ -133,20 +140,27 @@ export function MaterialBlock({ material }: { material: Record<string, unknown> 
 
 function QuestionOptionsList({ data }: { data: Record<string, unknown> }) {
   const options = [...recs(data.options)].sort(
-    (a, b) => Number(a.position ?? 0) - Number(b.position ?? 0),
+    (a, b) => Number(a.position ?? 0) - Number(b.position ?? 0)
   );
   if (!options.length) return null;
   const correct = isRecord(data.answer_key) ? data.answer_key.correctOptionId : null;
   const letters = ["A", "B", "C", "D", "E", "F"];
   return (
-    <ul className="admin-import-options">
+    <ul className="space-y-1 text-xs">
       {options.map((opt, idx) => {
         const isCorrect = typeof correct === "string" && correct === opt.id;
         return (
-          <li key={txt(opt.id) || idx} className={isCorrect ? "is-correct" : undefined}>
-            <span className="admin-import-opt-letter">{letters[idx] ?? idx + 1}.</span>{" "}
+          <li
+            key={txt(opt.id) || idx}
+            className={
+              isCorrect
+                ? "flex flex-wrap items-center gap-1.5 font-bold text-success-ink"
+                : "flex flex-wrap items-center gap-1.5 text-ink"
+            }
+          >
+            <span className="font-extrabold">{letters[idx] ?? idx + 1}.</span>
             <span>{txt(opt.body) || txt(opt.text)}</span>
-            {isCorrect && <span className="admin-correct-badge">Đáp án đúng</span>}
+            {isCorrect && <Badge variant="success">Đáp án đúng</Badge>}
           </li>
         );
       })}
@@ -172,24 +186,31 @@ export function ImportItemCard({
   const materials = recs(data.materials);
   const inlineChildren = recs(data.children).filter((child) => !child.question_id);
   const senses = recs(data.senses);
-  const metaParts = [category, part, diff, blankKey ? `ô trống: ${blankKey}` : ""].filter(Boolean);
+  const metaParts = [
+    category,
+    part,
+    diff,
+    blankKey ? `ô trống: ${blankKey}` : "",
+  ].filter(Boolean);
 
   return (
-    <div className="admin-import-preview">
+    <div className="space-y-2 text-sm">
       {(headerLabel || status || metaParts.length > 0) && (
-        <div className="admin-import-card-meta">
-          {headerLabel && <strong>{headerLabel}</strong>}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {headerLabel && <strong className="text-ink">{headerLabel}</strong>}
           {metaParts.map((tag) => (
-            <span key={tag} className="admin-badge">
+            <Badge key={tag} variant="neutral">
               {tag}
-            </span>
+            </Badge>
           ))}
-          {status && <span className="admin-badge badge-review">{STATUS_LABELS[status] ?? status}</span>}
+          {status && (
+            <Badge variant="warning">{STATUS_LABELS[status] ?? status}</Badge>
+          )}
         </div>
       )}
 
-      {prompt && <p className="admin-import-prompt">{prompt}</p>}
-      {txt(data.ipa) && <p className="cell-sub">IPA: {txt(data.ipa)}</p>}
+      {prompt && <p className="font-semibold text-ink">{prompt}</p>}
+      {txt(data.ipa) && <p className="text-xs text-text-muted">IPA: {txt(data.ipa)}</p>}
 
       {materials.map((mat, idx) => (
         <MaterialBlock key={txt(mat.material_key) || idx} material={mat} />
@@ -198,18 +219,24 @@ export function ImportItemCard({
       <QuestionOptionsList data={data} />
 
       {explanation && (
-        <p className="admin-import-explanation">
+        <p className="rounded bg-mint/40 px-2.5 py-1.5 text-xs text-ink">
           <strong>Giải thích:</strong> {explanation}
         </p>
       )}
 
       {senses.map((sense, idx) => (
-        <div key={txt(sense.id) || idx} className="admin-import-doc">
-          <p className="admin-import-doc-p">
-            {[sense.part_of_speech, sense.cefr_level, sense.meaning_vi].map(txt).filter(Boolean).join(" · ")}
+        <div
+          key={txt(sense.id) || idx}
+          className="space-y-1 rounded border border-border-subtle bg-lavender/20 p-2 text-xs"
+        >
+          <p className="font-semibold text-ink">
+            {[sense.part_of_speech, sense.cefr_level, sense.meaning_vi]
+              .map(txt)
+              .filter(Boolean)
+              .join(" · ")}
           </p>
           {recs(sense.examples).map((ex, eIdx) => (
-            <p key={eIdx} className="cell-sub">
+            <p key={eIdx} className="text-text-muted">
               {txt(ex.example_en)}
               {txt(ex.example_vi) ? ` — ${txt(ex.example_vi)}` : ""}
             </p>
@@ -218,7 +245,7 @@ export function ImportItemCard({
       ))}
 
       {inlineChildren.length > 0 && (
-        <div className="admin-import-children">
+        <div className="space-y-2 border-l-2 border-indigo/25 pl-3">
           {inlineChildren.map((child, idx) => (
             <ImportItemCard
               key={txt(child.external_key) || idx}
@@ -228,45 +255,6 @@ export function ImportItemCard({
           ))}
         </div>
       )}
-    </div>
-  );
-}
-
-export function ImportRowPreview({
-  row,
-  onInspectItem,
-}: {
-  row: ImportJobRowView;
-  onInspectItem?: (item: ImportReviewItem, row: ImportJobRowView) => void;
-}) {
-  const imported = row.reviewItems ?? [];
-  if (!row.preview && !imported.length) return <span className="cell-sub">—</span>;
-
-  return (
-    <div className="admin-import-cell">
-      {row.preview && !imported.length && <ImportItemCard data={row.preview} />}
-      {imported.map((item, idx) => (
-        <div key={item.itemId} className="admin-import-review-block">
-          <ImportItemCard
-            data={item.data}
-            headerLabel={
-              imported.length > 1
-                ? `${TYPE_LABELS[item.contentType ?? ""] ?? "Mục"} #${idx + 1}`
-                : TYPE_LABELS[item.contentType ?? ""]
-            }
-            status={item.status}
-          />
-          {onInspectItem && (
-            <button
-              type="button"
-              className="btn-ghost btn-sm"
-              onClick={() => onInspectItem(item, row)}
-            >
-              Xem / Sửa bản nháp
-            </button>
-          )}
-        </div>
-      ))}
     </div>
   );
 }

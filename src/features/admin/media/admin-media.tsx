@@ -1,101 +1,49 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRef, type FormEvent } from "react";
 import { Upload } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination";
 import { useAuthSession } from "@/features/auth";
-import type { PageResponse } from "@/lib/http/http";
-import {
-  archiveMediaAsset,
-  completeMediaUpload,
-  fetchMediaAsset,
-  fetchMediaAssets,
-  fetchMediaUploadStatus,
-  mediaFileProblem,
-  reserveMediaUpload,
-  stageMediaBytes,
-  type MediaAssetView,
-  type UploadStatusView,
-} from "./media.api";
 import { MediaCard } from "./media-card";
+import { useAdminMedia } from "./use-admin-media";
 
 export function AdminMedia() {
   const { user } = useAuthSession();
   const isContentAdmin = Boolean(user?.roles?.includes("CONTENT_ADMIN"));
-  const [files, setFiles] = useState<File[]>([]);
-  const [typeFilter, setTypeFilter] = useState("");
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const libraryReqIdRef = useRef(0);
-  const [busy, setBusy] = useState(false);
-  const [step, setStep] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [uploadStatus, setUploadStatus] = useState<UploadStatusView | null>(
-    null
-  );
-  const [lookupId, setLookupId] = useState("");
-  const [asset, setAsset] = useState<MediaAssetView | null>(null);
-  // Lưu id đang chờ xác nhận: đổi sang asset khác thì phải xác nhận lại.
-  const [confirmArchiveId, setConfirmArchiveId] = useState<string | null>(null);
-
-  const [page, setPage] = useState(1);
-  const [library, setLibrary] = useState<PageResponse<MediaAssetView> | null>(
-    null
-  );
-  const [libraryError, setLibraryError] = useState<string | null>(null);
-  const busyRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const media = useAdminMedia(isContentAdmin);
 
-  useEffect(() => {
-    const trimmed = search.trim();
-    if (!trimmed) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- xóa bộ lọc ngay khi ô tìm kiếm rỗng
-      setDebouncedSearch("");
-      return;
+  async function onUploadSubmit(e: FormEvent) {
+    const ok = await media.handleUpload(e);
+    if (ok && fileInputRef.current) {
+      fileInputRef.current.value = "";
     }
-    const timer = setTimeout(() => setDebouncedSearch(trimmed), 300);
-    return () => clearTimeout(timer);
-  }, [search]);
-
-  const loadLibrary = useCallback(async () => {
-    const reqId = ++libraryReqIdRef.current;
-    const res = await fetchMediaAssets(page - 1, 12, {
-      mediaType: typeFilter,
-      search: debouncedSearch,
-    });
-    if (reqId !== libraryReqIdRef.current) return;
-    if (res.success) {
-      const lastPage = Math.max(1, res.data.totalPages);
-      if (page > lastPage) {
-        setPage(lastPage);
-        return;
-      }
-      setLibrary(res.data);
-      setLibraryError(null);
-    } else setLibraryError(res.error.message);
-  }, [page, typeFilter, debouncedSearch]);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- tải thư viện khi đổi trang
-    if (isContentAdmin) void loadLibrary();
-  }, [isContentAdmin, loadLibrary]);
+  }
 
   if (!isContentAdmin) {
     const backHref = user?.roles?.includes("SYSTEM_ADMIN") ? "/admin/users" : "/learn";
-    const backLabel = user?.roles?.includes("SYSTEM_ADMIN") ? "Về Quản trị người dùng" : "Về trang học";
+    const backLabel = user?.roles?.includes("SYSTEM_ADMIN")
+      ? "Về Quản trị người dùng"
+      : "Về trang học";
     return (
-      <div className="glass-card admin-denied-card">
-        <span className="admin-kicker">403 / QUYỀN BIÊN SOẠN</span>
-        <h1 className="admin-title">Cần vai trò CONTENT_ADMIN</h1>
-        <p className="admin-description">
+      <div className="glass-card rounded-card-lg p-6">
+        <span className="text-xs font-extrabold tracking-[0.14em] text-indigo-deep uppercase">
+          403 / QUYỀN BIÊN SOẠN
+        </span>
+        <h1 className="mt-1 font-display text-2xl font-extrabold text-ink">
+          Cần vai trò CONTENT_ADMIN
+        </h1>
+        <p className="mt-1.5 text-sm text-text-muted">
           Tính năng Quản lý Media chỉ dành cho tài khoản có quyền CONTENT_ADMIN
           theo cấu hình backend.
         </p>
-        <div className="admin-actions-row">
-          <Link href={backHref} className="btn-primary">
+        <div className="mt-4">
+          <Link href={backHref} className={buttonVariants({ variant: "primary" })}>
             {backLabel}
           </Link>
         </div>
@@ -103,200 +51,122 @@ export function AdminMedia() {
     );
   }
 
-  /** Tải một tệp qua ba bước; trả lỗi hoặc null khi xong. */
-  async function uploadOne(file: File, prefix: string): Promise<string | null> {
-    const problem = mediaFileProblem(file);
-    if (problem) return problem;
-    setStep(`${prefix}1/3 Khởi tạo yêu cầu upload...`);
-    const res1 = await reserveMediaUpload({
-      fileName: file.name,
-      sizeBytes: file.size,
-      mimeType: file.type,
-    });
-    if (!res1.success) return res1.error.message;
-    const reqId = res1.data.uploadRequestId;
-    setStep(`${prefix}2/3 Đang đẩy dữ liệu tệp...`);
-    const res2 = await stageMediaBytes(reqId, file, file.type);
-    if (!res2.success) return res2.error.message;
-    setStep(`${prefix}3/3 Đang hoàn tất & kiểm duyệt...`);
-    const res3 = await completeMediaUpload(reqId, true);
-    if (!res3.success) return res3.error.message;
-    // Phản hồi complete không có failureCode; trạng thái đầy đủ lấy từ endpoint status.
-    const st = await fetchMediaUploadStatus(reqId);
-    if (!st.success) return st.error.message;
-    setUploadStatus(st.data);
-    if (res3.data.mediaId) {
-      setLookupId(res3.data.mediaId);
-      const aRes = await fetchMediaAsset(res3.data.mediaId);
-      if (aRes.success) setAsset(aRes.data);
-    }
-    return st.data.failureCode ? `Mã lỗi ${st.data.failureCode}` : null;
-  }
-
-  async function handleUpload(e: FormEvent) {
-    e.preventDefault();
-    if (busyRef.current) return;
-    setError(null);
-    if (files.length === 0) return setError("Vui lòng chọn tệp ảnh hoặc âm thanh.");
-    busyRef.current = true;
-    setBusy(true);
-    const failures: string[] = [];
-    try {
-      // Tải lần lượt: một tệp lỗi không chặn các tệp còn lại.
-      for (const [index, file] of files.entries()) {
-        const prefix = files.length > 1 ? `Tệp ${index + 1}/${files.length} · ` : "";
-        const failure = await uploadOne(file, prefix);
-        if (failure) failures.push(files.length > 1 ? `${file.name}: ${failure}` : failure);
-      }
-      if (failures.length) {
-        setError(failures.join(" · "));
-      } else {
-        setFiles([]);
-        if (fileInputRef.current) fileInputRef.current.value = "";
-      }
-      await loadLibrary();
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
-      setStep(null);
-    }
-  }
-
-  async function refreshUpload() {
-    if (!uploadStatus) return;
-    setBusy(true);
-    const res = await fetchMediaUploadStatus(uploadStatus.uploadRequestId);
-    setBusy(false);
-    if (res.success) setUploadStatus(res.data);
-    else setError(res.error.message);
-  }
-
-  async function handleLookup(e: FormEvent) {
-    e.preventDefault();
-    if (!lookupId.trim()) return;
-    setBusy(true);
-    setError(null);
-    const res = await fetchMediaAsset(lookupId.trim());
-    setBusy(false);
-    if (res.success) setAsset(res.data);
-    else setError(res.error.message);
-  }
-
-  async function handleArchive(target: MediaAssetView) {
-    if (confirmArchiveId !== target.id) return setConfirmArchiveId(target.id);
-    setConfirmArchiveId(null);
-    setBusy(true);
-    setError(null);
-    const res = await archiveMediaAsset(target.id);
-    setBusy(false);
-    if (!res.success) return setError(res.error.message);
-    if (asset?.id === target.id) setAsset(res.data);
-    await loadLibrary();
-  }
-
   return (
-    <div>
-      <Link href="/admin/content" className="admin-back-link">
-        ← Về Quản trị nội dung
-      </Link>
-      <div className="admin-heading">
-        <span className="admin-kicker">THƯ VIỆN MEDIA</span>
-        <h1 className="admin-title">
-          Tải lên & quản lý <em>Ảnh & Âm thanh</em>
-        </h1>
-        <p className="admin-description">
-          Quy trình 3 bước an toàn để lấy Media UUID gắn vào câu hỏi TOEIC.
-        </p>
+    <div className="space-y-6">
+      <div>
+        <Link
+          href="/admin/content"
+          className={buttonVariants({ variant: "ghost", size: "sm", className: "mb-3" })}
+        >
+          ← Về Quản trị nội dung
+        </Link>
+        <div>
+          <span className="text-xs font-extrabold tracking-[0.14em] text-indigo-deep uppercase">
+            THƯ VIỆN MEDIA
+          </span>
+          <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-ink">
+            Tải lên & quản lý <em className="italic text-indigo">Ảnh & Âm thanh</em>
+          </h1>
+          <p className="mt-1.5 text-sm text-text-muted">
+            Quy trình 3 bước an toàn để lấy Media UUID gắn vào câu hỏi TOEIC.
+          </p>
+        </div>
       </div>
 
-      {error && (
-        <div role="alert" className="admin-alert">
-          {error}
-        </div>
-      )}
+      {media.error && <ErrorState variant="inline" message={media.error} />}
 
-      <form onSubmit={handleUpload} className="glass-card admin-form">
+      <form
+        onSubmit={onUploadSubmit}
+        className="glass-card space-y-4 rounded-card-lg p-6"
+      >
         <div>
-          <label className="field-label">Chọn tệp Media *</label>
+          <label className="mb-1.5 block text-sm font-bold text-ink">
+            Chọn tệp Media *
+          </label>
           <input
             ref={fileInputRef}
             type="file"
             multiple
             accept="image/*,audio/*"
-            className="field-input"
-            onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
+            className="w-full rounded-card-sm border border-border-subtle bg-white p-2.5 text-sm text-ink"
+            onChange={(e) => media.setFiles(Array.from(e.target.files ?? []))}
           />
         </div>
-        {step && (
-          <p role="status" className="admin-card-note">
-            {step}
+        {media.step && (
+          <p role="status" className="text-sm text-text-muted">
+            {media.step}
           </p>
         )}
-        <div className="admin-form-actions">
-          <button type="submit" disabled={busy} className="btn-lime btn-sm">
+        <div className="flex justify-end">
+          <Button type="submit" variant="lime" size="sm" disabled={media.busy}>
             <Upload size={14} aria-hidden="true" />{" "}
-            {busy ? "Đang xử lý..." : "Tải lên Media"}
-          </button>
+            {media.busy ? "Đang xử lý..." : "Tải lên Media"}
+          </Button>
         </div>
       </form>
 
-      {uploadStatus && (
-        <section className="glass-card admin-form" style={{ marginTop: 20 }}>
-          <div className="admin-pagination">
-            <div>
+      {media.uploadStatus && (
+        <section className="glass-card space-y-3 rounded-card-lg p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2 text-sm">
               <strong>Upload ID:</strong>{" "}
-              <code className="admin-code">{uploadStatus.uploadRequestId}</code>{" "}
-              · <span className="admin-badge">{uploadStatus.status}</span>
+              <code className="break-all rounded bg-lavender/40 px-1.5 py-0.5 font-mono text-xs text-indigo-deep">
+                {media.uploadStatus.uploadRequestId}
+              </code>
+              <Badge variant="neutral">{media.uploadStatus.status}</Badge>
             </div>
-            <button
-              type="button"
-              className="btn-ghost btn-sm"
-              disabled={busy}
-              onClick={() => void refreshUpload()}
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={media.busy}
+              onClick={() => void media.refreshUpload()}
             >
               Kiểm tra trạng thái
-            </button>
+            </Button>
           </div>
-          {uploadStatus.mediaId && (
-            <p className="admin-modal-note">
+          {media.uploadStatus.mediaId && (
+            <p className="text-sm text-text-muted">
               Media Asset ID:{" "}
-              <code className="admin-code">{uploadStatus.mediaId}</code>
+              <code className="break-all rounded bg-lavender/40 px-1.5 py-0.5 font-mono text-xs text-indigo-deep">
+                {media.uploadStatus.mediaId}
+              </code>
             </p>
           )}
-          {uploadStatus.failureCode && (
-            <p role="alert" className="admin-alert">
-              Upload thất bại (mã {uploadStatus.failureCode}).
-            </p>
+          {media.uploadStatus.failureCode && (
+            <ErrorState
+              variant="inline"
+              message={`Upload thất bại (mã ${media.uploadStatus.failureCode}).`}
+            />
           )}
         </section>
       )}
 
       <section
-        className="glass-card admin-card admin-section-gap"
+        className="glass-card min-w-0 space-y-4 overflow-hidden rounded-card-lg p-6"
         aria-labelledby="media-library"
       >
-        <div className="admin-card-head">
-          <h2 id="media-library">Thư viện học liệu</h2>
-        </div>
-        <div className="admin-form-grid">
+        <h2 id="media-library" className="font-display text-xl font-extrabold text-ink">
+          Thư viện học liệu
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
           <input
             type="search"
-            className="field-input"
+            className="h-11 w-full rounded-pill border border-border-subtle bg-white px-4 text-sm text-ink focus:border-indigo focus:outline-none"
             aria-label="Tìm theo tên file"
             placeholder="Tìm theo tên file..."
-            value={search}
+            value={media.search}
             onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
+              media.setSearch(e.target.value);
+              media.setPage(1);
             }}
           />
           <select
-            className="admin-select"
+            className="h-11 w-full min-w-0 max-w-full rounded-pill border border-border-subtle bg-white px-4 text-sm font-semibold text-ink focus:border-indigo focus:outline-none sm:w-auto"
             aria-label="Lọc theo loại tệp"
-            value={typeFilter}
+            value={media.typeFilter}
             onChange={(e) => {
-              setTypeFilter(e.target.value);
-              setPage(1);
+              media.setTypeFilter(e.target.value);
+              media.setPage(1);
             }}
           >
             <option value="">Tất cả loại</option>
@@ -304,60 +174,62 @@ export function AdminMedia() {
             <option value="AUDIO">Âm thanh</option>
           </select>
         </div>
-        {libraryError && (
+        {media.libraryError && (
           <ErrorState
             variant="inline"
-            message={libraryError}
-            onRetry={loadLibrary}
+            message={media.libraryError}
+            onRetry={media.loadLibrary}
           />
         )}
-        {!library && !libraryError && <p role="status">Đang tải thư viện...</p>}
-        {library?.items.length === 0 && (
-          <EmptyState className="admin-empty" title="Chưa có tệp nào" />
+        {!media.library && !media.libraryError && (
+          <p role="status">Đang tải thư viện...</p>
         )}
-        <div className="admin-media-grid">
-          {library?.items.map((item) => (
+        {media.library?.items.length === 0 && (
+          <EmptyState title="Chưa có tệp nào" />
+        )}
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {media.library?.items.map((item) => (
             <MediaCard
               key={item.id}
               asset={item}
-              busy={busy}
-              confirming={confirmArchiveId === item.id}
-              onArchive={(target) => void handleArchive(target)}
+              busy={media.busy}
+              confirming={media.confirmArchiveId === item.id}
+              onArchive={(target) => void media.handleArchive(target)}
             />
           ))}
         </div>
         <Pagination
-          className="admin-pagination"
           label="Phân trang thư viện media"
-          page={page}
-          totalPages={library?.totalPages ?? 1}
-          onChange={setPage}
+          page={media.page}
+          totalPages={media.library?.totalPages ?? 1}
+          onChange={media.setPage}
         />
       </section>
 
       <form
-        onSubmit={handleLookup}
-        className="glass-card admin-form"
-        style={{ marginTop: 20 }}
+        onSubmit={media.handleLookup}
+        className="glass-card space-y-3 rounded-card-lg p-6"
       >
-        <label className="field-label">Tra cứu Media Asset theo UUID</label>
-        <div className="admin-tabs">
+        <label className="block text-sm font-bold text-ink">
+          Tra cứu Media Asset theo UUID
+        </label>
+        <div className="flex flex-wrap gap-2">
           <input
-            className="field-input"
-            value={lookupId}
-            onChange={(e) => setLookupId(e.target.value)}
+            className="h-11 min-w-0 flex-1 rounded-card-sm border border-border-subtle bg-white px-3.5 text-sm text-ink focus:border-indigo focus:outline-none"
+            value={media.lookupId}
+            onChange={(e) => media.setLookupId(e.target.value)}
             placeholder="Nhập Media Asset UUID..."
           />
-          <button type="submit" disabled={busy} className="btn-primary btn-sm">
+          <Button type="submit" variant="primary" size="sm" disabled={media.busy}>
             Tra cứu
-          </button>
+          </Button>
         </div>
-        {asset && (
+        {media.asset && (
           <MediaCard
-            asset={asset}
-            busy={busy}
-            confirming={confirmArchiveId === asset.id}
-            onArchive={(target) => void handleArchive(target)}
+            asset={media.asset}
+            busy={media.busy}
+            confirming={media.confirmArchiveId === media.asset.id}
+            onArchive={(target) => void media.handleArchive(target)}
           />
         )}
       </form>

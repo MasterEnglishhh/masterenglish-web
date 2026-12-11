@@ -69,7 +69,7 @@ test("media client calls all 6 AdminMediaController endpoints", async () => {
           sizeBytes: 128,
           mimeType: "audio/mpeg",
         })
-      ).success,
+      ).ok,
       true
     );
     assert.equal(
@@ -79,13 +79,13 @@ test("media client calls all 6 AdminMediaController endpoints", async () => {
           new Blob([new Uint8Array([1, 2, 3])], { type: "audio/mpeg" }),
           "audio/mpeg"
         )
-      ).success,
+      ).ok,
       true
     );
-    assert.equal((await completeMediaUpload(UP, true)).success, true);
-    assert.equal((await fetchMediaUploadStatus(UP)).success, true);
-    assert.equal((await fetchMediaAsset(ASSET)).success, true);
-    assert.equal((await archiveMediaAsset(ASSET)).success, true);
+    assert.equal((await completeMediaUpload(UP, true)).ok, true);
+    assert.equal((await fetchMediaUploadStatus(UP)).ok, true);
+    assert.equal((await fetchMediaAsset(ASSET)).ok, true);
+    assert.equal((await archiveMediaAsset(ASSET)).ok, true);
 
     assert.equal(calls[1].contentType, "audio/mpeg");
     assert.deepEqual(
@@ -121,7 +121,7 @@ test("stageMediaBytes từ chối response theo tên field cũ (stagedSizeBytes)
     assert.equal(
       (
         await stageMediaBytes(UP, new Blob([new Uint8Array([1])]), "image/png")
-      ).success,
+      ).ok,
       false
     );
   } finally {
@@ -154,7 +154,7 @@ test("thư viện media gọi đúng trang và từ chối phần tử sai hợp
   try {
     const result = await fetchMediaAssets();
     assert.equal(url, "/api/v1/admin/media/assets?page=0&size=12");
-    assert.equal(result.success, false);
+    assert.equal(result.ok, false);
   } finally {
     globalThis.fetch = original;
   }
@@ -195,13 +195,13 @@ test("uploadMediaAsset thực hiện đủ 3 bước và trả asset READY", asy
       type: "audio/mpeg",
     });
     const wrongType = await uploadMediaAsset(file, { expectedType: "IMAGE" });
-    assert.equal(wrongType.success, false);
+    assert.equal(wrongType.ok, false);
     const res = await uploadMediaAsset(file, {
       expectedType: "AUDIO",
       onStep: (label) => steps.push(label),
     });
-    assert.equal(res.success, true);
-    if (res.success) {
+    assert.equal(res.ok, true);
+    if (res.ok) {
       assert.equal(res.data.id, ASSET);
       assert.equal(res.data.durationMs, 42000);
     }
@@ -272,7 +272,7 @@ test("uploadMediaAsset polls when backend returns VERIFYING until READY", async 
       expectedType: "AUDIO",
       pollDelayMs: 0,
     });
-    assert.equal(res.success, true);
+    assert.equal(res.ok, true);
     assert.match(completeUrl, /\/complete\?sync=false$/);
     assert.equal(statusPolls, 3);
   } finally {

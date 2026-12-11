@@ -1,251 +1,114 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { FileUp, PlusCircle, Trash2 } from "lucide-react";
-import {
-  buildGroupData,
-  buildQuestionData,
-  groupError,
-  questionError,
-} from "../lib/content-payloads";
-import {
-  IMPORT_TRACKS,
-  type ImportTrack,
-} from "./import-ui-helpers";
+import { ErrorState } from "@/components/shared/error-state";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { DraftField } from "../components/content/draft-field";
 import { MediaUploadCountContext } from "../components/content/media-upload-count";
 import {
-  emptyQuestion,
-  emptyQuestionGroup,
   QuestionDraftFields,
   QuestionGroupDraftFields,
-  type QuestionDraft,
-  type QuestionGroupDraft,
 } from "../components/content/practice-draft-fields";
 import { SourceSelect } from "../components/content/source-select";
 import { TopicSelect } from "../components/content/topic-select";
-
-type InputMode = "FILE" | "FORM";
-const MAX_BYTES = 5 * 1024 * 1024;
+import { IMPORT_TRACKS, type ImportTrack } from "./import-ui-helpers";
+import { useImportPrep, type CreateImportJobInput } from "./use-import-prep";
 
 interface ImportPrepPanelProps {
   busy: boolean;
-  onCreateJob: (input: {
-    file: File | Blob;
-    filename: string;
-    module: "VOCABULARY" | "QUESTION_BANK";
-    namespace: string;
-    sourceId?: string;
-    defaultTopicId?: string;
-  }) => Promise<boolean>;
+  onCreateJob: (input: CreateImportJobInput) => Promise<boolean>;
 }
 
 export function ImportPrepPanel({ busy, onCreateJob }: ImportPrepPanelProps) {
-  const [track, setTrack] = useState<ImportTrack>("GRAMMAR");
-  const [mode, setMode] = useState<InputMode>("FILE");
-  const [sourceId, setSourceId] = useState("");
-  const [defaultTopicId, setDefaultTopicId] = useState("");
-  const [namespace, setNamespace] = useState("default");
-  const [pendingUploads, setPendingUploads] = useState(0);
-  const [file, setFile] = useState<File | null>(null);
-  const [localError, setLocalError] = useState<string | null>(null);
-
-  const [qDraft, setQDraft] = useState<QuestionDraft>({
-    ...emptyQuestion,
-    category: "GRAMMAR",
-    partNumber: "",
-  });
-  const [gDraft, setGDraft] = useState<QuestionGroupDraft>({
-    ...emptyQuestionGroup,
-    partNumber: 7,
-  });
-  const [queuedItems, setQueuedItems] = useState<{ label: string; payload: Record<string, unknown> }[]>([]);
-
-  const cfg = IMPORT_TRACKS[track];
-  const activeMode: InputMode = cfg.supportsForm ? mode : "FILE";
-
-  function switchTrack(next: ImportTrack) {
-    if (next === track) return;
-    if (
-      queuedItems.length > 0 &&
-      !window.confirm("Đổi loại học liệu sẽ xóa danh sách câu đang chờ gửi. Bạn có chắc muốn chuyển?")
-    ) {
-      return;
-    }
-    setTrack(next);
-    setLocalError(null);
-    setFile(null);
-    setQueuedItems([]);
-    if (next !== "GRAMMAR") {
-      setDefaultTopicId("");
-    }
-    setQDraft({
-      ...emptyQuestion,
-      category: next === "GRAMMAR" ? "GRAMMAR" : "TOEIC",
-      partNumber: next === "TOEIC_P5" ? "5" : "",
-    });
-    setGDraft({ ...emptyQuestionGroup, partNumber: 7 });
-  }
-
-  function buildFormItem(): { label: string; payload: Record<string, unknown> } | null {
-    if (track === "TOEIC_P7") {
-      const err = groupError(gDraft);
-      if (err) {
-        setLocalError(err);
-        return null;
-      }
-      const key = `p7-${Date.now().toString(36)}-${queuedItems.length + 1}`;
-      return {
-        label: gDraft.title.trim(),
-        payload: {
-          type: "QUESTION_GROUP",
-          external_key: key,
-          ...buildGroupData(gDraft),
-        },
-      };
-    }
-    const err = questionError(qDraft);
-    if (err) {
-      setLocalError(err);
-      return null;
-    }
-    const prefix = track === "GRAMMAR" ? "gram" : "p5";
-    const key = `${prefix}-${Date.now().toString(36)}-${queuedItems.length + 1}`;
-    return {
-      label: qDraft.prompt.trim().slice(0, 80),
-      payload: {
-        type: "QUESTION",
-        external_key: key,
-        ...buildQuestionData(qDraft),
-      },
-    };
-  }
-
-  function handleQueueItem() {
-    if (pendingUploads > 0) return;
-    setLocalError(null);
-    const built = buildFormItem();
-    if (!built) return;
-    setQueuedItems((prev) => [...prev, built]);
-    if (track === "TOEIC_P7") setGDraft({ ...emptyQuestionGroup, partNumber: 7 });
-    else setQDraft({ ...emptyQuestion, category: track === "GRAMMAR" ? "GRAMMAR" : "TOEIC", partNumber: track === "TOEIC_P5" ? "5" : "" });
-  }
-
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    if (pendingUploads > 0) return;
-    setLocalError(null);
-
-    if (activeMode === "FILE") {
-      if (!file) return setLocalError("Vui lòng chọn tệp dữ liệu.");
-      if (file.size > MAX_BYTES) return setLocalError("Kích thước tệp vượt quá giới hạn 5 MiB.");
-      await onCreateJob({
-        file,
-        filename: file.name,
-        module: cfg.module,
-        namespace,
-        sourceId: sourceId || undefined,
-        defaultTopicId: track === "GRAMMAR" && defaultTopicId ? defaultTopicId : undefined,
-      });
-      return;
-    }
-
-    const items = [...queuedItems];
-    const hasCurrentDraft =
-      track === "TOEIC_P7" ? Boolean(gDraft.title.trim()) : Boolean(qDraft.prompt.trim());
-    if (items.length === 0 || hasCurrentDraft) {
-      const current = buildFormItem();
-      if (!current) return;
-      items.push(current);
-    }
-    if (!sourceId) {
-      return setLocalError("Vui lòng chọn Nguồn trích dẫn ở Bước 1 trước khi gửi kiểm tra.");
-    }
-    const json = JSON.stringify({
-      schema_version: 1,
-      items: items.map((entry) => entry.payload),
-    });
-    const blob = new Blob([json], { type: "application/json" });
-    const ok = await onCreateJob({
-      file: blob,
-      filename: `${track.toLowerCase()}-soan-nhanh.json`,
-      module: "QUESTION_BANK",
-      namespace,
-      sourceId,
-      defaultTopicId: track === "GRAMMAR" && defaultTopicId ? defaultTopicId : undefined,
-    });
-    if (ok) {
-      setQueuedItems([]);
-      switchTrack(track);
-    }
-  }
+  const prep = useImportPrep(onCreateJob);
 
   return (
-    <form onSubmit={handleSubmit} className="glass-card admin-form">
-      <div className="admin-card-head">
+    <form
+      onSubmit={prep.handleSubmit}
+      className="glass-card min-w-0 space-y-5 overflow-hidden rounded-card-lg p-6"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <span className="admin-kicker">BƯỚC 1 · CHUẨN BỊ DỮ LIỆU</span>
-          <h2>Chọn loại học liệu, nguồn trích dẫn &amp; đưa dữ liệu vào kiểm tra</h2>
+          <span className="text-xs font-extrabold tracking-[0.14em] text-indigo-deep uppercase">
+            BƯỚC 1 · CHUẨN BỊ DỮ LIỆU
+          </span>
+          <h2 className="mt-1 font-display text-xl font-extrabold text-ink">
+            Chọn loại học liệu, nguồn trích dẫn &amp; đưa dữ liệu vào kiểm tra
+          </h2>
         </div>
-        <Link href="/admin/media" className="btn-ghost btn-sm">
+        <Link
+          href="/admin/media"
+          className={buttonVariants({ variant: "ghost", size: "sm" })}
+        >
           Mở Thư viện Media
         </Link>
       </div>
 
-      <div className="admin-tabs" role="tablist" aria-label="Loại học liệu muốn nhập">
+      <div
+        className="flex flex-wrap gap-2"
+        role="tablist"
+        aria-label="Loại học liệu muốn nhập"
+      >
         {(Object.keys(IMPORT_TRACKS) as ImportTrack[]).map((key) => (
-          <button
+          <Button
             key={key}
-            type="button"
             role="tab"
-            aria-selected={track === key}
-            className={track === key ? "btn-primary btn-sm" : "btn-ghost btn-sm"}
-            onClick={() => switchTrack(key)}
+            aria-selected={prep.track === key}
+            variant={prep.track === key ? "primary" : "ghost"}
+            size="sm"
+            onClick={() => prep.switchTrack(key)}
           >
             {IMPORT_TRACKS[key].label}
-          </button>
+          </Button>
         ))}
       </div>
 
-      <div className="admin-form-grid">
-        <SourceSelect value={sourceId} onChange={setSourceId} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <SourceSelect value={prep.sourceId} onChange={prep.setSourceId} />
         <DraftField label="Namespace">
           <input
-            className="field-input"
-            value={namespace}
-            onChange={(e) => setNamespace(e.target.value)}
+            className="h-11 w-full rounded-card-sm border border-border-subtle bg-white px-3.5 text-sm text-ink focus:border-indigo focus:outline-none"
+            value={prep.namespace}
+            onChange={(e) => prep.setNamespace(e.target.value)}
             placeholder="default"
           />
         </DraftField>
       </div>
 
-      {track === "GRAMMAR" && (
+      {prep.track === "GRAMMAR" && (
         <>
           <TopicSelect
             label="Chủ điểm mặc định"
-            value={defaultTopicId}
-            onChange={setDefaultTopicId}
+            value={prep.defaultTopicId}
+            onChange={prep.setDefaultTopicId}
           />
-          {(!sourceId || !defaultTopicId) && (
-            <p role="status" className="admin-modal-note">
+          {(!prep.sourceId || !prep.defaultTopicId) && (
+            <p role="status" className="text-xs text-text-muted">
               Lưu ý: Tệp thiếu nguồn hoặc chủ điểm vẫn chạy được Dry-run và tạo bản nháp, nhưng sẽ cần bổ sung trước khi xuất bản.
             </p>
           )}
         </>
       )}
 
-      <div className="admin-preview-meta">
-        <strong>QUY TẮC &amp; TỆP MẪU CHO {cfg.label.toUpperCase()}</strong>
-        <ul className="admin-import-rules">
-          {cfg.rules.map((rule) => (
+      <div className="space-y-2 rounded-card-sm border border-border-subtle bg-lavender/20 p-4 text-xs">
+        <strong className="text-ink">
+          QUY TẮC &amp; TỆP MẪU CHO {prep.cfg.label.toUpperCase()}
+        </strong>
+        <ul className="list-disc space-y-1 pl-4 text-text-muted">
+          {prep.cfg.rules.map((rule) => (
             <li key={rule}>{rule}</li>
           ))}
         </ul>
-        {cfg.templates.length > 0 && (
-          <div className="admin-tabs">
-            {cfg.templates.map((tpl) => (
-              <a key={tpl.href} href={tpl.href} download className="btn-ghost btn-sm">
+        {prep.cfg.templates.length > 0 && (
+          <div className="flex flex-wrap gap-2 pt-1">
+            {prep.cfg.templates.map((tpl) => (
+              <a
+                key={tpl.href}
+                href={tpl.href}
+                download
+                className={buttonVariants({ variant: "ghost", size: "sm" })}
+              >
                 {tpl.label}
               </a>
             ))}
@@ -253,82 +116,87 @@ export function ImportPrepPanel({ busy, onCreateJob }: ImportPrepPanelProps) {
         )}
       </div>
 
-      {cfg.supportsForm && (
-        <div className="admin-tabs" aria-label="Cách đưa dữ liệu vào">
-          <button
-            type="button"
-            className={activeMode === "FILE" ? "btn-lime btn-sm" : "btn-ghost btn-sm"}
+      {prep.cfg.supportsForm && (
+        <div className="flex flex-wrap gap-2" aria-label="Cách đưa dữ liệu vào">
+          <Button
+            variant={prep.activeMode === "FILE" ? "lime" : "ghost"}
+            size="sm"
             onClick={() => {
-              setMode("FILE");
-              setLocalError(null);
+              prep.setMode("FILE");
+              prep.setLocalError(null);
             }}
           >
             Tải tệp
-          </button>
-          <button
-            type="button"
-            className={activeMode === "FORM" ? "btn-lime btn-sm" : "btn-ghost btn-sm"}
+          </Button>
+          <Button
+            variant={prep.activeMode === "FORM" ? "lime" : "ghost"}
+            size="sm"
             onClick={() => {
-              setMode("FORM");
-              setLocalError(null);
+              prep.setMode("FORM");
+              prep.setLocalError(null);
             }}
           >
             Soạn nhanh bằng biểu mẫu
-          </button>
+          </Button>
         </div>
       )}
 
-      {localError && (
-        <div role="alert" className="admin-alert">
-          {localError}
-        </div>
-      )}
+      {prep.localError && <ErrorState variant="inline" message={prep.localError} />}
 
-      {activeMode === "FILE" ? (
-        <DraftField label={`Chọn tệp ${cfg.label} *`}>
+      {prep.activeMode === "FILE" ? (
+        <DraftField label={`Chọn tệp ${prep.cfg.label} *`}>
           <input
-            key={track}
+            key={prep.track}
             type="file"
-            accept={cfg.accept}
-            className="field-input"
-            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            accept={prep.cfg.accept}
+            className="w-full rounded-card-sm border border-border-subtle bg-white p-2.5 text-sm text-ink"
+            onChange={(e) => prep.setFile(e.target.files?.[0] ?? null)}
           />
         </DraftField>
       ) : (
-        <div className="admin-import-inline-form">
-          <MediaUploadCountContext.Provider value={setPendingUploads}>
-            {track === "TOEIC_P7" ? (
+        <div className="space-y-4">
+          <MediaUploadCountContext.Provider value={prep.setPendingUploads}>
+            {prep.track === "TOEIC_P7" ? (
               <QuestionGroupDraftFields
-                value={gDraft}
-                onChange={(patch) => setGDraft((prev) => ({ ...prev, ...patch }))}
+                value={prep.gDraft}
+                onChange={(patch) => prep.setGDraft((prev) => ({ ...prev, ...patch }))}
               />
             ) : (
               <QuestionDraftFields
-                value={qDraft}
-                onChange={(patch) => setQDraft((prev) => ({ ...prev, ...patch }))}
+                value={prep.qDraft}
+                onChange={(patch) => prep.setQDraft((prev) => ({ ...prev, ...patch }))}
               />
             )}
           </MediaUploadCountContext.Provider>
-          <div className="admin-tabs">
-            <button type="button" className="btn-ghost btn-sm" disabled={busy || pendingUploads > 0} onClick={handleQueueItem}>
-              <PlusCircle size={14} aria-hidden="true" /> Thêm vào danh sách đợt nhập · {queuedItems.length}
-            </button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={busy || prep.pendingUploads > 0}
+              onClick={prep.handleQueueItem}
+            >
+              <PlusCircle size={14} aria-hidden="true" /> Thêm vào danh sách đợt nhập ·{" "}
+              {prep.queuedItems.length}
+            </Button>
           </div>
-          {queuedItems.length > 0 && (
-            <ul className="admin-sense-list">
-              {queuedItems.map((item, idx) => (
-                <li key={idx}>
-                  <span>
+          {prep.queuedItems.length > 0 && (
+            <ul className="space-y-2">
+              {prep.queuedItems.map((item, idx) => (
+                <li
+                  key={idx}
+                  className="flex items-center justify-between gap-2 rounded-card-sm border border-border-subtle bg-white px-3 py-2 text-sm"
+                >
+                  <span className="truncate">
                     #{idx + 1}: {item.label}
                   </span>
-                  <button
-                    type="button"
-                    className="btn-danger-soft btn-sm"
-                    onClick={() => setQueuedItems((prev) => prev.filter((_, i) => i !== idx))}
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    onClick={() => prep.removeQueuedItem(idx)}
                     aria-label={`Xóa mục ${idx + 1}`}
                   >
                     <Trash2 size={14} aria-hidden="true" />
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
@@ -336,10 +204,15 @@ export function ImportPrepPanel({ busy, onCreateJob }: ImportPrepPanelProps) {
         </div>
       )}
 
-      <div className="admin-form-actions">
-        <button type="submit" disabled={busy || pendingUploads > 0} className="btn-lime btn-sm">
+      <div className="flex justify-end">
+        <Button
+          type="submit"
+          variant="lime"
+          size="sm"
+          disabled={busy || prep.pendingUploads > 0}
+        >
           <FileUp size={14} aria-hidden="true" /> Kiểm tra dữ liệu
-        </button>
+        </Button>
       </div>
     </form>
   );

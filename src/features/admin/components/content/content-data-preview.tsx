@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { useContentRefs } from "../../hooks/use-content-refs";
 import type { ContentRef } from "../../lib/content-lookup-client";
-import { ImportItemCard, MaterialBlock } from "../../shared/import-row-preview";
+import { ImportItemCard, MaterialBlock } from "../../shared/item-preview";
 import { MediaPreview } from "../../media/media-preview";
 
 /** Nhãn tiếng Việt cho các trường của snapshot; trường lạ hiện nguyên tên để không giấu dữ liệu. */

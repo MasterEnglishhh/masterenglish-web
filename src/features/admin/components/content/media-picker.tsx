@@ -56,7 +56,7 @@ export function MediaPicker({
     setError(null);
     const res = await fetchMediaAssets(0, 10, { mediaType, search: query });
     setBusy(false);
-    if (!res.success) return setError(res.error.message);
+    if (!res.ok) return setError(res.error.message);
     setResults(res.data.items.filter((item) => item.status === "READY"));
   }
 
@@ -71,7 +71,7 @@ export function MediaPicker({
         onStep: setUploadStep,
       });
       if (!mounted.current) return;
-      if (!res.success) return setError(res.error.message);
+      if (!res.ok) return setError(res.error.message);
       onChangeRef.current({
         id: res.data.id,
         filename: res.data.originalFilename ?? file.name,

@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
+import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import type { ImportReviewAction } from "../lib/admin-import-client";
+import type { ImportReviewAction } from "./import.model";
 
 const SUMMARY_LABELS: Record<string, string> = {
   DRAFT: "Bản nháp",
@@ -28,50 +30,56 @@ export function ImportReviewActions({
 }) {
   const [confirmPublish, setConfirmPublish] = useState(false);
   const summaryEntries = Object.entries(statusCounts ?? {}).filter(
-    ([, count]) => count > 0,
+    ([, count]) => count > 0
   );
 
   return (
-    <div className="admin-import-review-actions">
-      <div className="admin-tabs">
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-2">
         {canSubmit && (
-          <button
-            type="button"
-            className="btn-ghost btn-sm"
+          <Button
+            variant="ghost"
+            size="sm"
             disabled={busy}
             onClick={() => onAction("submit")}
           >
             Gửi duyệt cả đợt
-          </button>
+          </Button>
         )}
         {canApprove && (
-          <button
-            type="button"
-            className="btn-ghost btn-sm"
+          <Button
+            variant="ghost"
+            size="sm"
             disabled={busy}
             onClick={() => onAction("approve")}
           >
             Duyệt cả đợt
-          </button>
+          </Button>
         )}
-        <button
-          type="button"
-          className="btn-lime btn-sm"
+        <Button
+          variant="lime"
+          size="sm"
           disabled={busy}
           onClick={() => setConfirmPublish(true)}
         >
           Xuất bản cả đợt
-        </button>
-        <Link href="/admin/content" className="btn-ghost btn-sm">
+        </Button>
+        <Link
+          href="/admin/content"
+          className={buttonVariants({ variant: "ghost", size: "sm" })}
+        >
           Mở Quản trị nội dung
         </Link>
       </div>
       {summaryEntries.length > 0 && (
-        <div className="admin-tabs" aria-label="Tổng hợp trạng thái trong trang hiện tại">
+        <div
+          className="flex flex-wrap items-center gap-1.5"
+          aria-label="Tổng hợp trạng thái trong trang hiện tại"
+        >
           {summaryEntries.map(([status, count]) => (
-            <span key={status} className="admin-badge">
+            <Badge key={status} variant="neutral">
               {SUMMARY_LABELS[status] ?? status}: {count}
-            </span>
+            </Badge>
           ))}
         </div>
       )}
@@ -81,17 +89,17 @@ export function ImportReviewActions({
           description="Các nội dung trong đợt cần được duyệt và đủ nguồn trích dẫn, giải thích trước khi xuất bản cho người học."
           onClose={() => setConfirmPublish(false)}
         >
-          <div className="admin-form-actions">
-            <button
-              type="button"
-              className="btn-ghost btn-sm"
+          <div className="mt-5 flex justify-end gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => setConfirmPublish(false)}
             >
               Hủy
-            </button>
-            <button
-              type="button"
-              className="btn-lime btn-sm"
+            </Button>
+            <Button
+              variant="lime"
+              size="sm"
               disabled={busy}
               onClick={() => {
                 setConfirmPublish(false);
@@ -99,7 +107,7 @@ export function ImportReviewActions({
               }}
             >
               Xác nhận xuất bản
-            </button>
+            </Button>
           </div>
         </Dialog>
       )}

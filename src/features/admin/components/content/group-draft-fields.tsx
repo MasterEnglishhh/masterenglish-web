@@ -8,7 +8,7 @@ import {
   emptyPart7Doc,
   type QuestionGroupDraft,
 } from "../../lib/content-payloads";
-import { ImportItemCard } from "../../shared/import-row-preview";
+import { ImportItemCard } from "../../shared/item-preview";
 import { DraftField } from "./draft-field";
 import { MediaPicker } from "./media-picker";
 import { Part7DocumentsField } from "./part7-documents-field";

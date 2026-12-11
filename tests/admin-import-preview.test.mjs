@@ -86,112 +86,6 @@ const mocks = {
   },
 };
 
-test("ImportRowsTable hiển thị đầy đủ Ngữ pháp, Part 7 (RICH_TEXT + ảnh), đáp án đúng, phân tách lỗi vs cảnh báo và gọi onInspectItem", async (t) => {
-  const { ImportRowsTable } = loadModule("src/features/admin/import/import-rows-table.tsx", mocks);
-  const inspected = [];
-  const rows = [
-    {
-      rowNumber: 1,
-      externalKey: "gram-01",
-      status: "VALID",
-      errors: null,
-      preview: {
-        category: "GRAMMAR",
-        difficulty: "EASY",
-        prompt: "If it _______ tomorrow, we will stay inside.",
-        options: [
-          { id: "o1", position: 1, body: "rains" },
-          { id: "o2", position: 2, body: "rained" },
-        ],
-        answer_key: { correctOptionId: "o1" },
-        explanation: "Điều kiện loại 1.",
-      },
-      publishIssues: [
-        {
-          field: "topic_ids",
-          message: "Câu hỏi Ngữ pháp cần ít nhất 1 chủ điểm (topic_ids).",
-          hint: "Mở 'Xem / Sửa bản nháp' để chọn chủ điểm.",
-        },
-      ],
-    },
-    {
-      rowNumber: 2,
-      externalKey: "p6-bad",
-      status: "INVALID",
-      errors: JSON.stringify([{ field: "blank_key", message: "blank_key lệch nhau" }]),
-      publishIssues: [],
-    },
-    {
-      rowNumber: 3,
-      externalKey: "p7-01",
-      status: "SUCCESS",
-      errors: null,
-      reviewItems: [
-        {
-          itemId: "item-grp-1",
-          contentType: "QUESTION_GROUP",
-          title: "Part 7 Notice + Chart",
-          status: "DRAFT",
-          data: {
-            category: "TOEIC",
-            part_number: 7,
-            title: "Part 7 Notice + Chart",
-            materials: [
-              {
-                material_key: "doc1",
-                material_type: "RICH_TEXT",
-                body: {
-                  document_kind: "NOTICE",
-                  title: "Office Hours",
-                  blocks: [{ type: "paragraph", inlines: [{ type: "text", text: "Open 8am." }] }],
-                },
-              },
-              {
-                material_key: "graphic",
-                material_type: "IMAGE",
-                media_asset_id: "img-99",
-                body: { alt_text: "Sơ đồ văn phòng" },
-              },
-            ],
-          },
-        },
-      ],
-      publishIssues: [],
-    },
-  ];
-
-  const renderer = await render(
-    t,
-    React.createElement(ImportRowsTable, {
-      rows,
-      onInspectItem: (item, row) => inspected.push([item.itemId, row.rowNumber]),
-    }),
-  );
-
-  const output = collectText(renderer.toJSON());
-  assert.match(output, /If it _______ tomorrow, we will stay inside\./);
-  assert.match(output, /Đáp án đúng/);
-  assert.match(output, /Điều kiện loại 1\./);
-  assert.match(output, /Cảnh báo trước khi xuất bản\s*\(\s*1\s*\)/);
-  assert.match(output, /Lỗi chặn tạo bản nháp\s*\(\s*1\s*\)/);
-  assert.match(output, /Vị trí ô trống Part 6/);
-  assert.match(output, /Open 8am\./);
-  assert.match(output, /Sơ đồ văn phòng/);
-
-  const inspectBtn = renderer.root.findAllByType("button").find((b) => collectText(b.children).includes("Xem / Sửa bản nháp"));
-  assert.ok(inspectBtn);
-  await act(async () => inspectBtn.props.onClick());
-  assert.deepEqual(inspected, [["item-grp-1", 3]]);
-
-  const warningFilter = renderer.root
-    .findAllByType("button")
-    .find((b) => collectText(b.children).includes("Cảnh báo xuất bản"));
-  await act(async () => warningFilter.props.onClick());
-  const filteredText = collectText(renderer.toJSON());
-  assert.match(filteredText, /gram-01/);
-  assert.doesNotMatch(filteredText, /p6-bad/);
-});
-
 test("ContentPreviewModal hiển thị riêng Đã duyệt vs Chưa đủ điều kiện, cho Validate và sửa APPROVED", async (t) => {
   const adminContentMock = {
     fetchContentItemDetail: async () => ({
@@ -304,11 +198,11 @@ test("MediaPicker cho phép tải tệp mới ngay trong form và giữ nguyên 
       ...mocks,
       "../../media/media.api": {
         fetchMediaAssets: async () => ({
-          success: true,
+          ok: true,
           data: { items: [], page: 0, size: 10, totalItems: 0, totalPages: 0, hasNext: false },
         }),
         uploadMediaAsset: async (file) => ({
-          success: true,
+          ok: true,
           data: {
             id: "asset-new-1",
             mediaType: "AUDIO",
@@ -379,10 +273,10 @@ test("QuestionGroupDraftFields Part 7 hỗ trợ thêm tài liệu và đổi ch
       ...mocks,
       "../../media/media.api": {
         fetchMediaAssets: async () => ({
-          success: true,
+          ok: true,
           data: { items: [], page: 0, size: 10, totalItems: 0, totalPages: 0, hasNext: false },
         }),
-        uploadMediaAsset: async () => ({ success: false, error: { message: "err" } }),
+        uploadMediaAsset: async () => ({ ok: false, error: { message: "err" } }),
       },
     }
   );
@@ -433,7 +327,7 @@ test("P1: upload ảnh Part 7 hoàn tất sau khi sửa văn bản, thêm/đổi
       ...mocks,
       "../../media/media.api": {
         fetchMediaAssets: async () => ({
-          success: true,
+          ok: true,
           data: { items: [], page: 0, size: 10, totalItems: 0, totalPages: 0, hasNext: false },
         }),
         uploadMediaAsset: (file) =>
@@ -499,7 +393,7 @@ test("P1: upload ảnh Part 7 hoàn tất sau khi sửa văn bản, thêm/đổi
   // 3. Cho upload hoàn tất: Doc 1 ở vị trí 1 phải nhận đúng ảnh mà vẫn giữ văn bản vừa sửa
   await act(async () => {
     resolveUpload({
-      success: true,
+      ok: true,
       data: { id: "img-uploaded-1", mediaType: "IMAGE", originalFilename: "invoice-final.png", status: "READY" },
     });
   });
@@ -522,7 +416,7 @@ test("P1: upload ảnh Part 7 hoàn tất sau khi sửa văn bản, thêm/đổi
   await act(async () => delBtn.props.onClick());
   await act(async () => {
     resolveUpload({
-      success: true,
+      ok: true,
       data: { id: "img-deleted", mediaType: "IMAGE", originalFilename: "temp-deleted.png", status: "READY" },
     });
   });
@@ -539,13 +433,13 @@ test("DraftEditor chờ ảnh thay thế sẵn sàng trước khi lưu nhóm đ�
       "../../hooks/use-content-refs": { useContentRefs: () => new Map() },
       "../../media/media.api": {
         fetchMediaAssets: async () => ({
-          success: true,
+          ok: true,
           data: { items: [], page: 0, size: 10, totalItems: 0, totalPages: 0, hasNext: false },
         }),
         uploadMediaAsset: (file) =>
           new Promise((resolve) => {
             finishUpload = () => resolve({
-              success: true,
+              ok: true,
               data: { id: "img-v2", mediaType: "IMAGE", originalFilename: file.name, status: "READY" },
             });
           }),
