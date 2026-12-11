@@ -7,7 +7,7 @@ import {
   type ImportReviewItem,
   type ImportRowIssue,
 } from "../lib/admin-import-client";
-import { ImportRowPreview } from "./import-row-preview";
+import { ImportRowPreview } from "../shared/import-row-preview";
 
 type RowQuickFilter = "ALL" | "BLOCKING" | "PUBLISH_WARNINGS" | "READY";
 

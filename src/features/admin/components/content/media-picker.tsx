@@ -5,10 +5,10 @@ import {
   fetchMediaAssets,
   uploadMediaAsset,
   type MediaAssetView,
-} from "../../lib/admin-media-client";
+} from "../../media/media.api";
 import type { MediaPick } from "../../lib/content-payloads";
 import { DraftField } from "./draft-field";
-import { MediaPreview } from "./media-preview";
+import { MediaPreview } from "../../media/media-preview";
 import { MediaUploadCountContext } from "./media-upload-count";
 
 /** Chọn học liệu từ thư viện hoặc tải tệp mới trực tiếp ngay trong form. */

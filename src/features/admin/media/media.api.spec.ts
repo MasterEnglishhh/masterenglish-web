@@ -11,7 +11,7 @@ import {
   reserveMediaUpload,
   stageMediaBytes,
   uploadMediaAsset,
-} from "./admin-media-client";
+} from "./media.api";
 
 const UP = "e5000000-0080-4000-8000-000000000001";
 const ASSET = "e5000000-0081-4000-8000-000000000001";

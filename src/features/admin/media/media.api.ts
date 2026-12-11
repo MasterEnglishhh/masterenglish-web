@@ -4,7 +4,7 @@ import {
   isUuid,
 } from "@/lib/http/api-validation";
 import type { PageResponse } from "@/lib/http/http";
-import { requestWithAuth, type AdminResult } from "./admin-client";
+import { requestWithAuth, type AdminResult } from "../lib/admin-client";
 
 const MiB = 1024 * 1024;
 

@@ -2,7 +2,7 @@
 
 import { isRecord } from "@/lib/http/api-validation";
 import type { ImportJobRowView, ImportReviewItem } from "../lib/admin-import-client";
-import { MediaPreview } from "./content/media-preview";
+import { MediaPreview } from "../media/media-preview";
 
 const STATUS_LABELS: Record<string, string> = {
   DRAFT: "Bản nháp",

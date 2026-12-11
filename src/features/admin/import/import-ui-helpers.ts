@@ -2,7 +2,7 @@ import type {
   ImportJobRowView,
   ImportJobView,
   ImportReviewItem,
-} from "./admin-import-client";
+} from "../lib/admin-import-client";
 import type { ContentItem, ContentModule } from "../types/content-ops";
 
 export type ImportTrack =

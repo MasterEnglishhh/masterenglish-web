@@ -12,9 +12,9 @@ import {
 import {
   IMPORT_TRACKS,
   type ImportTrack,
-} from "../lib/import-ui-helpers";
-import { DraftField } from "./content/draft-field";
-import { MediaUploadCountContext } from "./content/media-upload-count";
+} from "./import-ui-helpers";
+import { DraftField } from "../components/content/draft-field";
+import { MediaUploadCountContext } from "../components/content/media-upload-count";
 import {
   emptyQuestion,
   emptyQuestionGroup,
@@ -22,9 +22,9 @@ import {
   QuestionGroupDraftFields,
   type QuestionDraft,
   type QuestionGroupDraft,
-} from "./content/practice-draft-fields";
-import { SourceSelect } from "./content/source-select";
-import { TopicSelect } from "./content/topic-select";
+} from "../components/content/practice-draft-fields";
+import { SourceSelect } from "../components/content/source-select";
+import { TopicSelect } from "../components/content/topic-select";
 
 type InputMode = "FILE" | "FORM";
 const MAX_BYTES = 5 * 1024 * 1024;

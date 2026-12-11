@@ -21,9 +21,9 @@ import {
 import {
   summarizeRevisionStatuses,
   toImportModalItem,
-} from "../lib/import-ui-helpers";
+} from "./import-ui-helpers";
 import type { ContentItem } from "../types/content-ops";
-import { ContentPreviewModal } from "./content/content-preview-modal";
+import { ContentPreviewModal } from "../components/content/content-preview-modal";
 import { ImportHistory } from "./import-history";
 import { ImportPrepPanel } from "./import-prep-panel";
 import { ImportReviewActions } from "./import-review-actions";

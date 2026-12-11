@@ -1,5 +1,5 @@
-import type { MediaAssetView } from "../lib/admin-media-client";
-import { MediaPreview } from "./content/media-preview";
+import type { MediaAssetView } from "./media.api";
+import { MediaPreview } from "./media-preview";
 
 const STATUS_LABELS: Record<string, string> = {
   READY: "Sẵn sàng",

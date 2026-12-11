@@ -5,5 +5,5 @@ export { AdminContent } from "./components/admin-content";
 export { AdminUsers } from "./users/admin-users";
 export { AdminUserDetail } from "./users/admin-user-detail";
 export { AdminSystem } from "./system/admin-system";
-export { AdminImport } from "./components/admin-import";
-export { AdminMedia } from "./components/admin-media";
+export { AdminImport } from "./import/admin-import";
+export { AdminMedia } from "./media/admin-media";

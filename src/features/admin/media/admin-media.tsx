@@ -19,7 +19,7 @@ import {
   stageMediaBytes,
   type MediaAssetView,
   type UploadStatusView,
-} from "../lib/admin-media-client";
+} from "./media.api";
 import { MediaCard } from "./media-card";
 
 export function AdminMedia() {

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { useMediaTicket } from "@/hooks/use-media-ticket";
-import { mediaContentUrl } from "../../lib/content-lookup-client";
+import { mediaContentUrl } from "../lib/content-lookup-client";
 
 /** Xem ảnh (có phóng to), nghe audio đã tải lên; loại khác mở trong tab mới. */
 export function MediaPreview({ id, mediaType, alt }: { id: string; mediaType: string; alt?: string }) {

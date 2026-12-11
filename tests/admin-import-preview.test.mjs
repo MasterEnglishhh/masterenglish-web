@@ -76,10 +76,18 @@ const mocks = {
     MediaPreview: ({ id, mediaType, alt }) =>
       React.createElement("div", { "data-media-id": id, "data-media-type": mediaType }, alt || id),
   },
+  "../media/media-preview": {
+    MediaPreview: ({ id, mediaType, alt }) =>
+      React.createElement("div", { "data-media-id": id, "data-media-type": mediaType }, alt || id),
+  },
+  "../../media/media-preview": {
+    MediaPreview: ({ id, mediaType, alt }) =>
+      React.createElement("div", { "data-media-id": id, "data-media-type": mediaType }, alt || id),
+  },
 };
 
 test("ImportRowsTable hiển thị đầy đủ Ngữ pháp, Part 7 (RICH_TEXT + ảnh), đáp án đúng, phân tách lỗi vs cảnh báo và gọi onInspectItem", async (t) => {
-  const { ImportRowsTable } = loadModule("src/features/admin/components/import-rows-table.tsx", mocks);
+  const { ImportRowsTable } = loadModule("src/features/admin/import/import-rows-table.tsx", mocks);
   const inspected = [];
   const rows = [
     {
@@ -294,7 +302,7 @@ test("MediaPicker cho phép tải tệp mới ngay trong form và giữ nguyên 
     "src/features/admin/components/content/group-draft-fields.tsx",
     {
       ...mocks,
-      "../../lib/admin-media-client": {
+      "../../media/media.api": {
         fetchMediaAssets: async () => ({
           success: true,
           data: { items: [], page: 0, size: 10, totalItems: 0, totalPages: 0, hasNext: false },
@@ -369,7 +377,7 @@ test("QuestionGroupDraftFields Part 7 hỗ trợ thêm tài liệu và đổi ch
     "src/features/admin/components/content/group-draft-fields.tsx",
     {
       ...mocks,
-      "../../lib/admin-media-client": {
+      "../../media/media.api": {
         fetchMediaAssets: async () => ({
           success: true,
           data: { items: [], page: 0, size: 10, totalItems: 0, totalPages: 0, hasNext: false },
@@ -423,7 +431,7 @@ test("P1: upload ảnh Part 7 hoàn tất sau khi sửa văn bản, thêm/đổi
     "src/features/admin/components/content/group-draft-fields.tsx",
     {
       ...mocks,
-      "../../lib/admin-media-client": {
+      "../../media/media.api": {
         fetchMediaAssets: async () => ({
           success: true,
           data: { items: [], page: 0, size: 10, totalItems: 0, totalPages: 0, hasNext: false },
@@ -529,7 +537,7 @@ test("DraftEditor chờ ảnh thay thế sẵn sàng trước khi lưu nhóm đ�
     {
       ...mocks,
       "../../hooks/use-content-refs": { useContentRefs: () => new Map() },
-      "../../lib/admin-media-client": {
+      "../../media/media.api": {
         fetchMediaAssets: async () => ({
           success: true,
           data: { items: [], page: 0, size: 10, totalItems: 0, totalPages: 0, hasNext: false },
