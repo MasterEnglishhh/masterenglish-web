@@ -1,8 +1,8 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowIcon } from "@/components/shared/arrow-icon";
 import { Mascot } from "@/components/shared/mascot";
 import { StatusBadge, type Status } from "@/components/shared/status-badge";
 import { useAuthSession } from "@/features/auth";
@@ -81,7 +81,7 @@ export function LearningHome() {
             quên.
           </p>
           <Link className="btn-lime" href="/learn/vocabulary">
-            Khám phá từ vựng <ArrowIcon />
+            Khám phá từ vựng <ArrowRight size={18} aria-hidden="true" />
           </Link>
         </div>
         <Mascot
@@ -113,7 +113,7 @@ export function LearningHome() {
                   <small>{item.body}</small>
                   <StatusBadge status={item.status} />
                 </span>
-                <ArrowIcon />
+                <ArrowRight size={18} aria-hidden="true" />
               </Link>
             ))}
           </div>

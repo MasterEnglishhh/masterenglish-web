@@ -1,6 +1,5 @@
 "use client";
-import { KeyRound, MailCheck } from "lucide-react";
-import { ArrowIcon } from "@/components/shared/arrow-icon";
+import { ArrowRight, KeyRound, MailCheck } from "lucide-react";
 import { useForgotPasswordForm } from "../hooks/use-forgot-password-form";
 import { AuthField } from "./auth-field";
 import { PasswordChecklist } from "./password-checklist";
@@ -227,7 +226,7 @@ export function ForgotPasswordForm() {
         {pending ? (
           <span className="auth-spinner" aria-hidden="true" />
         ) : (
-          <ArrowIcon />
+          <ArrowRight size={18} aria-hidden="true" />
         )}
       </button>
       {stage === "otp" && (

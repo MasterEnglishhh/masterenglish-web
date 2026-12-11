@@ -1,7 +1,6 @@
 "use client";
 
-import { MailCheck, RotateCcw } from "lucide-react";
-import { ArrowIcon } from "@/components/shared/arrow-icon";
+import { ArrowRight, MailCheck, RotateCcw } from "lucide-react";
 import type { useRegisterForm } from "../hooks/use-register-form";
 
 export function RegistrationOtpForm({
@@ -129,7 +128,7 @@ export function RegistrationOtpForm({
           {pending === "verify" ? (
             <span className="auth-spinner" aria-hidden="true" />
           ) : (
-            <ArrowIcon />
+            <ArrowRight size={18} aria-hidden="true" />
           )}
         </button>
         <div className="registration-resend">

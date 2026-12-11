@@ -1,8 +1,8 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowIcon } from "@/components/shared/arrow-icon";
 import { EmptyState } from "@/components/shared/empty-state";
 import { StatusBadge } from "@/components/shared/status-badge";
 import {
@@ -80,7 +80,7 @@ export function AiTutorPreview() {
                 Thử lại
               </button>
               <Link href="/learn/toeic" className="btn-ghost">
-                Mở khu luyện TOEIC <ArrowIcon />
+                Mở khu luyện TOEIC <ArrowRight size={18} aria-hidden="true" />
               </Link>
             </div>
           }
@@ -96,7 +96,7 @@ export function AiTutorPreview() {
           idSuffix="-tutor"
           action={
             <Link href="/learn/results" className="btn-primary">
-              Mở kết quả luyện tập <ArrowIcon />
+              Mở kết quả luyện tập <ArrowRight size={18} aria-hidden="true" />
             </Link>
           }
         >
@@ -111,7 +111,7 @@ export function AiTutorPreview() {
           idSuffix="-tutor-soon"
           action={
             <Link href="/learn/toeic" className="btn-primary">
-              Mở khu luyện TOEIC <ArrowIcon />
+              Mở khu luyện TOEIC <ArrowRight size={18} aria-hidden="true" />
             </Link>
           }
         >

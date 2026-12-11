@@ -1,8 +1,8 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowIcon } from "@/components/shared/arrow-icon";
 import { useLoginForm } from "../hooks/use-login-form";
 import { AuthField } from "./auth-field";
 
@@ -172,7 +172,7 @@ export function LoginForm() {
         {isSubmitting ? (
           <span className="auth-spinner" aria-hidden="true" />
         ) : (
-          <ArrowIcon />
+          <ArrowRight size={18} aria-hidden="true" />
         )}
       </button>
     </form>

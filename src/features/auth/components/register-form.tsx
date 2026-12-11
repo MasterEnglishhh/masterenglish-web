@@ -1,7 +1,6 @@
 "use client";
 
-import { Mail, ShieldCheck } from "lucide-react";
-import { ArrowIcon } from "@/components/shared/arrow-icon";
+import { ArrowRight, Mail, ShieldCheck } from "lucide-react";
 import { useRegisterForm } from "../hooks/use-register-form";
 import { AuthField } from "./auth-field";
 import { PasswordChecklist } from "./password-checklist";
@@ -151,7 +150,7 @@ export function RegisterForm() {
         {pending === "register" ? (
           <span className="auth-spinner" aria-hidden="true" />
         ) : (
-          <ArrowIcon />
+          <ArrowRight size={18} aria-hidden="true" />
         )}
       </button>
 

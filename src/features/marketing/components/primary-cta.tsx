@@ -1,7 +1,7 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { ArrowIcon } from "@/components/shared/arrow-icon";
 import { getRoleHome, useAuthSession } from "@/features/auth";
 
 /**
@@ -22,7 +22,7 @@ export function PrimaryCta({ className = "" }: { className?: string }) {
               ? "Vào không gian học"
               : "Về trang chủ"}
       </span>
-      <ArrowIcon />
+      <ArrowRight size={18} aria-hidden="true" />
     </Link>
   );
 }
