@@ -2,9 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { apiErrorMessage, type HttpOutcome } from "@/lib/http/http";
+import type { ApiResult } from "@/lib/http/result";
 
 /** Dữ liệu chỉ thuộc lần tải hiện tại; giữ bản xác nhận cũ khi tải lại thất bại. */
-export function useApiResource<T>(load: (signal: AbortSignal) => Promise<HttpOutcome<T>>) {
+export function useApiResource<T>(
+  load: (signal: AbortSignal) => Promise<HttpOutcome<T> | ApiResult<T>>
+) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -19,7 +22,7 @@ export function useApiResource<T>(load: (signal: AbortSignal) => Promise<HttpOut
         const result = await load(controller.signal);
         if (controller.signal.aborted) return;
         if (result.ok) setData(result.data);
-        else setError(apiErrorMessage(result));
+        else setError("error" in result ? result.error.message : apiErrorMessage(result));
       } catch {
         if (!controller.signal.aborted) setError("Chưa tải được dữ liệu. Vui lòng thử lại.");
       } finally {

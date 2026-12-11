@@ -2,13 +2,16 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchMistakes, mistakeRetryInput } from "../mistakes.api";
-import { apiErrorMessage } from "@/lib/http/http";
-import { useStartAttempt } from "@/features/practice";
-import { useApiResource } from "@/hooks/use-api-resource";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Pagination } from "@/components/ui/pagination";
+import { useStartAttempt } from "@/features/practice";
+import { useApiResource } from "@/hooks/use-api-resource";
+import { fetchMistakes } from "../mistakes.api";
+import { mistakeRetryInput } from "../mistakes.model";
 
 const CATEGORY_LABELS: Record<string, string> = {
   TOEIC: "TOEIC",
@@ -52,12 +55,13 @@ export function MistakesView() {
     try {
       const res = await fetchMistakes({ category, size: 100 }, ctrl.signal);
       if (ctrl.signal.aborted) return;
-      if (!res.ok) return setRetryError(apiErrorMessage(res));
+      if (!res.ok) return setRetryError(res.error.message);
       const input = mistakeRetryInput(res.data.items, category);
-      if (!input)
+      if (!input) {
         return setRetryError(
           "Không còn câu sai nào có thể luyện lại trong phân hệ này."
         );
+      }
       await start(input);
     } finally {
       if (retryController.current === ctrl) {
@@ -69,10 +73,11 @@ export function MistakesView() {
 
   return (
     <>
-      <div className="study-form">
-        <label>
+      <div className="my-5 flex flex-wrap items-end gap-4">
+        <label className="grid min-w-0 flex-[1_1_180px] max-w-xs gap-2 font-bold text-ink">
           Phân hệ
           <select
+            className="min-h-11 w-full min-w-0 rounded-card-sm border border-border-subtle bg-[var(--glass-bg-solid)] px-3.5 py-2.5 text-base font-semibold text-ink sm:text-sm"
             value={category}
             onChange={(e) => {
               setCategory(e.target.value);
@@ -85,17 +90,20 @@ export function MistakesView() {
             <option value="VOCABULARY">Từ vựng</option>
           </select>
         </label>
+        <Button
+          variant="primary"
+          size="md"
+          disabled={!category || preparing || pending}
+          onClick={() => void retryMistakes()}
+        >
+          {preparing || pending ? "Đang tạo lượt luyện..." : "Luyện lại các câu này"}
+        </Button>
       </div>
-      <button
-        type="button"
-        className="btn-primary"
-        disabled={!category || preparing || pending}
-        onClick={() => void retryMistakes()}
-      >
-        {preparing || pending ? "Đang tạo lượt luyện..." : "Luyện lại các câu này"}
-      </button>
+
       {(retryError || failure) && (
-        <p role="alert">{retryError ?? failure}</p>
+        <p role="alert" className="my-2 text-sm font-bold text-danger">
+          {retryError ?? failure}
+        </p>
       )}
       {error && <ErrorState message={error} onRetry={reload} />}
       {isLoading && <p role="status">Đang tải sổ lỗi sai...</p>}
@@ -107,29 +115,44 @@ export function MistakesView() {
               lại.
             </EmptyState>
           ) : (
-            <ul className="study-list">
+            <ul className="m-0 grid list-none gap-3 p-0">
               {data.items.map((m) => (
-                <li key={m.id} className="glass-card study-card">
-                  <div>
-                    <strong>
-                      {CATEGORY_LABELS[m.category] ?? m.category}
-                      {m.partNumber ? ` · Part ${m.partNumber}` : ""} · Sai{" "}
-                      {m.wrongCount} lần
-                    </strong>
-                    <p>{m.prompt || `Câu #${m.displayNumber}`}</p>
-                    <span>
-                      Trạng thái: {STATUS_LABELS[m.status] ?? m.status}
-                      {!m.canPractice && m.unavailableReason
-                        ? ` · ${m.unavailableReason}`
-                        : ""}
-                    </span>
-                  </div>
-                  <Link
-                    className="btn-ghost"
-                    href={`/learn/results?attempt=${encodeURIComponent(m.sourceAttemptId)}`}
+                <li key={m.id}>
+                  <Card
+                    variant="glass"
+                    padding="none"
+                    className="flex min-w-0 flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-6 break-words"
                   >
-                    Xem bài gốc
-                  </Link>
+                    <div className="grid gap-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <strong className="text-ink">
+                          {CATEGORY_LABELS[m.category] ?? m.category}
+                          {m.partNumber ? ` · Part ${m.partNumber}` : ""} · Sai{" "}
+                          {m.wrongCount} lần
+                        </strong>
+                        <Badge
+                          variant={m.status === "OPEN" ? "warning" : "success"}
+                          size="sm"
+                        >
+                          {STATUS_LABELS[m.status] ?? m.status}
+                        </Badge>
+                      </div>
+                      <p className="m-0 leading-relaxed text-text-muted">
+                        {m.prompt || `Câu #${m.displayNumber}`}
+                      </p>
+                      {!m.canPractice && m.unavailableReason && (
+                        <span className="text-xs font-semibold text-danger">
+                          {m.unavailableReason}
+                        </span>
+                      )}
+                    </div>
+                    <Link
+                      className={buttonVariants({ variant: "ghost", size: "md" })}
+                      href={`/learn/results?attempt=${encodeURIComponent(m.sourceAttemptId)}`}
+                    >
+                      Xem bài gốc
+                    </Link>
+                  </Card>
                 </li>
               ))}
             </ul>

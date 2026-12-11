@@ -3,35 +3,23 @@
 import Link from "next/link";
 import { useCallback, useMemo, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  ArrowRight,
-  CheckCircle2,
-  Clock,
-  FileText,
-  Layers,
-  PlayCircle,
-  Search,
-} from "lucide-react";
-import { ErrorState } from "@/components/shared/error-state";
+import { Search } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Pagination } from "@/components/ui/pagination";
-import { useApiResource } from "@/hooks/use-api-resource";
 import { fetchHistory, fetchPracticeSets } from "@/features/practice";
-import { difficultyClass, difficultyLabel } from "../toeic.model";
+import { useApiResource } from "@/hooks/use-api-resource";
+import { cn } from "@/lib/cn";
+import {
+  difficultyLabel,
+  parseToeicCatalogQuery,
+  partFilterChips,
+} from "../toeic.model";
+import { ToeicSetCard } from "./toeic-set-card";
 import { ToeicSetDetail } from "./toeic-set-detail";
-import "../styles/toeic.css";
-
-const partFilterChips = [
-  { value: "", label: "Tất cả" },
-  { value: "0", label: "Full Test (Nhiều Part)" },
-  { value: "1", label: "Part 1" },
-  { value: "2", label: "Part 2" },
-  { value: "3", label: "Part 3" },
-  { value: "4", label: "Part 4" },
-  { value: "5", label: "Part 5" },
-  { value: "6", label: "Part 6" },
-  { value: "7", label: "Part 7" },
-];
 
 export function ToeicHome() {
   const params = useSearchParams();
@@ -45,12 +33,7 @@ export function ToeicHome() {
 function ToeicCatalogView() {
   const params = useSearchParams();
   const router = useRouter();
-  const q = params.get("q") ?? "";
-  const part = params.get("part") ?? "";
-  const difficulty = params.get("difficulty") ?? "";
-  const page = /^\d+$/.test(params.get("page") ?? "")
-    ? Math.min(Number(params.get("page")), 100000)
-    : 0;
+  const { q, part, difficulty, page } = parseToeicCatalogQuery(params);
 
   const loadSets = useCallback(
     (signal: AbortSignal) =>
@@ -120,14 +103,6 @@ function ToeicCatalogView() {
     });
   }
 
-  function selectPart(nextPart: string) {
-    pushQuery({ q, part: nextPart, difficulty });
-  }
-
-  function paginate(nextPage: number) {
-    pushQuery({ q, part, difficulty, page: nextPage - 1 });
-  }
-
   return (
     <main className="learning-content inner-page">
       <div className="page-heading">
@@ -143,33 +118,41 @@ function ToeicCatalogView() {
         </p>
       </div>
 
-      <section
-        className="glass-card toeic-toolbar"
+      <Card
+        variant="glass"
+        padding="none"
+        className="mb-5 grid gap-4 p-4 sm:px-6 sm:py-5"
         aria-label="Tìm kiếm và lọc bộ đề TOEIC"
       >
         <form
           key={`${q}/${difficulty}`}
-          className="toeic-search-form"
+          className="flex flex-wrap items-end gap-3"
           onSubmit={applyForm}
         >
-          <label className="toeic-search-field">
+          <label className="grid min-w-0 flex-[2_1_240px] gap-1.5 text-[13px] font-extrabold text-ink">
             Tìm bộ đề
-            <span className="toeic-search-input-wrap">
-              <Search size={16} className="toeic-search-icon" aria-hidden />
-              <input
+            <span className="relative flex items-center">
+              <Search
+                size={16}
+                className="pointer-events-none absolute left-3.5 text-text-muted"
+                aria-hidden
+              />
+              <Input
                 name="q"
                 type="search"
                 maxLength={100}
                 defaultValue={q}
                 placeholder="Nhập tên bộ đề hoặc từ khóa..."
+                className="pl-10"
               />
             </span>
           </label>
-          <label className="toeic-select-field">
+          <label className="grid min-w-0 flex-[1_1_160px] gap-1.5 text-[13px] font-extrabold text-ink">
             Độ khó
             <select
               name="difficulty"
               defaultValue={difficulty}
+              className="min-h-[46px] w-full rounded-card-sm border-[1.5px] border-border-subtle bg-white px-3.5 text-base font-semibold text-ink sm:text-sm"
               onChange={(e) =>
                 pushQuery({ q, part, difficulty: e.target.value })
               }
@@ -182,18 +165,21 @@ function ToeicCatalogView() {
               ))}
             </select>
           </label>
-          <button className="btn-primary" type="submit">
+          <Button variant="primary" size="md" type="submit">
             Tìm kiếm
-          </button>
+          </Button>
           {hasActiveFilter && (
-            <Link href="/learn/toeic" className="btn-ghost">
+            <Link
+              href="/learn/toeic"
+              className={buttonVariants({ variant: "ghost", size: "md" })}
+            >
               Xóa bộ lọc
             </Link>
           )}
         </form>
 
         <div
-          className="toeic-part-chips"
+          className="flex flex-wrap gap-2"
           role="group"
           aria-label="Lọc nhanh theo Part"
         >
@@ -204,24 +190,32 @@ function ToeicCatalogView() {
                 key={chip.value || "all"}
                 type="button"
                 aria-pressed={active}
-                className={`toeic-chip ${active ? "active" : ""}`}
-                onClick={() => selectPart(chip.value)}
+                className={cn(
+                  "inline-flex min-h-9 [@media(pointer:coarse)]:min-h-11 items-center rounded-pill border px-3.5 py-1.5 text-[13px] font-bold transition-[background-color,border-color,color,transform] duration-200 cursor-pointer",
+                  active
+                    ? "border-indigo bg-indigo text-white"
+                    : "border-border-subtle bg-[var(--glass-bg-solid)] text-ink hover:-translate-y-px hover:border-indigo"
+                )}
+                onClick={() => pushQuery({ q, part: chip.value, difficulty })}
               >
                 {chip.label}
               </button>
             );
           })}
         </div>
-      </section>
+      </Card>
 
-      <div className="study-actions">
+      <div className="my-4 flex flex-wrap gap-3">
         <Link
           href="/learn/results?category=TOEIC&status=IN_PROGRESS"
-          className="btn-ghost"
+          className={buttonVariants({ variant: "ghost", size: "md" })}
         >
           Tiếp tục bài đang làm
         </Link>
-        <Link href="/learn/results?category=TOEIC" className="btn-ghost">
+        <Link
+          href="/learn/results?category=TOEIC"
+          className={buttonVariants({ variant: "ghost", size: "md" })}
+        >
           Kết quả TOEIC
         </Link>
       </div>
@@ -247,7 +241,10 @@ function ToeicCatalogView() {
               title="Chưa có bộ đề phù hợp"
               action={
                 hasActiveFilter ? (
-                  <Link href="/learn/toeic" className="btn-primary">
+                  <Link
+                    href="/learn/toeic"
+                    className={buttonVariants({ variant: "primary", size: "md" })}
+                  >
                     Xem tất cả bộ đề
                   </Link>
                 ) : undefined
@@ -257,87 +254,19 @@ function ToeicCatalogView() {
             </EmptyState>
           ) : (
             <div
-              className={`toeic-catalog ${isLoading ? "is-loading" : ""}`}
+              className={cn(
+                "my-5 mb-7 grid grid-cols-1 gap-5 transition-opacity duration-150 md:grid-cols-2 lg:grid-cols-3",
+                isLoading && "pointer-events-none opacity-60"
+              )}
               aria-busy={isLoading}
             >
-              {data.items.map((item) => {
-                const status = statusBySetId.get(item.id);
-                const isFull = item.partNumber === null;
-                return (
-                  <article
-                    key={item.id}
-                    className="glass-card study-card toeic-card"
-                  >
-                    <div className="toeic-card-head">
-                      <div className="toeic-card-badges">
-                        <span
-                          className={`toeic-badge ${isFull ? "toeic-badge-full" : "toeic-badge-part"}`}
-                        >
-                          {isFull ? "Full Test" : `Part ${item.partNumber}`}
-                        </span>
-                        {item.difficulty && (
-                          <span
-                            className={`toeic-badge ${difficultyClass[item.difficulty] ?? ""}`}
-                          >
-                            {difficultyLabel[item.difficulty]}
-                          </span>
-                        )}
-                        {status?.hasInProgress ? (
-                          <span className="toeic-status-badge in-progress">
-                            <PlayCircle size={13} aria-hidden />
-                            Đang làm dở
-                          </span>
-                        ) : status?.hasSubmitted ? (
-                          <span className="toeic-status-badge submitted">
-                            <CheckCircle2 size={13} aria-hidden />
-                            Đã làm
-                          </span>
-                        ) : null}
-                      </div>
-
-                      <h2>{item.title}</h2>
-
-                      <ul className="toeic-card-meta">
-                        <li>
-                          <Clock size={14} aria-hidden />
-                          <span>
-                            {item.timeLimitSeconds === null
-                              ? "Không giới hạn"
-                              : `${Math.ceil(item.timeLimitSeconds / 60)} phút`}
-                          </span>
-                        </li>
-                        <li>
-                          <FileText size={14} aria-hidden />
-                          <span>
-                            {item.questionCount === null
-                              ? "Chọn khi mở đề"
-                              : `${item.questionCount} câu`}
-                          </span>
-                        </li>
-                        {item.groupCount > 0 && (
-                          <li>
-                            <Layers size={14} aria-hidden />
-                            <span>{item.groupCount} nhóm</span>
-                          </li>
-                        )}
-                      </ul>
-                    </div>
-
-                    <div className="toeic-card-footer">
-                      <span className="section-kicker">
-                        {isFull ? "NHIỀU PART" : `PART ${item.partNumber}`}
-                      </span>
-                      <Link
-                        className="btn-primary btn-sm"
-                        href={`/learn/toeic?set=${encodeURIComponent(item.id)}`}
-                      >
-                        Chi tiết
-                        <ArrowRight size={15} aria-hidden />
-                      </Link>
-                    </div>
-                  </article>
-                );
-              })}
+              {data.items.map((item) => (
+                <ToeicSetCard
+                  key={item.id}
+                  item={item}
+                  status={statusBySetId.get(item.id)}
+                />
+              ))}
             </div>
           )}
 
@@ -345,7 +274,9 @@ function ToeicCatalogView() {
             page={page + 1}
             totalPages={data.totalPages}
             hasNext={data.hasNext}
-            onChange={paginate}
+            onChange={(nextPage) =>
+              pushQuery({ q, part, difficulty, page: nextPage - 1 })
+            }
             label="Phân trang bộ đề TOEIC"
             summary={`${data.totalItems} bộ đề`}
           />

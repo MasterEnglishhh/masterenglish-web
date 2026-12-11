@@ -3,22 +3,23 @@
 import Link from "next/link";
 import { useCallback, useSyncExternalStore } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ProgressView } from "@/features/vocabulary";
+import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
+import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Pagination } from "@/components/ui/pagination";
 import {
   AttemptReview,
   fetchHistory,
   fetchResults,
   fetchTopicStatistics,
 } from "@/features/practice";
-import { isRecord } from "@/lib/http/api-validation";
-import { requestJson } from "@/lib/http/http";
+import { ProgressView } from "@/features/vocabulary";
 import { useApiResource } from "@/hooks/use-api-resource";
-import { EmptyState } from "@/components/shared/empty-state";
-import { ErrorState } from "@/components/shared/error-state";
-import { Pagination } from "@/components/ui/pagination";
-import { StatisticsPanel } from "./statistics-panel";
 import { dateRange } from "../date-range.model";
+import { fetchGrammarTopicsProgress } from "../results.api";
 import { MistakesView } from "./mistakes-view";
+import { StatisticsPanel } from "./statistics-panel";
 
 function ResultDetail({ id }: { id: string }) {
   const load = useCallback(
@@ -28,8 +29,11 @@ function ResultDetail({ id }: { id: string }) {
   const { data, error, reload } = useApiResource(load);
   return (
     <>
-      <div className="study-actions">
-        <Link href="/learn/results" className="btn-ghost">
+      <div className="my-4 flex flex-wrap gap-3">
+        <Link
+          href="/learn/results"
+          className={buttonVariants({ variant: "ghost", size: "md" })}
+        >
           ← Lịch sử bài luyện
         </Link>
       </div>
@@ -48,20 +52,7 @@ function GrammarStatistics({ from, to }: { from?: string; to?: string }) {
     async (signal: AbortSignal) => {
       const [statsRes, topicsRes] = await Promise.all([
         fetchTopicStatistics(signal, from && to ? { from, to } : undefined),
-        requestJson<{ topicId: string; name: string }[]>(
-          "/api/v1/grammar/progress/topics",
-          {
-            signal,
-            validate: (v) =>
-              Array.isArray(v) &&
-              v.every(
-                (t) =>
-                  isRecord(t) &&
-                  typeof t.topicId === "string" &&
-                  typeof t.name === "string"
-              ),
-          }
-        ),
+        fetchGrammarTopicsProgress(signal),
       ]);
       if (!statsRes.ok) return statsRes;
       const topicNames: Record<string, string> = {};
@@ -77,22 +68,31 @@ function GrammarStatistics({ from, to }: { from?: string; to?: string }) {
   );
   const { data, error, reload } = useApiResource(load);
   return (
-    <section className="glass-card study-card">
-      <h2>Thống kê ngữ pháp theo chủ điểm</h2>
-      <p>Tổng hợp các câu đã nộp, bao gồm bài luyện kết hợp nhiều chủ điểm.</p>
+    <Card variant="glass" padding="none" className="min-w-0 p-5 sm:p-6 break-words">
+      <h2 className="mt-0 font-black text-ink">Thống kê ngữ pháp theo chủ điểm</h2>
+      <p className="leading-relaxed text-text-muted">
+        Tổng hợp các câu đã nộp, bao gồm bài luyện kết hợp nhiều chủ điểm.
+      </p>
       {error && (
         <ErrorState variant="inline" message={error} onRetry={reload} />
       )}
       {data ? (
         data.stats.length ? (
-          <ul className="study-list">
+          <ul className="m-0 grid list-none gap-3 p-0">
             {data.stats.map((item) => (
-              <li key={item.topicId}>
-                <Link href={`/learn/grammar?topic=${item.topicId}`}>
-                  <strong>
-                    {data.topicNames[item.topicId] ?? `Chủ điểm · ${item.topicId.slice(0, 8)}`}
+              <li
+                key={item.topicId}
+                className="border-b border-border-subtle py-2.5"
+              >
+                <Link
+                  href={`/learn/grammar?topic=${item.topicId}`}
+                  className="block min-h-11"
+                >
+                  <strong className="block text-ink">
+                    {data.topicNames[item.topicId] ??
+                      `Chủ điểm · ${item.topicId.slice(0, 8)}`}
                   </strong>
-                  <span>
+                  <span className="mt-1 block text-text-muted">
                     {item.attemptCount} lượt · {item.correctCount}/
                     {item.questionCount} câu đúng ·{" "}
                     {item.accuracyPercent === null
@@ -104,12 +104,12 @@ function GrammarStatistics({ from, to }: { from?: string; to?: string }) {
             ))}
           </ul>
         ) : (
-          <p>Chưa có thống kê từ bài luyện đã nộp.</p>
+          <p className="text-text-muted">Chưa có thống kê từ bài luyện đã nộp.</p>
         )
       ) : (
         !error && <p role="status">Đang tải thống kê...</p>
       )}
-    </section>
+    </Card>
   );
 }
 
@@ -134,10 +134,12 @@ function History() {
   const from = picked.range?.from;
   const to = picked.range?.to;
   const load = useCallback(
-    (signal: AbortSignal) => fetchHistory({ category, status, page, from, to }, signal),
+    (signal: AbortSignal) =>
+      fetchHistory({ category, status, page, from, to }, signal),
     [category, status, page, from, to]
   );
   const { data, error, isLoading, reload } = useApiResource(load);
+
   function update(key: string, value: string) {
     const next = new URLSearchParams(params);
     next.delete("page");
@@ -150,12 +152,14 @@ function History() {
     query.set("page", String(next - 1));
     router.push(`/learn/results?${query}`);
   }
+
   return (
     <>
-      <div className="study-form">
-        <label>
+      <div className="my-5 flex flex-wrap items-end gap-4">
+        <label className="grid min-w-0 flex-[1_1_160px] gap-2 font-bold text-ink">
           Loại bài
           <select
+            className="min-h-11 w-full min-w-0 rounded-card-sm border border-border-subtle bg-[var(--glass-bg-solid)] px-3.5 py-2.5 text-base font-semibold text-ink sm:text-sm"
             value={category}
             onChange={(e) => update("category", e.target.value)}
           >
@@ -165,9 +169,10 @@ function History() {
             <option value="VOCABULARY">Từ vựng</option>
           </select>
         </label>
-        <label>
+        <label className="grid min-w-0 flex-[1_1_160px] gap-2 font-bold text-ink">
           Trạng thái
           <select
+            className="min-h-11 w-full min-w-0 rounded-card-sm border border-border-subtle bg-[var(--glass-bg-solid)] px-3.5 py-2.5 text-base font-semibold text-ink sm:text-sm"
             value={status}
             onChange={(e) => update("status", e.target.value)}
           >
@@ -177,13 +182,25 @@ function History() {
             <option value="ABANDONED">Đã đóng</option>
           </select>
         </label>
-        <label>
+        <label className="grid min-w-0 flex-[1_1_160px] gap-2 font-bold text-ink">
           Từ ngày
-          <input type="date" max={today} value={fromDraft} onChange={(e) => update("from", e.target.value)} />
+          <input
+            className="min-h-11 w-full min-w-0 rounded-card-sm border border-border-subtle bg-[var(--glass-bg-solid)] px-3.5 py-2.5 text-base font-semibold text-ink sm:text-sm"
+            type="date"
+            max={today}
+            value={fromDraft}
+            onChange={(e) => update("from", e.target.value)}
+          />
         </label>
-        <label>
+        <label className="grid min-w-0 flex-[1_1_160px] gap-2 font-bold text-ink">
           Đến ngày
-          <input type="date" max={today} value={toDraft} onChange={(e) => update("to", e.target.value)} />
+          <input
+            className="min-h-11 w-full min-w-0 rounded-card-sm border border-border-subtle bg-[var(--glass-bg-solid)] px-3.5 py-2.5 text-base font-semibold text-ink sm:text-sm"
+            type="date"
+            max={today}
+            value={toDraft}
+            onChange={(e) => update("to", e.target.value)}
+          />
         </label>
       </div>
       {picked.error && <p role="status">{picked.error}</p>}
@@ -194,45 +211,51 @@ function History() {
       {data && !isLoading && !error && (
         <>
           {data.items.length ? (
-            <ul className="study-list practice-history">
+            <ul className="m-0 grid list-none gap-3 p-0">
               {data.items.map((item) => (
-                <li key={item.id} className="glass-card study-card">
-                  <div>
-                    <h2>
-                      {item.category === "TOEIC"
-                        ? "TOEIC"
-                        : item.category === "GRAMMAR"
-                          ? "Ngữ pháp"
-                          : "Từ vựng"}{" "}
-                      · {item.totalCount} câu
-                    </h2>
-                    <p>
-                      {new Date(item.startedAt).toLocaleString("vi-VN")} ·{" "}
-                      {item.status === "IN_PROGRESS"
-                        ? "Đang làm"
-                        : item.status === "SUBMITTED"
-                          ? "Đã nộp"
-                          : "Đã đóng"}
-                    </p>
-                    {item.status === "SUBMITTED" && (
-                      <p>
-                        {item.correctCount ?? 0}/{item.totalCount} câu đúng
-                        {item.category !== "TOEIC" && item.score !== null
-                          ? ` · ${item.score}%`
-                          : ""}
+                <li key={item.id}>
+                  <Card
+                    variant="glass"
+                    padding="none"
+                    className="flex min-w-0 flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-6 break-words"
+                  >
+                    <div>
+                      <h2 className="mt-0 font-black text-ink">
+                        {item.category === "TOEIC"
+                          ? "TOEIC"
+                          : item.category === "GRAMMAR"
+                            ? "Ngữ pháp"
+                            : "Từ vựng"}{" "}
+                        · {item.totalCount} câu
+                      </h2>
+                      <p className="m-0 leading-relaxed text-text-muted">
+                        {new Date(item.startedAt).toLocaleString("vi-VN")} ·{" "}
+                        {item.status === "IN_PROGRESS"
+                          ? "Đang làm"
+                          : item.status === "SUBMITTED"
+                            ? "Đã nộp"
+                            : "Đã đóng"}
                       </p>
+                      {item.status === "SUBMITTED" && (
+                        <p className="m-0 leading-relaxed text-text-muted">
+                          {item.correctCount ?? 0}/{item.totalCount} câu đúng
+                          {item.category !== "TOEIC" && item.score !== null
+                            ? ` · ${item.score}%`
+                            : ""}
+                        </p>
+                      )}
+                    </div>
+                    {item.status !== "ABANDONED" && (
+                      <Link
+                        className={buttonVariants({ variant: "primary", size: "md" })}
+                        href={`/learn/${item.status === "SUBMITTED" ? "results" : "practice"}?attempt=${item.id}`}
+                      >
+                        {item.status === "SUBMITTED"
+                          ? "Xem kết quả"
+                          : "Tiếp tục làm bài"}
+                      </Link>
                     )}
-                  </div>
-                  {item.status !== "ABANDONED" && (
-                    <Link
-                      className="btn-primary"
-                      href={`/learn/${item.status === "SUBMITTED" ? "results" : "practice"}?attempt=${item.id}`}
-                    >
-                      {item.status === "SUBMITTED"
-                        ? "Xem kết quả"
-                        : "Tiếp tục làm bài"}
-                    </Link>
-                  )}
+                  </Card>
                 </li>
               ))}
             </ul>
@@ -240,11 +263,17 @@ function History() {
             <EmptyState
               title="Chưa có bài luyện phù hợp"
               action={
-                <div className="study-actions">
-                  <Link href="/learn/grammar" className="btn-primary">
+                <div className="my-4 flex flex-wrap gap-3">
+                  <Link
+                    href="/learn/grammar"
+                    className={buttonVariants({ variant: "primary", size: "md" })}
+                  >
                     Luyện ngữ pháp
                   </Link>
-                  <Link href="/learn/toeic" className="btn-ghost">
+                  <Link
+                    href="/learn/toeic"
+                    className={buttonVariants({ variant: "ghost", size: "md" })}
+                  >
                     Luyện TOEIC
                   </Link>
                 </div>
@@ -282,24 +311,33 @@ export function ResultsPage() {
         </h1>
         <p>Lịch sử bài luyện, thống kê, sổ lỗi sai và tiến độ học tập của bạn.</p>
       </div>
-      <nav className="study-actions" aria-label="Nhóm kết quả">
+      <nav className="my-4 flex flex-wrap gap-3" aria-label="Nhóm kết quả">
         <Link
           href="/learn/results"
-          className={!vocabulary && !mistakes ? "btn-primary" : "btn-ghost"}
+          className={buttonVariants({
+            variant: !vocabulary && !mistakes ? "primary" : "ghost",
+            size: "md",
+          })}
           aria-current={!vocabulary && !mistakes ? "page" : undefined}
         >
-          Ngữ pháp & TOEIC
+          Ngữ pháp &amp; TOEIC
         </Link>
         <Link
           href="/learn/results?view=mistakes"
-          className={mistakes ? "btn-primary" : "btn-ghost"}
+          className={buttonVariants({
+            variant: mistakes ? "primary" : "ghost",
+            size: "md",
+          })}
           aria-current={mistakes ? "page" : undefined}
         >
           Sổ lỗi sai
         </Link>
         <Link
           href="/learn/results?view=vocabulary"
-          className={vocabulary ? "btn-primary" : "btn-ghost"}
+          className={buttonVariants({
+            variant: vocabulary ? "primary" : "ghost",
+            size: "md",
+          })}
           aria-current={vocabulary ? "page" : undefined}
         >
           Tiến độ từ vựng

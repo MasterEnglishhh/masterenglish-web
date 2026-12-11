@@ -3,13 +3,16 @@
 import { useMemo, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { ErrorState } from "@/components/shared/error-state";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   useStartAttempt,
   type PracticeSetAvailability,
   type PracticeSetDetail,
 } from "@/features/practice";
-
-const practiceTimeOptions = [5, 10, 15, 20, 30, 45, 60, 90, 120];
+import { cn } from "@/lib/cn";
+import { practiceTimeOptions } from "../toeic.model";
 
 export function ToeicModeSelector({
   setId,
@@ -49,15 +52,12 @@ export function ToeicModeSelector({
   const allSelected =
     allPartNumbers.length > 0 &&
     selectedParts.length === allPartNumbers.length;
-
   const sortedSelectedParts = useMemo(
     () => [...selectedParts].sort((a, b) => a - b),
     [selectedParts]
   );
-
   const timeLimitSeconds =
     timeLimitMinutes === "" ? null : Number(timeLimitMinutes) * 60;
-
   const examMinutes =
     data.timeLimitSeconds !== null
       ? Math.ceil(data.timeLimitSeconds / 60)
@@ -72,20 +72,11 @@ export function ToeicModeSelector({
     );
   }
 
-  function selectAllParts() {
+  function handleTabChange(next: string) {
+    const mode = next === "EXAM" ? "EXAM" : "PRACTICE";
+    if (mode === activeTab) return;
     launch.reset();
-    setSelectedParts(allPartNumbers);
-  }
-
-  function clearAllParts() {
-    launch.reset();
-    setSelectedParts([]);
-  }
-
-  function switchTab(nextTab: "PRACTICE" | "EXAM") {
-    if (nextTab === activeTab) return;
-    launch.reset();
-    setActiveTab(nextTab);
+    setActiveTab(mode);
   }
 
   const practiceDisabled =
@@ -94,116 +85,95 @@ export function ToeicModeSelector({
     (canPickParts && selectedParts.length === 0);
 
   return (
-    <section
-      className="glass-card toeic-mode-card"
+    <Card
+      variant="glass"
+      padding="none"
+      className="grid gap-4 p-5 sm:p-7"
       aria-label="Chọn hình thức làm bài"
     >
-      <div
-        className="toeic-tabs"
-        role="tablist"
-        aria-label="Chế độ làm bài TOEIC"
-      >
-        <button
-          id="tab-practice"
-          type="button"
-          role="tab"
-          aria-selected={effectiveTab === "PRACTICE"}
-          aria-controls="panel-practice"
-          className="toeic-tab"
-          onClick={() => switchTab("PRACTICE")}
-        >
-          Luyện tập
-        </button>
-        {supportsExam && (
-          <button
-            id="tab-exam"
-            type="button"
-            role="tab"
-            aria-selected={effectiveTab === "EXAM"}
-            aria-controls="panel-exam"
-            className="toeic-tab"
-            onClick={() => switchTab("EXAM")}
-          >
-            Làm full test
-          </button>
+      <Tabs value={effectiveTab} onValueChange={handleTabChange}>
+        <TabsList aria-label="Chế độ làm bài TOEIC">
+          <TabsTrigger value="PRACTICE">Luyện tập</TabsTrigger>
+          {supportsExam && <TabsTrigger value="EXAM">Làm full test</TabsTrigger>}
+        </TabsList>
+
+        {availabilityChecking && (
+          <p role="status" className="mt-3 text-sm font-semibold text-text-muted">
+            Đang kiểm tra trạng thái bộ đề...
+          </p>
         )}
-      </div>
+        {!availabilityChecking && availabilityError && (
+          <ErrorState
+            variant="inline"
+            message={availabilityError}
+            onRetry={onRetryAvailability}
+          />
+        )}
+        {!availabilityChecking && !availabilityError && blocked && availability && (
+          <p role="status" className="mt-3 text-sm font-semibold text-text-muted">
+            Bộ đề tạm chưa sẵn sàng ({availability.status}).
+          </p>
+        )}
 
-      {availabilityChecking && (
-        <p role="status" className="practice-notice">
-          Đang kiểm tra trạng thái bộ đề...
-        </p>
-      )}
-      {!availabilityChecking && availabilityError && (
-        <ErrorState
-          variant="inline"
-          message={availabilityError}
-          onRetry={onRetryAvailability}
-        />
-      )}
-      {!availabilityChecking && !availabilityError && blocked && availability && (
-        <p role="status" className="practice-notice">
-          Bộ đề tạm chưa sẵn sàng ({availability.status}).
-        </p>
-      )}
-
-      {effectiveTab === "PRACTICE" ? (
-        <div
-          id="panel-practice"
-          role="tabpanel"
-          aria-labelledby="tab-practice"
-          className="toeic-tab-panel"
-        >
+        <TabsContent value="PRACTICE" className="mt-4">
           {data.partBreakdown.length > 0 && (
             <>
-              <div className="toeic-parts-head">
-                <h3>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h3 className="m-0 text-[1.05rem] font-black text-ink">
                   {canPickParts
                     ? "Chọn phần thi muốn luyện"
                     : "Các phần thi trong bộ đề"}
                 </h3>
                 {canPickParts ? (
-                  <div className="toeic-parts-actions">
-                    <button
-                      type="button"
-                      className="btn-ghost btn-sm"
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       disabled={allSelected}
-                      onClick={selectAllParts}
+                      onClick={() => {
+                        launch.reset();
+                        setSelectedParts(allPartNumbers);
+                      }}
                     >
                       Chọn tất cả
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-ghost btn-sm"
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       disabled={selectedParts.length === 0}
-                      onClick={clearAllParts}
+                      onClick={() => {
+                        launch.reset();
+                        setSelectedParts([]);
+                      }}
                     >
                       Bỏ chọn
-                    </button>
+                    </Button>
                   </div>
                 ) : (
-                  <span className="toeic-empty-note">
+                  <span className="text-sm text-text-muted">
                     Bộ đề này luyện toàn bộ phần thi
                   </span>
                 )}
               </div>
 
-              <ul className="toeic-parts-list">
+              <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 md:grid-cols-2">
                 {data.partBreakdown.map((part) => {
                   const checked = selectedParts.includes(part.partNumber);
                   const partInfo = (
-                    <div className="toeic-part-info">
-                      <strong>
+                    <div className="grid min-w-0 gap-1">
+                      <strong className="text-[14.5px] font-extrabold text-ink">
                         Part {part.partNumber} · {part.title}
                       </strong>
-                      <span className="toeic-part-meta">
+                      <span className="text-[12.5px] font-bold text-indigo-deep">
                         {part.questionCount === null
                           ? "Số câu được chọn khi bắt đầu"
                           : `${part.questionCount} câu`}
                         {part.groupCount ? ` · ${part.groupCount} nhóm` : ""}
                       </span>
                       {part.description && (
-                        <p className="toeic-part-desc">{part.description}</p>
+                        <p className="m-0 text-[13px] leading-normal text-text-muted">
+                          {part.description}
+                        </p>
                       )}
                     </div>
                   );
@@ -211,17 +181,23 @@ export function ToeicModeSelector({
                     <li key={part.partNumber}>
                       {canPickParts ? (
                         <label
-                          className={`toeic-part-item ${checked ? "checked" : ""}`}
+                          className={cn(
+                            "flex cursor-pointer items-start gap-3 rounded-card-md border-[1.5px] px-4 py-3.5 transition-colors",
+                            checked
+                              ? "border-indigo bg-lavender-wash"
+                              : "border-border-subtle bg-[var(--glass-bg-solid)] hover:border-indigo"
+                          )}
                         >
                           <input
                             type="checkbox"
+                            className="mt-0.5 h-5 w-5 flex-none cursor-pointer accent-indigo"
                             checked={checked}
                             onChange={() => togglePart(part.partNumber)}
                           />
                           {partInfo}
                         </label>
                       ) : (
-                        <div className="toeic-part-item readonly">
+                        <div className="flex items-start gap-3 rounded-card-md border-[1.5px] border-border-subtle bg-[var(--glass-bg-solid)] px-4 py-3.5">
                           {partInfo}
                         </div>
                       )}
@@ -232,13 +208,13 @@ export function ToeicModeSelector({
             </>
           )}
 
-          <div className="toeic-time-control">
-            <label htmlFor="toeic-time-limit">
+          <div className="grid max-w-[320px] gap-2">
+            <label htmlFor="toeic-time-limit" className="text-sm font-extrabold text-ink">
               Giới hạn thời gian (Để trống để làm không giới hạn)
             </label>
             <select
               id="toeic-time-limit"
-              className="toeic-time-select"
+              className="min-h-11 w-full rounded-card-sm border border-border-subtle bg-[var(--glass-bg-solid)] px-3.5 py-2.5 text-base font-semibold text-ink sm:text-sm"
               value={timeLimitMinutes}
               onChange={(e) => {
                 launch.reset();
@@ -254,10 +230,10 @@ export function ToeicModeSelector({
             </select>
           </div>
 
-          <div className="study-actions">
-            <button
-              type="button"
-              className="btn-primary"
+          <div className="flex flex-wrap gap-3">
+            <Button
+              variant="primary"
+              size="md"
               disabled={practiceDisabled}
               onClick={() =>
                 void launch.start({
@@ -279,65 +255,62 @@ export function ToeicModeSelector({
                   ? "Thử lại lượt vừa mở"
                   : "LUYỆN TẬP"}
               <ArrowRight size={16} aria-hidden />
-            </button>
+            </Button>
           </div>
-        </div>
-      ) : (
-        <div
-          id="panel-exam"
-          role="tabpanel"
-          aria-labelledby="tab-exam"
-          className="toeic-tab-panel"
-        >
-          <div className="toeic-exam-notice">
-            <p>
-              Sẵn sàng để bắt đầu làm full test? Để đạt được kết quả chính xác
-              nhất, bạn hãy dành trọn {examMinutes} phút cho bài thi này.
-            </p>
-            <ul>
-              <li>
-                Bao gồm toàn bộ các phần của bộ đề theo đúng cấu trúc đề thi.
-              </li>
-              <li>
-                Đồng hồ đếm ngược {examMinutes} phút và tự động nộp bài khi hết
-                giờ.
-              </li>
-              <li>
-                Đáp án, giải thích và bản chép lời chi tiết được mở sau khi nộp
-                bài.
-              </li>
-            </ul>
-          </div>
+        </TabsContent>
 
-          <div className="study-actions">
-            <button
-              type="button"
-              className="btn-primary"
-              disabled={blocked || launch.pending}
-              onClick={() =>
-                void launch.start({
-                  source: {
-                    type: "PRACTICE_SET",
-                    practiceSetId: setId,
-                  },
-                  mode: "EXAM",
-                })
-              }
-            >
-              {launch.pending
-                ? "Đang mở phòng thi..."
-                : launch.hasRetry
-                  ? "Thử lại mở phòng thi"
-                  : "BẮT ĐẦU THI"}
-              <ArrowRight size={16} aria-hidden />
-            </button>
-          </div>
-        </div>
-      )}
+        {supportsExam && (
+          <TabsContent value="EXAM" className="mt-4">
+            <div className="grid gap-2.5 rounded-card-md border border-lavender-line bg-lavender-wash px-5 py-4.5">
+              <p className="m-0 font-bold leading-relaxed text-ink">
+                Sẵn sàng để bắt đầu làm full test? Để đạt được kết quả chính xác
+                nhất, bạn hãy dành trọn {examMinutes} phút cho bài thi này.
+              </p>
+              <ul className="m-0 grid gap-1.5 pl-5 text-sm leading-normal text-text-muted">
+                <li>
+                  Bao gồm toàn bộ các phần của bộ đề theo đúng cấu trúc đề thi.
+                </li>
+                <li>
+                  Đồng hồ đếm ngược {examMinutes} phút và tự động nộp bài khi hết
+                  giờ.
+                </li>
+                <li>
+                  Đáp án, giải thích và bản chép lời chi tiết được mở sau khi nộp
+                  bài.
+                </li>
+              </ul>
+            </div>
+
+            <div className="flex flex-wrap gap-3">
+              <Button
+                variant="primary"
+                size="md"
+                disabled={blocked || launch.pending}
+                onClick={() =>
+                  void launch.start({
+                    source: {
+                      type: "PRACTICE_SET",
+                      practiceSetId: setId,
+                    },
+                    mode: "EXAM",
+                  })
+                }
+              >
+                {launch.pending
+                  ? "Đang mở phòng thi..."
+                  : launch.hasRetry
+                    ? "Thử lại mở phòng thi"
+                    : "BẮT ĐẦU THI"}
+                <ArrowRight size={16} aria-hidden />
+              </Button>
+            </div>
+          </TabsContent>
+        )}
+      </Tabs>
 
       {launch.failure && (
         <ErrorState variant="inline" message={launch.failure} />
       )}
-    </section>
+    </Card>
   );
 }

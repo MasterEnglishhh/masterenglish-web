@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Clock, FileText, Layers, PlayCircle } from "lucide-react";
 import { ErrorState } from "@/components/shared/error-state";
-import { apiErrorMessage, type PageResponse } from "@/lib/http/http";
-import { isUuid } from "@/lib/http/api-validation";
-import { useApiResource } from "@/hooks/use-api-resource";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import {
   fetchHistory,
   fetchPracticeSet,
@@ -15,10 +15,16 @@ import {
   type PracticeSetAvailability,
   type PracticeSetDetail,
 } from "@/features/practice";
-import { difficultyClass, difficultyLabel } from "../toeic.model";
+import { useApiResource } from "@/hooks/use-api-resource";
+import { isUuid } from "@/lib/http/api-validation";
+import { apiErrorMessage, type PageResponse } from "@/lib/http/http";
+import {
+  difficultyBadgeTone,
+  difficultyLabel,
+  formatAttemptModeAndParts,
+} from "../toeic.model";
 import { ToeicModeSelector } from "./toeic-mode-selector";
-import { formatAttemptModeAndParts, ToeicSetHistory } from "./toeic-set-history";
-import "../styles/toeic.css";
+import { ToeicSetHistory } from "./toeic-set-history";
 
 interface AvailabilityState {
   checking: boolean;
@@ -98,7 +104,7 @@ function SetDetailContent({
       availabilityState.data.status !== "READY");
 
   return (
-    <div className="toeic-detail-stack">
+    <div className="grid gap-6">
       {isDynamic && (
         <DynamicAvailabilityChecker
           setId={data.id}
@@ -107,45 +113,52 @@ function SetDetailContent({
         />
       )}
 
-      <section className="glass-card toeic-detail-hero">
-        <div className="toeic-card-badges">
-          <span
-            className={`toeic-badge ${data.partNumber === null ? "toeic-badge-full" : "toeic-badge-part"}`}
+      <Card variant="glass" padding="none" className="grid gap-4 p-5 sm:p-8">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge
+            size="sm"
+            className={
+              data.partNumber === null
+                ? "border-transparent bg-indigo text-white"
+                : "border-transparent bg-lavender-wash text-indigo-deep"
+            }
           >
             {data.partNumber === null
               ? "Full Test · Nhiều Part"
               : `Part ${data.partNumber}`}
-          </span>
+          </Badge>
           {data.difficulty && (
-            <span
-              className={`toeic-badge ${difficultyClass[data.difficulty] ?? ""}`}
-            >
+            <Badge size="sm" className={difficultyBadgeTone[data.difficulty]}>
               {difficultyLabel[data.difficulty]}
-            </span>
+            </Badge>
           )}
         </div>
 
-        <h1>{data.title}</h1>
+        <h1 className="m-0 text-[clamp(1.6rem,3.2vw,2.3rem)] font-black leading-tight text-ink">
+          {data.title}
+        </h1>
         {data.description && (
-          <p className="toeic-detail-desc">{data.description}</p>
+          <p className="m-0 max-w-[72ch] leading-relaxed text-text-muted">
+            {data.description}
+          </p>
         )}
 
-        <dl className="toeic-detail-stats">
-          <div className="toeic-detail-stat">
-            <dt>
+        <dl className="m-0 grid grid-cols-1 gap-3 md:grid-cols-3">
+          <div className="grid gap-1 rounded-card-md border border-border-subtle bg-[var(--glass-bg-solid)] px-4 py-3.5">
+            <dt className="flex items-center gap-1.5 text-xs font-extrabold tracking-wider text-text-muted uppercase">
               <Clock size={12} aria-hidden /> Thời gian làm bài
             </dt>
-            <dd>
+            <dd className="m-0 text-[1.15rem] font-black tabular-nums text-ink">
               {data.timeLimitSeconds === null
                 ? "Không giới hạn"
                 : `${Math.ceil(data.timeLimitSeconds / 60)} phút`}
             </dd>
           </div>
-          <div className="toeic-detail-stat">
-            <dt>
+          <div className="grid gap-1 rounded-card-md border border-border-subtle bg-[var(--glass-bg-solid)] px-4 py-3.5">
+            <dt className="flex items-center gap-1.5 text-xs font-extrabold tracking-wider text-text-muted uppercase">
               <Layers size={12} aria-hidden /> Số phần thi
             </dt>
-            <dd>
+            <dd className="m-0 text-[1.15rem] font-black tabular-nums text-ink">
               {data.partBreakdown.length > 0
                 ? `${data.partBreakdown.length} phần`
                 : data.partNumber === null
@@ -153,18 +166,18 @@ function SetDetailContent({
                   : `Part ${data.partNumber}`}
             </dd>
           </div>
-          <div className="toeic-detail-stat">
-            <dt>
+          <div className="grid gap-1 rounded-card-md border border-border-subtle bg-[var(--glass-bg-solid)] px-4 py-3.5">
+            <dt className="flex items-center gap-1.5 text-xs font-extrabold tracking-wider text-text-muted uppercase">
               <FileText size={12} aria-hidden /> Tổng số câu
             </dt>
-            <dd>
+            <dd className="m-0 text-[1.15rem] font-black tabular-nums text-ink">
               {data.questionCount === null
                 ? "Chọn khi mở đề"
                 : `${data.questionCount} câu`}
             </dd>
           </div>
         </dl>
-      </section>
+      </Card>
 
       {inProgressHistory.error && (
         <ErrorState
@@ -175,26 +188,30 @@ function SetDetailContent({
       )}
 
       {inProgressAttempt && (
-        <section
-          className="glass-card toeic-resume-banner"
+        <Card
+          variant="solid"
+          padding="none"
+          className="flex flex-wrap items-center justify-between gap-4 border-[1.5px] border-warning bg-[linear-gradient(135deg,rgba(254,243,199,0.9),rgba(255,255,255,0.9))] px-6 py-4"
           aria-label="Bài làm đang dở"
         >
-          <div className="toeic-resume-copy">
-            <strong>Bạn đang có lượt làm dở cho bộ đề này</strong>
-            <span>
+          <div className="grid gap-1">
+            <strong className="text-base text-[#78350f]">
+              Bạn đang có lượt làm dở cho bộ đề này
+            </strong>
+            <span className="text-[13.5px] font-semibold text-warning-ink">
               {formatAttemptModeAndParts(inProgressAttempt)} ·{" "}
               {inProgressAttempt.totalCount} câu · Bắt đầu lúc{" "}
               {new Date(inProgressAttempt.startedAt).toLocaleString("vi-VN")}
             </span>
           </div>
           <Link
-            className="btn-primary"
+            className={buttonVariants({ variant: "primary", size: "md" })}
             href={`/learn/practice?attempt=${encodeURIComponent(inProgressAttempt.id)}`}
           >
             <PlayCircle size={18} aria-hidden />
             Tiếp tục làm bài
           </Link>
-        </section>
+        </Card>
       )}
 
       <ToeicSetHistory
@@ -273,7 +290,10 @@ function SetDetailLoader({ setId }: { setId: string }) {
 export function ToeicSetDetail({ setId }: { setId: string }) {
   return (
     <main className="learning-content inner-page">
-      <Link href="/learn/toeic" className="toeic-back-link">
+      <Link
+        href="/learn/toeic"
+        className="mb-3 inline-flex min-h-11 items-center gap-2 font-extrabold text-indigo-deep hover:underline"
+      >
         <ArrowLeft size={16} aria-hidden />
         Danh sách bộ đề
       </Link>
