@@ -2,17 +2,17 @@
 
 import { useState, type FormEvent } from "react";
 import { ErrorState } from "@/components/shared/error-state";
-import { apiErrorMessage } from "@/lib/http/http";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/forms/checkbox";
+import { Input } from "@/components/ui/forms/input";
 import { findUserIdByEmail } from "./notifications.api";
-import type {
-  NotificationFilters,
-  ReminderRule,
-} from "./notifications.model";
 import {
   deliveryChannels,
   deliveryStatuses,
   notificationTypes,
-} from "./notification-validation";
+  type NotificationFilters,
+  type ReminderRule,
+} from "./notifications.model";
 
 export const typeLabels: Record<string, string> = {
   REVIEW_DUE: "Đến hạn ôn tập",
@@ -32,7 +32,11 @@ export const channelLabels: Record<string, string> = {
   EMAIL: "Email",
 };
 
+const SELECT_CLASS =
+  "h-11 w-full min-w-0 rounded-card-sm border-[1.5px] border-border-subtle bg-white px-3.5 text-base sm:text-sm font-semibold text-ink focus:border-indigo focus:outline-none";
+
 type Mode = "feed" | "learnerHistory" | "deliveries" | "adminHistory";
+
 export function NotificationFiltersForm({
   mode,
   busy,
@@ -62,10 +66,12 @@ export function NotificationFiltersForm({
   const [error, setError] = useState<string | null>(null);
   const [pinnedUserId, setPinnedUserId] = useState(initialUserId);
   const [resolving, setResolving] = useState(false);
+
   const update = (key: string, value: string | boolean) => {
     setDraft((current) => ({ ...current, [key]: value }));
     setError(null);
   };
+
   const submit = async (event: FormEvent, pinned = pinnedUserId ?? null) => {
     event.preventDefault();
     const from = draft.from ? new Date(draft.from) : null;
@@ -75,9 +81,7 @@ export function NotificationFiltersForm({
       (to && !Number.isFinite(to.getTime())) ||
       (from && to && from > to)
     ) {
-      setError(
-        "Khoảng thời gian không hợp lệ: thời điểm bắt đầu cần trước hoặc bằng kết thúc."
-      );
+      setError("Khoảng thời gian không hợp lệ: thời điểm bắt đầu cần trước hoặc bằng kết thúc.");
       return;
     }
     setError(null);
@@ -87,7 +91,7 @@ export function NotificationFiltersForm({
       setResolving(true);
       const found = await findUserIdByEmail(userEmail);
       setResolving(false);
-      if (!found.ok) return setError(apiErrorMessage(found));
+      if (!found.ok) return setError(found.error.message);
       if (!found.data) return setError("Không tìm thấy tài khoản có email này.");
       userId = found.data;
       setPinnedUserId(undefined);
@@ -100,27 +104,27 @@ export function NotificationFiltersForm({
       to: to?.toISOString(),
     });
   };
+
   const types =
     mode === "deliveries"
       ? notificationTypes
       : notificationTypes.filter((type) => type !== "SECURITY");
+
   return (
     <form
-      className="glass-card notification-card notification-filter"
+      className="glass-card mb-5 min-w-0 rounded-card-lg p-5 sm:p-6"
       onSubmit={(event) => submit(event)}
       noValidate
       aria-label="Bộ lọc thông báo"
     >
-      <fieldset
-        className="notification-fields"
-        disabled={busy || resolving}
-      >
-        <legend>Bộ lọc</legend>
-        <div className="notification-form-grid">
-          <label>
+      <fieldset className="m-0 grid min-w-0 gap-4 border-0 p-0 disabled:opacity-70" disabled={busy || resolving}>
+        <legend className="mb-1 text-sm font-extrabold text-ink">Bộ lọc</legend>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label className="grid min-w-0 gap-2 text-sm font-bold text-ink">
             Loại thông báo
             <select
               name="type"
+              className={SELECT_CLASS}
               value={draft.type}
               onChange={(event) => update("type", event.target.value)}
             >
@@ -133,10 +137,11 @@ export function NotificationFiltersForm({
             </select>
           </label>
           {mode !== "feed" && (
-            <label>
+            <label className="grid min-w-0 gap-2 text-sm font-bold text-ink">
               Trạng thái gửi
               <select
                 name="status"
+                className={SELECT_CLASS}
                 value={draft.status}
                 onChange={(event) => update("status", event.target.value)}
               >
@@ -150,10 +155,11 @@ export function NotificationFiltersForm({
             </label>
           )}
           {mode === "deliveries" && (
-            <label>
+            <label className="grid min-w-0 gap-2 text-sm font-bold text-ink">
               Kênh gửi
               <select
                 name="channel"
+                className={SELECT_CLASS}
                 value={draft.channel}
                 onChange={(event) => update("channel", event.target.value)}
               >
@@ -167,9 +173,9 @@ export function NotificationFiltersForm({
             </label>
           )}
           {mode === "learnerHistory" && (
-            <label>
+            <label className="grid min-w-0 gap-2 text-sm font-bold text-ink">
               Mã quy tắc
-              <input
+              <Input
                 name="ruleCode"
                 value={draft.ruleCode}
                 onChange={(event) => update("ruleCode", event.target.value)}
@@ -178,19 +184,20 @@ export function NotificationFiltersForm({
           )}
           {mode === "adminHistory" && (
             <>
-              <label>
+              <label className="grid min-w-0 gap-2 text-sm font-bold text-ink">
                 Email người dùng
-                <input
+                <Input
                   name="userEmail"
                   type="email"
                   value={draft.userEmail}
                   onChange={(event) => update("userEmail", event.target.value)}
                 />
               </label>
-              <label>
+              <label className="grid min-w-0 gap-2 text-sm font-bold text-ink">
                 Quy tắc
                 <select
                   name="ruleId"
+                  className={SELECT_CLASS}
                   value={draft.ruleId}
                   onChange={(event) => update("ruleId", event.target.value)}
                 >
@@ -206,18 +213,18 @@ export function NotificationFiltersForm({
           )}
           {mode !== "feed" && (
             <>
-              <label>
+              <label className="grid min-w-0 gap-2 text-sm font-bold text-ink">
                 Từ thời điểm
-                <input
+                <Input
                   name="from"
                   type="datetime-local"
                   value={draft.from}
                   onChange={(event) => update("from", event.target.value)}
                 />
               </label>
-              <label>
+              <label className="grid min-w-0 gap-2 text-sm font-bold text-ink">
                 Đến thời điểm
-                <input
+                <Input
                   name="to"
                   type="datetime-local"
                   value={draft.to}
@@ -228,24 +235,24 @@ export function NotificationFiltersForm({
           )}
         </div>
         {mode === "feed" ? (
-          <label className="notification-check">
-            <input
-              name="unreadOnly"
-              type="checkbox"
+          <label className="flex min-h-11 items-center gap-3 text-sm font-bold text-ink">
+            <Checkbox
               checked={draft.unreadOnly}
-              onChange={(event) => update("unreadOnly", event.target.checked)}
+              onCheckedChange={(checked) => update("unreadOnly", Boolean(checked))}
             />
             Chỉ thông báo chưa đọc
           </label>
         ) : (
-          <small>Thời điểm theo múi giờ trên thiết bị của bạn.</small>
+          <small className="text-xs font-semibold text-text-muted">
+            Thời điểm theo múi giờ trên thiết bị của bạn.
+          </small>
         )}
         {pinnedUserId && (
-          <p>
-            Đang lọc theo người dùng đã chọn.{" "}
-            <button
-              type="button"
-              className="btn-ghost btn-sm"
+          <p className="m-0 flex flex-wrap items-center gap-2 text-sm text-text-muted">
+            <span>Đang lọc theo người dùng đã chọn.</span>
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={(event) => {
                 setPinnedUserId(undefined);
                 window.history.replaceState(null, "", window.location.pathname);
@@ -253,14 +260,20 @@ export function NotificationFiltersForm({
               }}
             >
               Bỏ lọc người dùng
-            </button>
+            </Button>
           </p>
         )}
-        <button type="submit" className="btn-ghost">
-          Áp dụng bộ lọc
-        </button>
+        <div>
+          <Button type="submit" variant="ghost">
+            Áp dụng bộ lọc
+          </Button>
+        </div>
       </fieldset>
-      {error && <ErrorState message={error} variant="inline" />}
+      {error && (
+        <div className="mt-3">
+          <ErrorState message={error} variant="inline" />
+        </div>
+      )}
     </form>
   );
 }

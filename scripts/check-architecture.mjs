@@ -23,7 +23,6 @@ const FEATURE_CSS_ALLOWLIST = new Set([
   "src/features/auth/styles/auth.css",
   "src/features/learning/styles/learning.css",
   "src/features/marketing/styles/marketing.css",
-  "src/features/notifications/styles/notifications.css",
   "src/features/practice/styles/practice.css",
   "src/features/vocabulary/components/pronunciation-player.module.css",
   "src/features/vocabulary/components/typing-shooter/typing-shooter.module.css",

@@ -7,6 +7,10 @@ import { isUuid } from "@/lib/http/api-validation";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/forms/checkbox";
+import { Input } from "@/components/ui/forms/input";
 import { Pagination } from "@/components/ui/pagination";
 import { pageFromQuery } from "@/lib/http/pagination";
 import {
@@ -14,9 +18,8 @@ import {
   fetchLessons,
   fetchLessonProgress,
   fetchTopicProgress,
-  GRAMMAR_DIFFICULTIES,
-  type TopicFilters,
 } from "../grammar.api";
+import { GRAMMAR_DIFFICULTIES, type TopicFilters } from "../grammar.model";
 import {
   useMixedPractice,
   MIXED_MAX_TOPICS,
@@ -30,6 +33,9 @@ const DIFFICULTY_LABELS: Record<string, string> = {
   INTERMEDIATE: "Trung cấp",
   ADVANCED: "Nâng cao",
 };
+
+const SELECT_CLASS =
+  "h-11 w-full min-w-0 rounded-card-sm border-[1.5px] border-border-subtle bg-white px-3.5 text-base sm:text-sm font-semibold text-ink focus:border-indigo focus:outline-none";
 
 const topicsHref = ({ q, difficulty }: TopicFilters, page = 0) => {
   const params = new URLSearchParams();
@@ -56,7 +62,7 @@ function TopicFilterForm({ q = "", difficulty = "" }: TopicFilters) {
     >
       <label>
         Tìm chủ điểm
-        <input
+        <Input
           type="search"
           maxLength={200}
           placeholder="Ví dụ: câu bị động"
@@ -67,6 +73,7 @@ function TopicFilterForm({ q = "", difficulty = "" }: TopicFilters) {
       <label>
         Độ khó
         <select
+          className={SELECT_CLASS}
           value={draft.difficulty}
           onChange={(event) =>
             setDraft({ ...draft, difficulty: event.target.value })
@@ -80,9 +87,9 @@ function TopicFilterForm({ q = "", difficulty = "" }: TopicFilters) {
           ))}
         </select>
       </label>
-      <button className="btn-ghost" type="submit">
+      <Button variant="ghost" type="submit">
         Lọc
-      </button>
+      </Button>
     </form>
   );
 }
@@ -157,8 +164,10 @@ function Topics({
                   <ul className="grammar-topic-meta">
                     {topic.difficulty && (
                       <li>
-                        {DIFFICULTY_LABELS[topic.difficulty] ??
-                          topic.difficulty}
+                        <Badge variant="indigo">
+                          {DIFFICULTY_LABELS[topic.difficulty] ??
+                            topic.difficulty}
+                        </Badge>
                       </li>
                     )}
                     {prog && (
@@ -167,13 +176,20 @@ function Topics({
                         đã học
                       </li>
                     )}
-                    {prog?.hasUpdate && <li>Có bản cập nhật mới</li>}
+                    {prog?.hasUpdate && (
+                      <li>
+                        <Badge variant="lime">Có bản cập nhật mới</Badge>
+                      </li>
+                    )}
                   </ul>
                 )}
                 <div className="grammar-topic-actions">
-                  <label className="study-check">
-                    <input
-                      type="checkbox"
+                  <label
+                    htmlFor={`mixed-topic-${topic.id}`}
+                    className="study-check"
+                  >
+                    <Checkbox
+                      id={`mixed-topic-${topic.id}`}
                       aria-label={`Chọn ${topic.name} để luyện trộn`}
                       checked={mixed.topicIds.includes(topic.id)}
                       disabled={
@@ -181,12 +197,12 @@ function Topics({
                         (!mixed.topicIds.includes(topic.id) &&
                           mixed.topicIds.length >= MIXED_MAX_TOPICS)
                       }
-                      onChange={() => mixed.toggle(topic.id)}
+                      onCheckedChange={() => mixed.toggle(topic.id)}
                     />
-                    Chọn để luyện trộn
+                    <span>Chọn để luyện trộn</span>
                   </label>
                   <Link
-                    className="btn-primary"
+                    className={buttonVariants({ variant: "primary" })}
                     href={`/learn/grammar?topic=${encodeURIComponent(topic.id)}`}
                   >
                     Xem bài học
@@ -231,11 +247,11 @@ function Topic({ id, practice }: { id: string; practice: boolean }) {
   return (
     <>
       <div className="study-actions">
-        <Link className="btn-ghost" href="/learn/grammar">
+        <Link className={buttonVariants({ variant: "ghost" })} href="/learn/grammar">
           ← Tất cả chủ điểm
         </Link>
         <Link
-          className="btn-primary"
+          className={buttonVariants({ variant: "primary" })}
           href={`/learn/grammar?topic=${encodeURIComponent(id)}&mode=practice`}
         >
           Luyện chủ điểm

@@ -1,54 +1,59 @@
 import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { normalizeNotificationTarget } from "./notification-target";
 import { channelLabels, statusLabels } from "./notification-filters";
 import type { DeliveryOutcome } from "./notifications.model";
 
-export function NotificationTarget({
-  targetUrl,
-}: {
-  targetUrl: string | null;
-}) {
+export function NotificationTarget({ targetUrl }: { targetUrl: string | null }) {
   if (!targetUrl) return null;
   const safe = normalizeNotificationTarget(targetUrl);
   if (!safe) return null;
   return (
-    <Link href={safe} className="btn-ghost btn-sm">
+    <Link href={safe} className={buttonVariants({ variant: "ghost", size: "sm" })}>
       Mở nội dung
     </Link>
   );
 }
+
 export function NotificationTime({ value }: { value: string }) {
-  return (
-    <time dateTime={value}>{new Date(value).toLocaleString("vi-VN")}</time>
-  );
+  return <time dateTime={value}>{new Date(value).toLocaleString("vi-VN")}</time>;
 }
-export function DeliveryOutcomes({
-  deliveries,
-}: {
-  deliveries: DeliveryOutcome[];
-}) {
+
+const OUTCOME_VARIANT: Record<string, "success" | "danger" | "warning" | "neutral"> = {
+  SENT: "success",
+  FAILED: "danger",
+  PROCESSING: "warning",
+  PENDING: "neutral",
+};
+
+export function DeliveryOutcomes({ deliveries }: { deliveries: DeliveryOutcome[] }) {
   return deliveries.length === 0 ? (
-    <p>Chưa có lần gửi nào được ghi nhận.</p>
+    <p className="m-0 text-sm text-text-muted">Chưa có lần gửi nào được ghi nhận.</p>
   ) : (
-    <ul className="notification-outcomes">
+    <ul className="my-4 grid list-none gap-3 p-0">
       {deliveries.map((delivery) => (
-        <li key={delivery.channel}>
-          <strong>
-            {channelLabels[delivery.channel]} · {statusLabels[delivery.status]}
-          </strong>
-          <span>
+        <li
+          key={delivery.channel}
+          className="grid gap-1.5 rounded-card-sm border border-border-subtle bg-white/80 p-3 text-sm"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <strong className="font-extrabold text-ink">{channelLabels[delivery.channel]}</strong>
+            <Badge variant={OUTCOME_VARIANT[delivery.status] ?? "neutral"}>
+              {statusLabels[delivery.status]}
+            </Badge>
+          </div>
+          <span className="text-xs font-semibold text-text-muted">
             {delivery.attemptCount} lần thử
-            {delivery.lastFailureCode
-              ? ` · Mã lỗi: ${delivery.lastFailureCode}`
-              : ""}
+            {delivery.lastFailureCode ? ` · Mã lỗi: ${delivery.lastFailureCode}` : ""}
           </span>
           {delivery.sentAt && (
-            <span>
+            <span className="text-xs font-semibold text-text-muted">
               Gửi lúc <NotificationTime value={delivery.sentAt} />
             </span>
           )}
           {delivery.finishedAt && (
-            <span>
+            <span className="text-xs font-semibold text-text-muted">
               Kết thúc lúc <NotificationTime value={delivery.finishedAt} />
             </span>
           )}

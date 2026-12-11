@@ -1,6 +1,8 @@
 "use client";
 
 import { ErrorState } from "@/components/shared/error-state";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/forms/input";
 import {
   MIXED_MAX_TOPICS,
   MIXED_MIN_TOPICS,
@@ -34,7 +36,7 @@ export function MixedPracticeLauncher({
       <form className="study-form" onSubmit={start}>
         <label>
           Số câu
-          <input
+          <Input
             type="number"
             min={1}
             max={100}
@@ -44,8 +46,8 @@ export function MixedPracticeLauncher({
             required
           />
         </label>
-        <button
-          className="btn-primary"
+        <Button
+          variant="primary"
           type="submit"
           disabled={pending || topicIds.length < MIXED_MIN_TOPICS}
         >
@@ -54,16 +56,15 @@ export function MixedPracticeLauncher({
             : retrying
               ? "Thử lại lượt vừa mở"
               : "Luyện trộn"}
-        </button>
+        </Button>
         {topicIds.length > 0 && (
-          <button
-            className="btn-ghost"
-            type="button"
+          <Button
+            variant="ghost"
             disabled={locked}
             onClick={clear}
           >
             Bỏ chọn
-          </button>
+          </Button>
         )}
       </form>
       {failure && <ErrorState message={failure} variant="inline" />}

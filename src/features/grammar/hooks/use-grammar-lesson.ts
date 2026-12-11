@@ -2,35 +2,42 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiErrorMessage, type HttpOutcome } from "@/lib/http/http";
+import type { ApiResult } from "@/lib/http/result";
 import { useApiResource } from "@/hooks/use-api-resource";
 import {
   fetchLesson,
   fetchLessonProgress,
   updateLessonProgress,
-  type GrammarLesson,
-  type LessonProgress,
 } from "../grammar.api";
+import type { GrammarLesson, LessonProgress } from "../grammar.model";
 
 interface LessonData {
   lesson: GrammarLesson;
   progress: LessonProgress | null;
   warning: string | null;
 }
+
+const errorText = <T,>(outcome: ApiResult<T> | HttpOutcome<T>): string =>
+  outcome.ok
+    ? ""
+    : "error" in outcome
+      ? outcome.error.message
+      : apiErrorMessage(outcome);
+
 export function useGrammarLesson(id: string) {
   const load = useCallback(
-    async (signal: AbortSignal): Promise<HttpOutcome<LessonData>> => {
+    async (signal: AbortSignal): Promise<ApiResult<LessonData> | HttpOutcome<LessonData>> => {
       const [lesson, progress] = await Promise.all([
         fetchLesson(id, signal),
         fetchLessonProgress(signal),
       ]);
-      if (!lesson.ok) return lesson;
+      if (!lesson.ok) return lesson as ApiResult<LessonData> | HttpOutcome<LessonData>;
       const current = progress.ok
         ? (progress.data.find((item) => item.lessonId === id) ?? null)
         : null;
-      const warning = progress.ok ? null : apiErrorMessage(progress);
+      const warning = progress.ok ? null : errorText(progress);
       return {
         ok: true,
-        status: 200,
         data: { lesson: lesson.data, progress: current, warning },
       };
     },
@@ -60,7 +67,7 @@ export function useGrammarLesson(id: string) {
         const result = await updateLessonProgress(id, "IN_PROGRESS", signal);
         if (signal?.aborted) return;
         if (result.ok) reload();
-        else setStartError(apiErrorMessage(result));
+        else setStartError(errorText(result));
       } finally {
         busy.current = false;
         if (mounted.current) setIsSaving(false);
@@ -95,7 +102,7 @@ export function useGrammarLesson(id: string) {
       const result = await updateLessonProgress(id, "COMPLETED");
       if (!mounted.current) return;
       if (result.ok) resource.reload();
-      else setSaveError(apiErrorMessage(result));
+      else setSaveError(errorText(result));
     } finally {
       busy.current = false;
       if (mounted.current) setIsSaving(false);

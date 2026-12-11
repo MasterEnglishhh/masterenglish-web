@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { ErrorState } from "@/components/shared/error-state";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { useStudySession } from "@/features/learning";
 import { useGrammarLesson } from "../hooks/use-grammar-lesson";
-import type { LessonBlock } from "../grammar.api";
+import type { LessonBlock } from "../grammar.model";
 
 function Block({ block, index }: { block: LessonBlock; index: number }) {
   if (block.type === "heading")
@@ -67,7 +68,7 @@ export function LessonView({ id }: { id: string }) {
     <>
       <div className="study-actions">
         <Link
-          className="btn-ghost btn-sm"
+          className={buttonVariants({ variant: "ghost", size: "sm" })}
           href={`/learn/grammar?topic=${encodeURIComponent(lesson.topicId)}`}
         >
           ← Danh sách bài học
@@ -124,8 +125,8 @@ export function LessonView({ id }: { id: string }) {
             />
           )}
           <div className="study-actions">
-            <button
-              className="btn-primary"
+            <Button
+              variant="primary"
               disabled={
                 isSaving || isLoading || progress?.state === "COMPLETED"
               }
@@ -136,9 +137,9 @@ export function LessonView({ id }: { id: string }) {
                 : progress?.state === "COMPLETED"
                   ? "Đã hoàn thành bài học"
                   : "Hoàn thành bài học"}
-            </button>
+            </Button>
             <Link
-              className="btn-ghost"
+              className={buttonVariants({ variant: "ghost" })}
               href={`/learn/grammar?topic=${encodeURIComponent(lesson.topicId)}&mode=practice`}
             >
               Luyện chủ điểm này

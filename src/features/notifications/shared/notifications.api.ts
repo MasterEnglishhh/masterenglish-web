@@ -1,53 +1,51 @@
+import { z } from "zod";
+import { isPageResponse, isUuid } from "@/lib/http/api-validation";
+import { requestJson, type PageResponse } from "@/lib/http/http";
+import { toApiResult, type ApiResult } from "@/lib/http/result";
 import {
-  requestJson,
-  type HttpOutcome,
-  type PageResponse,
-} from "@/lib/http/http";
-import {
-  isPageResponse,
-  isRecord,
-  isUuid,
-} from "@/lib/http/api-validation";
-import {
-  isAdminDelivery,
-  isAdminHistory,
-  isNotification,
-  isPreferences,
-  isQuotaPolicy,
-  isQuotaUsage,
-  isReminderHistory,
-  isReminderRule,
-  isUnreadCount,
+  adminDeliverySchema,
+  adminReminderHistorySchema,
+  notificationItemSchema,
+  notificationPreferencesSchema,
+  quotaPolicySchema,
+  quotaUsageSchema,
+  reminderHistorySchema,
+  reminderRuleSchema,
+  reminderRuleUpdateSchema,
+  unreadCountSchema,
   validatePreferences,
   validateQuotaPolicy,
-} from "./notification-validation";
-import type {
-  AdminDelivery,
-  AdminReminderHistory,
-  NotificationFilters,
-  NotificationItem,
-  NotificationPreferences,
-  NotificationPreferencesInput,
-  QuotaPolicy,
-  QuotaUsage,
-  ReminderHistory,
-  ReminderRule,
+  type AdminDelivery,
+  type AdminReminderHistory,
+  type NotificationFilters,
+  type NotificationItem,
+  type NotificationPreferences,
+  type NotificationPreferencesInput,
+  type QuotaPolicy,
+  type QuotaUsage,
+  type ReminderHistory,
+  type ReminderRule,
 } from "./notifications.model";
 
-export { validatePreferences } from "./notification-validation";
+export { validatePreferences } from "./notifications.model";
+
 const learner = "/api/v1/notifications";
 const admin = "/api/v1/admin/notifications";
-const invalid = (message: string): HttpOutcome<never> => ({
+const NOTIFICATION_RESULT_OPTIONS = {
+  fallback5xxMessage: "Dịch vụ thông báo tạm gián đoạn. Vui lòng thử lại sau.",
+};
+
+const invalid = <T = never>(message: string): ApiResult<T> => ({
   ok: false,
-  reason: "http",
-  status: 400,
-  problem: { code: "VALIDATION_ERROR", detail: message },
-  retryAfterSeconds: null,
+  error: {
+    code: "VALIDATION_ERROR",
+    message,
+    status: 400,
+    retryable: false,
+  },
 });
-const query = (
-  filters: NotificationFilters,
-  keys: (keyof NotificationFilters)[]
-) => {
+
+const query = (filters: NotificationFilters, keys: (keyof NotificationFilters)[]) => {
   const params = new URLSearchParams();
   for (const key of keys) {
     const value = filters[key];
@@ -55,58 +53,76 @@ const query = (
   }
   return params.size ? `?${params}` : "";
 };
-const paging: (keyof NotificationFilters)[] = ["page", "size"];
-const range: (keyof NotificationFilters)[] = [
-  "type",
-  "status",
-  "from",
-  "to",
-  ...paging,
-];
 
-export function fetchNotifications(
+const paging: (keyof NotificationFilters)[] = ["page", "size"];
+const range: (keyof NotificationFilters)[] = ["type", "status", "from", "to", ...paging];
+
+export async function fetchNotifications(
   filters: NotificationFilters = {},
-  signal?: AbortSignal
-) {
-  return requestJson<PageResponse<NotificationItem>>(
+  signal?: AbortSignal,
+): Promise<ApiResult<PageResponse<NotificationItem>>> {
+  const outcome = await requestJson<PageResponse<NotificationItem>>(
     `${learner}${query(filters, ["type", "unreadOnly", ...paging])}`,
-    { signal, validate: (data) => isPageResponse(data, isNotification) }
+    {
+      signal,
+      validate: (data): data is PageResponse<NotificationItem> =>
+        isPageResponse(data, (item): item is NotificationItem =>
+          notificationItemSchema.safeParse(item).success,
+        ),
+    },
   );
+  return toApiResult(outcome, NOTIFICATION_RESULT_OPTIONS);
 }
-export function fetchUnreadCount(signal?: AbortSignal) {
-  return requestJson<{ count: number }>(`${learner}/unread-count`, {
+
+export async function fetchUnreadCount(
+  signal?: AbortSignal,
+): Promise<ApiResult<{ count: number }>> {
+  const outcome = await requestJson<{ count: number }>(`${learner}/unread-count`, {
     signal,
-    validate: isUnreadCount,
+    validate: (data): data is { count: number } => unreadCountSchema.safeParse(data).success,
   });
+  return toApiResult(outcome, NOTIFICATION_RESULT_OPTIONS);
 }
-export function markNotificationRead(id: string, signal?: AbortSignal) {
-  if (!isUuid(id))
-    return Promise.resolve(invalid("Mã thông báo không hợp lệ."));
-  return requestJson<void>(`${learner}/${encodeURIComponent(id)}/read`, {
+
+export async function markNotificationRead(
+  id: string,
+  signal?: AbortSignal,
+): Promise<ApiResult<void>> {
+  if (!isUuid(id)) return invalid("Mã thông báo không hợp lệ.");
+  const outcome = await requestJson<void>(`${learner}/${encodeURIComponent(id)}/read`, {
     method: "POST",
     signal,
-    validate: (data) => data === undefined,
+    validate: (data): data is void => data === undefined,
   });
+  return toApiResult(outcome, NOTIFICATION_RESULT_OPTIONS);
 }
-export function markAllNotificationsRead(signal?: AbortSignal) {
-  return requestJson<void>(`${learner}/read-all`, {
+
+export async function markAllNotificationsRead(signal?: AbortSignal): Promise<ApiResult<void>> {
+  const outcome = await requestJson<void>(`${learner}/read-all`, {
     method: "POST",
     signal,
-    validate: (data) => data === undefined,
+    validate: (data): data is void => data === undefined,
   });
+  return toApiResult(outcome, NOTIFICATION_RESULT_OPTIONS);
 }
-export function fetchNotificationPreferences(signal?: AbortSignal) {
-  return requestJson<NotificationPreferences>(`${learner}/preferences`, {
+
+export async function fetchNotificationPreferences(
+  signal?: AbortSignal,
+): Promise<ApiResult<NotificationPreferences>> {
+  const outcome = await requestJson<NotificationPreferences>(`${learner}/preferences`, {
     signal,
-    validate: isPreferences,
+    validate: (data): data is NotificationPreferences =>
+      notificationPreferencesSchema.safeParse(data).success,
   });
+  return toApiResult(outcome, NOTIFICATION_RESULT_OPTIONS);
 }
-export function updateNotificationPreferences(
+
+export async function updateNotificationPreferences(
   body: NotificationPreferencesInput,
-  signal?: AbortSignal
-) {
+  signal?: AbortSignal,
+): Promise<ApiResult<NotificationPreferences>> {
   const error = validatePreferences(body);
-  if (error) return Promise.resolve(invalid(error));
+  if (error) return invalid(error);
   const {
     inAppEnabled,
     emailEnabled,
@@ -116,7 +132,7 @@ export function updateNotificationPreferences(
     quietHoursStart,
     quietHoursEnd,
   } = body;
-  return requestJson<NotificationPreferences>(`${learner}/preferences`, {
+  const outcome = await requestJson<NotificationPreferences>(`${learner}/preferences`, {
     method: "PUT",
     body: {
       inAppEnabled,
@@ -128,119 +144,171 @@ export function updateNotificationPreferences(
       quietHoursEnd,
     },
     signal,
-    validate: isPreferences,
+    validate: (data): data is NotificationPreferences =>
+      notificationPreferencesSchema.safeParse(data).success,
   });
+  return toApiResult(outcome, NOTIFICATION_RESULT_OPTIONS);
 }
-export function fetchReminderHistory(
+
+export async function fetchReminderHistory(
   filters: NotificationFilters = {},
-  signal?: AbortSignal
-) {
-  return requestJson<PageResponse<ReminderHistory>>(
+  signal?: AbortSignal,
+): Promise<ApiResult<PageResponse<ReminderHistory>>> {
+  const outcome = await requestJson<PageResponse<ReminderHistory>>(
     `${learner}/reminders/history${query(filters, [...range, "ruleCode"])}`,
-    { signal, validate: (data) => isPageResponse(data, isReminderHistory) }
+    {
+      signal,
+      validate: (data): data is PageResponse<ReminderHistory> =>
+        isPageResponse(data, (item): item is ReminderHistory =>
+          reminderHistorySchema.safeParse(item).success,
+        ),
+    },
   );
+  return toApiResult(outcome, NOTIFICATION_RESULT_OPTIONS);
 }
-export function fetchAdminDeliveries(
+
+export async function fetchAdminDeliveries(
   filters: NotificationFilters = {},
-  signal?: AbortSignal
-) {
-  return requestJson<PageResponse<AdminDelivery>>(
+  signal?: AbortSignal,
+): Promise<ApiResult<PageResponse<AdminDelivery>>> {
+  const outcome = await requestJson<PageResponse<AdminDelivery>>(
     `${admin}/deliveries${query(filters, [...range, "channel"])}`,
-    { signal, validate: (data) => isPageResponse(data, isAdminDelivery) }
+    {
+      signal,
+      validate: (data): data is PageResponse<AdminDelivery> =>
+        isPageResponse(data, (item): item is AdminDelivery =>
+          adminDeliverySchema.safeParse(item).success,
+        ),
+    },
   );
+  return toApiResult(outcome, NOTIFICATION_RESULT_OPTIONS);
 }
-export function fetchAdminReminderHistory(
+
+export async function fetchAdminReminderHistory(
   filters: NotificationFilters = {},
-  signal?: AbortSignal
-) {
-  return requestJson<PageResponse<AdminReminderHistory>>(
+  signal?: AbortSignal,
+): Promise<ApiResult<PageResponse<AdminReminderHistory>>> {
+  const outcome = await requestJson<PageResponse<AdminReminderHistory>>(
     `${admin}/history${query(filters, [...range, "userId", "ruleId"])}`,
-    { signal, validate: (data) => isPageResponse(data, isAdminHistory) }
+    {
+      signal,
+      validate: (data): data is PageResponse<AdminReminderHistory> =>
+        isPageResponse(data, (item): item is AdminReminderHistory =>
+          adminReminderHistorySchema.safeParse(item).success,
+        ),
+    },
   );
+  return toApiResult(outcome, NOTIFICATION_RESULT_OPTIONS);
 }
+
 const users = "/api/v1/admin/users";
-const isUserRef = (data: unknown): data is { id: string; email: string } =>
-  isRecord(data) && isUuid(data.id) && typeof data.email === "string";
+const userRefSchema = z.object({
+  id: z.string().refine(isUuid),
+  email: z.string(),
+});
 
 /** `data: null` khi không có tài khoản trùng đúng email. */
 export async function findUserIdByEmail(
   email: string,
-  signal?: AbortSignal
-): Promise<HttpOutcome<string | null>> {
+  signal?: AbortSignal,
+): Promise<ApiResult<string | null>> {
   const wanted = email.trim().toLowerCase();
-  const result = await requestJson<PageResponse<{ id: string; email: string }>>(
+  const outcome = await requestJson<PageResponse<{ id: string; email: string }>>(
     `${users}?${new URLSearchParams({ search: wanted, size: "20" })}`,
-    { signal, validate: (data) => isPageResponse(data, isUserRef) }
+    {
+      signal,
+      validate: (data): data is PageResponse<{ id: string; email: string }> =>
+        isPageResponse(data, (item): item is { id: string; email: string } =>
+          userRefSchema.safeParse(item).success,
+        ),
+    },
   );
+  const result = toApiResult(outcome, NOTIFICATION_RESULT_OPTIONS);
   if (!result.ok) return result;
-  const match = result.data.items.find(
-    (user) => user.email.toLowerCase() === wanted
-  );
-  return { ...result, data: match?.id ?? null };
-}
-export function fetchUserEmail(id: string, signal?: AbortSignal) {
-  return requestJson<{ id: string; email: string }>(
-    `${users}/${encodeURIComponent(id)}`,
-    { signal, validate: isUserRef }
-  );
-}
-export function fetchReminderRules(signal?: AbortSignal) {
-  return requestJson<ReminderRule[]>(`${admin}/rules`, {
-    signal,
-    validate: (data) => Array.isArray(data) && data.every(isReminderRule),
-  });
-}
-export function fetchReminderRule(id: string, signal?: AbortSignal) {
-  if (!isUuid(id)) return Promise.resolve(invalid("Mã quy tắc không hợp lệ."));
-  return requestJson<ReminderRule>(`${admin}/rules/${encodeURIComponent(id)}`, {
-    signal,
-    validate: isReminderRule,
-  });
+  const match = result.data.items.find((user) => user.email.toLowerCase() === wanted);
+  return { ok: true, data: match?.id ?? null };
 }
 
-export function updateReminderRule(
+export async function fetchUserEmail(
+  id: string,
+  signal?: AbortSignal,
+): Promise<ApiResult<{ id: string; email: string }>> {
+  const outcome = await requestJson<{ id: string; email: string }>(
+    `${users}/${encodeURIComponent(id)}`,
+    {
+      signal,
+      validate: (data): data is { id: string; email: string } => userRefSchema.safeParse(data).success,
+    },
+  );
+  return toApiResult(outcome, NOTIFICATION_RESULT_OPTIONS);
+}
+
+export async function fetchReminderRules(signal?: AbortSignal): Promise<ApiResult<ReminderRule[]>> {
+  const outcome = await requestJson<ReminderRule[]>(`${admin}/rules`, {
+    signal,
+    validate: (data): data is ReminderRule[] =>
+      Array.isArray(data) && data.every((item) => reminderRuleSchema.safeParse(item).success),
+  });
+  return toApiResult(outcome, NOTIFICATION_RESULT_OPTIONS);
+}
+
+export async function fetchReminderRule(
+  id: string,
+  signal?: AbortSignal,
+): Promise<ApiResult<ReminderRule>> {
+  if (!isUuid(id)) return invalid("Mã quy tắc không hợp lệ.");
+  const outcome = await requestJson<ReminderRule>(`${admin}/rules/${encodeURIComponent(id)}`, {
+    signal,
+    validate: (data): data is ReminderRule => reminderRuleSchema.safeParse(data).success,
+  });
+  return toApiResult(outcome, NOTIFICATION_RESULT_OPTIONS);
+}
+
+export async function updateReminderRule(
   id: string,
   body: Pick<ReminderRule, "enabled" | "minimumGapMinutes">,
-  signal?: AbortSignal
-) {
-  if (
-    !isUuid(id) ||
-    typeof body.enabled !== "boolean" ||
-    !Number.isInteger(body.minimumGapMinutes) ||
-    body.minimumGapMinutes < 0 ||
-    body.minimumGapMinutes > 43200
-  )
-    return Promise.resolve(
-      invalid("Khoảng cách nhắc phải là số phút nguyên từ 0 đến 43200.")
-    );
-  return requestJson<ReminderRule>(`${admin}/rules/${encodeURIComponent(id)}`, {
+  signal?: AbortSignal,
+): Promise<ApiResult<ReminderRule>> {
+  if (!isUuid(id) || !reminderRuleUpdateSchema.safeParse(body).success) {
+    return invalid("Khoảng cách nhắc phải là số phút nguyên từ 0 đến 43200.");
+  }
+  const outcome = await requestJson<ReminderRule>(`${admin}/rules/${encodeURIComponent(id)}`, {
     method: "PUT",
     body: { enabled: body.enabled, minimumGapMinutes: body.minimumGapMinutes },
     signal,
-    validate: isReminderRule,
+    validate: (data): data is ReminderRule => reminderRuleSchema.safeParse(data).success,
   });
+  return toApiResult(outcome, NOTIFICATION_RESULT_OPTIONS);
 }
-export function fetchQuotaPolicy(signal?: AbortSignal) {
-  return requestJson<QuotaPolicy>(`${admin}/policy`, {
+
+export async function fetchQuotaPolicy(signal?: AbortSignal): Promise<ApiResult<QuotaPolicy>> {
+  const outcome = await requestJson<QuotaPolicy>(`${admin}/policy`, {
     signal,
-    validate: isQuotaPolicy,
+    validate: (data): data is QuotaPolicy => quotaPolicySchema.safeParse(data).success,
   });
+  return toApiResult(outcome, NOTIFICATION_RESULT_OPTIONS);
 }
-export function updateQuotaPolicy(body: QuotaPolicy, signal?: AbortSignal) {
+
+export async function updateQuotaPolicy(
+  body: QuotaPolicy,
+  signal?: AbortSignal,
+): Promise<ApiResult<QuotaPolicy>> {
   const error = validateQuotaPolicy(body);
-  if (error) return Promise.resolve(invalid(error));
-  const { userDailyEmailLimit, userDailyInAppLimit, globalDailyEmailLimit } =
-    body;
-  return requestJson<QuotaPolicy>(`${admin}/policy`, {
+  if (error) return invalid(error);
+  const { userDailyEmailLimit, userDailyInAppLimit, globalDailyEmailLimit } = body;
+  const outcome = await requestJson<QuotaPolicy>(`${admin}/policy`, {
     method: "PUT",
     body: { userDailyEmailLimit, userDailyInAppLimit, globalDailyEmailLimit },
     signal,
-    validate: isQuotaPolicy,
+    validate: (data): data is QuotaPolicy => quotaPolicySchema.safeParse(data).success,
   });
+  return toApiResult(outcome, NOTIFICATION_RESULT_OPTIONS);
 }
-export function fetchQuotaUsage(signal?: AbortSignal) {
-  return requestJson<QuotaUsage>(`${admin}/usage`, {
+
+export async function fetchQuotaUsage(signal?: AbortSignal): Promise<ApiResult<QuotaUsage>> {
+  const outcome = await requestJson<QuotaUsage>(`${admin}/usage`, {
     signal,
-    validate: isQuotaUsage,
+    validate: (data): data is QuotaUsage => quotaUsageSchema.safeParse(data).success,
   });
+  return toApiResult(outcome, NOTIFICATION_RESULT_OPTIONS);
 }

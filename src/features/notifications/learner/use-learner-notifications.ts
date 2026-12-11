@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { apiErrorMessage } from "@/lib/http/http";
 import { useApiResource } from "@/hooks/use-api-resource";
+import { apiErrorMessage } from "@/lib/http/http";
 import {
   fetchNotifications,
   fetchUnreadCount,
@@ -25,11 +25,10 @@ export function useLearnerNotifications({
       if (!feed.ok) return feed;
       return {
         ok: true as const,
-        status: 200,
         data: { feed: feed.data, count: unread.ok ? unread.data.count : null },
       };
     },
-    [page, type, unreadOnly]
+    [page, type, unreadOnly],
   );
   const resource = useApiResource(load);
   const [isMutating, setIsMutating] = useState(false);
@@ -56,14 +55,13 @@ export function useLearnerNotifications({
           : await markNotificationRead(id, signal);
       if (signal.aborted) return false;
       if (!result.ok) {
-        setActionError(apiErrorMessage(result));
+        setActionError("error" in result ? result.error.message : apiErrorMessage(result));
         return false;
       }
       resource.reload();
       return true;
     } catch {
-      if (!signal.aborted)
-        setActionError("Chưa cập nhật được thông báo. Vui lòng thử lại.");
+      if (!signal.aborted) setActionError("Chưa cập nhật được thông báo. Vui lòng thử lại.");
       return false;
     } finally {
       pending.current = false;

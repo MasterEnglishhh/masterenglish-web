@@ -1,6 +1,8 @@
 "use client";
 
 import { ErrorState } from "@/components/shared/error-state";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/forms/input";
 import { useGrammarPractice } from "../hooks/use-grammar-practice";
 
 export function GrammarPracticeLauncher({ topicId }: { topicId: string }) {
@@ -34,7 +36,7 @@ export function GrammarPracticeLauncher({ topicId }: { topicId: string }) {
           <form className="study-form" onSubmit={start}>
             <label>
               Số câu
-              <input
+              <Input
                 type="number"
                 min={1}
                 max={Math.min(100, data.availableQuestions)}
@@ -44,13 +46,13 @@ export function GrammarPracticeLauncher({ topicId }: { topicId: string }) {
                 required
               />
             </label>
-            <button className="btn-primary" disabled={pending} type="submit">
+            <Button variant="primary" disabled={pending} type="submit">
               {pending
                 ? "Đang mở lượt..."
                 : retrying
                   ? "Thử lại lượt vừa mở"
                   : "Bắt đầu luyện"}
-            </button>
+            </Button>
           </form>
         </>
       )}

@@ -3,6 +3,10 @@
 import { useCallback, useState, type FormEvent } from "react";
 import { ErrorState } from "@/components/shared/error-state";
 import { EmptyState } from "@/components/shared/empty-state";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/forms/checkbox";
+import { Input } from "@/components/ui/forms/input";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useNotificationSave } from "../shared/use-notification-save";
 import {
@@ -10,7 +14,7 @@ import {
   fetchReminderRules,
   updateReminderRule,
 } from "../shared/notifications.api";
-import type { ReminderRule } from "../shared/notifications.model";
+import { reminderRuleUpdateSchema, type ReminderRule } from "../shared/notifications.model";
 
 const loadRules = (signal: AbortSignal) => fetchReminderRules(signal);
 
@@ -19,20 +23,14 @@ export function ReminderRules() {
   const [editingId, setEditingId] = useState<string | null>(null);
   return (
     <section aria-label="Quy tắc nhắc học" aria-busy={isLoading}>
-      <div className="notification-toolbar">
-        <h2>Quy tắc nhắc học</h2>
-        <button
-          type="button"
-          className="btn-ghost btn-sm"
-          disabled={isLoading}
-          onClick={reload}
-        >
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="m-0 font-display text-xl font-extrabold text-ink">Quy tắc nhắc học</h2>
+        <Button variant="ghost" size="sm" disabled={isLoading} onClick={reload}>
           Tải lại quy tắc
-        </button>
+        </Button>
       </div>
-      <p>
-        Mỗi quy tắc có thể bật/tắt và đặt khoảng cách tối thiểu giữa hai lần
-        nhắc.
+      <p className="mt-0 mb-4 text-sm font-semibold text-text-muted">
+        Mỗi quy tắc có thể bật/tắt và đặt khoảng cách tối thiểu giữa hai lần nhắc.
       </p>
       {error && (
         <ErrorState message={error} onRetry={reload} variant="inline" />
@@ -42,17 +40,32 @@ export function ReminderRules() {
       ) : data?.length === 0 ? (
         <EmptyState title="Chưa có quy tắc nhắc học" />
       ) : (
-        <div className="notification-rule-grid">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {data?.map((rule) =>
             editingId === rule.id ? (
-              <RuleEditor key={rule.id} id={rule.id} onClose={() => setEditingId(null)} onSaved={reload} />
+              <RuleEditor
+                key={rule.id}
+                id={rule.id}
+                onClose={() => setEditingId(null)}
+                onSaved={reload}
+              />
             ) : (
-              <div key={rule.id} className="glass-card notification-card">
-                <strong>{rule.code}</strong>
-                <p>{rule.enabled ? "Đang bật" : "Đã tắt"} · Tối thiểu {rule.minimumGapMinutes} phút</p>
-                <button type="button" className="btn-ghost btn-sm" onClick={() => setEditingId(rule.id)}>
+              <div
+                key={rule.id}
+                className="glass-card flex flex-col items-start gap-2.5 rounded-card-lg p-5"
+              >
+                <div className="flex w-full items-center justify-between gap-2">
+                  <strong className="font-extrabold text-ink">{rule.code}</strong>
+                  <Badge variant={rule.enabled ? "success" : "neutral"}>
+                    {rule.enabled ? "Đang bật" : "Đã tắt"}
+                  </Badge>
+                </div>
+                <p className="m-0 text-sm font-semibold text-text-muted">
+                  Tối thiểu {rule.minimumGapMinutes} phút
+                </p>
+                <Button variant="ghost" size="sm" onClick={() => setEditingId(rule.id)}>
                   Chỉnh sửa {rule.code}
-                </button>
+                </Button>
               </div>
             )
           )}
@@ -66,8 +79,12 @@ function RuleEditor({ id, onClose, onSaved }: { id: string; onClose: () => void;
   const load = useCallback((signal: AbortSignal) => fetchReminderRule(id, signal), [id]);
   const { data, error, isLoading, reload } = useApiResource(load);
   return (
-    <div className="glass-card notification-card">
-      <button type="button" className="btn-ghost btn-sm" onClick={onClose}>Đóng chỉnh sửa</button>
+    <div className="glass-card grid gap-3 rounded-card-lg p-5">
+      <div>
+        <Button variant="ghost" size="sm" onClick={onClose}>
+          Đóng chỉnh sửa
+        </Button>
+      </div>
       {isLoading && <p role="status">Đang tải chi tiết quy tắc...</p>}
       {error && <ErrorState message={error} onRetry={reload} variant="inline" />}
       {data && <RuleForm rule={data} onSaved={onSaved} />}
@@ -87,12 +104,15 @@ function RuleForm({ rule, onSaved }: { rule: ReminderRule; onSaved: () => void }
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setNotice("");
-    if (!/^\d+$/.test(gap) || Number(gap) > 43200) {
+    const parsed = /^\d+$/.test(gap)
+      ? reminderRuleUpdateSchema.safeParse({ enabled, minimumGapMinutes: Number(gap) })
+      : null;
+    if (!parsed?.success) {
       setValidation("Khoảng cách nhắc phải là số phút nguyên từ 0 đến 43200.");
       return;
     }
     setValidation(null);
-    const saved = await save({ enabled, minimumGapMinutes: Number(gap) });
+    const saved = await save(parsed.data);
     if (saved) {
       setEnabled(saved.enabled);
       setGap(String(saved.minimumGapMinutes));
@@ -100,31 +120,39 @@ function RuleForm({ rule, onSaved }: { rule: ReminderRule; onSaved: () => void }
       onSaved();
     }
   };
+  const checkboxId = `rule-enabled-${rule.id}`;
   return (
     <form
+      className="grid gap-3"
       onSubmit={submit}
       aria-busy={isSaving}
       noValidate
     >
-      <fieldset className="notification-fields" disabled={isSaving}>
-        <legend>
+      <fieldset
+        className="m-0 grid min-w-0 gap-3.5 border-0 p-0 disabled:opacity-70"
+        disabled={isSaving}
+      >
+        <legend className="mb-1 text-base font-extrabold text-ink">
           <strong>{rule.code}</strong>
         </legend>
-        <label className="notification-check">
-          <input
-            type="checkbox"
+        <label
+          htmlFor={checkboxId}
+          className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-bold text-ink"
+        >
+          <Checkbox
+            id={checkboxId}
             name="enabled"
             checked={enabled}
-            onChange={(event) => {
-              setEnabled(event.target.checked);
+            onCheckedChange={(checked) => {
+              setEnabled(Boolean(checked));
               setNotice("");
             }}
           />
-          Bật quy tắc
+          <span>Bật quy tắc</span>
         </label>
-        <label>
+        <label className="grid min-w-0 gap-2 text-sm font-bold text-ink">
           Khoảng cách tối thiểu (phút)
-          <input
+          <Input
             type="number"
             name="minimumGapMinutes"
             min="0"
@@ -138,15 +166,21 @@ function RuleForm({ rule, onSaved }: { rule: ReminderRule; onSaved: () => void }
             }}
           />
         </label>
-        <small>Từ 0 đến 43200 phút (30 ngày).</small>
-        <button type="submit" className="btn-primary">
-          {isSaving ? "Đang lưu..." : "Lưu quy tắc"}
-        </button>
+        <small className="text-xs font-semibold text-text-muted">
+          Từ 0 đến 43200 phút (30 ngày).
+        </small>
+        <div>
+          <Button type="submit" variant="primary">
+            {isSaving ? "Đang lưu..." : "Lưu quy tắc"}
+          </Button>
+        </div>
       </fieldset>
       {(validation || error) && (
         <ErrorState message={validation || error!} variant="inline" />
       )}
-      <p role="status">{notice}</p>
+      <p role="status" className="m-0 min-h-5 text-sm font-bold text-indigo-deep">
+        {notice}
+      </p>
     </form>
   );
 }

@@ -2,19 +2,21 @@
 
 import { useState, type FormEvent } from "react";
 import { ErrorState } from "@/components/shared/error-state";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/forms/checkbox";
+import { Input } from "@/components/ui/forms/input";
 import { useAuthSession } from "@/features/auth";
 import { useApiResource } from "@/hooks/use-api-resource";
 import {
   fetchNotificationPreferences,
   updateNotificationPreferences,
-  validatePreferences,
 } from "../shared/notifications.api";
 import { useNotificationSave } from "../shared/use-notification-save";
-import type {
-  NotificationPreferences,
-  NotificationPreferencesInput,
+import {
+  validatePreferences,
+  type NotificationPreferences,
+  type NotificationPreferencesInput,
 } from "../shared/notifications.model";
-import "../styles/notifications.css";
 
 const loadPreferences = (signal: AbortSignal) =>
   fetchNotificationPreferences(signal);
@@ -83,59 +85,67 @@ function PreferencesForm({
   return (
     <section
       id="notification-preferences"
-      className="glass-card notification-card"
+      className="glass-card grid gap-4 rounded-card-lg p-5 sm:p-6"
       aria-labelledby="notification-preferences-title"
     >
-      <h2 id="notification-preferences-title">Nhắc học theo nhịp của bạn</h2>
-      <p>
-        Chọn kênh nhận tin và thời điểm phù hợp. Giờ yên lặng có thể qua nửa
-        đêm.
-      </p>
-      <form onSubmit={submit} noValidate aria-busy={isSaving}>
+      <div className="grid gap-1.5">
+        <h2 id="notification-preferences-title" className="m-0 font-display text-xl font-extrabold text-ink">
+          Nhắc học theo nhịp của bạn
+        </h2>
+        <p className="m-0 text-sm font-semibold text-text-muted">
+          Chọn kênh nhận tin và thời điểm phù hợp. Giờ yên lặng có thể qua nửa đêm.
+        </p>
+      </div>
+      <form className="grid gap-4" onSubmit={submit} noValidate aria-busy={isSaving}>
         <fieldset
-          className="notification-fields"
+          className="m-0 grid min-w-0 gap-4 border-0 p-0 disabled:opacity-70"
           disabled={isSaving || isLoading}
         >
           <legend className="sr-only">Tùy chọn thông báo</legend>
-          <div className="notification-checks">
-            <label>
-              <input
-                type="checkbox"
+          <div className="grid gap-1">
+            <label
+              htmlFor="pref-in-app"
+              className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-bold text-ink"
+            >
+              <Checkbox
+                id="pref-in-app"
                 name="inAppEnabled"
                 checked={draft.inAppEnabled}
-                onChange={(event) =>
-                  change("inAppEnabled", event.target.checked)
-                }
+                onCheckedChange={(checked) => change("inAppEnabled", Boolean(checked))}
               />
-              Nhận thông báo trong ứng dụng
+              <span>Nhận thông báo trong ứng dụng</span>
             </label>
-            <label>
-              <input
-                type="checkbox"
+            <label
+              htmlFor="pref-email"
+              className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-bold text-ink"
+            >
+              <Checkbox
+                id="pref-email"
                 name="emailEnabled"
                 checked={draft.emailEnabled}
-                onChange={(event) =>
-                  change("emailEnabled", event.target.checked)
-                }
+                onCheckedChange={(checked) => change("emailEnabled", Boolean(checked))}
               />
-              Nhận nhắc học qua email
+              <span>Nhận nhắc học qua email</span>
             </label>
-            <label>
-              <input
-                type="checkbox"
+            <label
+              htmlFor="pref-content"
+              className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-bold text-ink"
+            >
+              <Checkbox
+                id="pref-content"
                 name="contentNotificationsEnabled"
                 checked={draft.contentNotificationsEnabled}
-                onChange={(event) =>
-                  change("contentNotificationsEnabled", event.target.checked)
+                onCheckedChange={(checked) =>
+                  change("contentNotificationsEnabled", Boolean(checked))
                 }
               />
-              Nhận tin khi có nội dung học mới
+              <span>Nhận tin khi có nội dung học mới</span>
             </label>
           </div>
-          <div className="notification-form-grid">
-            <label>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <label className="grid min-w-0 gap-2 text-sm font-bold text-ink">
               Giờ nhắc mỗi ngày
-              <input
+              <Input
                 name="dailyReminderTime"
                 type="time"
                 step="60"
@@ -145,9 +155,9 @@ function PreferencesForm({
                 }
               />
             </label>
-            <label>
+            <label className="grid min-w-0 gap-2 text-sm font-bold text-ink">
               Múi giờ
-              <input
+              <Input
                 name="timezone"
                 value={draft.timezone}
                 maxLength={60}
@@ -156,9 +166,9 @@ function PreferencesForm({
                 onChange={(event) => change("timezone", event.target.value)}
               />
             </label>
-            <label>
+            <label className="grid min-w-0 gap-2 text-sm font-bold text-ink">
               Bắt đầu giờ yên lặng
-              <input
+              <Input
                 name="quietHoursStart"
                 type="time"
                 step="60"
@@ -168,9 +178,9 @@ function PreferencesForm({
                 }
               />
             </label>
-            <label>
+            <label className="grid min-w-0 gap-2 text-sm font-bold text-ink">
               Kết thúc giờ yên lặng
-              <input
+              <Input
                 name="quietHoursEnd"
                 type="time"
                 step="60"
@@ -181,18 +191,21 @@ function PreferencesForm({
               />
             </label>
           </div>
-          <small id="notification-timezone-help">
-            Ví dụ: Asia/Ho_Chi_Minh hoặc Europe/Paris. Để trống cả hai giờ yên
-            lặng nếu không dùng.
+          <small id="notification-timezone-help" className="text-xs font-semibold text-text-muted">
+            Ví dụ: Asia/Ho_Chi_Minh hoặc Europe/Paris. Để trống cả hai giờ yên lặng nếu không dùng.
           </small>
-          <button className="btn-primary" type="submit">
-            {isSaving ? "Đang lưu..." : "Lưu tùy chọn thông báo"}
-          </button>
+          <div>
+            <Button variant="primary" type="submit">
+              {isSaving ? "Đang lưu..." : "Lưu tùy chọn thông báo"}
+            </Button>
+          </div>
         </fieldset>
         {(validation || error) && (
           <ErrorState message={validation || error!} variant="inline" />
         )}
-        <p role="status">{notice}</p>
+        <p role="status" className="m-0 min-h-5 text-sm font-bold text-indigo-deep">
+          {notice}
+        </p>
       </form>
     </section>
   );
