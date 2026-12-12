@@ -1,7 +1,9 @@
 "use client";
 
 import { memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { Question } from "../shared/practice";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
+import type { Question } from "../shared/practice.model";
 
 type SheetFilter = "ALL" | "UNANSWERED" | "FLAGGED";
 
@@ -30,7 +32,7 @@ export const AnswerSheet = memo(function AnswerSheet({
       return () => mq.removeEventListener("change", onStoreChange);
     },
     () => window.innerWidth < 1024,
-    () => false
+    () => false,
   );
   const mobileDrawer = open && isMobileViewport;
   const sheetRef = useRef<HTMLElement>(null);
@@ -49,8 +51,8 @@ export const AnswerSheet = memo(function AnswerSheet({
       if (e.key === "Tab" && sheetRef.current) {
         const focusables = Array.from(
           sheetRef.current.querySelectorAll<HTMLElement>(
-            'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
-          )
+            'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
+          ),
         );
         if (focusables.length === 0) return;
         const first = focusables[0];
@@ -73,9 +75,7 @@ export const AnswerSheet = memo(function AnswerSheet({
 
   useEffect(() => {
     if (!open || !sheetRef.current) return;
-    const activeCell = sheetRef.current.querySelector<HTMLElement>(
-      ".exam-sheet-cell.active"
-    );
+    const activeCell = sheetRef.current.querySelector<HTMLElement>('[data-active="true"]');
     activeCell?.scrollIntoView?.({ block: "nearest" });
   }, [open, activeQuestionIds]);
 
@@ -97,7 +97,7 @@ export const AnswerSheet = memo(function AnswerSheet({
     <>
       {open && (
         <div
-          className="exam-sheet-backdrop"
+          className="fixed inset-0 z-30 bg-slate-900/35 lg:hidden"
           aria-hidden="true"
           onClick={onClose}
         />
@@ -108,27 +108,27 @@ export const AnswerSheet = memo(function AnswerSheet({
         hidden={!open}
         role={mobileDrawer ? "dialog" : undefined}
         aria-modal={mobileDrawer ? true : undefined}
-        className={`glass-card exam-sheet ${open ? "open" : ""}`}
         aria-label="Phiếu trả lời"
+        className={cn(
+          "glass-card fixed inset-y-0 right-0 z-35 w-[min(320px,90vw)] flex-col gap-3.5 rounded-card-lg bg-[var(--glass-bg-solid)] p-[18px] transition-transform motion-reduce:transition-none lg:sticky lg:top-[196px] lg:z-[5] lg:max-h-[calc(100dvh-216px)] lg:w-auto lg:translate-x-0",
+          open ? "flex translate-x-0" : "hidden translate-x-full",
+        )}
       >
-        <div className="exam-sheet-head">
-          <h2>Phiếu trả lời</h2>
-          <button
+        <div className="flex items-center justify-between">
+          <h2 className="m-0 text-[1.05rem] font-extrabold">Phiếu trả lời</h2>
+          <Button
             ref={closeBtnRef}
             type="button"
-            className="btn-ghost btn-sm exam-sheet-close"
+            variant="ghost"
+            size="sm"
             onClick={onClose}
             aria-label="Ẩn phiếu trả lời"
           >
             Ẩn
-          </button>
+          </Button>
         </div>
 
-        <div
-          className="exam-sheet-filters"
-          role="group"
-          aria-label="Lọc câu hỏi"
-        >
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Lọc câu hỏi">
           {(
             [
               ["ALL", "Tất cả"],
@@ -140,22 +140,25 @@ export const AnswerSheet = memo(function AnswerSheet({
               key={key}
               type="button"
               aria-pressed={filter === key}
-              className={`exam-filter-pill ${filter === key ? "active" : ""}`}
               onClick={() => setFilter(key)}
+              className={cn(
+                "min-h-8 cursor-pointer rounded-pill border border-border-subtle bg-transparent px-2.5 py-1.5 text-[0.82rem] font-semibold text-ink [@media(pointer:coarse)]:min-h-11",
+                filter === key && "border-indigo bg-indigo text-white",
+              )}
             >
               {label}
             </button>
           ))}
         </div>
 
-        <div className="exam-sheet-body">
+        <div className="grid flex-1 content-start gap-3.5 overflow-y-auto">
           {filtered.length === 0 ? (
-            <p className="exam-sheet-empty">Không có câu hỏi phù hợp.</p>
+            <p className="text-sm text-text-muted">Không có câu hỏi phù hợp.</p>
           ) : (
             Array.from(groupedByPart.entries()).map(([partLabel, items]) => (
-              <div key={partLabel} className="exam-sheet-section">
-                <h3>{partLabel}</h3>
-                <div className="exam-sheet-grid">
+              <div key={partLabel}>
+                <h3 className="m-0 mb-2 text-[0.85rem] text-text-muted">{partLabel}</h3>
+                <div className="grid grid-cols-5 gap-1.5">
                   {items.map((q) => {
                     const isAnswered = Boolean(selected[q.snapshotId]);
                     const isFlagged = flagged.has(q.snapshotId);
@@ -164,16 +167,26 @@ export const AnswerSheet = memo(function AnswerSheet({
                       <button
                         key={q.snapshotId}
                         type="button"
-                        className={`exam-sheet-cell ${isAnswered ? "answered" : ""} ${isActive ? "active" : ""} ${isFlagged ? "flagged" : ""}`}
+                        data-active={isActive ? "true" : undefined}
                         aria-label={`Câu ${q.displayNumber}${isAnswered ? ", đã chọn" : ", chưa chọn"}${isFlagged ? ", đã gắn cờ" : ""}`}
                         aria-current={isActive ? "true" : undefined}
-                        onClick={() => {
-                          onJumpToQuestion(q.snapshotId);
-                        }}
+                        onClick={() => onJumpToQuestion(q.snapshotId)}
+                        className={cn(
+                          "min-h-9 cursor-pointer rounded-control border border-border-subtle bg-transparent text-[0.85rem] font-semibold text-ink tabular-nums [@media(pointer:coarse)]:min-h-11",
+                          isAnswered && !isActive && "border-indigo bg-lavender-wash",
+                          isActive && "border-indigo bg-indigo text-white",
+                          isFlagged && "shadow-[inset_0_0_0_2px_var(--warning)]",
+                        )}
                       >
                         {q.displayNumber}
                         {isFlagged && (
-                          <span className="exam-sheet-cell-flag" aria-hidden="true">
+                          <span
+                            className={cn(
+                              "ml-0.5 text-[0.65rem]",
+                              isActive ? "text-lime" : "text-warning-ink",
+                            )}
+                            aria-hidden="true"
+                          >
                             ★
                           </span>
                         )}
@@ -186,15 +199,15 @@ export const AnswerSheet = memo(function AnswerSheet({
           )}
         </div>
 
-        <div className="exam-sheet-legend">
-          <span>
-            <i className="legend-dot answered" /> Đã làm
+        <div className="flex gap-3 border-t border-border-subtle pt-2.5 text-[0.8rem] text-text-muted">
+          <span className="inline-flex items-center gap-1">
+            <i className="inline-block size-2.5 rounded-full border border-indigo bg-lavender-wash" /> Đã làm
           </span>
-          <span>
-            <i className="legend-dot flagged" /> Gắn cờ
+          <span className="inline-flex items-center gap-1">
+            <i className="inline-block size-2.5 rounded-full bg-warning" /> Gắn cờ
           </span>
-          <span>
-            <i className="legend-dot active" /> Đang xem
+          <span className="inline-flex items-center gap-1">
+            <i className="inline-block size-2.5 rounded-full bg-indigo" /> Đang xem
           </span>
         </div>
       </aside>

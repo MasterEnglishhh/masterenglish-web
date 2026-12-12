@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { PracticePage } from "./practice-page";
+import { PracticePage } from "./attempt-page";
 
 const fetchAttemptMock = vi.fn();
 
@@ -9,7 +9,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams("attempt=not-a-uuid"),
 }));
 
-vi.mock("../shared/practice-client", () => ({
+vi.mock("../shared/practice.api", () => ({
   fetchAttempt: (...args: unknown[]) => fetchAttemptMock(...args),
 }));
 
@@ -22,7 +22,7 @@ vi.mock("./use-practice-navigation", () => ({
 }));
 
 vi.mock("../shared/questions", () => ({
-  Questions: () => null,
+  ExamUnitView: () => null,
 }));
 
 describe("PracticePage", () => {

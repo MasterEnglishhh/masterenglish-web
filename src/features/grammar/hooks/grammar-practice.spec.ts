@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { FormEvent } from "react";
 import { beforeEach, describe, it, vi } from "vitest";
-import type { HttpOutcome } from "@/lib/http/http";
+import type { ApiResult } from "@/lib/http/result";
 import type { StartAttemptInput } from "@/features/practice";
 import { useGrammarPractice } from "./use-grammar-practice";
 import { useMixedPractice } from "./use-mixed-practice";
@@ -14,7 +14,7 @@ let paths: string[] = [];
 let startAttemptHandler: (
   body: StartAttemptInput,
   key: string,
-) => Promise<HttpOutcome<{ id: string; status: string }>>;
+) => Promise<ApiResult<{ id: string; status: string }>>;
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: (path: string) => paths.push(path) }),
@@ -27,12 +27,12 @@ vi.mock("../grammar.api", () => ({
   }),
 }));
 
-vi.mock("@/features/practice/shared/practice-client", () => ({
-  isUncertain: (result: HttpOutcome<unknown>) =>
+vi.mock("@/features/practice/shared/practice.api", () => ({
+  isUncertain: (result: ApiResult<unknown>) =>
     !result.ok &&
-    (result.status === 0 ||
-      result.status >= 500 ||
-      (result.status >= 200 && result.status < 300)),
+    (result.error.status === 0 ||
+      result.error.status >= 500 ||
+      (result.error.status >= 200 && result.error.status < 300)),
   startAttempt: (body: StartAttemptInput, key: string) =>
     startAttemptHandler(body, key),
 }));
@@ -42,7 +42,6 @@ describe("grammar practice hooks", () => {
     paths = [];
     startAttemptHandler = async () => ({
       ok: true,
-      status: 200,
       data: { id: topicId, status: "IN_PROGRESS" },
     });
   });
@@ -60,12 +59,14 @@ describe("grammar practice hooks", () => {
       return calls.length === 1
         ? {
             ok: false,
-            status: 201,
-            reason: "http",
-            problem: { code: "INVALID_RESPONSE" },
-            retryAfterSeconds: null,
+            error: {
+              code: "INVALID_RESPONSE",
+              message: "Dữ liệu máy chủ chưa hợp lệ.",
+              status: 201,
+              retryable: true,
+            },
           }
-        : { ok: true, status: 200, data: { id: topicId, status: "IN_PROGRESS" } };
+        : { ok: true, data: { id: topicId, status: "IN_PROGRESS" } };
     };
 
     const { result } = await mountGrammar();
@@ -78,7 +79,7 @@ describe("grammar practice hooks", () => {
   });
 
   it("grammar start is single flight and submitted replay opens results", async () => {
-    let release!: (value: HttpOutcome<{ id: string; status: string }>) => void;
+    let release!: (value: ApiResult<{ id: string; status: string }>) => void;
     let calls = 0;
     startAttemptHandler = () => {
       calls += 1;
@@ -95,7 +96,7 @@ describe("grammar practice hooks", () => {
     assert.equal(calls, 1);
 
     await act(async () =>
-      release({ ok: true, status: 200, data: { id: topicId, status: "SUBMITTED" } }),
+      release({ ok: true, data: { id: topicId, status: "SUBMITTED" } }),
     );
     assert.equal(paths[0], `/learn/results?view=grammar&attempt=${topicId}`);
   });
@@ -106,10 +107,12 @@ describe("grammar practice hooks", () => {
       keys.push(key);
       return {
         ok: false,
-        status: 400,
-        reason: "http",
-        problem: null,
-        retryAfterSeconds: null,
+        error: {
+          code: "VALIDATION_ERROR",
+          message: "Tham số không hợp lệ.",
+          status: 400,
+          retryable: false,
+        },
       };
     };
 

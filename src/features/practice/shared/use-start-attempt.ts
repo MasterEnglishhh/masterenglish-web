@@ -1,9 +1,16 @@
 "use client";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { apiErrorMessage } from "@/lib/http/http";
-import { isUncertain, startAttempt } from "./practice-client";
-import type { StartAttemptInput } from "./practice";
+import { isUncertain, startAttempt } from "./practice.api";
+import type { StartAttemptInput } from "./practice.model";
+
+const START_ERROR_BY_CODE: Record<string, string> = {
+  OPEN_ATTEMPT_LIMIT_REACHED:
+    "Bạn đang có quá nhiều bài chưa nộp. Mở lịch sử để tiếp tục và nộp một bài trước.",
+  NO_ELIGIBLE_QUESTIONS: "Bộ đề chưa có câu hỏi phù hợp. Hãy chọn bộ đề khác.",
+  INSUFFICIENT_QUESTIONS: "Bộ đề hiện chưa đủ câu hỏi để bắt đầu.",
+};
 
 export function useStartAttempt() {
   const router = useRouter();
@@ -13,6 +20,7 @@ export function useStartAttempt() {
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [hasRetry, setHasRetry] = useState(false);
+
   useEffect(() => {
     mounted.current = true;
     void Promise.resolve().then(() => {
@@ -25,12 +33,14 @@ export function useStartAttempt() {
       mounted.current = false;
     };
   }, []);
+
   const reset = useCallback(() => {
     if (busy.current) return;
     request.current = null;
     setFailure(null);
     setHasRetry(false);
   }, []);
+
   async function start(body: StartAttemptInput) {
     if (busy.current) return;
     const sameBody =
@@ -50,19 +60,15 @@ export function useStartAttempt() {
       if (result.ok) {
         request.current = null;
         router.push(
-          `/learn/${result.data.status === "SUBMITTED" ? "results" : "practice"}?${result.data.status === "SUBMITTED" && ["GRAMMAR_TOPIC", "MIXED_GRAMMAR"].includes(current.body.source.type) ? "view=grammar&" : ""}attempt=${encodeURIComponent(result.data.id)}`
+          `/learn/${result.data.status === "SUBMITTED" ? "results" : "practice"}?${
+            result.data.status === "SUBMITTED" &&
+            ["GRAMMAR_TOPIC", "MIXED_GRAMMAR"].includes(current.body.source.type)
+              ? "view=grammar&"
+              : ""
+          }attempt=${encodeURIComponent(result.data.id)}`,
         );
       } else {
-        const code = result.problem?.code;
-        setFailure(
-          code === "OPEN_ATTEMPT_LIMIT_REACHED"
-            ? "Bạn đang có quá nhiều bài chưa nộp. Mở lịch sử để tiếp tục và nộp một bài trước."
-            : code === "NO_ELIGIBLE_QUESTIONS"
-              ? "Bộ đề chưa có câu hỏi phù hợp. Hãy chọn bộ đề khác."
-              : code === "INSUFFICIENT_QUESTIONS"
-                ? "Bộ đề hiện chưa đủ câu hỏi để bắt đầu."
-                : apiErrorMessage(result)
-        );
+        setFailure(START_ERROR_BY_CODE[result.error.code] ?? result.error.message);
         if (!isUncertain(result)) request.current = null;
         setHasRetry(Boolean(request.current));
       }
@@ -76,5 +82,6 @@ export function useStartAttempt() {
       if (mounted.current) setPending(false);
     }
   }
+
   return { start, pending, failure, hasRetry, reset };
 }

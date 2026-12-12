@@ -1,59 +1,47 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
-import { Dialog } from "@/components/ui/dialog";
-import { useMediaTicket } from "@/hooks/use-media-ticket";
+import { Fragment, type ReactNode } from "react";
+import { claimPracticeAudio, MaterialMedia, releasePracticeAudio } from "./material-media";
+import type { Material } from "./practice.model";
 import { formatSpeakerLabel } from "./review-format";
-import type { Material } from "./practice";
 
-let activePracticeAudio: HTMLAudioElement | null = null;
+export { claimPracticeAudio, releasePracticeAudio };
 
-export function claimPracticeAudio(el: HTMLAudioElement | null) {
-  if (!el) return;
-  if (activePracticeAudio && activePracticeAudio !== el) {
-    activePracticeAudio.pause();
-  }
-  activePracticeAudio = el;
-}
-
-export function releasePracticeAudio(el: HTMLAudioElement | null) {
-  if (el && activePracticeAudio === el) {
-    activePracticeAudio = null;
-  }
-}
 const record = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === "object" && !Array.isArray(v);
 const string = (v: unknown) => (typeof v === "string" ? v : "");
-export const materialId = (
-  scope: string,
-  key: string,
-  anchor?: string | null
-) =>
-  ["material", scope, key, ...(anchor ? [anchor] : [])]
-    .map(encodeURIComponent)
-    .join("-");
+export const materialId = (scope: string, key: string, anchor?: string | null) =>
+  ["material", scope, key, ...(anchor ? [anchor] : [])].map(encodeURIComponent).join("-");
+
+const HIGHLIGHT_CLASSES =
+  "target:outline-2 target:outline-indigo target:outline-offset-4 target:bg-lavender-wash data-[highlighted=true]:outline-2 data-[highlighted=true]:outline-indigo data-[highlighted=true]:outline-offset-4 data-[highlighted=true]:bg-lavender-wash";
 
 function Inlines({ nodes }: { nodes: unknown }) {
   if (!Array.isArray(nodes)) return null;
   return nodes.map((node, i) => {
     if (!record(node)) return null;
     if (node.type === "line_break") return <br key={i} />;
-    if (node.type === "blank")
+    if (node.type === "blank") {
       return (
         <span
           key={i}
-          className="material-blank"
+          className="mx-[3px] inline-block rounded-[4px] border border-lavender-line bg-lavender-wash px-2 font-bold text-indigo-deep"
           aria-label={`Chỗ trống ${string(node.blank_key)}`}
         >
           ___ {string(node.blank_key)}
         </span>
       );
-    if (node.type === "insert")
+    }
+    if (node.type === "insert") {
       return (
-        <strong key={i} className="material-insert">
+        <strong
+          key={i}
+          className="mx-[3px] inline-block rounded-[4px] border border-lavender-line bg-lavender-wash px-2 font-bold text-indigo-deep"
+        >
           [{typeof node.position === "number" ? node.position : "?"}]
         </strong>
       );
+    }
     if (node.type !== "text") return null;
     let content: ReactNode = string(node.text);
     if (Array.isArray(node.marks)) {
@@ -65,136 +53,26 @@ function Inlines({ nodes }: { nodes: unknown }) {
   });
 }
 
-function Media({ material }: { material: Material }) {
-  const [failed, setFailed] = useState(false);
-  const [revision, setRevision] = useState(0);
-  const [zoomed, setZoomed] = useState(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const autoRetried = useRef(false);
-  const resumeTime = useRef<number | null>(null);
-  const { url: resolvedUrl, loading: ticketLoading, failed: ticketFailed } = useMediaTicket(
-    material.mediaUrl,
-    revision
-  );
-  function retryTicket(isAudio: boolean) {
-    if (!autoRetried.current) {
-      if (isAudio) {
-        resumeTime.current = audioRef.current?.currentTime ?? null;
-      }
-      autoRetried.current = true;
-      setFailed(false);
-      setRevision((v) => v + 1);
-      return;
-    }
-    setFailed(true);
-  }
-  useEffect(() => {
-    const element = audioRef.current;
-    return () => {
-      element?.pause?.();
-      releasePracticeAudio(element);
-    };
-  }, [revision, resolvedUrl]);
-  if (!material.mediaUrl)
-    return <p role="status">Học liệu chưa có đường dẫn phát.</p>;
-  const imageTitle = string(material.body.title);
-  const imageCaption = string(material.body.caption);
-  const imageAlt = string(material.body.alt_text) || imageTitle || "Ảnh học liệu";
-  const hasError = failed || ticketFailed;
-  return (
-    <>
-      {ticketLoading && !hasError && <p role="status">Đang tải đường dẫn học liệu...</p>}
-      {resolvedUrl && material.materialType === "AUDIO" ? (
-        <>
-          {string(material.body.directions_text) && <p>{string(material.body.directions_text)}</p>}
-          <audio
-            key={revision}
-            ref={audioRef}
-            controls
-            preload="none"
-            src={resolvedUrl}
-            onLoadedMetadata={(e) => {
-              if (resumeTime.current !== null && resumeTime.current > 0) {
-                e.currentTarget.currentTime = resumeTime.current;
-                resumeTime.current = null;
-              }
-            }}
-            onPlay={(e) => claimPracticeAudio(e.currentTarget)}
-            onError={() => retryTicket(true)}
-            aria-label="Nghe học liệu"
-          />
-        </>
-      ) : resolvedUrl ? (
-        <>
-          {imageTitle && <h4>{imageTitle}</h4>}
-          {/* The authenticated ticket resolves to short-lived media; native img preserves this flow. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            key={revision}
-            className="material-image"
-            src={resolvedUrl}
-            alt={imageAlt}
-            loading="lazy"
-            onClick={() => setZoomed(true)}
-            onError={() => retryTicket(false)}
-          />
-          {imageCaption && <p className="material-caption">{imageCaption}</p>}
-          <button
-            type="button"
-            className="btn-ghost btn-sm material-zoom-btn"
-            aria-label={`Phóng to ${imageAlt}`}
-            onClick={() => setZoomed(true)}
-          >
-            Phóng to ảnh
-          </button>
-          {zoomed && (
-            <Dialog title={imageTitle || imageAlt} onClose={() => setZoomed(false)}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="material-lightbox-img" src={resolvedUrl} alt={imageAlt} />
-            </Dialog>
-          )}
-        </>
-      ) : null}
-      {hasError && (
-        <div role="alert" className="error-state">
-          <span>
-            Chưa tải được học liệu. Dịch vụ lưu trữ có thể chưa khả dụng.
-          </span>
-          <button
-            className="btn-ghost btn-sm"
-            onClick={() => {
-              autoRetried.current = false;
-              setFailed(false);
-              setRevision((v) => v + 1);
-            }}
-          >
-            Tải lại học liệu
-          </button>
-        </div>
-      )}
-    </>
-  );
-}
-
 function Body({ material, scope }: { material: Material; scope: string }) {
   const body = material.body;
-  if (material.materialType === "AUDIO" || material.materialType === "IMAGE")
-    return <Media material={material} />;
-  if (material.materialType === "TABLE")
+  if (material.materialType === "AUDIO" || material.materialType === "IMAGE") {
+    return <MaterialMedia material={material} />;
+  }
+  if (material.materialType === "TABLE") {
     return (
       <div
-        className="material-table"
+        className="max-w-full overflow-auto"
         tabIndex={0}
         role="region"
         aria-label={string(body.title) || "Bảng học liệu"}
       >
-        <table>
-          <caption>{string(body.title)}</caption>
+        <table className="my-4 w-full border-collapse">
+          <caption className="text-start font-bold">{string(body.title)}</caption>
           <thead>
             <tr>
               {Array.isArray(body.headers) &&
                 body.headers.map((h, i) => (
-                  <th key={i} scope="col">
+                  <th key={i} scope="col" className="min-w-[90px] border border-border-subtle p-3 text-start">
                     {string(h)}
                   </th>
                 ))}
@@ -205,40 +83,43 @@ function Body({ material, scope }: { material: Material; scope: string }) {
               body.rows.map((row, i) => (
                 <tr key={i}>
                   {Array.isArray(row) &&
-                    row.map((cell, j) => <td key={j}>{string(cell)}</td>)}
+                    row.map((cell, j) => (
+                      <td key={j} className="min-w-[90px] border border-border-subtle p-3 text-start">
+                        {string(cell)}
+                      </td>
+                    ))}
                 </tr>
               ))}
           </tbody>
         </table>
       </div>
     );
-  if (material.materialType === "CHAT")
+  }
+  if (material.materialType === "CHAT") {
     return (
       <>
         <h4>{string(body.title) || "Đoạn hội thoại"}</h4>
-        <ol className="material-chat">
+        <ol className="grid list-none gap-3 p-0">
           {Array.isArray(body.messages) &&
             body.messages.map(
               (message, i) =>
                 record(message) && (
                   <li
                     key={i}
-                    id={materialId(
-                      scope,
-                      material.materialKey,
-                      string(message.anchor)
-                    )}
+                    id={materialId(scope, material.materialKey, string(message.anchor))}
+                    className={`rounded-control bg-lavender-wash p-4 scroll-mt-[90px] md:scroll-mt-[210px] ${HIGHLIGHT_CLASSES}`}
                   >
                     <strong>{string(message.author)}</strong>{" "}
                     <small>{string(message.time)}</small>
-                    <p>{string(message.text)}</p>
+                    <p className="my-1">{string(message.text)}</p>
                   </li>
-                )
+                ),
             )}
         </ol>
       </>
     );
-  if (material.materialType === "TRANSCRIPT")
+  }
+  if (material.materialType === "TRANSCRIPT") {
     return (
       <>
         <h4>Bản chép lời</h4>
@@ -260,18 +141,19 @@ function Body({ material, scope }: { material: Material; scope: string }) {
                     </em>
                   ) : null}
                 </p>
-              )
+              ),
           )}
       </>
     );
+  }
   return (
     <>
       {string(body.title) && <h4>{string(body.title)}</h4>}
       {record(body.header) && (
-        <dl className="material-header">
+        <dl className="text-[0.95rem]">
           {Object.entries(body.header).map(([key, value]) => (
-            <div key={key}>
-              <dt>
+            <div key={key} className="my-1.5 flex gap-3">
+              <dt className="min-w-[70px] font-bold">
                 {(
                   {
                     from: "From",
@@ -282,7 +164,7 @@ function Body({ material, scope }: { material: Material; scope: string }) {
                   } as Record<string, string>
                 )[key] ?? key}
               </dt>
-              <dd>{string(value)}</dd>
+              <dd className="m-0">{string(value)}</dd>
             </div>
           ))}
         </dl>
@@ -290,18 +172,20 @@ function Body({ material, scope }: { material: Material; scope: string }) {
       {Array.isArray(body.blocks) &&
         body.blocks.map((block, i) => {
           if (!record(block)) return null;
-          if (block.type === "heading")
+          if (block.type === "heading") {
             return (
               <h4 key={i}>
                 <Inlines nodes={block.inlines} />
               </h4>
             );
-          if (block.type === "paragraph")
+          }
+          if (block.type === "paragraph") {
             return (
               <p key={i}>
                 <Inlines nodes={block.inlines} />
               </p>
             );
+          }
           if (block.type === "list" && Array.isArray(block.items)) {
             const items = block.items.map(
               (item, j) =>
@@ -309,13 +193,9 @@ function Body({ material, scope }: { material: Material; scope: string }) {
                   <li key={j}>
                     <Inlines nodes={item.inlines} />
                   </li>
-                )
+                ),
             );
-            return block.ordered ? (
-              <ol key={i}>{items}</ol>
-            ) : (
-              <ul key={i}>{items}</ul>
-            );
+            return block.ordered ? <ol key={i}>{items}</ol> : <ul key={i}>{items}</ul>;
           }
           return null;
         })}
@@ -333,20 +213,20 @@ export function Materials({
   review?: boolean;
 }) {
   return (
-    <div className="practice-materials">
+    <div className="grid gap-4">
       {materials
         .filter((m) => review || m.materialType !== "TRANSCRIPT")
         .toSorted((a, b) => a.position - b.position)
         .map((m) => (
           <section
-            className="practice-material"
+            className={`min-w-0 leading-[1.8] [overflow-wrap:anywhere] scroll-mt-[90px] md:scroll-mt-[210px] ${HIGHLIGHT_CLASSES} [&_audio]:my-4 [&_audio]:block [&_audio]:w-full [&_audio]:max-w-[540px] [&_img]:block [&_img]:h-auto [&_img]:max-w-[min(100%,500px)] [&_img]:rounded-control [&_p]:whitespace-pre-wrap`}
             id={materialId(scope, m.materialKey)}
             key={m.materialKey}
             aria-label={`Học liệu ${m.materialKey}`}
           >
             <Body material={m} scope={scope} />
             {m.materialType !== "IMAGE" && typeof m.body.caption === "string" && (
-              <p className="material-caption">{m.body.caption}</p>
+              <p className="italic">{m.body.caption}</p>
             )}
           </section>
         ))}

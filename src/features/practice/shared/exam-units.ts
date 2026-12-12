@@ -1,4 +1,4 @@
-import type { Material, PracticeGroup, Question } from "./practice";
+import type { Material, PracticeGroup, Question } from "./practice.model";
 
 export type ExamGroup = PracticeGroup & { reviewMaterials?: Material[] };
 

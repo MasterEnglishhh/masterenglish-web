@@ -1,6 +1,6 @@
 import { test, vi } from "vitest";
 import assert from "node:assert/strict";
-import { isActiveAttempt, startAttempt } from "./practice-client";
+import { isActiveAttempt, startAttempt } from "./practice.api";
 
 const ID = "10000000-0000-4000-8000-000000000001";
 const uuid = (n: number) =>

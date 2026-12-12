@@ -17,7 +17,6 @@ const SLICE_CYCLE_ALLOWLIST = new Set([]);
 /** Ratchet CSS trong features/: cấm tạo .css mới từ PR 3, thu hẹp dần khi xóa CSS qua Pha 2. */
 const FEATURE_CSS_ALLOWLIST = new Set([
   "src/features/marketing/styles/marketing.css",
-  "src/features/practice/styles/practice.css",
   "src/features/vocabulary/components/pronunciation-player.module.css",
   "src/features/vocabulary/components/typing-shooter/typing-shooter.module.css",
   "src/features/vocabulary/components/vocabulary.module.css",

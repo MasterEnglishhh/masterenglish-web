@@ -44,48 +44,6 @@ test("chỉ bật scroll-behavior: smooth trên html:has(.lp-root) và tắt khi
   );
 });
 
-test("practice.css dùng token màu --success/--danger và vùng chạm .practice-references a >= 44px", () => {
-  const practiceCss = read("src/features/practice/styles/practice.css");
-
-  assert.doesNotMatch(practiceCss, /#237649|#a23736/i);
-  assert.match(practiceCss, /var\(--success\)/);
-  assert.match(practiceCss, /var\(--danger\)/);
-
-  const refLinkMatch = practiceCss.match(
-    /\.practice-references\s+a\s*\{([^}]*)\}/
-  );
-  assert.ok(refLinkMatch, "Phải có quy tắc .practice-references a");
-  assert.match(refLinkMatch[1], /min-height\s*:\s*44px/);
-});
-
-test("questions.tsx bỏ glass-card và practice.css tối ưu content-visibility với nền đặc", () => {
-  const questionsTsx = read("src/features/practice/shared/questions.tsx");
-  const practiceCss = read("src/features/practice/styles/practice.css");
-
-  assert.doesNotMatch(
-    questionsTsx,
-    /\bglass-card\b/,
-    "questions.tsx không được gắn glass-card lên .practice-question hoặc .practice-group-material"
-  );
-
-  const sharedCardMatch = practiceCss.match(
-    /\.practice-question,\s*\.practice-group-material\s*\{([^}]*)\}/
-  );
-  assert.ok(
-    sharedCardMatch,
-    "Phải có quy tắc .practice-question, .practice-group-material"
-  );
-  assert.match(sharedCardMatch[1], /background\s*:\s*var\(--glass-bg-solid\)/);
-  assert.doesNotMatch(sharedCardMatch[1], /backdrop-filter/);
-
-  const questionMatch = practiceCss.match(
-    /(?:^|\n)\s*\.practice-question\s*\{([^}]*)\}/
-  );
-  assert.ok(questionMatch, "Phải có quy tắc riêng cho .practice-question");
-  assert.match(questionMatch[1], /content-visibility\s*:\s*auto/);
-  assert.match(questionMatch[1], /contain-intrinsic-size\s*:\s*auto\s+320px/);
-});
-
 test(".lp-splash và .lp-cursor khớp token z-index và --z-splash > --z-cursor", () => {
   const tokensCss = read("src/styles/tokens.css");
   const marketingCss = read("src/features/marketing/styles/marketing.css");

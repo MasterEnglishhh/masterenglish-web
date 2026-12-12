@@ -9,7 +9,8 @@ import {
   useSyncExternalStore,
 } from "react";
 import { useRouter } from "next/navigation";
-import { apiErrorMessage } from "@/lib/http/http";
+import { apiErrorMessage, type HttpOutcome } from "@/lib/http/http";
+import type { ApiResult } from "@/lib/http/result";
 import { useStudySession } from "@/features/learning";
 import { AnswerQueue } from "./answer-queue";
 import {
@@ -17,8 +18,18 @@ import {
   isUncertain,
   saveAnswer,
   submitAttempt,
-} from "../shared/practice-client";
-import type { ActiveAttempt, AttemptStatus } from "../shared/practice";
+} from "../shared/practice.api";
+import type { ActiveAttempt, AttemptStatus } from "../shared/practice.model";
+
+function errorMessageOf(outcome: ApiResult<unknown> | HttpOutcome<unknown>): string {
+  if (outcome.ok) return "";
+  return "error" in outcome ? outcome.error.message : apiErrorMessage(outcome);
+}
+
+function errorStatusOf(outcome: ApiResult<unknown> | HttpOutcome<unknown>): number {
+  if (outcome.ok) return 200;
+  return "error" in outcome ? outcome.error.status : outcome.status;
+}
 
 function computeClockOffset(serverNow?: string | null): number {
   if (!serverNow) return 0;
@@ -86,7 +97,7 @@ export function useAttemptSession(attempt: ActiveAttempt) {
       setClosedStatus(result.data.status);
       if (result.data.status === "SUBMITTED")
         router.replace(`/learn/results?attempt=${attempt.id}`);
-    } else if (!result.ok) setSubmitError(apiErrorMessage(result));
+    } else if (!result.ok) setSubmitError(errorMessageOf(result));
   }, [attempt.id, queue, router]);
   useEffect(() => {
     const effectGeneration = generation.current;
@@ -164,8 +175,8 @@ export function useAttemptSession(attempt: ActiveAttempt) {
       } else {
         uncertain.current = isUncertain(result);
         setSubmitUncertain(uncertain.current);
-        setSubmitError(apiErrorMessage(result));
-        if (result.status === 409) await checkDeadline();
+        setSubmitError(errorMessageOf(result));
+        if (errorStatusOf(result) === 409) await checkDeadline();
       }
     } finally {
       busy.current = false;

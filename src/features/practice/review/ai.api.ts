@@ -1,5 +1,7 @@
-import { requestJson, type HttpOutcome } from "@/lib/http/http";
-import { isRecord, isUuid } from "@/lib/http/api-validation";
+import { z } from "zod";
+import { isUuid } from "@/lib/http/api-validation";
+import { requestJson } from "@/lib/http/http";
+import { toApiResult, type ApiResult } from "@/lib/http/result";
 
 export type AiIntent =
   | "EXPLAIN_MISTAKE"
@@ -44,48 +46,47 @@ export interface TutorResult {
 /** Lịch hỏi lại khi backend trả 202: 1, 2, 4, 8, 15 giây rồi dừng. */
 export const AI_POLL_DELAYS_MS = [1000, 2000, 4000, 8000, 15000];
 
-const STATUSES: readonly string[] = ["RESERVED", "PROCESSING", "SUCCEEDED", "FAILED", "UNCERTAIN"];
-const text = (v: unknown) => typeof v === "string";
-const nullableText = (v: unknown) => v === null || v === undefined || typeof v === "string";
-const resources = (v: unknown) =>
-  Array.isArray(v) && v.every((r) => isRecord(r) && isUuid(r.id) && text(r.title));
-const answer = (v: unknown): v is TutorAnswer =>
-  isRecord(v) &&
-  text(v.summary) &&
-  text(v.mistakeAnalysis) &&
-  text(v.correctAnswerReason) &&
-  text(v.learningTip) &&
-  Array.isArray(v.optionAnalysis) &&
-  v.optionAnalysis.every((o) => isRecord(o) && text(o.label) && text(o.reason)) &&
-  Array.isArray(v.keyConcepts) &&
-  v.keyConcepts.every(
-    (c) => isRecord(c) && text(c.name) && text(c.explanation) && nullableText(c.example)
-  ) &&
-  Array.isArray(v.evidenceReferences) &&
-  v.evidenceReferences.every(
-    (e) => isRecord(e) && text(e.materialKey) && nullableText(e.anchor)
-  ) &&
-  Array.isArray(v.limitations) &&
-  v.limitations.every(text);
+const uuidSchema = z.string().refine(isUuid);
+const aiResourceSchema = z.object({ id: uuidSchema, title: z.string() });
+const tutorAnswerSchema = z.object({
+  summary: z.string(),
+  mistakeAnalysis: z.string(),
+  correctAnswerReason: z.string(),
+  learningTip: z.string(),
+  optionAnalysis: z.array(z.object({ label: z.string(), reason: z.string() })),
+  keyConcepts: z.array(
+    z.object({
+      name: z.string(),
+      explanation: z.string(),
+      example: z.string().nullable().optional(),
+    }),
+  ),
+  evidenceReferences: z.array(
+    z.object({ materialKey: z.string(), anchor: z.string().nullable().optional() }),
+  ),
+  limitations: z.array(z.string()),
+});
+
+const tutorResultSchema = z
+  .object({
+    id: uuidSchema,
+    status: z.enum(["RESERVED", "PROCESSING", "SUCCEEDED", "FAILED", "UNCERTAIN"]),
+    answer: tutorAnswerSchema.nullable(),
+    errorCode: z.string().nullable().optional(),
+    relatedLessons: z.array(aiResourceSchema),
+    relatedDecks: z.array(aiResourceSchema),
+  })
+  .refine((v) => v.status !== "SUCCEEDED" || v.answer !== null);
+
+const aiStatusSchema = z.object({
+  enabled: z.boolean(),
+  remainingRequests: z.number(),
+  dailyRequestLimit: z.number(),
+});
 
 export function isTutorResult(v: unknown): v is TutorResult {
-  return (
-    isRecord(v) &&
-    isUuid(v.id) &&
-    typeof v.status === "string" &&
-    STATUSES.includes(v.status) &&
-    (v.status !== "SUCCEEDED" || answer(v.answer)) &&
-    nullableText(v.errorCode) &&
-    resources(v.relatedLessons) &&
-    resources(v.relatedDecks)
-  );
+  return tutorResultSchema.safeParse(v).success;
 }
-
-const isAiStatus = (v: unknown): v is AiStatus =>
-  isRecord(v) &&
-  typeof v.enabled === "boolean" &&
-  typeof v.remainingRequests === "number" &&
-  typeof v.dailyRequestLimit === "number";
 
 // Cùng câu và cùng intent dùng lại một khóa, để thử lại không tạo lượt mới; xóa khi thất bại để lần sau tạo yêu cầu mới.
 const keys = new Map<string, string>();
@@ -108,39 +109,50 @@ export function clearIdempotencyKey(body: ExplainBody): void {
   keys.delete(tupleKey(body));
 }
 
-export function fetchAiStatus(): Promise<HttpOutcome<AiStatus>> {
-  return requestJson<AiStatus>("/api/v1/ai/status", { validate: isAiStatus });
+export async function fetchAiStatus(): Promise<ApiResult<AiStatus>> {
+  const outcome = await requestJson<AiStatus>("/api/v1/ai/status", {
+    validate: (v) => aiStatusSchema.safeParse(v).success,
+  });
+  return toApiResult(outcome);
 }
 
 export async function explainQuestion(
   body: ExplainBody,
-  idempotencyKey: string
-): Promise<HttpOutcome<TutorResult>> {
-  const res = await requestJson<TutorResult>("/api/v1/ai/explain-question", {
+  idempotencyKey: string,
+): Promise<ApiResult<TutorResult>> {
+  const outcome = await requestJson<TutorResult>("/api/v1/ai/explain-question", {
     method: "POST",
     body,
     headers: { "Idempotency-Key": idempotencyKey },
     validate: isTutorResult,
   });
-  if (!res.ok || res.data.status === "FAILED") {
+  if (!outcome.ok || outcome.data.status === "FAILED") {
     clearIdempotencyKey(body);
   }
-  return res;
+  return toApiResult(outcome);
 }
 
-export function fetchAiRequest(id: string, signal?: AbortSignal): Promise<HttpOutcome<TutorResult>> {
-  return requestJson<TutorResult>(`/api/v1/ai/requests/${encodeURIComponent(id)}`, {
-    signal,
-    validate: isTutorResult,
-  });
+export async function fetchAiRequest(
+  id: string,
+  signal?: AbortSignal,
+): Promise<ApiResult<TutorResult>> {
+  const outcome = await requestJson<TutorResult>(
+    `/api/v1/ai/requests/${encodeURIComponent(id)}`,
+    { signal, validate: isTutorResult },
+  );
+  return toApiResult(outcome);
 }
 
-export function sendAiFeedback(input: { requestId: string; helpful: boolean }) {
-  return requestJson<void>("/api/v1/ai/feedback", {
+export async function sendAiFeedback(input: {
+  requestId: string;
+  helpful: boolean;
+}): Promise<ApiResult<void>> {
+  const outcome = await requestJson<void>("/api/v1/ai/feedback", {
     method: "POST",
     body: input,
     validate: () => true,
   });
+  return toApiResult(outcome);
 }
 
 function sleep(ms: number, signal: AbortSignal): Promise<void> {
@@ -152,7 +164,7 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
         clearTimeout(timer);
         reject(new DOMException("aborted", "AbortError"));
       },
-      { once: true }
+      { once: true },
     );
   });
 }
@@ -164,12 +176,17 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
 export async function pollAiRequest(
   id: string,
   signal: AbortSignal,
-  delays: number[] = AI_POLL_DELAYS_MS
-): Promise<HttpOutcome<TutorResult> | null> {
+  delays: number[] = AI_POLL_DELAYS_MS,
+): Promise<ApiResult<TutorResult> | null> {
   for (const delay of delays) {
     await sleep(delay, signal);
-    const outcome = await fetchAiRequest(id, signal);
-    if (!outcome.ok || outcome.status !== 202) return outcome;
+    const outcome = await requestJson<TutorResult>(
+      `/api/v1/ai/requests/${encodeURIComponent(id)}`,
+      { signal, validate: isTutorResult },
+    );
+    if (!outcome.ok || outcome.status !== 202) {
+      return toApiResult(outcome);
+    }
   }
   return null;
 }

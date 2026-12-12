@@ -7,7 +7,7 @@ import {
   isActiveAttempt,
   isAttemptResult,
   startAttempt,
-} from "./practice-client";
+} from "./practice.api";
 const id = "10000000-0000-4000-8000-000000000001";
 const option = "10000000-0000-4000-8000-000000000002";
 const active = {

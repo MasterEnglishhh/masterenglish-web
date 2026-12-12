@@ -38,7 +38,6 @@ export function StatisticsPanel({
         ? fetchPartStatistics(signal, from && to ? { from, to } : undefined)
         : Promise.resolve({
             ok: true as const,
-            status: 200,
             data: { view: "PART" as const, items: [] },
           }),
     [showParts, from, to]

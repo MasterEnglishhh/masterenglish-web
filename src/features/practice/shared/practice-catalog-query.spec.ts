@@ -1,6 +1,6 @@
 import { test, vi } from "vitest";
 import assert from "node:assert/strict";
-import { fetchPracticeSets } from "./practice-client";
+import { fetchPracticeSets } from "./practice.api";
 
 const DECK = "e5000000-0110-4000-8000-000000000001";
 

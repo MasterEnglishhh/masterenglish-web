@@ -5,7 +5,7 @@ import {
   fetchPracticeSetAvailability,
   fetchStatisticsOverview,
   fetchStatisticsTrends,
-} from "./practice-reports-client";
+} from "./practice-reports.api";
 
 const SET = "e5000000-0030-4000-8000-000000000001";
 const counts = {

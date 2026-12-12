@@ -8,7 +8,7 @@ import {
   isTutorResult,
   pollAiRequest,
   sendAiFeedback,
-} from "./ai-client";
+} from "./ai.api";
 
 const ATTEMPT = "e5000000-0120-4000-8000-000000000001";
 const SNAPSHOT = "e5000000-0121-4000-8000-000000000001";

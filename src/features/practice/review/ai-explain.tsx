@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { ReviewQuestion } from "../shared/practice";
+import { Button } from "@/components/ui/button";
+import type { ReviewQuestion } from "../shared/practice.model";
 import {
   clearIdempotencyKey,
   explainQuestion,
@@ -15,7 +16,7 @@ import {
   type ExplainBody,
   type TutorAnswer,
   type TutorResult,
-} from "./ai-client";
+} from "./ai.api";
 
 const INTENTS: { intent: AiIntent; label: string }[] = [
   { intent: "EXPLAIN_MISTAKE", label: "Vì sao tôi sai?" },
@@ -46,6 +47,9 @@ type Phase =
   | { kind: "done"; result: TutorResult }
   | { kind: "error"; message: string };
 
+const isPendingResult = (result: TutorResult) =>
+  result.status === "RESERVED" || result.status === "PROCESSING";
+
 function finish(result: TutorResult): Phase {
   return result.status === "SUCCEEDED" && result.answer
     ? { kind: "done", result }
@@ -56,7 +60,7 @@ function AnswerBlock({ title, text }: { title: string; text: string }) {
   if (!text.trim()) return null;
   return (
     <div>
-      <h4>{title}</h4>
+      <h4 className="m-0 font-black">{title}</h4>
       <p>{text}</p>
     </div>
   );
@@ -72,6 +76,7 @@ function AnswerView({
   const [note, setNote] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+
   async function feedback(helpful: boolean) {
     if (sending || submitted) return;
     setSending(true);
@@ -87,18 +92,16 @@ function AnswerView({
       setSending(false);
     }
   }
+
   return (
-    <div className="ai-answer">
+    <div className="grid gap-3.5">
       <AnswerBlock title="Tóm tắt" text={answer.summary} />
       <AnswerBlock title="Vì sao bạn sai" text={answer.mistakeAnalysis} />
-      <AnswerBlock
-        title="Vì sao đáp án đúng"
-        text={answer.correctAnswerReason}
-      />
+      <AnswerBlock title="Vì sao đáp án đúng" text={answer.correctAnswerReason} />
       {answer.optionAnalysis.length > 0 && (
         <>
-          <h4>Các lựa chọn</h4>
-          <ul>
+          <h4 className="m-0 font-black">Các lựa chọn</h4>
+          <ul className="m-0 list-disc pl-5">
             {answer.optionAnalysis.map((o, i) => (
               <li key={`${o.label}-${i}`}>
                 <strong>{o.label}:</strong> {o.reason}
@@ -109,8 +112,8 @@ function AnswerView({
       )}
       {answer.keyConcepts.length > 0 && (
         <>
-          <h4>Khái niệm</h4>
-          <ul>
+          <h4 className="m-0 font-black">Khái niệm</h4>
+          <ul className="m-0 list-disc pl-5">
             {answer.keyConcepts.map((c, i) => (
               <li key={`${c.name}-${i}`}>
                 <strong>{c.name}</strong>: {c.explanation}
@@ -125,33 +128,29 @@ function AnswerView({
         <p>Giới hạn: {answer.limitations.join("; ")}</p>
       )}
       {result.relatedLessons.length > 0 && (
-        <p>
-          Bài liên quan: {result.relatedLessons.map((r) => r.title).join(", ")}
-        </p>
+        <p>Bài liên quan: {result.relatedLessons.map((r) => r.title).join(", ")}</p>
       )}
       {result.relatedDecks.length > 0 && (
-        <p>
-          Bộ thẻ liên quan: {result.relatedDecks.map((r) => r.title).join(", ")}
-        </p>
+        <p>Bộ thẻ liên quan: {result.relatedDecks.map((r) => r.title).join(", ")}</p>
       )}
-      <div className="study-actions">
+      <div className="mt-0 mb-2 flex flex-wrap items-center gap-3">
         <span>Giải thích này có hữu ích không?</span>
-        <button
+        <Button
           type="button"
-          className="btn-ghost"
+          variant="ghost"
           disabled={sending || submitted}
           onClick={() => void feedback(true)}
         >
           Hữu ích
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
-          className="btn-ghost"
+          variant="ghost"
           disabled={sending || submitted}
           onClick={() => void feedback(false)}
         >
           Chưa hữu ích
-        </button>
+        </Button>
         {note && <span role="status">{note}</span>}
       </div>
     </div>
@@ -167,9 +166,7 @@ export function AiExplain({
 }) {
   const [status, setStatus] = useState<AiStatus | null>(null);
   const [selected, setSelected] = useState(
-    () =>
-      (questions.find((q) => !q.answer.isCorrect) ?? questions[0])
-        ?.snapshotId ?? ""
+    () => (questions.find((q) => !q.answer.isCorrect) ?? questions[0])?.snapshotId ?? "",
   );
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const controller = useRef<AbortController | null>(null);
@@ -177,7 +174,7 @@ export function AiExplain({
 
   useEffect(() => {
     let active = true;
-    fetchAiStatus().then((res) => {
+    void fetchAiStatus().then((res) => {
       if (active && res.ok) setStatus(res.data);
     });
     return () => {
@@ -199,10 +196,7 @@ export function AiExplain({
       if (outcome === null) setPhase({ kind: "pending", id });
       else if (!outcome.ok) {
         if (lastBody.current) clearIdempotencyKey(lastBody.current);
-        setPhase({
-          kind: "error",
-          message: aiErrorText(outcome.problem?.code),
-        });
+        setPhase({ kind: "error", message: aiErrorText(outcome.error.code) });
       } else {
         if (outcome.data.status === "FAILED" && lastBody.current) {
           clearIdempotencyKey(lastBody.current);
@@ -235,12 +229,10 @@ export function AiExplain({
     const res = await explainQuestion(body, idempotencyKeyFor(body));
     void refreshStatus();
     if (ctrl.signal.aborted) return;
-    if (!res.ok)
-      return setPhase({
-        kind: "error",
-        message: aiErrorText(res.problem?.code),
-      });
-    if (res.status === 200) return setPhase(finish(res.data));
+    if (!res.ok) {
+      return setPhase({ kind: "error", message: aiErrorText(res.error.code) });
+    }
+    if (!isPendingResult(res.data)) return setPhase(finish(res.data));
     await poll(res.data.id, ctrl);
   }
 
@@ -253,12 +245,9 @@ export function AiExplain({
     if (ctrl.signal.aborted) return;
     if (!res.ok) {
       if (lastBody.current) clearIdempotencyKey(lastBody.current);
-      return setPhase({
-        kind: "error",
-        message: aiErrorText(res.problem?.code),
-      });
+      return setPhase({ kind: "error", message: aiErrorText(res.error.code) });
     }
-    if (res.status === 202) return setPhase({ kind: "pending", id });
+    if (isPendingResult(res.data)) return setPhase({ kind: "pending", id });
     if (res.data.status === "FAILED" && lastBody.current) {
       clearIdempotencyKey(lastBody.current);
     }
@@ -266,15 +255,15 @@ export function AiExplain({
   }
 
   return (
-    <details className="glass-card ai-explain">
-      <summary>Hỏi AI Tutor về một câu đã nộp</summary>
+    <details className="glass-card my-5 rounded-card-lg px-6 py-3 leading-relaxed">
+      <summary className="cursor-pointer py-2.5 font-black">Hỏi AI Tutor về một câu đã nộp</summary>
       <p>
         Còn {status.remainingRequests}/{status.dailyRequestLimit} lượt hôm nay.
       </p>
-      <label className="ai-explain-field">
-        <span className="field-label">Câu hỏi</span>
+      <label className="my-3 block max-w-[360px]">
+        <span className="mb-1.5 block text-[13px] font-bold text-ink">Câu hỏi</span>
         <select
-          className="field-input"
+          className="min-h-11 w-full rounded-control border border-line bg-white/95 px-3.5 py-2 text-sm text-ink"
           value={selected}
           onChange={(e) => {
             controller.current?.abort();
@@ -289,19 +278,19 @@ export function AiExplain({
           ))}
         </select>
       </label>
-      <div className="study-actions">
+      <div className="my-5 flex flex-wrap gap-3">
         {INTENTS.filter(
-          (i) => i.intent !== "EXPLAIN_MISTAKE" || !current?.answer.isCorrect
+          (i) => i.intent !== "EXPLAIN_MISTAKE" || !current?.answer.isCorrect,
         ).map((i) => (
-          <button
+          <Button
             key={i.intent}
             type="button"
-            className="btn-ghost"
+            variant="ghost"
             disabled={busy}
             onClick={() => void ask(i.intent)}
           >
             {i.label}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -311,13 +300,9 @@ export function AiExplain({
       {phase.kind === "pending" && (
         <div>
           <p role="status">AI chưa xong. Bạn có thể xem lại sau.</p>
-          <button
-            type="button"
-            className="btn-ghost"
-            onClick={() => void recheck(phase.id)}
-          >
+          <Button type="button" variant="ghost" onClick={() => void recheck(phase.id)}>
             Xem lại
-          </button>
+          </Button>
         </div>
       )}
       {phase.kind === "error" && (

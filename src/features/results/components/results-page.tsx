@@ -303,7 +303,9 @@ export function ResultsPage() {
   const vocabulary = view === "vocabulary";
   const mistakes = view === "mistakes";
   return (
-    <main className={`learning-content inner-page ${attempt ? "exam-page" : ""}`}>
+    <main
+      className={`learning-content inner-page ${attempt ? "exam-page w-full max-w-[1680px] min-w-0 px-[clamp(16px,2vw,32px)]" : ""}`}
+    >
       <div className="page-heading">
         <span className="section-kicker">KẾT QUẢ / NHÌN LẠI ĐỂ ĐI TIẾP</span>
         <h1>
@@ -314,30 +316,21 @@ export function ResultsPage() {
       <nav className="my-4 flex flex-wrap gap-3" aria-label="Nhóm kết quả">
         <Link
           href="/learn/results"
-          className={buttonVariants({
-            variant: !vocabulary && !mistakes ? "primary" : "ghost",
-            size: "md",
-          })}
+          className={buttonVariants({ variant: !vocabulary && !mistakes ? "primary" : "ghost", size: "md" })}
           aria-current={!vocabulary && !mistakes ? "page" : undefined}
         >
           Ngữ pháp &amp; TOEIC
         </Link>
         <Link
           href="/learn/results?view=mistakes"
-          className={buttonVariants({
-            variant: mistakes ? "primary" : "ghost",
-            size: "md",
-          })}
+          className={buttonVariants({ variant: mistakes ? "primary" : "ghost", size: "md" })}
           aria-current={mistakes ? "page" : undefined}
         >
           Sổ lỗi sai
         </Link>
         <Link
           href="/learn/results?view=vocabulary"
-          className={buttonVariants({
-            variant: vocabulary ? "primary" : "ghost",
-            size: "md",
-          })}
+          className={buttonVariants({ variant: vocabulary ? "primary" : "ghost", size: "md" })}
           aria-current={vocabulary ? "page" : undefined}
         >
           Tiến độ từ vựng

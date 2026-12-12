@@ -1,10 +1,11 @@
-import type { HttpOutcome } from "../../../lib/http/http.ts";
+import type { HttpOutcome } from "@/lib/http/http";
+import type { ApiResult } from "@/lib/http/result";
 import type {
   AttemptStatus,
   SavedAnswer,
   SaveAnswerInput,
   SaveAnswerResponse,
-} from "../shared/practice.ts";
+} from "../shared/practice.model";
 
 interface QueueSnapshot {
   selected: Record<string, string | null>;
@@ -31,7 +32,7 @@ export class AnswerQueue {
     id: string,
     body: SaveAnswerInput,
     key: string
-  ) => Promise<HttpOutcome<SaveAnswerResponse>>;
+  ) => Promise<ApiResult<SaveAnswerResponse> | HttpOutcome<SaveAnswerResponse>>;
   private reload: () => Promise<{
     status: AttemptStatus;
     savedAnswers: Record<string, SavedAnswer>;
@@ -191,7 +192,8 @@ export class AnswerQueue {
           this.pending = null;
           continue;
         }
-        if (result.status === 409) {
+        const saveStatus = "error" in result ? result.error.status : result.status;
+        if (saveStatus === 409) {
           const fresh = await this.reload();
           if (this.stopped || generation !== this.generation) return;
           if (!fresh) {

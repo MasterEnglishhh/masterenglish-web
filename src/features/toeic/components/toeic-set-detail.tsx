@@ -17,7 +17,7 @@ import {
 } from "@/features/practice";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { isUuid } from "@/lib/http/api-validation";
-import { apiErrorMessage, type PageResponse } from "@/lib/http/http";
+import { type PageResponse } from "@/lib/http/http";
 import {
   difficultyBadgeTone,
   difficultyLabel,
@@ -52,7 +52,7 @@ function DynamicAvailabilityChecker({
         onChange({
           checking: false,
           data: null,
-          error: apiErrorMessage(res),
+          error: res.error.message,
         });
       }
     });

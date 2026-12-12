@@ -1,4 +1,4 @@
-export { PracticePage } from "./attempt/practice-page";
+export { AttemptPage, PracticePage } from "./attempt/attempt-page";
 export { AttemptReview } from "./review/attempt-review";
 export {
   startAttempt,
@@ -9,7 +9,7 @@ export {
   fetchPracticeSets,
   fetchPracticeSet,
   isUncertain,
-} from "./shared/practice-client";
+} from "./shared/practice.api";
 export {
   fetchStatisticsOverview,
   fetchPartStatistics,
@@ -17,7 +17,7 @@ export {
   fetchPracticeSetAvailability,
   type PracticeSetAvailability,
   type AvailabilityStatus,
-} from "./shared/practice-reports-client";
+} from "./shared/practice-reports.api";
 export { useStartAttempt } from "./shared/use-start-attempt";
 export type {
   ActiveAttempt,
@@ -27,4 +27,4 @@ export type {
   PracticeSet,
   PracticeSetDetail,
   StartAttemptInput,
-} from "./shared/practice";
+} from "./shared/practice.model";
