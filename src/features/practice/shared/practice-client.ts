@@ -18,7 +18,7 @@ import type {
   SaveAnswerInput,
   SaveAnswerResponse,
   StartAttemptInput,
-} from "../types/practice";
+} from "./practice";
 
 import {
   isActiveAttempt,

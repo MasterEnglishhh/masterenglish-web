@@ -2,14 +2,14 @@
 
 import { Materials } from "./materials";
 import { MaterialReferences } from "./material-references";
-import type { ExamUnit } from "../lib/exam-units";
-import { formatExplanation, formatSpeakerLabel } from "../lib/review-format";
+import type { ExamUnit } from "./exam-units";
+import { formatExplanation, formatSpeakerLabel } from "./review-format";
 import type {
   Material,
   PracticeGroup,
   Question,
   ReviewQuestion,
-} from "../types/practice";
+} from "./practice";
 
 export function QuestionCard({
   question,

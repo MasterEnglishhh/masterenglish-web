@@ -9,19 +9,19 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams("attempt=not-a-uuid"),
 }));
 
-vi.mock("../lib/practice-client", () => ({
+vi.mock("../shared/practice-client", () => ({
   fetchAttempt: (...args: unknown[]) => fetchAttemptMock(...args),
 }));
 
-vi.mock("../hooks/use-attempt-session", () => ({
+vi.mock("./use-attempt-session", () => ({
   useAttemptSession: () => ({}),
 }));
 
-vi.mock("../hooks/use-practice-navigation", () => ({
+vi.mock("./use-practice-navigation", () => ({
   usePracticeNavigation: () => ({}),
 }));
 
-vi.mock("./questions", () => ({
+vi.mock("../shared/questions", () => ({
   Questions: () => null,
 }));
 

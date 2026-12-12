@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import type { ExamUnit } from "../lib/exam-units";
+import type { ExamUnit } from "../shared/exam-units";
 
 const OPTION_KEYS: Record<string, number> = {
   a: 0,

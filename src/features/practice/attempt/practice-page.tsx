@@ -9,19 +9,19 @@ import { ErrorState } from "@/components/shared/error-state";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Dialog } from "@/components/ui/dialog";
 import { SubmitAttemptDialog } from "./attempt-submit-dialog";
-import { fetchAttempt } from "../lib/practice-client";
+import { fetchAttempt } from "../shared/practice-client";
 import {
   buildExamUnits,
   buildPartSummaries,
   findUnitIndexForQuestion,
-} from "../lib/exam-units";
-import { useAttemptSession } from "../hooks/use-attempt-session";
-import { usePracticeNavigation } from "../hooks/use-practice-navigation";
-import { useExamShortcuts } from "../hooks/use-exam-shortcuts";
+} from "../shared/exam-units";
+import { useAttemptSession } from "./use-attempt-session";
+import { usePracticeNavigation } from "./use-practice-navigation";
+import { useExamShortcuts } from "./use-exam-shortcuts";
 import { ExamHeader } from "./exam-header";
 import { AnswerSheet } from "./answer-sheet";
-import { ExamUnitView } from "./questions";
-import type { ActiveAttempt } from "../types/practice";
+import { ExamUnitView } from "../shared/questions";
+import type { ActiveAttempt } from "../shared/practice";
 import "../styles/practice.css";
 
 function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {

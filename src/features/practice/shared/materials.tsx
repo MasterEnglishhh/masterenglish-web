@@ -3,8 +3,8 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { useMediaTicket } from "@/hooks/use-media-ticket";
-import { formatSpeakerLabel } from "../lib/review-format";
-import type { Material } from "../types/practice";
+import { formatSpeakerLabel } from "./review-format";
+import type { Material } from "./practice";
 
 let activePracticeAudio: HTMLAudioElement | null = null;
 

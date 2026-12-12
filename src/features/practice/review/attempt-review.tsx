@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { AiExplain } from "./ai-explain";
-import { Questions } from "./questions";
-import type { AttemptResult } from "../types/practice";
+import { Questions } from "../shared/questions";
+import type { AttemptResult } from "../shared/practice";
 import "../styles/practice.css";
 
 export function AttemptReview({ attempt }: { attempt: AttemptResult }) {

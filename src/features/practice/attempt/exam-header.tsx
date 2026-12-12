@@ -1,6 +1,6 @@
 "use client";
 
-import type { PartSummary } from "../lib/exam-units";
+import type { PartSummary } from "../shared/exam-units";
 
 export function ExamHeader({
   category,

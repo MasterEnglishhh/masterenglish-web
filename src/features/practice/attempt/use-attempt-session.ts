@@ -11,14 +11,14 @@ import {
 import { useRouter } from "next/navigation";
 import { apiErrorMessage } from "@/lib/http/http";
 import { useStudySession } from "@/features/learning";
-import { AnswerQueue } from "../lib/answer-queue";
+import { AnswerQueue } from "./answer-queue";
 import {
   fetchAttempt,
   isUncertain,
   saveAnswer,
   submitAttempt,
-} from "../lib/practice-client";
-import type { ActiveAttempt, AttemptStatus } from "../types/practice";
+} from "../shared/practice-client";
+import type { ActiveAttempt, AttemptStatus } from "../shared/practice";
 
 function computeClockOffset(serverNow?: string | null): number {
   if (!serverNow) return 0;

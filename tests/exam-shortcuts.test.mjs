@@ -13,7 +13,7 @@ test("exam shortcuts work on focused radios and respect text entry", async () =>
   };
   const calls = [];
   const useExamShortcuts = loadHook(
-    "src/features/practice/hooks/use-exam-shortcuts.ts",
+    "src/features/practice/attempt/use-exam-shortcuts.ts",
     "useExamShortcuts"
   );
   const fixture = await mountHook(

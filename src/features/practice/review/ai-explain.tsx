@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { ReviewQuestion } from "../types/practice";
+import type { ReviewQuestion } from "../shared/practice";
 import {
   clearIdempotencyKey,
   explainQuestion,
@@ -15,7 +15,7 @@ import {
   type ExplainBody,
   type TutorAnswer,
   type TutorResult,
-} from "../lib/ai-client";
+} from "./ai-client";
 
 const INTENTS: { intent: AiIntent; label: string }[] = [
   { intent: "EXPLAIN_MISTAKE", label: "Vì sao tôi sai?" },

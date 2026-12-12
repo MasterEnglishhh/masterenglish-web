@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { AnswerQueue } from "../src/features/practice/lib/answer-queue.ts";
+import { AnswerQueue } from "../src/features/practice/attempt/answer-queue.ts";
 import { act, loadHook, mountHook } from "./helpers/load-hook.mjs";
 const attempt = {
   id: "attempt",
@@ -16,7 +16,7 @@ test("uncertain submit locks further choices and retry opens confirmed results",
   const routes = [];
   const router = { replace: (path) => routes.push(path) };
   const useAttemptSession = loadHook(
-    "src/features/practice/hooks/use-attempt-session.ts",
+    "src/features/practice/attempt/use-attempt-session.ts",
     "useAttemptSession",
     {
       AnswerQueue,
@@ -59,7 +59,7 @@ test("a submit response after unmount never navigates the next session", async (
   const routes = [];
   const router = { replace: (path) => routes.push(path) };
   const useAttemptSession = loadHook(
-    "src/features/practice/hooks/use-attempt-session.ts",
+    "src/features/practice/attempt/use-attempt-session.ts",
     "useAttemptSession",
     {
       AnswerQueue,
@@ -91,7 +91,7 @@ test("same-attempt refreshed props reconcile all displayed saved answers", async
   globalThis.window = { addEventListener() {}, removeEventListener() {} };
   const router = { replace() {} };
   const useAttemptSession = loadHook(
-    "src/features/practice/hooks/use-attempt-session.ts",
+    "src/features/practice/attempt/use-attempt-session.ts",
     "useAttemptSession",
     {
       AnswerQueue,
@@ -120,7 +120,7 @@ test("late deadline response after leaving the page does not navigate", async ()
   const routes = [];
   const router = { replace: (path) => routes.push(path) };
   const useAttemptSession = loadHook(
-    "src/features/practice/hooks/use-attempt-session.ts",
+    "src/features/practice/attempt/use-attempt-session.ts",
     "useAttemptSession",
     {
       AnswerQueue,
@@ -152,7 +152,7 @@ test("expired deadline locks selection, polls fetchAttempt, and navigates on SUB
   const routes = [];
   const router = { replace: (path) => routes.push(path) };
   const useAttemptSession = loadHook(
-    "src/features/practice/hooks/use-attempt-session.ts",
+    "src/features/practice/attempt/use-attempt-session.ts",
     "useAttemptSession",
     {
       AnswerQueue,
@@ -199,7 +199,7 @@ test("serverNow clock offset computes remaining time against server clock", asyn
   const serverNowMs = clientNow + 180_000;
   const deadlineMs = serverNowMs + 60_000;
   const useAttemptSession = loadHook(
-    "src/features/practice/hooks/use-attempt-session.ts",
+    "src/features/practice/attempt/use-attempt-session.ts",
     "useAttemptSession",
     {
       AnswerQueue,

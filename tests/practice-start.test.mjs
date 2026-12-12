@@ -5,7 +5,7 @@ test("practice start preserves the request key after an unreadable success and r
   const calls = [],
     routes = [];
   const useStartAttempt = loadHook(
-    "src/features/practice/hooks/use-start-attempt.ts",
+    "src/features/practice/shared/use-start-attempt.ts",
     "useStartAttempt",
     {
       useRouter: () => ({ push: (path) => routes.push(path) }),
@@ -44,7 +44,7 @@ test("practice start preserves the request key after an unreadable success and r
 test("practice start resets request key when body changes or reset() is called", async () => {
   const calls = [];
   const useStartAttempt = loadHook(
-    "src/features/practice/hooks/use-start-attempt.ts",
+    "src/features/practice/shared/use-start-attempt.ts",
     "useStartAttempt",
     {
       useRouter: () => ({ push() {} }),
@@ -92,7 +92,7 @@ test("a start response after leaving its page does not redirect the next session
   const routes = [];
   const router = { push: (path) => routes.push(path) };
   const useStartAttempt = loadHook(
-    "src/features/practice/hooks/use-start-attempt.ts",
+    "src/features/practice/shared/use-start-attempt.ts",
     "useStartAttempt",
     {
       useRouter: () => router,

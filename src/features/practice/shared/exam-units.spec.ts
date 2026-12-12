@@ -5,7 +5,7 @@ import {
   buildPartSummaries,
   findUnitIndexForQuestion,
 } from "./exam-units";
-import type { PracticeGroup, Question } from "../types/practice";
+import type { PracticeGroup, Question } from "./practice";
 
 function makeQuestion(
   id: string,

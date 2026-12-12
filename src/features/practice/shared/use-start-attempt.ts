@@ -2,8 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiErrorMessage } from "@/lib/http/http";
-import { isUncertain, startAttempt } from "../lib/practice-client";
-import type { StartAttemptInput } from "../types/practice";
+import { isUncertain, startAttempt } from "./practice-client";
+import type { StartAttemptInput } from "./practice";
 
 export function useStartAttempt() {
   const router = useRouter();

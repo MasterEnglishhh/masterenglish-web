@@ -21,11 +21,11 @@ function load(file) {
   new Function("require", "module", "exports", compiled)(
     (name) =>
       name === "./materials"
-        ? load("../src/features/practice/components/materials.tsx")
+        ? load("../src/features/practice/shared/materials.tsx")
         : name === "./material-references"
-          ? load("../src/features/practice/components/material-references.tsx")
-          : name === "../lib/review-format"
-            ? load("../src/features/practice/lib/review-format.ts")
+          ? load("../src/features/practice/shared/material-references.tsx")
+          : name === "./review-format"
+            ? load("../src/features/practice/shared/review-format.ts")
             : name === "@/components/ui/dialog"
               ? {
                   Dialog: ({ title, children, onClose }) =>
@@ -52,7 +52,7 @@ function load(file) {
 }
 test("renders structured blanks, insertion positions and escaped text without exposing review transcripts", () => {
   const { Materials } = load(
-    "../src/features/practice/components/materials.tsx"
+    "../src/features/practice/shared/materials.tsx"
   );
   const materials = [
     {
@@ -99,7 +99,7 @@ test("renders structured blanks, insertion positions and escaped text without ex
 
 test("selected and correct answer styles retain separate CSS class tokens", () => {
   const { Questions } = load(
-    "../src/features/practice/components/questions.tsx"
+    "../src/features/practice/shared/questions.tsx"
   );
   const question = {
     snapshotId: "q",
@@ -135,7 +135,7 @@ test("selected and correct answer styles retain separate CSS class tokens", () =
 
 test("claimPracticeAudio pauses previous audio and releasePracticeAudio only clears matching active ref", () => {
   const { claimPracticeAudio, releasePracticeAudio } = load(
-    "../src/features/practice/components/materials.tsx"
+    "../src/features/practice/shared/materials.tsx"
   );
   const first = {
     pauseCalls: 0,
@@ -181,7 +181,7 @@ test("claimPracticeAudio pauses previous audio and releasePracticeAudio only cle
 
 test("Materials wires audio onPlay mutual exclusion and cleans up on unmount without pausing active audio", async () => {
   const { Materials } = load(
-    "../src/features/practice/components/materials.tsx"
+    "../src/features/practice/shared/materials.tsx"
   );
   const makeAudioMaterial = (key, position) => ({
     materialKey: key,
@@ -251,7 +251,7 @@ test("Materials wires audio onPlay mutual exclusion and cleans up on unmount wit
 });
 
 test("Materials renders Part 7 image title, caption, accessible zoom button and lightbox close", async () => {
-  const { Materials } = load("../src/features/practice/components/materials.tsx");
+  const { Materials } = load("../src/features/practice/shared/materials.tsx");
   const prevWindow = globalThis.window;
   globalThis.window = {
     addEventListener: () => {},
@@ -323,7 +323,7 @@ test("Materials renders Part 7 image title, caption, accessible zoom button and 
 });
 
 test("audio retries ticket once on error and unit key isolates errors across groups", async () => {
-  const { Materials } = load("../src/features/practice/components/materials.tsx");
+  const { Materials } = load("../src/features/practice/shared/materials.tsx");
   let renderer;
   const makeAudio = (url) => [
     {

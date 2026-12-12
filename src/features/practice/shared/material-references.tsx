@@ -1,7 +1,7 @@
 "use client";
 
 import { materialId } from "./materials";
-import type { MaterialRef, Question, PracticeGroup } from "../types/practice";
+import type { MaterialRef, Question, PracticeGroup } from "./practice";
 
 export function MaterialReferences({
   refs,

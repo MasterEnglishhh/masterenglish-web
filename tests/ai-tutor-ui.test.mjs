@@ -50,7 +50,7 @@ test("AiExplain ẩn hoàn toàn khi AI Tutor đang tắt", async (t) => {
   });
   t.after(restore);
   const { AiExplain } = loadModule(
-    "src/features/practice/components/ai-explain.tsx"
+    "src/features/practice/review/ai-explain.tsx"
   );
   const renderer = await mount(
     t,
@@ -70,7 +70,7 @@ test("AiExplain hiện khung hỏi khi AI Tutor đã bật và ghi số lượt 
   });
   t.after(restore);
   const { AiExplain } = loadModule(
-    "src/features/practice/components/ai-explain.tsx"
+    "src/features/practice/review/ai-explain.tsx"
   );
   const renderer = await mount(
     t,
@@ -149,7 +149,7 @@ test("AiExplain cập nhật số lượt còn lại sau mỗi lần hỏi", asy
     });
   };
   const { AiExplain } = loadModule(
-    "src/features/practice/components/ai-explain.tsx"
+    "src/features/practice/review/ai-explain.tsx"
   );
   const renderer = await mount(
     t,
@@ -197,7 +197,7 @@ test("AiExplain hiển thị thông báo tiếng Việt cho AI_PROVIDER_RATE_LIM
     });
   };
   const { AttemptReview } = loadModule(
-    "src/features/practice/components/attempt-review.tsx"
+    "src/features/practice/review/attempt-review.tsx"
   );
   const optA = "e5000000-0123-4000-8000-000000000001";
   const optB = "e5000000-0124-4000-8000-000000000002";
@@ -327,7 +327,7 @@ test("AiExplain giữ nguyên thông báo tiếng Việt cho các mã lỗi hi�
     };
     try {
       const { AiExplain } = loadModule(
-        "src/features/practice/components/ai-explain.tsx"
+        "src/features/practice/review/ai-explain.tsx"
       );
       const renderer = await mount(
         t,

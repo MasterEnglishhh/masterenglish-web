@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { Question } from "../types/practice";
+import type { Question } from "../shared/practice";
 
 type SheetFilter = "ALL" | "UNANSWERED" | "FLAGGED";
 

@@ -27,7 +27,7 @@ vi.mock("../grammar.api", () => ({
   }),
 }));
 
-vi.mock("@/features/practice/lib/practice-client", () => ({
+vi.mock("@/features/practice/shared/practice-client", () => ({
   isUncertain: (result: HttpOutcome<unknown>) =>
     !result.ok &&
     (result.status === 0 ||

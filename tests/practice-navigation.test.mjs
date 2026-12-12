@@ -11,7 +11,7 @@ test("liên kết nội bộ phải xác nhận trước khi bỏ đáp án chư
   });
   const routes = [];
   const usePracticeNavigation = loadHook(
-    "src/features/practice/hooks/use-practice-navigation.ts",
+    "src/features/practice/attempt/use-practice-navigation.ts",
     "usePracticeNavigation",
     { useRouter: () => ({ push: (url) => routes.push(url) }) }
   );
@@ -179,7 +179,7 @@ test("Back/Forward (popstate) khi chưa lưu xong sẽ giữ URL, mở xác nh�
   globalThis.window = win;
   const routes = [];
   const usePracticeNavigation = loadHook(
-    "src/features/practice/hooks/use-practice-navigation.ts",
+    "src/features/practice/attempt/use-practice-navigation.ts",
     "usePracticeNavigation",
     { useRouter: () => ({ push: (url) => routes.push(url) }) }
   );
@@ -259,7 +259,7 @@ test("popstate chỉ đổi hash cùng route đi qua bình thường và cross-r
   });
   globalThis.window = win;
   const usePracticeNavigation = loadHook(
-    "src/features/practice/hooks/use-practice-navigation.ts",
+    "src/features/practice/attempt/use-practice-navigation.ts",
     "usePracticeNavigation",
     { useRouter: () => ({ push() {} }) }
   );
@@ -393,7 +393,7 @@ test("Navigation API (navigate traverse) cho phép đi qua hash cùng route, ch�
   }
   globalThis.window = win;
   const usePracticeNavigation = loadHook(
-    "src/features/practice/hooks/use-practice-navigation.ts",
+    "src/features/practice/attempt/use-practice-navigation.ts",
     "usePracticeNavigation",
     { useRouter: () => ({ push() {} }) }
   );

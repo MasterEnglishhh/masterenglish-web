@@ -4,7 +4,7 @@ import type {
   SavedAnswer,
   SaveAnswerInput,
   SaveAnswerResponse,
-} from "../types/practice.ts";
+} from "../shared/practice.ts";
 
 interface QueueSnapshot {
   selected: Record<string, string | null>;

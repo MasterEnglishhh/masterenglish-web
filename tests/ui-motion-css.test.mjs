@@ -59,7 +59,7 @@ test("practice.css dùng token màu --success/--danger và vùng chạm .practic
 });
 
 test("questions.tsx bỏ glass-card và practice.css tối ưu content-visibility với nền đặc", () => {
-  const questionsTsx = read("src/features/practice/components/questions.tsx");
+  const questionsTsx = read("src/features/practice/shared/questions.tsx");
   const practiceCss = read("src/features/practice/styles/practice.css");
 
   assert.doesNotMatch(

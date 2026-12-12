@@ -7,7 +7,7 @@ import ts from "typescript";
 
 function load(file, name, mocks) {
   const source = fs.readFileSync(
-    `src/features/practice/components/${file}.tsx`,
+    `src/features/practice/${file}.tsx`,
     "utf8"
   );
   const compiled = ts.transpileModule(source, {
@@ -28,7 +28,7 @@ function load(file, name, mocks) {
 }
 
 test("answers omit empty and placeholder bodies but preserve real content", () => {
-  const QuestionCard = load("questions", "QuestionCard", {
+  const QuestionCard = load("shared/questions", "QuestionCard", {
     Materials: () => null,
     MaterialReferences: () => null,
   });
@@ -74,7 +74,7 @@ test("reference clicks highlight again and respect reduced motion", () => {
   };
   globalThis.window = { matchMedia: () => ({ matches: reduced }) };
   try {
-    const References = load("material-references", "MaterialReferences", {
+    const References = load("shared/material-references", "MaterialReferences", {
       materialId: (scope, key) => `${scope}-${key}`,
     });
     const tree = References({
@@ -98,7 +98,7 @@ test("reference clicks highlight again and respect reduced motion", () => {
 });
 
 test("answer sheet toggle exposes state and closed sheet is hidden", () => {
-  const ExamHeader = load("exam-header", "ExamHeader", {});
+  const ExamHeader = load("attempt/exam-header", "ExamHeader", {});
   const props = {
     category: "TOEIC",
     answered: 0,
@@ -117,7 +117,7 @@ test("answer sheet toggle exposes state and closed sheet is hidden", () => {
   assert.match(renderHeader(true), /Ẩn phiếu trả lời/);
   assert.match(renderHeader(false), /aria-expanded="false"/);
   assert.match(renderHeader(false), /Hiện phiếu trả lời/);
-  const AnswerSheet = load("answer-sheet", "AnswerSheet", React);
+  const AnswerSheet = load("attempt/answer-sheet", "AnswerSheet", React);
   const sheetProps = {
     questions: [],
     selected: {},
