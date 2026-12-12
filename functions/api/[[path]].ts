@@ -18,10 +18,12 @@ const MEDIA_COMPLETE_PATH =
 const IMPORT_LONG_ACTION_PATH =
   /^\/api\/v1\/admin\/import\/jobs\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/(confirm|review\/(submit|approve|publish))$/i;
 
-/** Chỉ nới đúng hai route upload của admin; mọi route khác giữ 2 MiB. */
+/** Chỉ nới đúng các route upload; mọi route khác giữ 2 MiB. */
 function maxBodyBytes(method: string, pathname: string): number {
   if (method === "POST" && pathname === "/api/v1/admin/import/jobs")
     return 6 * MiB;
+  if (method === "POST" && pathname === "/api/v1/vocabulary/voice-submissions")
+    return 3 * MiB;
   if (method === "PUT" && MEDIA_BYTES_PATH.test(pathname)) return 20 * MiB;
   return 2 * MiB;
 }

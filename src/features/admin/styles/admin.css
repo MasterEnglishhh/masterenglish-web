@@ -1298,3 +1298,98 @@ audio.admin-media-preview { width: 100%; max-height: none; }
   display: grid;
   gap: 6px;
 }
+
+/* Chấm phát âm từ vựng */
+.admin-voice-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.admin-voice-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.admin-voice-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.admin-voice-search input {
+  min-width: 240px;
+}
+.admin-voice-list {
+  display: grid;
+  gap: 14px;
+}
+.admin-voice-card {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.72);
+}
+.admin-voice-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.admin-voice-word {
+  font-size: 1.15rem;
+}
+.admin-voice-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(90, 84, 232, 0.12);
+  color: var(--indigo-deep);
+}
+.admin-voice-badge[data-status="PASS"] {
+  background: rgba(39, 174, 96, 0.16);
+  color: var(--success);
+}
+.admin-voice-badge[data-status="NEEDS_PRACTICE"] {
+  background: rgba(217, 119, 6, 0.16);
+  color: #9a5b2a;
+}
+.admin-voice-players {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.admin-voice-player-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.admin-voice-grade-form {
+  display: grid;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(26, 29, 46, 0.12);
+}
+.admin-voice-decisions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.admin-voice-submit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}

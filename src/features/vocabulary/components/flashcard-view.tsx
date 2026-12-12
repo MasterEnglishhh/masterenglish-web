@@ -10,6 +10,7 @@ import { useVocabularyPractice } from "../hooks/use-vocabulary-practice";
 import { FlashcardCard } from "./flashcard-card";
 import { FlashcardFinished } from "./flashcard-finished";
 import { PronunciationPlayer } from "./pronunciation-player";
+import { VoiceRecorder } from "./voice-recorder";
 import styles from "./vocabulary.module.css";
 
 export interface FlashcardViewProps {
@@ -49,6 +50,7 @@ export function FlashcardView({ cards, title, onCardReviewed, onBackToDecks, onR
     isSaving,
   } = useVocabularyPractice({ cards, onCardReviewed });
   const [flying, setFlying] = useState<"AGAIN" | "HARD" | "GOOD" | null>(null);
+  const [isVoiceRecording, setIsVoiceRecording] = useState(false);
 
   async function handleRate(value: "AGAIN" | "HARD" | "GOOD") {
     if (!flipped || isPending || isSaving || !canRate || uncertain || flying !== null) return;
@@ -71,7 +73,7 @@ export function FlashcardView({ cards, title, onCardReviewed, onBackToDecks, onR
   }
 
   useFlashcardHotkeys({
-    enabled: !!currentCard && !isFinished && flying === null,
+    enabled: !!currentCard && !isFinished && flying === null && !isVoiceRecording,
     flipped,
     isPending,
     isSaving,
@@ -142,6 +144,13 @@ export function FlashcardView({ cards, title, onCardReviewed, onBackToDecks, onR
           {isSaving ? "Đang lưu..." : currentCard.isSaved ? "Đã lưu · Bỏ lưu" : "Lưu từ"}
         </button>
       </div>
+      <VoiceRecorder
+        key={currentCard.wordId}
+        wordId={currentCard.wordId}
+        lemma={currentCard.lemma}
+        compact
+        onRecordingChange={setIsVoiceRecording}
+      />
       <FlashcardCard
         key={currentCard.wordSenseId}
         card={currentCard}

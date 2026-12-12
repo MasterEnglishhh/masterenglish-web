@@ -210,7 +210,7 @@ test("Admin areas tách riêng Quản trị nội dung và Quản trị người
   assert.equal(nav.getAdminArea("/admin"), "overview");
 
   const contentHrefs = nav.getAdminAreaNavItems("/admin/content", false, true).map((i) => i.href);
-  assert.deepEqual(contentHrefs, ["/admin/content", "/admin/import", "/admin/media"]);
+  assert.deepEqual(contentHrefs, ["/admin/content", "/admin/import", "/admin/media", "/admin/voice-reviews"]);
 
   const usersHrefs = nav.getAdminAreaNavItems("/admin/users", true, false).map((i) => i.href);
   assert.deepEqual(usersHrefs, ["/admin/users", "/admin/system", "/admin/notifications"]);
@@ -358,4 +358,16 @@ test("GrammarStatistics renders distinct topic short IDs instead of identical st
   assert.match(output, /Chủ điểm · 12345678/);
   assert.match(output, /Chủ điểm · abcdef12/);
   assert.doesNotMatch(output, /Xem chủ điểm/);
+});
+
+test("admin navigation exposes /admin/voice-reviews only to CONTENT_ADMIN", () => {
+  const nav = loadModule("src/features/admin/data/navigation.ts");
+  assert.equal(nav.getAdminSectionLabel("/admin/voice-reviews"), "CHẤM PHÁT ÂM");
+  assert.equal(nav.getAdminArea("/admin/voice-reviews"), "content");
+
+  const contentItems = nav.getAdminAreaNavItems("/admin/voice-reviews", false, true);
+  assert.ok(contentItems.some((item) => item.href === "/admin/voice-reviews"));
+
+  const systemOnlyItems = nav.getAdminNavItems(true, false);
+  assert.ok(!systemOnlyItems.some((item) => item.href === "/admin/voice-reviews"));
 });

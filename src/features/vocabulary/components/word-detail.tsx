@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { partOfSpeechLabels } from "../lib/vocabulary-presentation";
 import { useWordDetail } from "../hooks/use-word-detail";
 import { PronunciationPlayer } from "./pronunciation-player";
+import { VoiceRecorder } from "./voice-recorder";
 import { WordSaveButton } from "./word-save-button";
 import styles from "./vocabulary.module.css";
 
@@ -45,6 +46,7 @@ export function WordDetail({
             <h2 lang="en">{data.lemma}</h2>
             <p className={styles.ipa}>{data.ipa}</p>
             <PronunciationPlayer audioUrl={data.audioUrl} lemma={data.lemma} />
+            <VoiceRecorder key={data.id} wordId={data.id} lemma={data.lemma} />
           </header>
           {warning && (
             <div role="alert" className={styles.error}>
