@@ -188,6 +188,7 @@ export interface UploadMediaOptions {
   expectedType?: "IMAGE" | "AUDIO";
   sourceId?: string | null;
   pollDelayMs?: number;
+  maxPolls?: number;
   onStep?: (stepLabel: string) => void;
 }
 
@@ -228,10 +229,10 @@ export async function uploadMediaAsset(
   if (!staged.success) return staged;
 
   options.onStep?.("3/3 Đang hoàn tất và kiểm tra...");
-  const completed = await completeMediaUpload(uploadId, true);
+  const completed = await completeMediaUpload(uploadId, false);
   if (!completed.success) return completed;
 
-  const maxPolls = 15;
+  const maxPolls = options.maxPolls ?? 45;
   const pollDelayMs = options.pollDelayMs ?? 800;
   let statusRes = await fetchMediaUploadStatus(uploadId);
   for (

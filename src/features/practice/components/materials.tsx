@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { useMediaTicket } from "@/lib/use-media-ticket";
 import { formatSpeakerLabel } from "../lib/review-format";
 import type { Material } from "../types/practice";
 
@@ -68,13 +69,17 @@ function Media({ material }: { material: Material }) {
   const [revision, setRevision] = useState(0);
   const [zoomed, setZoomed] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const { url: resolvedUrl, loading: ticketLoading, failed: ticketFailed } = useMediaTicket(
+    material.mediaUrl,
+    revision
+  );
   useEffect(() => {
     const element = audioRef.current;
     return () => {
       element?.pause?.();
       releasePracticeAudio(element);
     };
-  }, [revision, material.mediaUrl]);
+  }, [revision, resolvedUrl]);
   useEffect(() => {
     if (!zoomed) return;
     const onKey = (e: KeyboardEvent) => {
@@ -88,33 +93,33 @@ function Media({ material }: { material: Material }) {
   const imageTitle = string(material.body.title);
   const imageCaption = string(material.body.caption);
   const imageAlt = string(material.body.alt_text) || imageTitle || "Ảnh học liệu";
+  const hasError = failed || ticketFailed;
   return (
     <>
-      {material.materialType === "AUDIO" ? (
+      {ticketLoading && !hasError && <p role="status">Đang tải đường dẫn học liệu...</p>}
+      {resolvedUrl && material.materialType === "AUDIO" ? (
         <>
-          {string(material.body.directions_text) && (
-            <p>{string(material.body.directions_text)}</p>
-          )}
+          {string(material.body.directions_text) && <p>{string(material.body.directions_text)}</p>}
           <audio
             key={revision}
             ref={audioRef}
             controls
             preload="none"
-            src={material.mediaUrl}
+            src={resolvedUrl}
             onPlay={(e) => claimPracticeAudio(e.currentTarget)}
             onError={() => setFailed(true)}
             aria-label="Nghe học liệu"
           />
         </>
-      ) : (
+      ) : resolvedUrl ? (
         <>
           {imageTitle && <h4>{imageTitle}</h4>}
-          {/* The authenticated API redirects to short-lived media; native img preserves this flow. */}
+          {/* The authenticated ticket resolves to short-lived media; native img preserves this flow. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             key={revision}
             className="material-image"
-            src={material.mediaUrl}
+            src={resolvedUrl}
             alt={imageAlt}
             loading="lazy"
             onClick={() => setZoomed(true)}
@@ -142,13 +147,9 @@ function Media({ material }: { material: Material }) {
               <div className="material-lightbox-card">
                 {imageTitle && <strong>{imageTitle}</strong>}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="material-lightbox-img" src={material.mediaUrl} alt={imageAlt} />
+                <img className="material-lightbox-img" src={resolvedUrl} alt={imageAlt} />
                 <div className="material-lightbox-actions">
-                  <button
-                    type="button"
-                    className="btn-ghost btn-sm"
-                    onClick={() => setZoomed(false)}
-                  >
+                  <button type="button" className="btn-ghost btn-sm" onClick={() => setZoomed(false)}>
                     Đóng
                   </button>
                 </div>
@@ -156,8 +157,8 @@ function Media({ material }: { material: Material }) {
             </div>
           )}
         </>
-      )}
-      {failed && (
+      ) : null}
+      {hasError && (
         <div role="alert" className="error-state">
           <span>
             Chưa tải được học liệu. Dịch vụ lưu trữ có thể chưa khả dụng.

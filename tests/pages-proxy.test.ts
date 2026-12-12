@@ -386,3 +386,100 @@ test("Pages proxy accepts exactly 2 MiB without altering bytes", async () => {
     200
   );
 });
+
+test("Pages proxy signs CF-Connecting-IP when PROXY_CLIENT_IP_SECRET is set and strips spoofed proxy IP headers", async () => {
+  const secret = "0123456789abcdef0123456789abcdef";
+  let seenIp: string | null = null;
+  let seenSig: string | null = null;
+  globalThis.fetch = async (_url, init) => {
+    const headers = new Headers(init?.headers);
+    seenIp = headers.get("X-Proxy-Client-Ip");
+    seenSig = headers.get("X-Proxy-Client-Ip-Sig");
+    return new Response("{}");
+  };
+  const res = await onRequest({
+    env: { ...env, PROXY_CLIENT_IP_SECRET: secret },
+    request: new Request(origin + "/api/v1/auth/refresh", {
+      method: "POST",
+      headers: {
+        "CF-Connecting-IP": "203.0.113.99",
+        "X-Proxy-Client-Ip": "1.2.3.4",
+        "X-Proxy-Client-Ip-Sig": "forged",
+      },
+    }),
+  });
+  assert.equal(res.status, 200);
+  assert.equal(seenIp, "203.0.113.99");
+  assert.match(seenSig ?? "", /^[0-9a-f]{64}$/);
+
+  let strippedIp: string | null = "untouched";
+  let strippedSig: string | null = "untouched";
+  globalThis.fetch = async (_url, init) => {
+    const headers = new Headers(init?.headers);
+    strippedIp = headers.get("X-Proxy-Client-Ip");
+    strippedSig = headers.get("X-Proxy-Client-Ip-Sig");
+    return new Response("{}");
+  };
+  await onRequest({
+    env,
+    request: new Request(origin + "/api/v1/auth/refresh", {
+      method: "POST",
+      headers: {
+        "CF-Connecting-IP": "203.0.113.99",
+        "X-Proxy-Client-Ip": "1.2.3.4",
+        "X-Proxy-Client-Ip-Sig": "forged",
+      },
+    }),
+  });
+  assert.equal(strippedIp, null);
+  assert.equal(strippedSig, null);
+});
+
+test("Pages proxy forwards admin media complete and import long actions within 2 MiB limit", async () => {
+  const id = "e5000000-0080-4000-8000-000000000001";
+  const paths = [
+    `/api/v1/admin/media/upload-requests/${id}/complete?sync=false`,
+    `/api/v1/admin/import/jobs/${id}/confirm`,
+    `/api/v1/admin/import/jobs/${id}/review/publish`,
+  ];
+  globalThis.fetch = async () => new Response("{}");
+  for (const path of paths) {
+    const ok = await onRequest({
+      env,
+      request: new Request(origin + path, {
+        method: "POST",
+        body: new Uint8Array(1024),
+      }),
+    });
+    assert.equal(ok.status, 200, path);
+    const over = await onRequest({
+      env,
+      request: new Request(origin + path, {
+        method: "POST",
+        body: new Uint8Array(2 * MiB + 1),
+      }),
+    });
+    assert.equal(over.status, 413, path);
+  }
+});
+
+test("Pages proxy allows up to 3 MiB on vocabulary voice submissions", async () => {
+  globalThis.fetch = async () => new Response("{}");
+  const path = "/api/v1/vocabulary/voice-submissions";
+  const ok = await onRequest({
+    env,
+    request: new Request(origin + path, {
+      method: "POST",
+      body: new Uint8Array(2 * MiB + 64 * 1024),
+    }),
+  });
+  assert.equal(ok.status, 200);
+  const over = await onRequest({
+    env,
+    request: new Request(origin + path, {
+      method: "POST",
+      body: new Uint8Array(3 * MiB + 1),
+    }),
+  });
+  assert.equal(over.status, 413);
+});
