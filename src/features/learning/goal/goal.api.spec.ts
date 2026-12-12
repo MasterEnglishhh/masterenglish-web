@@ -4,7 +4,7 @@ import { fetchLearningGoal, updateLearningGoal } from "./goal.api";
 
 test("goal response with missing or mistyped fields is not an empty goal", () => withFetch(
   () => Response.json({ targetScore: "750", dailyMinutes: 30 }), async () => {
-    assert.equal((await fetchLearningGoal()).success, false);
+    assert.equal((await fetchLearningGoal()).ok, false);
   }
 ));
 
@@ -37,7 +37,7 @@ test("a missing learning goal (404) is an empty state, not an error", () =>
       }),
     async () => {
       const result = await fetchLearningGoal();
-      assert.deepEqual(result, { success: true, data: null });
+      assert.deepEqual(result, { ok: true, data: null });
     }
   ));
 
@@ -49,8 +49,8 @@ test("server errors never show raw backend details", () =>
       }),
     async () => {
       const result = await fetchLearningGoal();
-      assert.equal(result.success, false);
-      if (result.success) return;
+      assert.equal(result.ok, false);
+      if (result.ok) return;
       assert.doesNotMatch(result.error.message, /NullPointer/);
     }
   ));
@@ -83,8 +83,8 @@ test("saving sends CSRF, maps an empty date to null and labels field violations"
         dailyMinutes: 30,
         targetDate: null,
       });
-      assert.equal(result.success, false);
-      if (result.success) return;
+      assert.equal(result.ok, false);
+      if (result.ok) return;
       assert.equal(
         result.error.fieldErrors?.targetScore,
         "Điểm mục tiêu từ 10 đến 990."

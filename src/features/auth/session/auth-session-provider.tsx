@@ -8,8 +8,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { getCurrentUser, logout as apiLogout } from "./auth-client";
-import type { AuthUser } from "./auth";
+import { getCurrentUser, logout as apiLogout } from "./session.api";
+import type { AuthUser } from "./auth.model";
 import { onSessionExpired } from "@/lib/http/http";
 import { sessionIdentity } from "@/lib/session";
 

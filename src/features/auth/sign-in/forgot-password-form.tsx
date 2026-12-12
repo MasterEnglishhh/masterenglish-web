@@ -1,9 +1,12 @@
 "use client";
+
 import { ArrowRight, KeyRound, MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useForgotPasswordForm } from "./use-forgot-password-form";
+import { Input } from "@/components/ui/forms/input";
+import { cn } from "@/lib/cn";
 import { AuthField } from "../session/auth-field";
 import { PasswordChecklist } from "../session/password-checklist";
+import { useForgotPasswordForm } from "./use-forgot-password-form";
 
 export function ForgotPasswordForm() {
   const {
@@ -37,48 +40,85 @@ export function ForgotPasswordForm() {
     toggleConfirmation,
   } = useForgotPasswordForm();
   const clock = `${Math.floor(expiresIn / 60)}:${String(expiresIn % 60).padStart(2, "0")}`;
+
   return (
-    <form
-      onSubmit={submit}
-      className="auth-form forgot-password-form"
-      noValidate
-    >
+    <form onSubmit={submit} className="grid gap-4" noValidate>
       <ol
-        className="registration-steps reset-steps"
+        className="m-0 flex list-none items-center gap-2 p-0 text-xs font-extrabold"
         aria-label="Khôi phục tài khoản"
       >
         <li
-          className={stage === "email" ? "is-current" : "is-complete"}
+          className={cn(
+            "inline-flex items-center gap-1.5",
+            stage === "email" ? "text-indigo-deep" : "text-success-ink",
+          )}
           aria-current={stage === "email" ? "step" : undefined}
         >
-          <span>1</span>Email
+          <span
+            className={cn(
+              "grid size-5 place-items-center rounded-full text-[11px] font-black",
+              stage === "email" ? "bg-indigo text-white" : "bg-mint text-success-ink",
+            )}
+          >
+            1
+          </span>
+          Email
         </li>
+        <li className="h-px flex-1 bg-line" aria-hidden="true" />
         <li
-          className={
+          className={cn(
+            "inline-flex items-center gap-1.5",
             stage === "otp"
-              ? "is-current"
+              ? "text-indigo-deep"
               : stage === "password"
-                ? "is-complete"
-                : ""
-          }
+                ? "text-success-ink"
+                : "text-text-muted",
+          )}
           aria-current={stage === "otp" ? "step" : undefined}
         >
-          <span>2</span>OTP
+          <span
+            className={cn(
+              "grid size-5 place-items-center rounded-full text-[11px] font-black",
+              stage === "otp"
+                ? "bg-indigo text-white"
+                : stage === "password"
+                  ? "bg-mint text-success-ink"
+                  : "bg-line text-text-muted",
+            )}
+          >
+            2
+          </span>
+          OTP
         </li>
+        <li className="h-px flex-1 bg-line" aria-hidden="true" />
         <li
-          className={stage === "password" ? "is-current" : ""}
+          className={cn(
+            "inline-flex items-center gap-1.5",
+            stage === "password" ? "text-indigo-deep" : "text-text-muted",
+          )}
           aria-current={stage === "password" ? "step" : undefined}
         >
-          <span>3</span>Mật khẩu mới
+          <span
+            className={cn(
+              "grid size-5 place-items-center rounded-full text-[11px] font-black",
+              stage === "password" ? "bg-indigo text-white" : "bg-line text-text-muted",
+            )}
+          >
+            3
+          </span>
+          Mật khẩu mới
         </li>
       </ol>
+
       {error && (
-        <div className="auth-alert auth-alert-error" role="alert">
-          <div className="auth-alert-body">
-            <p>{error.message}</p>
-          </div>
+        <div
+          className="rounded-card-sm border border-[rgba(192,57,43,0.22)] bg-danger-soft px-3.5 py-3 text-sm font-semibold text-danger-ink"
+          role="alert"
+        >
+          <p className="m-0">{error.message}</p>
         </div>
       )}
+
       {stage === "email" ? (
         <AuthField
           id="reset-email"
@@ -98,23 +138,27 @@ export function ForgotPasswordForm() {
         />
       ) : stage === "otp" ? (
         <>
-          <div className="registration-otp-heading">
-            <span className="registration-mail-icon">
+          <div className="grid justify-items-center gap-1.5 text-center">
+            <span className="grid size-12 place-items-center rounded-full bg-lavender-wash text-indigo-deep">
               <MailCheck size={26} aria-hidden="true" />
             </span>
-            <h2>Xác minh email của bạn</h2>
-            <p>
+            <h2 className="m-0 font-display text-xl font-black text-ink">
+              Xác minh email của bạn
+            </h2>
+            <p className="m-0 text-sm font-semibold text-text-muted">
               Nếu tài khoản đủ điều kiện, mã gồm 6 số sẽ được gửi đến{" "}
-              <strong>{email}</strong>. Hãy kiểm tra cả thư rác.
+              <strong className="text-ink">{email}</strong>. Hãy kiểm tra cả thư rác.
             </p>
           </div>
-          <div className="auth-field">
-            <label htmlFor="reset-otp">Mã xác minh</label>
-            <input
+          <div className="grid gap-1.5">
+            <label htmlFor="reset-otp" className="text-sm font-extrabold text-ink">
+              Mã xác minh
+            </label>
+            <Input
               ref={otpRef}
               id="reset-otp"
               name="otp"
-              className="registration-otp-input"
+              className="text-center text-xl font-black tracking-[0.35em]"
               type="text"
               inputMode="numeric"
               autoComplete="one-time-code"
@@ -129,7 +173,7 @@ export function ForgotPasswordForm() {
               aria-describedby={fieldError ? "reset-otp-error" : undefined}
             />
             {fieldError && (
-              <small id="reset-otp-error" className="auth-error" role="alert">
+              <small id="reset-otp-error" className="text-xs font-bold text-danger" role="alert">
                 {fieldError}
               </small>
             )}
@@ -137,14 +181,14 @@ export function ForgotPasswordForm() {
         </>
       ) : (
         <>
-          <div className="registration-otp-heading">
-            <span className="registration-mail-icon">
+          <div className="grid justify-items-center gap-1.5 text-center">
+            <span className="grid size-12 place-items-center rounded-full bg-lavender-wash text-indigo-deep">
               <KeyRound size={26} aria-hidden="true" />
             </span>
-            <h2>Chọn mật khẩu mới</h2>
-            <p>
-              Chọn một mật khẩu khác mật khẩu hiện tại. Sau khi cập nhật, các
-              phiên đăng nhập cũ sẽ được thu hồi.
+            <h2 className="m-0 font-display text-xl font-black text-ink">Chọn mật khẩu mới</h2>
+            <p className="m-0 text-sm font-semibold text-text-muted">
+              Chọn một mật khẩu khác mật khẩu hiện tại. Sau khi cập nhật, các phiên đăng nhập cũ sẽ
+              được thu hồi.
             </p>
           </div>
           <AuthField
@@ -187,29 +231,27 @@ export function ForgotPasswordForm() {
           </PasswordChecklist>
         </>
       )}
+
       {stage !== "email" && (
-        <div className="registration-expiry" role="timer" aria-live="off">
+        <div className="text-center text-xs font-bold text-text-muted" role="timer" aria-live="off">
           {expiresIn > 0 ? (
             <>
-              {" "}
               {stage === "otp" ? "Mã còn hiệu lực" : "Hoàn tất trong"}{" "}
-              <strong>{clock}</strong>
+              <strong className="font-black text-ink tabular-nums">{clock}</strong>
             </>
           ) : (
-            "Yêu cầu đã hết hạn. Hãy nhận OTP mới."
+            <span className="text-danger-ink">Yêu cầu đã hết hạn. Hãy nhận OTP mới.</span>
           )}
         </div>
       )}
+
       <Button
         variant="primary"
         size="lg"
-        className="auth-submit w-full mt-1.5 min-h-[54px] border-0"
+        className="mt-1.5 min-h-[54px] w-full border-0"
         type="submit"
         disabled={
-          pending ||
-          (stage === "email"
-            ? sendCooldown > 0
-            : verifyCooldown > 0 || expiresIn === 0)
+          pending || (stage === "email" ? sendCooldown > 0 : verifyCooldown > 0 || expiresIn === 0)
         }
         aria-busy={pending}
       >
@@ -227,25 +269,30 @@ export function ForgotPasswordForm() {
                   : "Cập nhật mật khẩu"}
         </span>
         {pending ? (
-          <span className="auth-spinner" aria-hidden="true" />
+          <span
+            className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none"
+            aria-hidden="true"
+          />
         ) : (
           <ArrowRight size={18} aria-hidden="true" />
         )}
       </Button>
+
       {stage === "otp" && (
-        <div className="registration-resend">
-          <button
-            type="button"
+        <div className="flex justify-center">
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => void send()}
             disabled={pending || sendCooldown > 0}
           >
             {sendCooldown ? `Gửi lại sau ${sendCooldown}s` : "Gửi lại mã"}
-          </button>
+          </Button>
         </div>
       )}
       {stage !== "email" && (
         <button
-          className="registration-change-email"
+          className="inline-flex min-h-11 cursor-pointer items-center justify-self-center text-xs font-extrabold text-indigo hover:underline disabled:opacity-50"
           type="button"
           disabled={pending}
           onClick={restart}

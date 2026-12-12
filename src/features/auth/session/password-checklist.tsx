@@ -1,19 +1,36 @@
 import { Check } from "lucide-react";
 import type { ReactNode } from "react";
+import { cn } from "@/lib/cn";
 import type { PasswordRule } from "./password-rules";
 
 /** Thanh tiến độ và danh sách điều kiện mật khẩu; mục đạt chuyển sang màu xanh. `children` là ghi chú ngắn bên dưới. */
 export function PasswordChecklist({ rules, children }: { rules: PasswordRule[]; children?: ReactNode }) {
   const fulfilled = rules.filter((rule) => rule.met).length;
   return (
-    <div className={`register-password-guide rules-${fulfilled}`}>
-      <div className="register-password-meter" aria-hidden="true">
-        <span />
-        <span />
+    <div className="grid gap-2 rounded-card-sm border border-border-subtle bg-white/75 p-3.5 text-xs">
+      <div className="flex gap-1.5" aria-hidden="true">
+        <span
+          className={cn(
+            "h-1.5 flex-1 rounded-pill transition-colors",
+            fulfilled >= 1 ? "bg-success" : "bg-line",
+          )}
+        />
+        <span
+          className={cn(
+            "h-1.5 flex-1 rounded-pill transition-colors",
+            fulfilled >= 2 ? "bg-success" : "bg-line",
+          )}
+        />
       </div>
-      <ul aria-label="Yêu cầu mật khẩu">
+      <ul aria-label="Yêu cầu mật khẩu" className="m-0 grid list-none gap-1.5 p-0">
         {rules.map((rule) => (
-          <li key={rule.label} className={rule.met ? "is-met" : ""}>
+          <li
+            key={rule.label}
+            className={cn(
+              "flex items-center gap-1.5 font-bold",
+              rule.met ? "text-success-ink" : "text-text-muted",
+            )}
+          >
             <Check size={13} aria-hidden="true" />
             <span>
               {rule.label}
@@ -22,7 +39,7 @@ export function PasswordChecklist({ rules, children }: { rules: PasswordRule[]; 
           </li>
         ))}
       </ul>
-      {children && <p className="register-password-tip">{children}</p>}
+      {children && <p className="m-0 font-semibold text-text-muted">{children}</p>}
     </div>
   );
 }

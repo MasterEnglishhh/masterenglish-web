@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/forms/input";
+import { GoalRangeField } from "./goal-range-field";
 import type { LearningGoal } from "./goal.api";
+import { GOAL_LIMITS } from "./goal.model";
 import { useGoalForm } from "./use-goal-form";
 import type { LearningGoalInput } from "./use-learning-goal";
-import { GOAL_LIMITS } from "./goal.model";
-import { GoalRangeField } from "./goal-range-field";
 
 interface GoalEditModalProps {
   goal: LearningGoal | null;
@@ -52,19 +54,28 @@ function GoalEditDialog({
       onClose={onClose}
     >
       {serverError && (
-        <div role="alert" className="form-alert-error">
+        <div
+          role="alert"
+          className="mb-4 rounded-card-sm border border-[rgba(192,57,43,0.22)] bg-danger-soft px-3.5 py-2.5 text-sm font-bold text-danger-ink"
+        >
           {serverError}
         </div>
       )}
 
-      <form onSubmit={form.submit} noValidate className="goal-form">
+      <form onSubmit={form.submit} noValidate className="grid gap-5">
         <GoalRangeField
           id="targetScoreInput"
           errorId="targetScoreError"
           label="Điểm TOEIC mục tiêu:"
           display={
-            <span className="goal-field-value goal-field-value-accent" aria-hidden="true">
-              {form.targetScore} <small>/ {GOAL_LIMITS.maxScore}</small>
+            <span
+              className="font-display text-lg font-black text-indigo tabular-nums"
+              aria-hidden="true"
+            >
+              {form.targetScore}{" "}
+              <small className="text-xs font-extrabold text-text-muted">
+                / {GOAL_LIMITS.maxScore}
+              </small>
             </span>
           }
           min={GOAL_LIMITS.minScore}
@@ -84,8 +95,9 @@ function GoalEditDialog({
           errorId="dailyMinutesError"
           label="Thời gian học mỗi ngày:"
           display={
-            <span className="goal-field-value" aria-hidden="true">
-              {form.dailyMinutes} <small>phút / ngày</small>
+            <span className="font-display text-lg font-black text-ink tabular-nums" aria-hidden="true">
+              {form.dailyMinutes}{" "}
+              <small className="text-xs font-bold text-text-muted">phút / ngày</small>
             </span>
           }
           min={GOAL_LIMITS.minMinutes}
@@ -100,47 +112,39 @@ function GoalEditDialog({
           presetText={(minutes) => `${minutes} phút`}
         />
 
-        {/* Ngày mục tiêu */}
-        <div className="goal-field">
-          <label htmlFor="targetDateInput" className="field-label">
+        <div className="grid gap-1.5">
+          <label htmlFor="targetDateInput" className="text-sm font-extrabold text-ink">
             Ngày dự kiến thi / Hoàn thành mục tiêu (Tùy chọn):
           </label>
-          <input
+          <Input
             id="targetDateInput"
             type="date"
             min={form.todayStr}
-            className="field-input"
             value={form.targetDate}
             aria-invalid={Boolean(form.errors.targetDate)}
-            aria-describedby={
-              form.errors.targetDate ? "targetDateError" : undefined
-            }
+            aria-describedby={form.errors.targetDate ? "targetDateError" : undefined}
             onChange={(event) => form.setTargetDate(event.target.value)}
           />
           {form.errors.targetDate && (
-            <small id="targetDateError" role="alert" className="field-error">
+            <small id="targetDateError" role="alert" className="text-xs font-bold text-danger">
               {form.errors.targetDate}
             </small>
           )}
         </div>
 
-        <div className="goal-form-actions">
-          <button
-            type="button"
-            className="btn-ghost btn-sm"
-            disabled={isSubmitting}
-            onClick={onClose}
-          >
+        <div className="flex flex-wrap justify-end gap-2.5 pt-1">
+          <Button variant="ghost" size="sm" disabled={isSubmitting} onClick={onClose}>
             Hủy
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="lime"
+            size="sm"
             type="submit"
             disabled={isSubmitting}
             aria-busy={isSubmitting}
-            className="btn-lime btn-sm"
           >
             {isSubmitting ? "Đang lưu..." : "Lưu mục tiêu"}
-          </button>
+          </Button>
         </div>
       </form>
     </Dialog>

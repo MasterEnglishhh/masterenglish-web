@@ -1,38 +1,22 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type FormEvent,
-  type ReactNode,
-} from "react";
-import {
-  fieldError,
-  StatusLine,
-  type SaveStatus,
-} from "@/components/shared/save-status";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { fieldError, StatusLine, type SaveStatus } from "@/components/shared/save-status";
 import { Button } from "@/components/ui/button";
-import { useAuthSession } from "../session/use-auth-session";
+import type { AuthUser } from "../session/auth.model";
 import { AuthField } from "../session/auth-field";
 import { PasswordChecklist } from "../session/password-checklist";
 import { checkPassword } from "../session/password-rules";
+import { useAuthSession } from "../session/use-auth-session";
 import { changePassword, updateProfile } from "./account.api";
-import {
-  ActiveSessionsCard,
-  DeactivateAccountCard,
-} from "./account-security-cards";
-import type { AuthUser } from "../session/auth";
-import "../styles/auth.css";
-
-type Status = SaveStatus;
+import { ActiveSessionsCard, DeactivateAccountCard } from "./account-security-cards";
 
 /** `children` là chỗ cho các thẻ của phân hệ khác (vd. mục tiêu học) trong cùng bố cục. */
 export function AccountSettings({ children }: { children?: ReactNode }) {
   const { user } = useAuthSession();
   if (!user) return null;
   return (
-    <div className="account-settings">
+    <div className="grid gap-5">
       <ProfileForm key={user.id} user={user} />
       <PasswordForm />
       <ActiveSessionsCard />
@@ -47,7 +31,7 @@ function ProfileForm({ user }: { user: AuthUser }) {
   const [firstName, setFirstName] = useState(user.firstName ?? "");
   const [lastName, setLastName] = useState(user.lastName ?? "");
   const [phone, setPhone] = useState(user.phone ?? "");
-  const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [status, setStatus] = useState<SaveStatus>({ kind: "idle" });
   const request = useRef<AbortController | null>(null);
   useEffect(() => () => request.current?.abort(), []);
 
@@ -57,25 +41,21 @@ function ProfileForm({ user }: { user: AuthUser }) {
     const controller = new AbortController();
     request.current = controller;
     setStatus({ kind: "saving" });
-    const result = await updateProfile(
-      { firstName, lastName, phone },
-      controller.signal
-    );
+    const result = await updateProfile({ firstName, lastName, phone }, controller.signal);
     request.current = null;
     if (controller.signal.aborted) return;
-    if (!result.success)
-      return setStatus({ kind: "error", error: result.error });
-    acceptLogin(result.data); // updates the name shown in the account menu
+    if (!result.ok) return setStatus({ kind: "error", error: result.error });
+    acceptLogin(result.data);
     setStatus({ kind: "saved", message: "Đã lưu hồ sơ." });
   }
 
   return (
     <form
-      className="glass-card account-card auth-form"
+      className="glass-card grid gap-4 rounded-card-lg p-6 sm:p-7"
       onSubmit={onSubmit}
       noValidate
     >
-      <h2>Hồ sơ</h2>
+      <h2 className="m-0 font-display text-xl font-black text-ink">Hồ sơ</h2>
       <AuthField
         id="account-email"
         name="email"
@@ -84,7 +64,7 @@ function ProfileForm({ user }: { user: AuthUser }) {
         value={user.email}
         disabled
       />
-      <div className="account-row">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <AuthField
           id="account-last-name"
           name="lastName"
@@ -122,7 +102,7 @@ function ProfileForm({ user }: { user: AuthUser }) {
       <Button
         variant="primary"
         size="lg"
-        className="auth-submit w-full mt-1.5 min-h-[54px] border-0"
+        className="mt-1.5 min-h-[54px] w-full border-0"
         type="submit"
         disabled={status.kind === "saving"}
         aria-busy={status.kind === "saving"}
@@ -137,7 +117,7 @@ function PasswordForm() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [visible, setVisible] = useState(false);
-  const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [status, setStatus] = useState<SaveStatus>({ kind: "idle" });
   const request = useRef<AbortController | null>(null);
   useEffect(() => () => request.current?.abort(), []);
   const passwordRules = checkPassword(newPassword).rules;
@@ -148,27 +128,22 @@ function PasswordForm() {
     const controller = new AbortController();
     request.current = controller;
     setStatus({ kind: "saving" });
-    const result = await changePassword(
-      { currentPassword, newPassword },
-      controller.signal
-    );
+    const result = await changePassword({ currentPassword, newPassword }, controller.signal);
     request.current = null;
     if (controller.signal.aborted) return;
-    if (!result.success)
-      return setStatus({ kind: "error", error: result.error });
-    // The server revoked every session and cleared the cookies. A full page load starts a
-    // fresh session state; clearing it in place would let RequireAuth redirect elsewhere first.
+    if (!result.ok) return setStatus({ kind: "error", error: result.error });
+    // Máy chủ đã thu hồi mọi phiên và xóa cookie; tải lại trang để reset trạng thái phiên sạch.
     window.location.replace("/login?reset=1");
   }
 
   return (
     <form
-      className="glass-card account-card auth-form"
+      className="glass-card grid gap-4 rounded-card-lg p-6 sm:p-7"
       onSubmit={onSubmit}
       noValidate
     >
-      <h2>Đổi mật khẩu</h2>
-      <p className="account-note">
+      <h2 className="m-0 font-display text-xl font-black text-ink">Đổi mật khẩu</h2>
+      <p className="m-0 text-sm font-semibold text-text-muted">
         Sau khi đổi, mọi thiết bị sẽ bị đăng xuất và bạn cần đăng nhập lại.
       </p>
       <AuthField
@@ -203,7 +178,7 @@ function PasswordForm() {
       <Button
         variant="primary"
         size="lg"
-        className="auth-submit w-full mt-1.5 min-h-[54px] border-0"
+        className="mt-1.5 min-h-[54px] w-full border-0"
         type="submit"
         disabled={status.kind === "saving" || !currentPassword || !newPassword}
         aria-busy={status.kind === "saving"}

@@ -1,6 +1,8 @@
 // Quy chuẩn theo masterenglish-api/docs/identity/CONTRACT.md §2.2 (M01.06).
 // Backend là nơi quyết định cuối cùng; các hàm này chỉ giúp báo lỗi sớm và nhất quán.
 
+import { z } from "zod";
+
 export const GOAL_LIMITS = {
   minScore: 10,
   maxScore: 990,
@@ -133,4 +135,25 @@ export function validateGoalInput(
     ok: true,
     value: { targetScore, dailyMinutes, targetDate: targetDate || null },
   };
+}
+
+export function createGoalFormSchema(today: string = toLocalIsoDate()) {
+  return z
+    .object({
+      targetScore: z.number(),
+      dailyMinutes: z.number(),
+      targetDate: z.string(),
+    })
+    .superRefine((value, ctx) => {
+      const result = validateGoalInput(value, today);
+      if (result.ok) return;
+      for (const [field, message] of Object.entries(result.errors)) {
+        if (!message) continue;
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [field],
+          message,
+        });
+      }
+    });
 }

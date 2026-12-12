@@ -1,3 +1,6 @@
+import { z } from "zod";
+import type { ApiError } from "@/lib/http/result";
+
 export type AuthMode = "login" | "register" | "forgot";
 
 export interface LoginCredentials {
@@ -16,6 +19,23 @@ export interface AuthUser {
   avatarMediaId: string | null;
 }
 
+const nullableOptionalString = z.union([z.string(), z.null()]).optional();
+
+export const authUserSchema = z.object({
+  id: z.string().min(1),
+  email: z.string().min(1),
+  roles: z.array(z.string()),
+  displayName: nullableOptionalString,
+  firstName: nullableOptionalString,
+  lastName: nullableOptionalString,
+  phone: nullableOptionalString,
+  avatarMediaId: nullableOptionalString,
+});
+
+export function isAuthUser(data: unknown): data is AuthUser {
+  return authUserSchema.safeParse(data).success;
+}
+
 export interface ProblemDetail {
   type?: string;
   title?: string;
@@ -31,18 +51,6 @@ export interface ProblemDetail {
   timestamp?: string;
 }
 
-export interface AuthError {
-  code: string;
-  message: string;
-  status?: number;
-  retryable?: boolean;
-  retryAfterSeconds?: number;
-  fieldViolations?: Record<string, string>;
-}
-
-export type AuthResult =
-  { success: true; user: AuthUser } | { success: false; error: AuthError };
-
 export interface RegisterCredentials extends LoginCredentials {
   firstName: string;
   lastName: string;
@@ -55,17 +63,17 @@ export interface RegistrationChallenge {
   message: string;
 }
 
+export const registrationChallengeSchema = z.object({
+  registrationId: z.string().regex(/^[0-9a-f-]{36}$/i),
+  expiresAt: z.string().refine((value) => Number.isFinite(Date.parse(value))),
+  resendAfterSeconds: z.number().finite().min(0),
+  message: z.string(),
+});
+
 export interface RegistrationIdentity {
   registrationId: string;
   email: string;
 }
-
-export type RegistrationResult =
-  | { success: true; challenge: RegistrationChallenge }
-  | { success: false; error: AuthError };
-
-export type VerificationResult =
-  { success: true } | { success: false; error: AuthError };
 
 export interface PasswordResetChallenge {
   challengeId: string;
@@ -73,12 +81,23 @@ export interface PasswordResetChallenge {
   resendAfterSeconds: number;
   message: string;
 }
+
+export const passwordResetChallengeSchema = z.object({
+  challengeId: z.string().regex(/^[0-9a-f-]{36}$/i),
+  expiresAt: z.string().refine((value) => Number.isFinite(Date.parse(value))),
+  resendAfterSeconds: z.number().finite().min(0),
+  message: z.string(),
+});
+
 export interface PasswordResetGrant {
   resetToken: string;
   expiresAt: string;
 }
-export type AuthActionResult<T> =
-  { success: true; data: T } | { success: false; error: AuthError };
+
+export const passwordResetGrantSchema = z.object({
+  resetToken: z.string().regex(/^[0-9a-f]{64}$/),
+  expiresAt: z.string().refine((value) => Number.isFinite(Date.parse(value))),
+});
 
 export type FormStatus = "idle" | "submitting" | "success" | "error";
 
@@ -86,6 +105,6 @@ export interface LoginFormState {
   values: LoginCredentials;
   errors: Partial<Record<keyof LoginCredentials, string>>;
   status: FormStatus;
-  serverError: AuthError | null;
+  serverError: ApiError | null;
   cooldownSeconds: number;
 }

@@ -1,6 +1,6 @@
 import { Mascot, type MascotExpression } from "@/components/shared/mascot";
 import { RouteTransition } from "@/components/shared/route-transition";
-import type { AuthMode } from "../session/auth";
+import type { AuthMode } from "../session/auth.model";
 
 const STAGE: Record<
   AuthMode,
@@ -27,30 +27,59 @@ const STAGE: Record<
 };
 
 const MODE_ORDER: Record<AuthMode, number> = { login: 0, register: 1, forgot: 2 };
-const CHIPS = ["Từ vựng", "Ôn đúng lúc", "Mục tiêu của bạn"];
+const CHIP_POSITIONS = [
+  "left-[9%] top-[12%] -rotate-6",
+  "right-[8%] top-[20%] rotate-[5deg] [animation-delay:-1.6s]",
+  "left-[14%] top-[55%] rotate-4 [animation-delay:-3.2s]",
+] as const;
+const CHIPS = ["Từ vựng", "Ôn đúng lúc", "Mục tiêu của bạn"] as const;
 
 /** Sân khấu bên trái của các trang tài khoản (chỉ hiện ở màn rộng): linh vật đổi biểu cảm theo chế độ. */
 export function AuthStage({ mode }: { mode: AuthMode }) {
   const stage = STAGE[mode];
   return (
-    <aside className="auth-stage" aria-hidden="true">
-      <div className="glass-card auth-stage-card">
-        <span className="auth-stage-blob auth-stage-blob-a" />
-        <span className="auth-stage-blob auth-stage-blob-b" />
+    <aside
+      className="hidden min-[960px]:sticky min-[960px]:top-0 min-[960px]:grid min-[960px]:h-screen min-[960px]:py-7 min-[960px]:pr-3 min-[960px]:pl-7"
+      aria-hidden="true"
+    >
+      <div className="glass-card relative grid content-end overflow-hidden rounded-card-xl p-10">
+        <span
+          className="pointer-events-none absolute top-[4%] -left-[10%] aspect-square w-[70%] rounded-full opacity-90"
+          style={{ background: "radial-gradient(circle at 35% 35%, #dedbfd, rgba(222, 219, 253, 0))" }}
+        />
+        <span
+          className="pointer-events-none absolute top-[22%] -right-[8%] aspect-square w-[62%] rounded-full opacity-90"
+          style={{ background: "radial-gradient(circle at 60% 40%, #c7f2dc, rgba(199, 242, 220, 0))" }}
+        />
         {CHIPS.map((chip, i) => (
-          <span key={chip} className={`auth-stage-chip auth-stage-chip-${i}`}>
+          <span
+            key={chip}
+            className={`absolute rounded-pill border border-[var(--glass-line)] bg-[var(--glass-bg-strong)] px-4 py-2 text-sm font-extrabold text-ink shadow-[var(--glass-shadow)] animate-[lp-bob_5s_ease-in-out_infinite] motion-reduce:animate-none ${CHIP_POSITIONS[i]}`}
+          >
             {chip}
           </span>
         ))}
-        <span className="auth-stage-star auth-stage-star-a">✳</span>
-        <span className="auth-stage-star auth-stage-star-b">✳</span>
-        <RouteTransition transitionKey={mode} order={MODE_ORDER[mode]} className="auth-stage-content">
-          <Mascot expression={stage.expression} idSuffix="-auth" className="auth-stage-mascot" />
-          <div className="auth-stage-copy">
-            <h2>
-              {stage.lead} <em>{stage.accent}</em>
+        <span className="absolute top-[8%] right-[16%] text-[22px] text-indigo animate-[lp-twinkle_3.4s_ease-in-out_infinite] motion-reduce:animate-none">
+          ✳
+        </span>
+        <span className="absolute top-[52%] right-[12%] text-[30px] text-[#9fd14a] animate-[lp-twinkle_3.4s_ease-in-out_infinite] [animation-delay:-1.7s] motion-reduce:animate-none">
+          ✳
+        </span>
+        <RouteTransition
+          transitionKey={mode}
+          order={MODE_ORDER[mode]}
+          className="absolute inset-0 grid content-end p-10"
+        >
+          <Mascot
+            expression={stage.expression}
+            idSuffix="-auth"
+            className="pointer-events-none absolute top-[30%] left-1/2 w-[min(54%,300px)] -translate-x-1/2 animate-[lp-bob_3.6s_ease-in-out_infinite] motion-reduce:animate-none"
+          />
+          <div className="relative max-w-[440px]">
+            <h2 className="m-0 mb-2 font-display text-[clamp(1.75rem,2.8vw,2.4rem)] font-black leading-[1.16] text-ink">
+              {stage.lead} <em className="italic text-indigo">{stage.accent}</em>
             </h2>
-            <p>{stage.body}</p>
+            <p className="m-0 font-semibold leading-relaxed text-text-muted">{stage.body}</p>
           </div>
         </RouteTransition>
       </div>

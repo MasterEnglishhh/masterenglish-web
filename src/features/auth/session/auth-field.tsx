@@ -1,4 +1,6 @@
 import React from "react";
+import { Input } from "@/components/ui/forms/input";
+import { cn } from "@/lib/cn";
 
 export interface AuthFieldProps {
   id: string;
@@ -54,14 +56,16 @@ export function AuthField({
     : type;
 
   return (
-    <div className="auth-field">
-      <div className="auth-field-label">
-        <label htmlFor={id}>{label}</label>
+    <div className="grid min-w-0 gap-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label htmlFor={id} className="text-sm font-extrabold text-ink">
+          {label}
+        </label>
         {rightLabelElement}
       </div>
 
-      <div className={showPasswordToggle ? "auth-password" : ""}>
-        <input
+      <div className="relative min-w-0">
+        <Input
           ref={inputRef}
           id={id}
           name={name}
@@ -75,10 +79,9 @@ export function AuthField({
           disabled={disabled}
           minLength={minLength}
           maxLength={maxLength}
+          className={cn(showPasswordToggle && "pr-16")}
           aria-invalid={Boolean(error)}
-          aria-describedby={
-            error ? errorId : helperText ? helpId : undefined
-          }
+          aria-describedby={error ? errorId : helperText ? helpId : undefined}
         />
         {showPasswordToggle && onTogglePassword && (
           <button
@@ -86,6 +89,7 @@ export function AuthField({
             onClick={onTogglePassword}
             aria-label={isPasswordVisible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
             tabIndex={0}
+            className="absolute top-1/2 right-1.5 inline-flex min-h-10 min-w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg px-2 text-xs font-extrabold text-indigo-deep transition-colors hover:bg-lavender"
           >
             {isPasswordVisible ? "Ẩn" : "Hiện"}
           </button>
@@ -93,11 +97,13 @@ export function AuthField({
       </div>
 
       {error ? (
-        <small className="auth-error" id={errorId} role="alert">
+        <small className="text-xs font-bold text-danger" id={errorId} role="alert">
           {error}
         </small>
       ) : helperText ? (
-        <small id={helpId}>{helperText}</small>
+        <small className="text-xs font-semibold text-text-muted" id={helpId}>
+          {helperText}
+        </small>
       ) : null}
     </div>
   );

@@ -2,27 +2,27 @@ import { afterEach, test } from "vitest";
 import assert from "node:assert/strict";
 import {
   fetchCsrfToken,
-  login,
   getCurrentUser,
+  login,
   logout,
   refreshSession,
+} from "./session.api";
+import {
   registerAccount,
   resendRegistrationOtp,
   verifyRegistrationOtp,
+} from "./registration.api";
+import {
   requestPasswordReset,
-  verifyPasswordResetOtp,
   resetPassword,
-} from "./auth-client";
+  verifyPasswordResetOtp,
+} from "./password-reset.api";
 
 const originalFetch = globalThis.fetch;
-const originalDocument = Object.getOwnPropertyDescriptor(
-  globalThis,
-  "document"
-);
+const originalDocument = Object.getOwnPropertyDescriptor(globalThis, "document");
 afterEach(() => {
   globalThis.fetch = originalFetch;
-  if (originalDocument)
-    Object.defineProperty(globalThis, "document", originalDocument);
+  if (originalDocument) Object.defineProperty(globalThis, "document", originalDocument);
   else Reflect.deleteProperty(globalThis, "document");
 });
 
@@ -48,7 +48,7 @@ test("CSRF bootstrap uses same-origin cookies and disables caching", async () =>
     assert.equal(init?.cache, "no-store");
     assert.ok(
       init?.signal,
-      "CSRF bootstrap must have a deadline so the auth lock can be released"
+      "CSRF bootstrap must have a deadline so the auth lock can be released",
     );
     return csrf();
   };
@@ -74,7 +74,7 @@ test("login matches backend profile contract, normalizes email and preserves pas
   };
   assert.deepEqual(
     await login({ email: " Learner@Example.com ", password: "  Secret!  " }),
-    { success: true, user: profile }
+    { ok: true, data: profile },
   );
 });
 
@@ -86,7 +86,7 @@ test("failed CSRF bootstrap never posts credentials", async () => {
     return new Response(null, { status: 503 });
   };
   const result = await login(credentials);
-  assert.equal(result.success, false);
+  assert.equal(result.ok, false);
   assert.equal(calls, 1);
 });
 
@@ -97,13 +97,10 @@ test("CSRF renewal uses the final browser cookie instead of an older body token"
   });
   globalThis.fetch = async (input, init) => {
     if (input === "/api/v1/auth/csrf") return csrf();
-    assert.equal(
-      new Headers(init?.headers).get("X-XSRF-TOKEN"),
-      "renewed-cookie-token"
-    );
+    assert.equal(new Headers(init?.headers).get("X-XSRF-TOKEN"), "renewed-cookie-token");
     return json(profile);
   };
-  assert.equal((await login(credentials)).success, true);
+  assert.equal((await login(credentials)).ok, true);
 });
 
 test("login reports network failure without throwing", async () => {
@@ -111,8 +108,8 @@ test("login reports network failure without throwing", async () => {
     throw new TypeError("Failed to fetch");
   };
   const result = await login(credentials);
-  assert.equal(result.success, false);
-  if (!result.success) assert.equal(result.error.code, "NETWORK_ERROR");
+  assert.equal(result.ok, false);
+  if (!result.ok) assert.equal(result.error.code, "NETWORK_ERROR");
 });
 
 test("backend UNAUTHENTICATED login error maps to generic bad credentials", async () => {
@@ -124,11 +121,11 @@ test("backend UNAUTHENTICATED login error maps to generic bad credentials", asyn
             code: "UNAUTHENTICATED",
             detail: "Email hoặc mật khẩu không chính xác",
           },
-          401
+          401,
         );
   const result = await login(credentials);
-  assert.equal(result.success, false);
-  if (!result.success) {
+  assert.equal(result.ok, false);
+  if (!result.ok) {
     assert.equal(result.error.code, "BAD_CREDENTIALS");
     assert.equal(result.error.status, 401);
   }
@@ -142,8 +139,8 @@ test("rate limiting respects Retry-After and shows a Vietnamese message", async 
           "Retry-After": "30",
         });
   const result = await login(credentials);
-  assert.equal(result.success, false);
-  if (!result.success) {
+  assert.equal(result.ok, false);
+  if (!result.ok) {
     assert.equal(result.error.retryAfterSeconds, 30);
     assert.match(result.error.message, /30 giây/);
   }
@@ -158,13 +155,13 @@ test("validation errors map backend field violations", async () => {
             code: "VALIDATION_ERROR",
             errors: [{ field: "email", message: "Invalid email format" }],
           },
-          400
+          400,
         );
   const result = await login(credentials);
-  assert.equal(result.success, false);
-  if (!result.success) {
+  assert.equal(result.ok, false);
+  if (!result.ok) {
     assert.equal(result.error.code, "VALIDATION_ERROR");
-    assert.deepEqual(result.error.fieldViolations, {
+    assert.deepEqual(result.error.fieldErrors, {
       email: "Vui lòng nhập email hợp lệ.",
     });
   }
@@ -180,13 +177,10 @@ test("login never retries an ambiguous backend 403 denial", async () => {
         token: `token-${++bootstraps}`,
       });
     posts++;
-    assert.equal(
-      new Headers(init?.headers).get("X-XSRF-TOKEN"),
-      `token-${posts}`
-    );
+    assert.equal(new Headers(init?.headers).get("X-XSRF-TOKEN"), `token-${posts}`);
     return json({ code: "ACCESS_DENIED", detail: "Access denied." }, 403);
   };
-  assert.equal((await login(credentials)).success, false);
+  assert.equal((await login(credentials)).ok, false);
   assert.equal(posts, 1);
   assert.equal(bootstraps, 1);
 });
@@ -199,8 +193,8 @@ test("persistent CSRF rejection is bounded", async () => {
     return new Response(null, { status: 403 });
   };
   const result = await login(credentials);
-  assert.equal(result.success, false);
-  if (!result.success) assert.equal(result.error.code, "FORBIDDEN");
+  assert.equal(result.ok, false);
+  if (!result.ok) assert.equal(result.error.code, "FORBIDDEN");
   assert.equal(posts, 1);
 });
 
@@ -210,20 +204,19 @@ test("HTML service error does not leak into the login UI", async () => {
       ? csrf()
       : new Response("<html>Bad gateway</html>", { status: 502 });
   const result = await login(credentials);
-  assert.equal(result.success, false);
-  if (!result.success) assert.equal(result.error.code, "SERVICE_UNAVAILABLE");
+  assert.equal(result.ok, false);
+  if (!result.ok) assert.equal(result.error.code, "SERVICE_UNAVAILABLE");
 });
 
 test("login without a verifiable profile fails instead of creating a fake user", async () => {
   globalThis.fetch = async (input) => {
     if (input === "/api/v1/auth/csrf") return csrf();
-    if (input === "/api/v1/auth/login")
-      return new Response(null, { status: 200 });
+    if (input === "/api/v1/auth/login") return new Response(null, { status: 200 });
     return new Response(null, { status: 401 });
   };
   const result = await login(credentials);
-  assert.equal(result.success, false);
-  if (!result.success) assert.equal(result.error.code, "SESSION_UNAVAILABLE");
+  assert.equal(result.ok, false);
+  if (!result.ok) assert.equal(result.error.code, "SESSION_UNAVAILABLE");
 });
 
 test("current user is read directly when the access cookie is valid", async () => {
@@ -243,10 +236,7 @@ test("expired access cookie refreshes with CSRF then retries profile", async () 
     if (input === "/api/v1/auth/csrf") return csrf();
     if (input === "/api/v1/auth/refresh") {
       assert.equal(init?.method, "POST");
-      assert.equal(
-        new Headers(init?.headers).get("X-XSRF-TOKEN"),
-        "csrf-token"
-      );
+      assert.equal(new Headers(init?.headers).get("X-XSRF-TOKEN"), "csrf-token");
       refreshed = true;
       return json({ message: "Phiên làm việc đã được làm mới thành công." });
     }
@@ -272,11 +262,7 @@ test("concurrent profile reads rotate a refresh token only once", async () => {
     }
     return rotations ? json(profile) : new Response(null, { status: 401 });
   };
-  const users = await Promise.all([
-    getCurrentUser(),
-    getCurrentUser(),
-    getCurrentUser(),
-  ]);
+  const users = await Promise.all([getCurrentUser(), getCurrentUser(), getCurrentUser()]);
   assert.deepEqual(users, [profile, profile, profile]);
   assert.equal(rotations, 1);
 });
@@ -285,15 +271,11 @@ test("concurrent refresh calls share one request", async () => {
   let rotations = 0;
   globalThis.fetch = async (input) => {
     if (input === "/api/v1/auth/csrf") return csrf();
-    if (input === "/api/v1/users/me")
-      return new Response(null, { status: 401 });
+    if (input === "/api/v1/users/me") return new Response(null, { status: 401 });
     rotations++;
     return json({ message: "ok" });
   };
-  assert.deepEqual(await Promise.all([refreshSession(), refreshSession()]), [
-    true,
-    true,
-  ]);
+  assert.deepEqual(await Promise.all([refreshSession(), refreshSession()]), [true, true]);
   assert.equal(rotations, 1);
 });
 
@@ -301,9 +283,7 @@ test("expired refresh session returns null without looping", async () => {
   let calls = 0;
   globalThis.fetch = async (input) => {
     calls++;
-    return input === "/api/v1/auth/csrf"
-      ? csrf()
-      : new Response(null, { status: 401 });
+    return input === "/api/v1/auth/csrf" ? csrf() : new Response(null, { status: 401 });
   };
   assert.equal(await getCurrentUser(), null);
   assert.equal(calls, navigator.locks ? 4 : 3);
@@ -352,9 +332,7 @@ test("logout includes CSRF and succeeds on backend 204", async () => {
 
 test("logout failure is reported so UI retains the account", async () => {
   globalThis.fetch = async (input) =>
-    input === "/api/v1/auth/csrf"
-      ? csrf()
-      : new Response(null, { status: 503 });
+    input === "/api/v1/auth/csrf" ? csrf() : new Response(null, { status: 503 });
   assert.equal(await logout(), false);
 });
 
@@ -366,8 +344,7 @@ test("logout waits for an in-flight refresh before revoking the session", async 
   });
   globalThis.fetch = async (input) => {
     if (input === "/api/v1/auth/csrf") return csrf();
-    if (input === "/api/v1/users/me")
-      return new Response(null, { status: 401 });
+    if (input === "/api/v1/users/me") return new Response(null, { status: 401 });
     if (input === "/api/v1/auth/refresh") {
       await pending;
       calls.push("refresh");
@@ -410,21 +387,19 @@ test("registration submits only account fields and moves to a real challenge", a
     lastName: " Nguyễn Hoàng ",
     password: "  A long private passphrase  ",
   });
-  assert.deepEqual(result, { success: true, challenge: registration });
+  assert.deepEqual(result, { ok: true, data: registration });
 });
 
 test("registration never advances to OTP when sending fails", async () => {
   globalThis.fetch = async (input) =>
-    input === "/api/v1/auth/csrf"
-      ? csrf()
-      : json({ code: "SERVICE_UNAVAILABLE" }, 503);
+    input === "/api/v1/auth/csrf" ? csrf() : json({ code: "SERVICE_UNAVAILABLE" }, 503);
   const result = await registerAccount({
     ...credentials,
     firstName: "An",
     lastName: "Nguyễn",
   });
-  assert.equal(result.success, false);
-  if (!result.success) assert.equal(result.error.status, 503);
+  assert.equal(result.ok, false);
+  if (!result.ok) assert.equal(result.error.status, 503);
 });
 
 test("registration rejects incomplete API challenge responses", async () => {
@@ -435,8 +410,8 @@ test("registration rejects incomplete API challenge responses", async () => {
     firstName: "An",
     lastName: "Nguyễn",
   });
-  assert.equal(result.success, false);
-  if (!result.success) assert.equal(result.error.code, "INVALID_RESPONSE");
+  assert.equal(result.ok, false);
+  if (!result.ok) assert.equal(result.error.code, "INVALID_RESPONSE");
 });
 
 test("OTP verification preserves leading zeros and never logs in automatically", async () => {
@@ -456,7 +431,7 @@ test("OTP verification preserves leading zeros and never logs in automatically",
       email: "an@example.com",
       otp: "001234",
     }),
-    { success: true }
+    { ok: true, data: undefined },
   );
 });
 
@@ -471,15 +446,15 @@ test("OTP verification exposes expired-code errors and persistent cooldown", asy
       ? csrf()
       : json({ code: "OTP_EXPIRED", detail: "Mã xác minh đã hết hạn." }, 400);
   const expired = await verifyRegistrationOtp(identity);
-  assert.equal(expired.success, false);
-  if (!expired.success) assert.equal(expired.error.code, "OTP_EXPIRED");
+  assert.equal(expired.ok, false);
+  if (!expired.ok) assert.equal(expired.error.code, "OTP_EXPIRED");
   globalThis.fetch = async (input) =>
     input === "/api/v1/auth/csrf"
       ? csrf()
       : json({ code: "RATE_LIMITED" }, 429, { "Retry-After": "900" });
   const limited = await verifyRegistrationOtp(identity);
-  assert.equal(limited.success, false);
-  if (!limited.success) assert.equal(limited.error.retryAfterSeconds, 900);
+  assert.equal(limited.ok, false);
+  if (!limited.ok) assert.equal(limited.error.retryAfterSeconds, 900);
 });
 
 test("resend binds the request ID and email and uses its own cooldown", async () => {
@@ -496,7 +471,7 @@ test("resend binds the request ID and email and uses its own cooldown", async ()
     registrationId: registration.registrationId,
     email: "an@example.com",
   });
-  assert.equal(result.success, true);
+  assert.equal(result.ok, true);
 });
 
 test("registration validation maps field errors and password-policy errors", async () => {
@@ -508,15 +483,15 @@ test("registration validation maps field errors and password-policy errors", asy
             code: "VALIDATION_ERROR",
             errors: [{ field: "firstName", message: "must not be blank" }],
           },
-          400
+          400,
         );
   const invalid = await registerAccount({
     ...credentials,
     firstName: "",
     lastName: "Nguyễn",
   });
-  assert.equal(invalid.success, false);
-  if (!invalid.success) assert.ok(invalid.error.fieldViolations?.firstName);
+  assert.equal(invalid.ok, false);
+  if (!invalid.ok) assert.ok(invalid.error.fieldErrors?.firstName);
   globalThis.fetch = async (input) =>
     input === "/api/v1/auth/csrf"
       ? csrf()
@@ -526,8 +501,8 @@ test("registration validation maps field errors and password-policy errors", asy
     firstName: "An",
     lastName: "Nguyễn",
   });
-  assert.equal(rejected.success, false);
-  if (!rejected.success) assert.equal(rejected.error.code, "PASSWORD_REJECTED");
+  assert.equal(rejected.ok, false);
+  if (!rejected.ok) assert.equal(rejected.error.code, "PASSWORD_REJECTED");
 });
 
 test("auth preserves a backend validation error when its optional errors field is malformed", async () => {
@@ -540,18 +515,18 @@ test("auth preserves a backend validation error when its optional errors field i
             detail: "Dữ liệu chưa hợp lệ.",
             errors: { field: "email" },
           },
-          400
+          400,
         );
   const result = await registerAccount({
     ...credentials,
     firstName: "An",
     lastName: "Nguyễn",
   });
-  assert.equal(result.success, false);
-  if (!result.success) {
+  assert.equal(result.ok, false);
+  if (!result.ok) {
     assert.equal(result.error.status, 400);
     assert.equal(result.error.code, "VALIDATION_ERROR");
-    assert.equal(result.error.fieldViolations, undefined);
+    assert.equal(result.error.fieldErrors, undefined);
   }
 });
 
@@ -566,11 +541,9 @@ test("OTP rate limiting accepts an HTTP-date Retry-After like the shared API tra
     email: credentials.email,
     otp: "001234",
   });
-  assert.equal(result.success, false);
-  if (!result.success) {
-    assert.ok(
-      result.error.retryAfterSeconds && result.error.retryAfterSeconds > 170
-    );
+  assert.equal(result.ok, false);
+  if (!result.ok) {
+    assert.ok(result.error.retryAfterSeconds && result.error.retryAfterSeconds > 170);
     assert.ok(result.error.retryAfterSeconds <= 180);
   }
 });
@@ -583,8 +556,8 @@ test("registration and OTP return a retryable error on network failure", async (
     registrationId: registration.registrationId,
     email: "an@example.com",
   });
-  assert.equal(result.success, false);
-  if (!result.success) assert.equal(result.error.code, "NETWORK_ERROR");
+  assert.equal(result.ok, false);
+  if (!result.ok) assert.equal(result.error.code, "NETWORK_ERROR");
 });
 
 test("forgot password starts a generic real challenge with CSRF and normalized email", async () => {
@@ -602,11 +575,11 @@ test("forgot password starts a generic real challenge with CSRF and normalized e
         resendAfterSeconds: 60,
         message: "Nếu email đã có tài khoản, mã sẽ được gửi.",
       },
-      202
+      202,
     );
   };
   const result = await requestPasswordReset(" an@example.com ");
-  assert.equal(result.success, true);
+  assert.equal(result.ok, true);
 });
 
 test("reset OTP keeps leading zeros and returns a short-lived grant without login", async () => {
@@ -624,8 +597,8 @@ test("reset OTP keeps leading zeros and returns a short-lived grant without logi
     email: "an@example.com",
     otp: "001234",
   });
-  assert.equal(result.success, true);
-  if (result.success) assert.equal(result.data.resetToken.length, 64);
+  assert.equal(result.ok, true);
+  if (result.ok) assert.equal(result.data.resetToken.length, 64);
 });
 
 test("reset password uses only the grant and preserves password spaces", async () => {
@@ -645,7 +618,7 @@ test("reset password uses only the grant and preserves password spaces", async (
       resetToken: "b".repeat(64),
       newPassword: "  A new private passphrase  ",
     }),
-    { success: true }
+    { ok: true, data: undefined },
   );
 });
 
@@ -659,21 +632,18 @@ test("reset rejects invalid grant responses and forwards expired grant errors", 
     email: "an@example.com",
     otp: "001234",
   });
-  assert.equal(invalid.success, false);
+  assert.equal(invalid.ok, false);
   globalThis.fetch = async (input) =>
     input === "/api/v1/auth/csrf"
       ? csrf()
-      : json(
-          { code: "RESET_TOKEN_INVALID", detail: "Yêu cầu đã hết hạn." },
-          400
-        );
+      : json({ code: "RESET_TOKEN_INVALID", detail: "Yêu cầu đã hết hạn." }, 400);
   const expired = await resetPassword({
     email: "an@example.com",
     resetToken: "a".repeat(64),
     newPassword: "A completely new password!",
   });
-  assert.equal(expired.success, false);
-  if (!expired.success) assert.equal(expired.error.code, "RESET_TOKEN_INVALID");
+  assert.equal(expired.ok, false);
+  if (!expired.ok) assert.equal(expired.error.code, "RESET_TOKEN_INVALID");
 });
 
 test("forgot password does not fake a challenge on mail/network failures", async () => {
@@ -681,5 +651,5 @@ test("forgot password does not fake a challenge on mail/network failures", async
     throw new TypeError("offline");
   };
   const result = await requestPasswordReset("an@example.com");
-  assert.equal(result.success, false);
+  assert.equal(result.ok, false);
 });

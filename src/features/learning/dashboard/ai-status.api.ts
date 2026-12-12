@@ -1,5 +1,6 @@
+import { z } from "zod";
 import { requestJson } from "@/lib/http/http";
-import { isRecord } from "@/lib/http/api-validation";
+import { toApiResult, type ApiResult } from "@/lib/http/result";
 
 export interface AiTutorStatus {
   enabled: boolean;
@@ -7,13 +8,17 @@ export interface AiTutorStatus {
   dailyRequestLimit: number;
 }
 
-const isAiTutorStatus = (v: unknown): v is AiTutorStatus =>
-  isRecord(v) &&
-  typeof v.enabled === "boolean" &&
-  typeof v.remainingRequests === "number" &&
-  typeof v.dailyRequestLimit === "number";
+const aiTutorStatusSchema = z.object({
+  enabled: z.boolean(),
+  remainingRequests: z.number().finite(),
+  dailyRequestLimit: z.number().finite(),
+});
 
 /** Bản sao có chủ đích của `fetchAiStatus` bên practice: learning không import practice để tránh vòng phụ thuộc. */
-export function fetchAiTutorStatus(signal?: AbortSignal) {
-  return requestJson<AiTutorStatus>("/api/v1/ai/status", { signal, validate: isAiTutorStatus });
+export async function fetchAiTutorStatus(signal?: AbortSignal): Promise<ApiResult<AiTutorStatus>> {
+  const outcome = await requestJson<AiTutorStatus>("/api/v1/ai/status", {
+    signal,
+    validate: (value): value is AiTutorStatus => aiTutorStatusSchema.safeParse(value).success,
+  });
+  return toApiResult(outcome);
 }

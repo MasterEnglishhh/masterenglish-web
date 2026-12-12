@@ -8,13 +8,17 @@ export {
   getCurrentUser,
   logout,
   refreshSession,
+} from "./session/session.api";
+export {
   registerAccount,
   resendRegistrationOtp,
   verifyRegistrationOtp,
+} from "./session/registration.api";
+export {
   requestPasswordReset,
   verifyPasswordResetOtp,
   resetPassword,
-} from "./session/auth-client";
+} from "./session/password-reset.api";
 export { getRoleHome, getSafeRedirectUrl } from "./session/redirect";
 
 // Sign-in
@@ -32,13 +36,11 @@ export { AccountSettings } from "./account/account-settings";
 export type {
   AuthMode,
   AuthUser,
-  AuthError,
-  AuthResult,
   FormStatus,
   LoginCredentials,
   LoginFormState,
   ProblemDetail,
   PasswordResetChallenge,
   PasswordResetGrant,
-  AuthActionResult,
-} from "./session/auth";
+} from "./session/auth.model";
+export type { ApiError, ApiResult } from "@/lib/http/result";

@@ -4,9 +4,8 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/cn";
-import { useLoginForm } from "./use-login-form";
 import { AuthField } from "../session/auth-field";
+import { useLoginForm } from "./use-login-form";
 
 export function LoginForm() {
   const searchParams = useSearchParams();
@@ -32,72 +31,77 @@ export function LoginForm() {
   const isSubmitDisabled = isSubmitting || isBlockedByCooldown;
 
   return (
-    <form onSubmit={onSubmit} className="auth-form" noValidate>
+    <form onSubmit={onSubmit} className="grid gap-4" noValidate>
       {searchParams.get("reset") === "1" && (
-        <div className="auth-alert register-verified" role="status">
-          <span aria-hidden="true">✓</span>
-          <div className="auth-alert-body">
-            <strong>Mật khẩu đã được cập nhật</strong>
-            <p>
-              Các phiên đăng nhập cũ đã được thu hồi. Hãy đăng nhập bằng mật
-              khẩu mới.
+        <div
+          className="flex items-start gap-2.5 rounded-card-sm border border-mint bg-mint/55 px-3.5 py-3 text-sm text-success-ink"
+          role="status"
+        >
+          <span aria-hidden="true" className="font-black">
+            ✓
+          </span>
+          <div className="grid gap-0.5">
+            <strong className="font-extrabold">Mật khẩu đã được cập nhật</strong>
+            <p className="m-0 font-semibold">
+              Các phiên đăng nhập cũ đã được thu hồi. Hãy đăng nhập bằng mật khẩu mới.
             </p>
           </div>
         </div>
       )}
       {searchParams.get("registered") === "1" && (
-        <div className="auth-alert register-verified" role="status">
-          <span aria-hidden="true">✓</span>
-          <div className="auth-alert-body">
-            <strong>Email đã được xác minh</strong>
-            <p>Tài khoản đã sẵn sàng. Đăng nhập để bắt đầu nhé.</p>
+        <div
+          className="flex items-start gap-2.5 rounded-card-sm border border-mint bg-mint/55 px-3.5 py-3 text-sm text-success-ink"
+          role="status"
+        >
+          <span aria-hidden="true" className="font-black">
+            ✓
+          </span>
+          <div className="grid gap-0.5">
+            <strong className="font-extrabold">Email đã được xác minh</strong>
+            <p className="m-0 font-semibold">Tài khoản đã sẵn sàng. Đăng nhập để bắt đầu nhé.</p>
           </div>
         </div>
       )}
-      {/* Rate limit warning banner */}
       {isBlockedByCooldown && (
-        <div className="auth-alert auth-alert-warning" role="alert">
-          <span className="auth-alert-icon" aria-hidden="true">
-            ⏱
-          </span>
-          <div className="auth-alert-body">
-            <strong>Giới hạn lượt đăng nhập</strong>
-            <p>
-              Vui lòng chờ{" "}
-              <span className="auth-cooldown-count">{cooldownSeconds}</span>{" "}
-              giây nữa trước khi thử lại.
+        <div
+          className="flex items-start gap-2.5 rounded-card-sm border border-amber-300/70 bg-warning-soft px-3.5 py-3 text-sm text-warning-ink"
+          role="alert"
+        >
+          <span aria-hidden="true">⏱</span>
+          <div className="grid gap-0.5">
+            <strong className="font-extrabold">Giới hạn lượt đăng nhập</strong>
+            <p className="m-0 font-semibold">
+              Vui lòng chờ <span className="font-black tabular-nums">{cooldownSeconds}</span> giây
+              nữa trước khi thử lại.
             </p>
           </div>
         </div>
       )}
 
-      {/* Server / Network error banner */}
       {serverError && !isBlockedByCooldown && (
         <div
-          className={`auth-alert ${
+          className={
             serverError.code === "BAD_CREDENTIALS"
-              ? "auth-alert-credentials"
-              : "auth-alert-error"
-          }`}
+              ? "flex items-start gap-2.5 rounded-card-sm border border-amber-300/70 bg-warning-soft px-3.5 py-3 text-sm text-warning-ink"
+              : "flex items-start gap-2.5 rounded-card-sm border border-[rgba(192,57,43,0.22)] bg-danger-soft px-3.5 py-3 text-sm text-danger-ink"
+          }
           role="alert"
         >
-          <span className="auth-alert-icon" aria-hidden="true">
-            {serverError.code === "BAD_CREDENTIALS" ? "⚠" : "✳"}
-          </span>
-          <div className="auth-alert-body">
-            <strong>
+          <span aria-hidden="true">{serverError.code === "BAD_CREDENTIALS" ? "⚠" : "✳"}</span>
+          <div className="grid gap-1">
+            <strong className="font-extrabold">
               {serverError.code === "BAD_CREDENTIALS"
                 ? "Đăng nhập không thành công"
                 : serverError.code === "SERVICE_UNAVAILABLE"
                   ? "Dịch vụ đang cập nhật"
                   : "Không thể hoàn tất yêu cầu"}
             </strong>
-            <p>{serverError.message}</p>
+            <p className="m-0 font-semibold">{serverError.message}</p>
             {serverError.retryable && (
               <button
                 type="button"
                 onClick={retry}
-                className="auth-retry-button"
+                className="mt-1 inline-flex min-h-10 cursor-pointer items-center justify-self-start rounded-lg border border-current/25 bg-white/80 px-3 text-xs font-extrabold text-current hover:bg-white"
                 disabled={isSubmitting}
               >
                 ↻ Thử lại ngay
@@ -107,7 +111,6 @@ export function LoginForm() {
         </div>
       )}
 
-      {/* Email input field */}
       <AuthField
         inputRef={emailRef}
         id="auth-email"
@@ -123,7 +126,6 @@ export function LoginForm() {
         error={errors.email}
       />
 
-      {/* Password input field with Show/Hide toggle and Forgot Password link */}
       <AuthField
         inputRef={passwordRef}
         id="auth-password"
@@ -147,7 +149,7 @@ export function LoginForm() {
                 ? `/forgot-password?redirect=${encodeURIComponent(redirectParam)}`
                 : "/forgot-password"
             }
-            className="auth-forgot-link"
+            className="inline-flex min-h-11 items-center text-xs font-extrabold text-indigo hover:underline"
             tabIndex={0}
           >
             Quên mật khẩu?
@@ -155,14 +157,10 @@ export function LoginForm() {
         }
       />
 
-      {/* Submit button with loading state */}
       <Button
         variant="primary"
         size="lg"
-        className={cn(
-          "auth-submit w-full mt-1.5 min-h-[54px] border-0",
-          isSubmitting && "is-submitting"
-        )}
+        className="mt-1.5 min-h-[54px] w-full border-0"
         type="submit"
         disabled={isSubmitDisabled}
         aria-busy={isSubmitting}
@@ -175,7 +173,10 @@ export function LoginForm() {
               : "Đăng nhập"}
         </span>
         {isSubmitting ? (
-          <span className="auth-spinner" aria-hidden="true" />
+          <span
+            className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none"
+            aria-hidden="true"
+          />
         ) : (
           <ArrowRight size={18} aria-hidden="true" />
         )}

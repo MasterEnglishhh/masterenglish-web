@@ -2,6 +2,7 @@
 
 import { ArrowRight, MailCheck, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/forms/input";
 import type { useRegisterForm } from "./use-register-form";
 
 export function RegistrationOtpForm({
@@ -30,47 +31,62 @@ export function RegistrationOtpForm({
   const seconds = String(expiresIn % 60).padStart(2, "0");
 
   return (
-    <section
-      className="registration-otp"
-      aria-labelledby="registration-otp-title"
-    >
-      <ol className="registration-steps" aria-label="Tiến trình đăng ký">
-        <li className="is-complete">
-          <span>✓</span>Thông tin
+    <section className="grid gap-4" aria-labelledby="registration-otp-title">
+      <ol
+        className="m-0 flex list-none items-center gap-2 p-0 text-xs font-extrabold"
+        aria-label="Tiến trình đăng ký"
+      >
+        <li className="inline-flex items-center gap-1.5 text-success-ink">
+          <span className="grid size-5 place-items-center rounded-full bg-mint text-[11px] font-black">
+            ✓
+          </span>
+          Thông tin
         </li>
-        <li className="is-current" aria-current="step">
-          <span>2</span>Xác minh email
+        <li className="h-px flex-1 bg-line" aria-hidden="true" />
+        <li className="inline-flex items-center gap-1.5 text-indigo-deep" aria-current="step">
+          <span className="grid size-5 place-items-center rounded-full bg-indigo text-[11px] font-black text-white">
+            2
+          </span>
+          Xác minh email
         </li>
       </ol>
-      <div className="registration-otp-heading">
-        <span className="registration-mail-icon">
+      <div className="grid justify-items-center gap-1.5 text-center">
+        <span className="grid size-12 place-items-center rounded-full bg-lavender-wash text-indigo-deep">
           <MailCheck size={28} aria-hidden="true" />
         </span>
-        <h2 id="registration-otp-title">Kiểm tra hộp thư của bạn</h2>
-        <p>
+        <h2 id="registration-otp-title" className="m-0 font-display text-xl font-black text-ink">
+          Kiểm tra hộp thư của bạn
+        </h2>
+        <p className="m-0 text-sm font-semibold text-text-muted">
           Nếu email có thể đăng ký, mã gồm 6 chữ số đã được gửi đến{" "}
-          <strong>{values.email}</strong>.
+          <strong className="text-ink">{values.email}</strong>.
         </p>
       </div>
-      <form className="auth-form" onSubmit={onVerify} noValidate>
+      <form className="grid gap-4" onSubmit={onVerify} noValidate>
         {serverError && !otpError && (
-          <div className="auth-alert auth-alert-error" role="alert">
-            <div className="auth-alert-body">
-              <p>{serverError.message}</p>
-            </div>
+          <div
+            className="rounded-card-sm border border-[rgba(192,57,43,0.22)] bg-danger-soft px-3.5 py-3 text-sm font-semibold text-danger-ink"
+            role="alert"
+          >
+            <p className="m-0">{serverError.message}</p>
           </div>
         )}
         {notice && (
-          <p className="auth-notice" role="status">
+          <p
+            className="m-0 rounded-card-sm border border-mint bg-mint/55 px-3.5 py-2.5 text-sm font-bold text-success-ink"
+            role="status"
+          >
             {notice}
           </p>
         )}
-        <div className="auth-field">
-          <label htmlFor="registration-otp-code">Mã xác minh</label>
-          <input
+        <div className="grid gap-1.5">
+          <label htmlFor="registration-otp-code" className="text-sm font-extrabold text-ink">
+            Mã xác minh
+          </label>
+          <Input
             ref={otpRef}
             id="registration-otp-code"
-            className="registration-otp-input"
+            className="text-center text-xl font-black tracking-[0.35em]"
             name="otp"
             type="text"
             inputMode="numeric"
@@ -83,40 +99,36 @@ export function RegistrationOtpForm({
             required
             disabled={busy || verifyCooldown > 0}
             aria-invalid={!!otpError}
-            aria-describedby={
-              otpError ? "registration-otp-error" : "registration-otp-help"
-            }
+            aria-describedby={otpError ? "registration-otp-error" : "registration-otp-help"}
           />
           {otpError ? (
-            <small
-              className="auth-error"
-              id="registration-otp-error"
-              role="alert"
-            >
+            <small className="text-xs font-bold text-danger" id="registration-otp-error" role="alert">
               {otpError}
             </small>
           ) : (
-            <small id="registration-otp-help">
+            <small className="text-xs font-semibold text-text-muted" id="registration-otp-help">
               Bạn có thể dán toàn bộ mã từ email vào đây.
             </small>
           )}
         </div>
-        <div className="registration-expiry">
+        <div className="text-center text-xs font-bold text-text-muted">
           {expiresIn > 0 ? (
             <span role="timer" aria-live="off">
               Mã còn hiệu lực trong{" "}
-              <strong>
+              <strong className="font-black text-ink tabular-nums">
                 {minutes}:{seconds}
               </strong>
             </span>
           ) : (
-            <span role="status">Mã đã hết hạn. Hãy yêu cầu mã mới.</span>
+            <span role="status" className="text-danger-ink">
+              Mã đã hết hạn. Hãy yêu cầu mã mới.
+            </span>
           )}
         </div>
         <Button
           variant="primary"
           size="lg"
-          className="auth-submit w-full mt-1.5 min-h-[54px] border-0"
+          className="mt-1.5 min-h-[54px] w-full border-0"
           type="submit"
           disabled={busy || verifyCooldown > 0 || expiresIn === 0}
           aria-busy={pending === "verify"}
@@ -129,15 +141,19 @@ export function RegistrationOtpForm({
                 : "Xác minh tài khoản"}
           </span>
           {pending === "verify" ? (
-            <span className="auth-spinner" aria-hidden="true" />
+            <span
+              className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none"
+              aria-hidden="true"
+            />
           ) : (
             <ArrowRight size={18} aria-hidden="true" />
           )}
         </Button>
-        <div className="registration-resend">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-text-muted">
           <span>Chưa thấy email? Kiểm tra cả mục thư rác nhé.</span>
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => void resend()}
             disabled={busy || resendCooldown > 0}
           >
@@ -147,10 +163,10 @@ export function RegistrationOtpForm({
               : resendCooldown
                 ? `Gửi lại sau ${resendCooldown}s`
                 : "Gửi lại mã"}
-          </button>
+          </Button>
         </div>
         <button
-          className="registration-change-email"
+          className="inline-flex min-h-11 cursor-pointer items-center justify-self-center text-xs font-extrabold text-indigo hover:underline disabled:opacity-50"
           type="button"
           onClick={changeEmail}
           disabled={busy}

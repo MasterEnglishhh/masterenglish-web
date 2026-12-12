@@ -2,38 +2,41 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeftRight } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 import { useAuthSession } from "../session/use-auth-session";
 
+/** Lối chuyển qua lại giữa /learn và /admin cho tài khoản có cả quyền học và quyền quản trị. */
 export function WorkspaceSwitcher() {
-  const { user, isLoading } = useAuthSession();
   const pathname = usePathname();
+  const { user, isLoading } = useAuthSession();
+  if (isLoading || !user) return null;
+
+  const canLearn = user.roles.includes("LEARNER");
+  const canAdmin = user.roles.some((r) => r === "SYSTEM_ADMIN" || r === "CONTENT_ADMIN");
+  if (!canLearn || !canAdmin) return null;
+
   const inAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
   const inLearning = pathname === "/learn" || pathname.startsWith("/learn/");
-  const canAdmin = user?.roles.some(
-    (role) => role === "SYSTEM_ADMIN" || role === "CONTENT_ADMIN"
-  );
-  if (
-    isLoading ||
-    !canAdmin ||
-    !user?.roles.includes("LEARNER") ||
-    (!inAdmin && !inLearning)
-  )
-    return null;
+  if (!inAdmin && !inLearning) return null;
 
+  const href = inAdmin ? "/learn" : "/admin";
   const label = inAdmin ? "Về học tập" : "Sang quản trị";
+  const shortLabel = inAdmin ? "Học tập" : "Quản trị";
+
   return (
     <Link
-      className="btn-ghost workspace-switcher"
-      href={inAdmin ? "/learn" : "/admin"}
-      aria-label={label}
+      href={href}
+      className={cn(
+        "workspace-switcher",
+        buttonVariants({ variant: "ghost", size: "sm" }),
+        "min-h-11 min-w-[104px] px-3 text-[13px] sm:min-w-[144px]",
+      )}
       data-testid="workspace-switcher"
+      aria-label={label}
     >
-      <ArrowLeftRight size={16} aria-hidden="true" />
-      <span className="workspace-switcher-label">{label}</span>
-      <span className="workspace-switcher-short" aria-hidden="true">
-        {inAdmin ? "Học tập" : "Quản trị"}
-      </span>
+      <span className="hidden sm:inline">{label}</span>
+      <span className="sm:hidden">{shortLabel}</span>
     </Link>
   );
 }

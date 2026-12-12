@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ErrorState } from "@/components/shared/error-state";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { getSafeRedirectUrl } from "@/features/auth";
 import { fetchDashboard, type ToeicSkillProgress } from "./dashboard.api";
@@ -67,13 +68,9 @@ export function DashboardPanel() {
     <section className="study-section" aria-label="Tiến độ học tập của bạn">
       <div className="study-heading-row">
         <h2>Nhịp học hôm nay</h2>
-        <button
-          className="btn-ghost btn-sm"
-          onClick={reload}
-          disabled={isLoading}
-        >
+        <Button variant="ghost" size="sm" onClick={reload} disabled={isLoading}>
           Cập nhật
-        </button>
+        </Button>
       </div>
       {error && (
         <ErrorState message={error} onRetry={reload} variant="inline" />
@@ -83,7 +80,7 @@ export function DashboardPanel() {
           <h3>Ôn tập đến hạn</h3>
           <strong className="study-number">{data.todayReview.dueNow}</strong>
           <p>thẻ đang chờ bạn</p>
-          <Link href="/learn/review" className="btn-lime">
+          <Link href="/learn/review" className={buttonVariants({ variant: "lime" })}>
             Ôn ngay
           </Link>
         </article>

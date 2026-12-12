@@ -2,11 +2,12 @@
 
 import { Calendar, Clock, Edit3, Target } from "lucide-react";
 import { Mascot } from "@/components/shared/mascot";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { GoalEditModal } from "./goal-edit-modal";
+import { daysUntil, formatGoalDate, GOAL_LIMITS } from "./goal.model";
 import { useFocusReturn } from "./use-focus-return";
 import { useLearningGoal } from "./use-learning-goal";
-import { daysUntil, formatGoalDate, GOAL_LIMITS } from "./goal.model";
-import { GoalEditModal } from "./goal-edit-modal";
 
 function daysRemainingLabel(days: number | null): string | null {
   if (days === null) return null;
@@ -38,7 +39,7 @@ export function GoalCard({ onSaved }: { onSaved?: () => void }) {
   if (isLoading) {
     return (
       <aside
-        className="glass-card goal-card"
+        className="glass-card grid gap-3 rounded-card-lg p-6"
         role="status"
         aria-label="Đang tải mục tiêu học tập"
       >
@@ -54,18 +55,19 @@ export function GoalCard({ onSaved }: { onSaved?: () => void }) {
   // (người học có thể vô tình ghi đè mục tiêu đang có).
   if (loadError) {
     return (
-      <aside className="glass-card goal-card" aria-label="Mục tiêu học tập">
+      <aside
+        className="glass-card grid gap-3 rounded-card-lg p-6"
+        aria-label="Mục tiêu học tập"
+      >
         <span className="section-kicker">MỤC TIÊU HỌC TẬP</span>
-        <div role="alert" className="goal-error">
-          <h3>Chưa tải được mục tiêu</h3>
-          <p>{loadError}</p>
-          <button
-            type="button"
-            className="btn-ghost btn-sm goal-wide"
-            onClick={refreshGoal}
-          >
+        <div role="alert" className="grid gap-2.5 text-sm">
+          <h3 className="m-0 font-display text-base font-black text-ink">
+            Chưa tải được mục tiêu
+          </h3>
+          <p className="m-0 font-semibold text-danger-ink">{loadError}</p>
+          <Button variant="ghost" size="sm" className="w-full" onClick={refreshGoal}>
             Thử lại
-          </button>
+          </Button>
         </div>
       </aside>
     );
@@ -79,18 +81,19 @@ export function GoalCard({ onSaved }: { onSaved?: () => void }) {
 
   return (
     <>
-      <aside className="glass-card goal-card" aria-label="Mục tiêu học tập">
-        <div className="goal-card-head">
+      <aside
+        className="glass-card grid gap-4 rounded-card-lg p-6"
+        aria-label="Mục tiêu học tập"
+      >
+        <div className="flex items-center justify-between gap-2">
           <span className="section-kicker">MỤC TIÊU HỌC TẬP</span>
           <button
             ref={fallbackRef}
             type="button"
-            className="goal-edit-icon"
+            className="grid size-11 cursor-pointer place-items-center rounded-full border border-border-subtle bg-white/80 text-ink transition-colors hover:border-indigo/40 hover:bg-white hover:text-indigo"
             onClick={open}
             title="Chỉnh sửa mục tiêu"
-            aria-label={
-              goal ? "Chỉnh sửa mục tiêu học tập" : "Đặt mục tiêu học tập"
-            }
+            aria-label={goal ? "Chỉnh sửa mục tiêu học tập" : "Đặt mục tiêu học tập"}
           >
             <Edit3 size={16} aria-hidden="true" />
           </button>
@@ -98,62 +101,61 @@ export function GoalCard({ onSaved }: { onSaved?: () => void }) {
 
         {goal ? (
           <>
-            <div className="goal-score" data-testid="goal-score">
-              <span>ĐIỂM HƯỚNG TỚI</span>
-              <strong>
-                {goal.targetScore} <small>TOEIC</small>
+            <div className="grid gap-1" data-testid="goal-score">
+              <span className="text-[11px] font-extrabold tracking-[0.12em] text-text-muted uppercase">
+                ĐIỂM HƯỚNG TỚI
+              </span>
+              <strong className="font-display text-4xl font-black text-ink tabular-nums">
+                {goal.targetScore}{" "}
+                <small className="text-sm font-extrabold text-indigo">TOEIC</small>
               </strong>
             </div>
             {/* Tỷ lệ điểm mục tiêu trên thang 990 (trang trí, không phải tiến độ học). */}
-            <div className="goal-meter" aria-hidden="true">
-              <span style={{ width: `${scorePercent}%` }} />
+            <div className="h-2.5 overflow-hidden rounded-pill bg-lavender" aria-hidden="true">
+              <span
+                className="block h-full rounded-pill bg-indigo transition-[width] duration-300"
+                style={{ width: `${scorePercent}%` }}
+              />
             </div>
-            <ul className="goal-facts">
-              <li>
-                <Clock size={16} aria-hidden="true" />
+            <ul className="m-0 grid list-none gap-2.5 p-0 text-sm font-semibold text-text-muted">
+              <li className="flex items-center gap-2">
+                <Clock size={16} aria-hidden="true" className="shrink-0 text-indigo" />
                 <span>
-                  Cam kết: <strong>{goal.dailyMinutes} phút / ngày</strong>
+                  Cam kết: <strong className="text-ink">{goal.dailyMinutes} phút / ngày</strong>
                 </span>
               </li>
               {goal.targetDate && (
-                <li>
-                  <Calendar size={16} aria-hidden="true" />
+                <li className="flex items-center gap-2">
+                  <Calendar size={16} aria-hidden="true" className="shrink-0 text-indigo" />
                   <span>
-                    Hạn đích: <strong>{formatGoalDate(goal.targetDate)}</strong>
+                    Hạn đích:{" "}
+                    <strong className="text-ink">{formatGoalDate(goal.targetDate)}</strong>
                     {remainingLabel && (
-                      <em className="goal-remaining">({remainingLabel})</em>
+                      <em className="ml-1.5 not-italic font-extrabold text-indigo-deep">
+                        ({remainingLabel})
+                      </em>
                     )}
                   </span>
                 </li>
               )}
             </ul>
-            <button
-              type="button"
-              className="btn-ghost btn-sm goal-wide"
-              onClick={open}
-            >
+            <Button variant="ghost" size="sm" className="w-full" onClick={open}>
               Chỉnh sửa mục tiêu
-            </button>
+            </Button>
           </>
         ) : (
-          <div className="goal-empty">
-            <Mascot
-              expression="thinking"
-              idSuffix="-goal"
-              className="goal-empty-mascot"
-            />
-            <h3>Chưa đặt mục tiêu TOEIC</h3>
-            <p>
-              Xác định điểm số mong muốn và thời gian ôn luyện mỗi ngày để hệ
-              thống cá nhân hóa lộ trình cho bạn.
+          <div className="grid justify-items-center gap-3 text-center">
+            <Mascot expression="thinking" idSuffix="-goal" className="w-24" />
+            <h3 className="m-0 font-display text-lg font-black text-ink">
+              Chưa đặt mục tiêu TOEIC
+            </h3>
+            <p className="m-0 text-sm font-semibold leading-relaxed text-text-muted">
+              Xác định điểm số mong muốn và thời gian ôn luyện mỗi ngày để hệ thống cá nhân hóa lộ
+              trình cho bạn.
             </p>
-            <button
-              type="button"
-              className="btn-lime btn-sm goal-wide"
-              onClick={open}
-            >
+            <Button variant="lime" size="sm" className="w-full" onClick={open}>
               <Target size={14} aria-hidden="true" /> Đặt mục tiêu ngay
-            </button>
+            </Button>
           </div>
         )}
       </aside>

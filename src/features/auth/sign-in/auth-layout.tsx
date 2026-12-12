@@ -7,9 +7,9 @@ import { BrandLogo } from "@/components/shared/brand";
 import { Mascot } from "@/components/shared/mascot";
 import { RouteTransition } from "@/components/shared/route-transition";
 import { useSlidingIndicator } from "@/hooks/use-sliding-indicator";
+import { cn } from "@/lib/cn";
+import type { AuthMode } from "../session/auth.model";
 import { AuthStage } from "./auth-stage";
-import type { AuthMode } from "../session/auth";
-import "../styles/auth.css";
 
 const copy: Record<AuthMode, { eyebrow: string; title: string; description: string }> = {
   login: {
@@ -57,41 +57,88 @@ export function AuthLayout({ children }: AuthLayoutProps) {
   const current = copy[mode];
 
   return (
-    <div className="auth-shell app-pastel-bg" data-testid="auth-shell">
+    <div
+      className="app-pastel-bg grid min-h-screen grid-cols-1 min-[960px]:grid-cols-[minmax(380px,1fr)_minmax(460px,1.05fr)]"
+      data-testid="auth-shell"
+    >
       <AuthStage mode={mode} />
 
-      <main className="auth-main">
-        <Link href="/" className="auth-back">
+      <main className="mx-auto flex w-full max-w-[600px] flex-col justify-center gap-5 px-4 py-8 sm:px-8">
+        <Link
+          href="/"
+          className="inline-flex min-h-11 items-center self-start rounded-pill px-2 text-sm font-extrabold text-text-muted no-underline transition-colors hover:text-indigo-deep"
+        >
           ← Về trang chủ
         </Link>
 
-        <section className={`glass-card auth-card ${mode === "register" ? "auth-card-wide" : ""}`} data-testid="auth-card">
-          <Mascot expression={mode === "register" ? "celebrating" : mode === "forgot" ? "thinking" : "happy"} idSuffix="-card" className="auth-card-mascot" />
-          <Link href="/" className="brand auth-card-brand" aria-label="masterenglish, về trang chủ">
-            <BrandLogo />
-          </Link>
+        <section
+          className={cn(
+            "glass-card relative mx-auto grid w-full gap-5 rounded-card-xl p-6 sm:p-8",
+            mode === "register" ? "max-w-[540px]" : "max-w-[480px]",
+          )}
+          data-testid="auth-card"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <Link
+              href="/"
+              className="brand inline-flex items-center no-underline"
+              aria-label="masterenglish, về trang chủ"
+            >
+              <BrandLogo />
+            </Link>
+            <Mascot
+              expression={
+                mode === "register" ? "celebrating" : mode === "forgot" ? "thinking" : "happy"
+              }
+              idSuffix="-card"
+              className="w-12 shrink-0 min-[960px]:hidden"
+            />
+          </div>
 
           <RouteTransition transitionKey={mode} order={MODE_ORDER[mode]}>
-            <div className="auth-card-head">
+            <div className="grid gap-1.5">
               <span className="section-kicker">{current.eyebrow}</span>
-              <h1>{current.title}</h1>
-              <p>{current.description}</p>
+              <h1 className="m-0 font-display text-[clamp(1.6rem,3vw,2.1rem)] font-black leading-[1.15] text-ink">
+                {current.title}
+              </h1>
+              <p className="m-0 text-sm font-semibold leading-relaxed text-text-muted">
+                {current.description}
+              </p>
             </div>
           </RouteTransition>
 
           {mode !== "forgot" && (
-            <nav ref={tabsRef} className="auth-tabs" aria-label="Điều hướng tài khoản">
-              <span ref={indicatorRef} className="slide-indicator" data-slot="slide-indicator" aria-hidden="true" />
+            <nav
+              ref={tabsRef}
+              className="group relative mt-1 grid grid-cols-2 gap-1 rounded-pill bg-[rgba(222,219,253,0.6)] p-1"
+              aria-label="Điều hướng tài khoản"
+            >
+              <span
+                ref={indicatorRef}
+                className="slide-indicator rounded-pill bg-indigo shadow-[0_8px_18px_-8px_var(--indigo-glow)]"
+                data-slot="slide-indicator"
+                aria-hidden="true"
+              />
               <Link
                 href={`/login${querySuffix}`}
-                className={mode === "login" ? "active" : ""}
+                className={cn(
+                  "relative z-[1] grid min-h-11 place-items-center rounded-pill text-sm font-extrabold no-underline transition-[background-color,color] duration-200",
+                  mode === "login"
+                    ? "bg-indigo text-white shadow-[0_8px_18px_-8px_var(--indigo-glow)] group-data-[slide=on]:bg-transparent group-data-[slide=on]:shadow-none"
+                    : "text-ink hover:bg-white/70",
+                )}
                 aria-current={mode === "login" ? "page" : undefined}
               >
                 Đăng nhập
               </Link>
               <Link
                 href={`/register${querySuffix}`}
-                className={mode === "register" ? "active" : ""}
+                className={cn(
+                  "relative z-[1] grid min-h-11 place-items-center rounded-pill text-sm font-extrabold no-underline transition-[background-color,color] duration-200",
+                  mode === "register"
+                    ? "bg-indigo text-white shadow-[0_8px_18px_-8px_var(--indigo-glow)] group-data-[slide=on]:bg-transparent group-data-[slide=on]:shadow-none"
+                    : "text-ink hover:bg-white/70",
+                )}
                 aria-current={mode === "register" ? "page" : undefined}
               >
                 Tạo tài khoản
@@ -100,25 +147,46 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           )}
 
           <RouteTransition transitionKey={mode} order={MODE_ORDER[mode]}>
-          {children}
+            <div className="grid gap-5">
+              {children}
 
-          <p className="auth-switch">
-            {mode === "login" ? (
-              <>
-                Chưa có tài khoản? <Link href={`/register${querySuffix}`}>Bắt đầu tại đây</Link>
-              </>
-            ) : mode === "register" ? (
-              <>
-                Đã có tài khoản? <Link href={`/login${querySuffix}`}>Đăng nhập</Link>
-              </>
-            ) : (
-              <Link href={`/login${querySuffix}`}>← Quay lại đăng nhập</Link>
-            )}
-          </p>
+              <p className="m-0 pt-1 text-center text-sm font-semibold text-text-muted">
+                {mode === "login" ? (
+                  <>
+                    Chưa có tài khoản?{" "}
+                    <Link
+                      href={`/register${querySuffix}`}
+                      className="inline-flex min-h-11 items-center font-extrabold text-indigo hover:underline"
+                    >
+                      Bắt đầu tại đây
+                    </Link>
+                  </>
+                ) : mode === "register" ? (
+                  <>
+                    Đã có tài khoản?{" "}
+                    <Link
+                      href={`/login${querySuffix}`}
+                      className="inline-flex min-h-11 items-center font-extrabold text-indigo hover:underline"
+                    >
+                      Đăng nhập
+                    </Link>
+                  </>
+                ) : (
+                  <Link
+                    href={`/login${querySuffix}`}
+                    className="inline-flex min-h-11 items-center font-extrabold text-indigo hover:underline"
+                  >
+                    ← Quay lại đăng nhập
+                  </Link>
+                )}
+              </p>
+            </div>
           </RouteTransition>
         </section>
 
-        <p className="auth-footer">© 2026 MasterEnglish · Học theo nhịp của bạn.</p>
+        <p className="m-0 text-center text-[13px] font-semibold text-text-muted">
+          © 2026 MasterEnglish · Học theo nhịp của bạn.
+        </p>
       </main>
     </div>
   );

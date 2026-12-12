@@ -39,7 +39,7 @@ export function LearningSidebarToggle() {
       if (collapsed) window.localStorage.removeItem(STORAGE_KEY);
       else window.localStorage.setItem(STORAGE_KEY, "1");
     } catch {
-      // Ignore storage quota / private mode errors
+      // Bỏ qua lỗi hạn mức lưu trữ / chế độ riêng tư
     }
     window.dispatchEvent(new Event(CHANGE_EVENT));
   }
@@ -50,7 +50,7 @@ export function LearningSidebarToggle() {
     <button
       ref={btnRef}
       type="button"
-      className="sidebar-collapse-btn"
+      className="grid size-9 flex-none cursor-pointer place-items-center rounded-xl border border-border-subtle bg-[var(--glass-bg)] p-0 text-text-muted transition-colors hover:border-indigo hover:bg-white hover:text-indigo"
       onClick={toggle}
       aria-expanded={!collapsed}
       aria-label={label}

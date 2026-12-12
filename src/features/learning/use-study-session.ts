@@ -51,12 +51,14 @@ export function useStudySession(
           if (!disposed) setTodayActiveMinutes(result.data.todayActiveMinutes);
         } else {
           stop();
-          if (!disposed)
+          if (!disposed) {
+            const status = "error" in result ? result.error.status : (result as { status?: number }).status;
             setWarning(
-              result.status === 409
+              status === 409
                 ? "Ghi nhận thời gian đã dừng vì phiên học thay đổi ở nơi khác."
-                : "Chưa ghi nhận được thời gian học. Bạn vẫn có thể tiếp tục bài học."
+                : "Chưa ghi nhận được thời gian học. Bạn vẫn có thể tiếp tục bài học.",
             );
+          }
         }
       })()
         .catch(() => {
@@ -73,7 +75,8 @@ export function useStudySession(
       setWarning(null);
       const result = await startStudySession(sourceType, id);
       if (!result.ok) {
-        if (result.status === 409) stopped = true;
+        const status = "error" in result ? result.error.status : (result as { status?: number }).status;
+        if (status === 409) stopped = true;
         if (!disposed)
           setWarning(
             "Dịch vụ ghi nhận thời gian chưa khả dụng. Bạn vẫn có thể học bình thường."

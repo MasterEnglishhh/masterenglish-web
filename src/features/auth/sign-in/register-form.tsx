@@ -2,10 +2,10 @@
 
 import { ArrowRight, Mail, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useRegisterForm } from "./use-register-form";
 import { AuthField } from "../session/auth-field";
 import { PasswordChecklist } from "../session/password-checklist";
 import { RegistrationOtpForm } from "./registration-otp-form";
+import { useRegisterForm } from "./use-register-form";
 
 export function RegisterForm() {
   const form = useRegisterForm();
@@ -28,21 +28,20 @@ export function RegisterForm() {
   if (form.challenge) return <RegistrationOtpForm form={form} />;
 
   return (
-    <form
-      ref={formRef}
-      onSubmit={onSubmit}
-      className="auth-form register-form"
-      noValidate
-    >
+    <form ref={formRef} onSubmit={onSubmit} className="grid gap-4" noValidate>
       {serverError && (
-        <div className="auth-alert auth-alert-error" role="alert">
-          <div className="auth-alert-body">
-            <p>{serverError.message}</p>
-          </div>
+        <div
+          className="rounded-card-sm border border-[rgba(192,57,43,0.22)] bg-danger-soft px-3.5 py-3 text-sm font-semibold text-danger-ink"
+          role="alert"
+        >
+          <p className="m-0">{serverError.message}</p>
         </div>
       )}
-      <fieldset className="register-fields" disabled={pending !== null}>
-        <div className="register-name-row">
+      <fieldset
+        className="m-0 grid min-w-0 gap-4 border-0 p-0 disabled:opacity-70"
+        disabled={pending !== null}
+      >
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <AuthField
             id="register-last-name"
             name="lastName"
@@ -84,7 +83,7 @@ export function RegisterForm() {
           helperText="Dùng email bạn thường xuyên truy cập."
         />
 
-        <div className="register-password-group">
+        <div className="grid gap-2">
           <AuthField
             id="register-password"
             name="password"
@@ -101,8 +100,7 @@ export function RegisterForm() {
             onTogglePassword={togglePassword}
           />
           <PasswordChecklist rules={passwordRules}>
-            Có thể dùng một cụm từ dài, dễ nhớ. Ký tự có dấu và emoji có thể
-            chiếm nhiều byte.
+            Có thể dùng một cụm từ dài, dễ nhớ. Ký tự có dấu và emoji có thể chiếm nhiều byte.
           </PasswordChecklist>
         </div>
 
@@ -112,9 +110,7 @@ export function RegisterForm() {
           label="Nhập lại mật khẩu"
           type="password"
           value={values.confirmPassword}
-          onChange={(event) =>
-            changeField("confirmPassword", event.target.value)
-          }
+          onChange={(event) => changeField("confirmPassword", event.target.value)}
           placeholder="Nhập lại để chắc chắn nhé"
           autoComplete="new-password"
           required
@@ -125,20 +121,18 @@ export function RegisterForm() {
         />
       </fieldset>
 
-      <div className="register-preview-note">
-        <Mail size={18} aria-hidden="true" />
-        <p>
-          <strong>Chỉ còn một bước xác minh email.</strong>
-          <span>
-            Chúng tôi sẽ gửi mã gồm 6 chữ số, có hiệu lực trong 5 phút.
-          </span>
+      <div className="flex items-start gap-2.5 rounded-card-sm border border-lavender-line bg-lavender-wash/70 px-3.5 py-3 text-xs font-semibold text-indigo-deep">
+        <Mail size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
+        <p className="m-0 grid gap-0.5">
+          <strong className="font-extrabold text-ink">Chỉ còn một bước xác minh email.</strong>
+          <span>Chúng tôi sẽ gửi mã gồm 6 chữ số, có hiệu lực trong 5 phút.</span>
         </p>
       </div>
 
       <Button
         variant="primary"
         size="lg"
-        className="auth-submit register-submit w-full mt-1.5 min-h-[54px] border-0"
+        className="mt-1.5 min-h-[54px] w-full border-0"
         type="submit"
         disabled={pending !== null || sendCooldown > 0}
         aria-busy={pending === "register"}
@@ -151,15 +145,18 @@ export function RegisterForm() {
               : "Tiếp tục và nhận mã xác minh"}
         </span>
         {pending === "register" ? (
-          <span className="auth-spinner" aria-hidden="true" />
+          <span
+            className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none"
+            aria-hidden="true"
+          />
         ) : (
           <ArrowRight size={18} aria-hidden="true" />
         )}
       </Button>
 
-      <p className="register-privacy-note">
-        <ShieldCheck size={15} aria-hidden="true" />
-        Tài khoản chỉ được kích hoạt sau khi email được xác minh.
+      <p className="m-0 flex items-center justify-center gap-1.5 text-center text-xs font-semibold text-text-muted">
+        <ShieldCheck size={15} aria-hidden="true" className="shrink-0" />
+        <span>Tài khoản chỉ được kích hoạt sau khi email được xác minh.</span>
       </p>
     </form>
   );

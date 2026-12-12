@@ -29,7 +29,7 @@ export function useLearningGoal() {
     // Trạng thái đang tải ban đầu là `true`; `refreshGoal` đặt lại trước khi tăng token.
     void fetchLearningGoal().then((result) => {
       if (!active) return;
-      if (result.success) {
+      if (result.ok) {
         setGoal(result.data);
         setLoadError(null);
       } else {
@@ -67,7 +67,7 @@ export function useLearningGoal() {
       const result = await updateLearningGoal(input);
       submitting.current = false;
       setIsSubmitting(false);
-      if (result.success) {
+      if (result.ok) {
         setGoal(result.data);
         setIsModalOpen(false);
         return true;

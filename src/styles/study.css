@@ -1,4 +1,9 @@
 @layer legacy {
+  .learning-content {
+    width: min(100%, 1120px);
+    margin: 0 auto;
+    padding: 28px clamp(16px, 3vw, 40px) 56px;
+  }
   .study-section {
     margin-block: 24px;
   }

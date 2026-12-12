@@ -1,6 +1,6 @@
+import { z } from "zod";
 import { requestJson } from "@/lib/http/http";
-import { toUserResult, type UserResult } from "@/lib/http/user-result";
-import { isRecord } from "@/lib/http/api-validation";
+import { toApiResult, type ApiResult } from "@/lib/http/result";
 
 export interface LearningGoal {
   targetScore: number;
@@ -9,7 +9,17 @@ export interface LearningGoal {
   updatedAt?: string;
 }
 
-export type GoalResult<T> = UserResult<T>;
+const learningGoalSchema = z.object({
+  targetScore: z.number().finite(),
+  dailyMinutes: z.number().finite(),
+  targetDate: z.union([
+    z.null(),
+    z
+      .string()
+      .refine((value) => /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value))),
+  ]),
+  updatedAt: z.string().optional(),
+});
 
 const fieldLabels: Record<string, string> = {
   targetScore: "Điểm mục tiêu từ 10 đến 990.",
@@ -18,27 +28,19 @@ const fieldLabels: Record<string, string> = {
 };
 
 const GOAL_PATH = "/api/v1/users/me/goal";
-const isGoal = (v: unknown) => isRecord(v) && typeof v.targetScore === "number" && Number.isFinite(v.targetScore)
-  && typeof v.dailyMinutes === "number" && Number.isFinite(v.dailyMinutes)
-  && (v.targetDate === null || (typeof v.targetDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v.targetDate) && Number.isFinite(Date.parse(v.targetDate))));
+const isGoal = (value: unknown): value is LearningGoal => learningGoalSchema.safeParse(value).success;
 
-/** Resolves to `null` data when the learner has not set a goal yet (404). */
-export async function fetchLearningGoal(): Promise<
-  GoalResult<LearningGoal | null>
-> {
-  const result = toUserResult(
-    await requestJson<LearningGoal>(GOAL_PATH, { validate: isGoal }),
-    fieldLabels
-  );
-  if (!result.success && result.error.status === 404)
-    return { success: true, data: null };
+/** Trả `data: null` khi người học chưa thiết lập mục tiêu (404). */
+export async function fetchLearningGoal(): Promise<ApiResult<LearningGoal | null>> {
+  const result = toApiResult(await requestJson<LearningGoal>(GOAL_PATH, { validate: isGoal }), {
+    fieldLabels,
+  });
+  if (!result.ok && result.error.status === 404) return { ok: true, data: null };
   return result;
 }
 
-export async function updateLearningGoal(
-  goal: LearningGoal
-): Promise<GoalResult<LearningGoal>> {
-  return toUserResult(
+export async function updateLearningGoal(goal: LearningGoal): Promise<ApiResult<LearningGoal>> {
+  return toApiResult(
     await requestJson<LearningGoal>(GOAL_PATH, {
       method: "PUT",
       validate: isGoal,
@@ -48,6 +50,6 @@ export async function updateLearningGoal(
         targetDate: goal.targetDate || null,
       },
     }),
-    fieldLabels
+    { fieldLabels },
   );
 }

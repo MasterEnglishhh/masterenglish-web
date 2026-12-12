@@ -1,12 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import {
-  fieldError,
-  StatusLine,
-  type SaveStatus,
-} from "@/components/shared/save-status";
+import { fieldError, StatusLine, type SaveStatus } from "@/components/shared/save-status";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/forms/checkbox";
 import { AuthField } from "../session/auth-field";
 import {
   deactivateAccount,
@@ -26,7 +23,7 @@ export function ActiveSessionsCard() {
     void fetchActiveSessions(controller.signal).then((result) => {
       if (controller.signal.aborted) return;
       setLoading(false);
-      if (result.success) {
+      if (result.ok) {
         setSessions(result.data);
       } else {
         setStatus({ kind: "error", error: result.error });
@@ -46,7 +43,7 @@ export function ActiveSessionsCard() {
     const result = await revokeAllSessions(includeCurrent, controller.signal);
     request.current = null;
     if (controller.signal.aborted) return;
-    if (!result.success) {
+    if (!result.ok) {
       setStatus({ kind: "error", error: result.error });
       return;
     }
@@ -62,59 +59,44 @@ export function ActiveSessionsCard() {
   }
 
   return (
-    <section className="glass-card account-card auth-form">
-      <h2>Phiên đăng nhập đang hoạt động</h2>
-      <p className="account-note">
-        Kiểm tra các thiết bị đang giữ phiên đăng nhập và thu hồi nếu phát hiện
-        bất thường.
+    <section className="glass-card grid gap-4 rounded-card-lg p-6 sm:p-7">
+      <h2 className="m-0 font-display text-xl font-black text-ink">
+        Phiên đăng nhập đang hoạt động
+      </h2>
+      <p className="m-0 text-sm font-semibold text-text-muted">
+        Kiểm tra các thiết bị đang giữ phiên đăng nhập và thu hồi nếu phát hiện bất thường.
       </p>
       {loading ? (
-        <p className="account-note">Đang tải danh sách phiên...</p>
+        <p className="m-0 text-sm font-semibold text-text-muted">Đang tải danh sách phiên...</p>
       ) : sessions.length === 0 ? (
-        <p className="account-note">
+        <p className="m-0 text-sm font-semibold text-text-muted">
           Không có phiên hoạt động nào được ghi nhận.
         </p>
       ) : (
-        <ul
-          style={{
-            display: "grid",
-            gap: "0.75rem",
-            listStyle: "none",
-            padding: 0,
-            margin: 0,
-          }}
-        >
+        <ul className="m-0 grid list-none gap-3 p-0">
           {sessions.map((session) => (
             <li
               key={session.sessionId}
-              style={{
-                padding: "0.75rem",
-                borderRadius: "0.75rem",
-                border: "1px solid var(--border-subtle, rgba(0,0,0,0.1))",
-                fontSize: "0.875rem",
-              }}
+              className="grid gap-1 rounded-xl border border-border-subtle bg-white/70 p-3 text-sm"
             >
-              <div>
-                <strong>
-                  {session.current ? "Phiên hiện tại" : "Thiết bị khác"}
-                </strong>
+              <div className="font-bold text-ink">
+                <strong>{session.current ? "Phiên hiện tại" : "Thiết bị khác"}</strong>
                 {session.ipAddress ? ` · ${session.ipAddress}` : ""}
               </div>
               {session.userAgent ? (
-                <div style={{ opacity: 0.75, wordBreak: "break-word" }}>
+                <div className="break-words text-xs font-semibold text-text-muted">
                   {session.userAgent}
                 </div>
               ) : null}
-              <div style={{ opacity: 0.7 }}>
-                Hoạt động gần nhất:{" "}
-                {new Date(session.lastActiveAt).toLocaleString("vi-VN")}
+              <div className="text-xs font-semibold text-text-muted">
+                Hoạt động gần nhất: {new Date(session.lastActiveAt).toLocaleString("vi-VN")}
               </div>
             </li>
           ))}
         </ul>
       )}
       <StatusLine status={status} />
-      <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+      <div className="flex flex-wrap gap-3">
         <Button
           variant="secondary"
           size="lg"
@@ -126,9 +108,7 @@ export function ActiveSessionsCard() {
         <Button
           variant="primary"
           size="lg"
-          disabled={
-            status.kind === "saving" || loading || sessions.length === 0
-          }
+          disabled={status.kind === "saving" || loading || sessions.length === 0}
           onClick={() => void onRevoke(true)}
         >
           Đăng xuất tất cả thiết bị
@@ -155,26 +135,22 @@ export function DeactivateAccountCard() {
     const result = await deactivateAccount(currentPassword, controller.signal);
     request.current = null;
     if (controller.signal.aborted) return;
-    if (result.success) {
+    if (result.ok) {
       window.location.replace("/login");
       return;
     }
-    setStatus({
-      kind: "error",
-      error: result.error,
-    });
+    setStatus({ kind: "error", error: result.error });
   }
 
   return (
     <form
-      className="glass-card account-card auth-form"
+      className="glass-card grid gap-4 rounded-card-lg p-6 sm:p-7"
       onSubmit={onSubmit}
       noValidate
     >
-      <h2>Vô hiệu hóa tài khoản</h2>
-      <p className="account-note">
-        Tài khoản sẽ bị khóa ngay lập tức và mọi phiên đăng nhập trên các thiết
-        bị đều bị thu hồi.
+      <h2 className="m-0 font-display text-xl font-black text-ink">Vô hiệu hóa tài khoản</h2>
+      <p className="m-0 text-sm font-semibold text-text-muted">
+        Tài khoản sẽ bị khóa ngay lập tức và mọi phiên đăng nhập trên các thiết bị đều bị thu hồi.
       </p>
       <AuthField
         id="account-deactivate-password"
@@ -190,25 +166,21 @@ export function DeactivateAccountCard() {
         error={fieldError(status, "currentPassword")}
       />
       <label
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "0.5rem",
-          fontSize: "0.875rem",
-        }}
+        htmlFor="account-deactivate-confirm"
+        className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm font-semibold text-ink"
       >
-        <input
-          type="checkbox"
+        <Checkbox
+          id="account-deactivate-confirm"
           checked={confirmed}
-          onChange={(e) => setConfirmed(e.target.checked)}
+          onCheckedChange={(checked) => setConfirmed(Boolean(checked))}
         />
-        Tôi hiểu tài khoản sẽ bị vô hiệu hóa và không thể tự đăng nhập lại.
+        <span>Tôi hiểu tài khoản sẽ bị vô hiệu hóa và không thể tự đăng nhập lại.</span>
       </label>
       <StatusLine status={status} />
       <Button
         variant="primary"
         size="lg"
-        className="auth-submit w-full mt-1.5 min-h-[54px] border-0"
+        className="mt-1.5 min-h-[54px] w-full border-0"
         type="submit"
         disabled={status.kind === "saving" || !currentPassword || !confirmed}
         aria-busy={status.kind === "saving"}

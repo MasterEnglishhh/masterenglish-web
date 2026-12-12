@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode, Ref } from "react";
+import { Button } from "@/components/ui/button";
 
 interface GoalRangeFieldProps {
   id: string;
@@ -41,9 +42,9 @@ export function GoalRangeField({
   inputRef,
 }: GoalRangeFieldProps) {
   return (
-    <div className="goal-field">
-      <div className="goal-field-head">
-        <label htmlFor={id} className="field-label">
+    <div className="grid gap-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <label htmlFor={id} className="text-sm font-extrabold text-ink">
           {label}
         </label>
         {display}
@@ -52,7 +53,7 @@ export function GoalRangeField({
         ref={inputRef}
         id={id}
         type="range"
-        className="goal-range"
+        className="h-2.5 w-full cursor-pointer accent-indigo"
         min={min}
         max={max}
         step={step}
@@ -63,22 +64,22 @@ export function GoalRangeField({
         onChange={(event) => onChange(Number(event.target.value))}
       />
       {error && (
-        <small id={errorId} role="alert" className="field-error">
+        <small id={errorId} role="alert" className="text-xs font-bold text-danger">
           {error}
         </small>
       )}
-      <div className="goal-presets">
-        <span>{presetsLabel}</span>
+      <div className="flex flex-wrap items-center gap-2 pt-0.5">
+        <span className="text-xs font-bold text-text-muted">{presetsLabel}</span>
         {presets.map((preset) => (
-          <button
+          <Button
             key={preset}
-            type="button"
             aria-pressed={value === preset}
-            className={value === preset ? "btn-lime btn-sm" : "btn-ghost btn-sm"}
+            variant={value === preset ? "lime" : "ghost"}
+            size="sm"
             onClick={() => onChange(preset)}
           >
             {presetText(preset)}
-          </button>
+          </Button>
         ))}
       </div>
     </div>

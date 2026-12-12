@@ -1,21 +1,19 @@
 "use client";
+
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { useCountdownClock } from "./use-countdown-clock";
 import { useRouter, useSearchParams } from "next/navigation";
+import type { ApiError } from "@/lib/http/result";
+import type { PasswordResetChallenge, PasswordResetGrant } from "../session/auth.model";
+import { checkPassword } from "../session/password-rules";
 import {
   requestPasswordReset,
-  verifyPasswordResetOtp,
   resetPassword,
-} from "../session/auth-client";
-import { isValidEmail } from "./form-validation";
-import { checkPassword } from "../session/password-rules";
+  verifyPasswordResetOtp,
+} from "../session/password-reset.api";
 import { getSafeRedirectUrl } from "../session/redirect";
 import { useAuthSession } from "../session/use-auth-session";
-import type {
-  AuthError,
-  PasswordResetChallenge,
-  PasswordResetGrant,
-} from "../session/auth";
+import { isValidEmail } from "./form-validation";
+import { useCooldown } from "./use-cooldown";
 
 export function useForgotPasswordForm() {
   const router = useRouter();
@@ -32,34 +30,29 @@ export function useForgotPasswordForm() {
   const [confirmation, setConfirmation] = useState("");
   const [visible, setVisible] = useState(false);
   const [confirmationVisible, setConfirmationVisible] = useState(false);
-  const [challenge, setChallenge] = useState<PasswordResetChallenge | null>(
-    null
-  );
+  const [challenge, setChallenge] = useState<PasswordResetChallenge | null>(null);
   const [grant, setGrant] = useState<PasswordResetGrant | null>(null);
-  const [error, setError] = useState<AuthError | null>(null);
+  const [error, setError] = useState<ApiError | null>(null);
   const [fieldError, setFieldError] = useState("");
   const [confirmationError, setConfirmationError] = useState("");
   const [pending, setPending] = useState(false);
-  const [sendAt, setSendAt] = useState(0);
-  const [verifyAt, setVerifyAt] = useState(0);
-  const { remaining, syncNow } = useCountdownClock(
-    !!challenge || !!grant,
-    Math.max(sendAt, verifyAt)
-  );
+  const cooldown = useCooldown(!!challenge || !!grant);
+
   const stage = grant ? "password" : challenge ? "otp" : "email";
-  const sendCooldown = remaining(sendAt);
-  const verifyCooldown = remaining(verifyAt);
-  const expiresIn = remaining(
-    Date.parse(grant?.expiresAt ?? challenge?.expiresAt ?? "")
+  const sendCooldown = cooldown.secondsLeft("send");
+  const verifyCooldown = cooldown.secondsLeft("verify");
+  const expiresIn = cooldown.secondsUntil(
+    Date.parse(grant?.expiresAt ?? challenge?.expiresAt ?? ""),
   );
   const passwordCheck = checkPassword(password);
   const normalized = passwordCheck.normalized;
   const passwordValid = passwordCheck.valid;
+
   useEffect(() => {
     if (stage === "otp") otpRef.current?.focus();
     if (stage === "password") passwordRef.current?.focus();
   }, [stage]);
-  // Ô OTP bị khóa trong lúc gửi nên chỉ focus được sau khi `pending` về false.
+
   const refocusOtp = useRef(false);
   useEffect(() => {
     if (!pending && refocusOtp.current) {
@@ -67,14 +60,12 @@ export function useForgotPasswordForm() {
       otpRef.current?.focus();
     }
   }, [pending]);
-  function fail(next: AuthError, action: "send" | "verify" | "reset") {
+
+  function fail(next: ApiError, action: "send" | "verify" | "reset") {
     setError(next);
-    if (next.retryAfterSeconds) {
-      const time = syncNow();
-      if (action === "send") setSendAt(time + next.retryAfterSeconds * 1000);
-      else setVerifyAt(time + next.retryAfterSeconds * 1000);
-    }
+    cooldown.blockFor(action === "send" ? "send" : "verify", next.retryAfterSeconds);
   }
+
   async function send() {
     if (active.current || sendCooldown) return;
     if (!isValidEmail(email)) {
@@ -88,19 +79,19 @@ export function useForgotPasswordForm() {
     setFieldError("");
     try {
       const result = await requestPasswordReset(email);
-      if (result.success) {
-        const time = syncNow();
+      if (result.ok) {
         setEmail(email.trim());
         setChallenge(result.data);
         setGrant(null);
         setOtp("");
-        setSendAt(time + result.data.resendAfterSeconds * 1000);
+        cooldown.blockFor("send", result.data.resendAfterSeconds);
       } else fail(result.error, "send");
     } finally {
       active.current = false;
       setPending(false);
     }
   }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (active.current) return;
@@ -129,8 +120,8 @@ export function useForgotPasswordForm() {
           challengeId: challenge!.challengeId,
           otp,
         });
-        if (result.success) {
-          syncNow();
+        if (result.ok) {
+          cooldown.syncNow();
           setGrant(result.data);
           setOtp("");
         } else {
@@ -138,7 +129,7 @@ export function useForgotPasswordForm() {
           if (
             result.error.code === "OTP_INVALID" ||
             result.error.code === "OTP_EXPIRED" ||
-            Boolean(result.error.fieldViolations?.otp)
+            Boolean(result.error.fieldErrors?.otp)
           ) {
             setOtp("");
             refocusOtp.current = true;
@@ -151,9 +142,7 @@ export function useForgotPasswordForm() {
       return;
     }
     if (!passwordValid) {
-      setFieldError(
-        "Mật khẩu cần ít nhất 15 ký tự và không quá 72 byte UTF-8."
-      );
+      setFieldError("Mật khẩu cần ít nhất 15 ký tự và không quá 72 byte UTF-8.");
       passwordRef.current?.focus();
       return;
     }
@@ -163,9 +152,7 @@ export function useForgotPasswordForm() {
       return;
     }
     if (!expiresIn) {
-      setFieldError(
-        "Quyền đặt lại mật khẩu đã hết hạn. Vui lòng yêu cầu OTP mới."
-      );
+      setFieldError("Quyền đặt lại mật khẩu đã hết hạn. Vui lòng yêu cầu OTP mới.");
       return;
     }
     active.current = true;
@@ -176,13 +163,13 @@ export function useForgotPasswordForm() {
         resetToken: grant!.resetToken,
         newPassword: password,
       });
-      if (result.success) {
+      if (result.ok) {
         setPassword("");
         setConfirmation("");
         setGrant(null);
         clearSession();
         router.replace(
-          `/login?reset=1&redirect=${encodeURIComponent(getSafeRedirectUrl(params.get("redirect")))}`
+          `/login?reset=1&redirect=${encodeURIComponent(getSafeRedirectUrl(params.get("redirect")))}`,
         );
       } else fail(result.error, "reset");
     } finally {
@@ -190,6 +177,7 @@ export function useForgotPasswordForm() {
       setPending(false);
     }
   }
+
   function restart() {
     if (active.current) return;
     setChallenge(null);
@@ -201,6 +189,7 @@ export function useForgotPasswordForm() {
     setFieldError("");
     setConfirmationError("");
   }
+
   return {
     emailRef,
     otpRef,

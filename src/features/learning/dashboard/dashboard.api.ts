@@ -1,4 +1,5 @@
 import { requestJson } from "@/lib/http/http";
+import { toApiResult, type ApiResult } from "@/lib/http/result";
 import { isRecord } from "@/lib/http/api-validation";
 
 export interface GoalProgress {
@@ -76,6 +77,7 @@ export function isDashboard(v: unknown): v is Dashboard {
     && number(v.notificationSummary.unreadCount) && typeof v.notificationSummary.available === "boolean" && typeof v.notificationSummary.status === "string";
 }
 
-export function fetchDashboard(signal?: AbortSignal) {
-  return requestJson<Dashboard>("/api/v1/dashboard", { signal, validate: isDashboard });
+export async function fetchDashboard(signal?: AbortSignal): Promise<ApiResult<Dashboard>> {
+  const outcome = await requestJson<Dashboard>("/api/v1/dashboard", { signal, validate: isDashboard });
+  return toApiResult(outcome);
 }

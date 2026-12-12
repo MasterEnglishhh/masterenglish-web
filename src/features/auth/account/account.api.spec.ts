@@ -30,8 +30,8 @@ test("fetchActiveSessions validates session array items", async () => {
       { status: 200 }
     );
   const res = await fetchActiveSessions();
-  assert.equal(res.success, true);
-  if (res.success) {
+  assert.equal(res.ok, true);
+  if (res.ok) {
     assert.equal(res.data.length, 1);
     assert.equal(res.data[0].current, true);
   }
@@ -53,7 +53,7 @@ test("revokeAllSessions sends includeCurrent with CSRF and handles 204", async (
     return new Response(null, { status: 204 });
   };
   const res = await revokeAllSessions(false);
-  assert.equal(res.success, true);
+  assert.equal(res.ok, true);
   assert.equal(sentBody, JSON.stringify({ includeCurrent: false }));
 });
 
@@ -73,6 +73,6 @@ test("deactivateAccount sends DELETE /api/v1/users/me with currentPassword", asy
     return new Response(null, { status: 204 });
   };
   const res = await deactivateAccount("CorrectPassword123!");
-  assert.equal(res.success, true);
+  assert.equal(res.ok, true);
   assert.equal(sentMethod, "DELETE");
 });

@@ -1,10 +1,10 @@
-import { isRecord, isUuid } from "@/lib/http/api-validation";
+import { z } from "zod";
+import { isUuid } from "@/lib/http/api-validation";
 import { requestJson } from "@/lib/http/http";
-import { toUserResult, type UserResult } from "@/lib/http/user-result";
-import type { AuthUser } from "../session/auth";
-import { isAuthUser } from "../session/auth-client";
+import { toApiResult, type ApiResult } from "@/lib/http/result";
+import { isAuthUser, type AuthUser } from "../session/auth.model";
 
-export type AccountResult<T> = UserResult<T>;
+export type AccountResult<T> = ApiResult<T>;
 
 export interface UserSessionInfo {
   sessionId: string;
@@ -16,6 +16,16 @@ export interface UserSessionInfo {
   current: boolean;
 }
 
+const userSessionInfoSchema = z.object({
+  sessionId: z.string().refine(isUuid),
+  ipAddress: z.string().nullable(),
+  userAgent: z.string().nullable(),
+  createdAt: z.string(),
+  lastActiveAt: z.string(),
+  expiresAt: z.string(),
+  current: z.boolean(),
+});
+
 const fieldLabels: Record<string, string> = {
   firstName: "Tên không được để trống, tối đa 30 ký tự.",
   lastName: "Họ không được để trống, tối đa 30 ký tự.",
@@ -24,24 +34,11 @@ const fieldLabels: Record<string, string> = {
   newPassword: "Vui lòng nhập mật khẩu mới.",
 };
 
-function isUserSessionInfo(value: unknown): value is UserSessionInfo {
-  return (
-    isRecord(value) &&
-    isUuid(value.sessionId) &&
-    (value.ipAddress === null || typeof value.ipAddress === "string") &&
-    (value.userAgent === null || typeof value.userAgent === "string") &&
-    typeof value.createdAt === "string" &&
-    typeof value.lastActiveAt === "string" &&
-    typeof value.expiresAt === "string" &&
-    typeof value.current === "boolean"
-  );
-}
-
 async function accountRequest<T>(
   path: string,
-  init: Parameters<typeof requestJson>[1] = {}
-): Promise<AccountResult<T>> {
-  return toUserResult(await requestJson<T>(path, init), fieldLabels);
+  init: Parameters<typeof requestJson>[1] = {},
+): Promise<ApiResult<T>> {
+  return toApiResult(await requestJson<T>(path, init), { fieldLabels });
 }
 
 export function updateProfile(
@@ -50,8 +47,8 @@ export function updateProfile(
     lastName: string;
     phone: string;
   },
-  signal?: AbortSignal
-): Promise<AccountResult<AuthUser>> {
+  signal?: AbortSignal,
+): Promise<ApiResult<AuthUser>> {
   return accountRequest<AuthUser>("/api/v1/users/me", {
     method: "PUT",
     signal,
@@ -64,14 +61,14 @@ export function updateProfile(
   });
 }
 
-/** On success the server revokes every session and clears the auth cookies. */
+/** Khi thành công, máy chủ thu hồi mọi phiên và xóa cookie xác thực. */
 export function changePassword(
   input: {
     currentPassword: string;
     newPassword: string;
   },
-  signal?: AbortSignal
-): Promise<AccountResult<void>> {
+  signal?: AbortSignal,
+): Promise<ApiResult<void>> {
   return accountRequest<void>("/api/v1/users/me/password", {
     method: "POST",
     signal,
@@ -79,20 +76,19 @@ export function changePassword(
   });
 }
 
-export function fetchActiveSessions(
-  signal?: AbortSignal
-): Promise<AccountResult<UserSessionInfo[]>> {
+export function fetchActiveSessions(signal?: AbortSignal): Promise<ApiResult<UserSessionInfo[]>> {
   return accountRequest<UserSessionInfo[]>("/api/v1/users/me/sessions", {
     method: "GET",
     signal,
-    validate: (data) => Array.isArray(data) && data.every(isUserSessionInfo),
+    validate: (data): data is UserSessionInfo[] =>
+      Array.isArray(data) && data.every((item) => userSessionInfoSchema.safeParse(item).success),
   });
 }
 
 export function revokeAllSessions(
   includeCurrent: boolean,
-  signal?: AbortSignal
-): Promise<AccountResult<void>> {
+  signal?: AbortSignal,
+): Promise<ApiResult<void>> {
   return accountRequest<void>("/api/v1/users/me/sessions/revoke-all", {
     method: "POST",
     signal,
@@ -102,8 +98,8 @@ export function revokeAllSessions(
 
 export function deactivateAccount(
   currentPassword: string,
-  signal?: AbortSignal
-): Promise<AccountResult<void>> {
+  signal?: AbortSignal,
+): Promise<ApiResult<void>> {
   return accountRequest<void>("/api/v1/users/me", {
     method: "DELETE",
     signal,

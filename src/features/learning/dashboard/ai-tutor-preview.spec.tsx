@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { AiTutorPreview } from "./ai-tutor-preview";
 
-vi.mock("../lib/ai-status-client", () => ({
+vi.mock("./ai-status.api", () => ({
   fetchAiTutorStatus: vi.fn(async () => ({
     ok: true,
     data: {

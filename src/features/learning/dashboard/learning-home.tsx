@@ -5,9 +5,16 @@ import Link from "next/link";
 import { useState } from "react";
 import { Mascot } from "@/components/shared/mascot";
 import { StatusBadge, type Status } from "@/components/shared/status-badge";
+import { buttonVariants } from "@/components/ui/button";
 import { useAuthSession } from "@/features/auth";
 import { GoalCard } from "../goal/goal-card";
 import { DashboardPanel } from "./dashboard-panel";
+
+const TONE_CLASS: Record<string, string> = {
+  mint: "bg-mint text-success-ink",
+  peach: "bg-amber-100 text-warning-ink",
+  lavender: "bg-lavender text-indigo-deep",
+};
 
 const SHORTCUTS: {
   href: string;
@@ -58,62 +65,67 @@ export function LearningHome() {
 
   return (
     <main className="learning-content">
-      <header className="learning-heading">
+      <header className="mb-6">
         <span className="section-kicker">TỔNG QUAN / BẮT ĐẦU TỪ ĐÂY</span>
-        <h1>
+        <h1 className="mt-3 mb-2.5 font-display text-[clamp(2rem,4.4vw,3.25rem)] font-black leading-[1.15] text-balance text-ink">
           {name ? `Chào ${name}, ` : "Chào bạn, "}
-          <em>sẵn sàng học chứ?</em>
+          <em className="italic text-indigo">sẵn sàng học chứ?</em>
         </h1>
-        <p>
-          Chọn một phần phù hợp với bạn hôm nay. Mục tiêu và tiến độ cá nhân nằm
-          ngay bên dưới.
+        <p className="m-0 max-w-[56ch] font-semibold text-text-muted">
+          Chọn một phần phù hợp với bạn hôm nay. Mục tiêu và tiến độ cá nhân nằm ngay bên dưới.
         </p>
       </header>
 
-      <section className="glass-card learning-spotlight">
-        <div className="spotlight-copy">
-          <span className="spotlight-eyebrow">GỢI Ý KHỞI ĐẦU</span>
-          <h2>
-            Mỗi ngày một chút, <em>vững vàng hơn.</em>
+      <section
+        className="glass-card relative mt-6 grid items-center gap-4 overflow-hidden rounded-card-xl p-6 sm:p-8 md:grid-cols-[1fr_auto]"
+        style={{
+          backgroundImage:
+            "linear-gradient(120deg, rgba(222, 219, 253, 0.85), rgba(199, 242, 220, 0.7))",
+        }}
+      >
+        <div>
+          <span className="text-xs font-extrabold tracking-[0.14em] text-indigo-deep uppercase">
+            GỢI Ý KHỞI ĐẦU
+          </span>
+          <h2 className="mt-2 mb-2.5 font-display text-[clamp(1.5rem,3vw,2.25rem)] font-black leading-[1.2] text-ink">
+            Mỗi ngày một chút, <em className="italic text-indigo">vững vàng hơn.</em>
           </h2>
-          <p>
-            Bắt đầu bằng một phần ngắn: học vài từ mới, rồi ôn lại những từ sắp
-            quên.
+          <p className="mt-0 mb-4 max-w-[46ch] font-semibold text-text-muted">
+            Bắt đầu bằng một phần ngắn: học vài từ mới, rồi ôn lại những từ sắp quên.
           </p>
-          <Link className="btn-lime" href="/learn/vocabulary">
+          <Link className={buttonVariants({ variant: "lime" })} href="/learn/vocabulary">
             Khám phá từ vựng <ArrowRight size={18} aria-hidden="true" />
           </Link>
         </div>
-        <Mascot
-          expression="happy"
-          idSuffix="-home"
-          className="spotlight-mascot"
-        />
+        <Mascot expression="happy" idSuffix="-home" className="w-32 justify-self-center md:w-36" />
       </section>
 
       <DashboardPanel key={goalRevision} />
-      <section className="dashboard-body">
-        <div>
-          <h2 className="dashboard-title">Học theo cách của bạn</h2>
-          <div className="learning-feature-list">
+
+      <section className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="grid gap-3">
+          <h2 className="m-0 font-display text-xl font-black text-ink">Học theo cách của bạn</h2>
+          <div className="grid gap-3">
             {SHORTCUTS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="glass-card learning-feature"
+                className="glass-card flex items-center gap-4 rounded-card-lg p-4.5 text-ink no-underline transition-transform duration-200 hover:-translate-y-0.5 sm:p-5"
               >
                 <span
-                  className={`feature-symbol symbol-${item.tone}`}
+                  className={`grid size-12 shrink-0 place-items-center rounded-2xl text-lg font-black ${TONE_CLASS[item.tone]}`}
                   aria-hidden="true"
                 >
                   {item.symbol}
                 </span>
-                <span className="feature-text">
-                  <strong>{item.title}</strong>
-                  <small>{item.body}</small>
-                  <StatusBadge status={item.status} />
+                <span className="grid min-w-0 flex-1 gap-1">
+                  <strong className="font-extrabold text-ink">{item.title}</strong>
+                  <small className="text-xs font-semibold text-text-muted">{item.body}</small>
+                  <span className="pt-0.5">
+                    <StatusBadge status={item.status} />
+                  </span>
                 </span>
-                <ArrowRight size={18} aria-hidden="true" />
+                <ArrowRight size={18} aria-hidden="true" className="shrink-0 text-text-muted" />
               </Link>
             ))}
           </div>

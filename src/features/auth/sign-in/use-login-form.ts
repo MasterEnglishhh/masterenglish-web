@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useCountdownClock } from "./use-countdown-clock";
 import { useRouter } from "next/navigation";
-import { login } from "../session/auth-client";
-import { EMAIL_PATTERN } from "./form-validation";
+import type { ApiError } from "@/lib/http/result";
+import type { FormStatus, LoginCredentials } from "../session/auth.model";
 import { getRoleHome, getSafeRedirectUrl } from "../session/redirect";
+import { login } from "../session/session.api";
 import { useAuthSession } from "../session/use-auth-session";
-import type { AuthError, FormStatus, LoginCredentials } from "../session/auth";
+import { EMAIL_PATTERN } from "./form-validation";
+import { useCooldown } from "./use-cooldown";
 
 export interface UseLoginFormOptions {
   redirectTo?: string | null;
@@ -26,14 +27,11 @@ export function useLoginForm(options: UseLoginFormOptions = {}) {
     password: "",
   });
 
-  const [errors, setErrors] = useState<
-    Partial<Record<keyof LoginCredentials, string>>
-  >({});
+  const [errors, setErrors] = useState<Partial<Record<keyof LoginCredentials, string>>>({});
   const [status, setStatus] = useState<FormStatus>("idle");
-  const [serverError, setServerError] = useState<AuthError | null>(null);
-  const [blockedUntil, setBlockedUntil] = useState(0);
-  const { remaining, syncNow } = useCountdownClock(false, blockedUntil);
-  const cooldownSeconds = remaining(blockedUntil);
+  const [serverError, setServerError] = useState<ApiError | null>(null);
+  const cooldown = useCooldown(false);
+  const cooldownSeconds = cooldown.secondsLeft("login");
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
   const emailRef = useRef<HTMLInputElement>(null);
@@ -46,20 +44,16 @@ export function useLoginForm(options: UseLoginFormOptions = {}) {
   function handleFieldChange(field: keyof LoginCredentials, value: string) {
     setValues((prev) => ({ ...prev, [field]: value }));
 
-    // Clear field-specific error as user types
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
     }
 
-    // Clear non-cooldown server errors once user modifies input
     if (serverError && cooldownSeconds <= 0) {
       setServerError(null);
     }
   }
 
-  function validate(
-    data: LoginCredentials
-  ): Partial<Record<keyof LoginCredentials, string>> {
+  function validate(data: LoginCredentials): Partial<Record<keyof LoginCredentials, string>> {
     const newErrors: Partial<Record<keyof LoginCredentials, string>> = {};
 
     const trimmedEmail = data.email.trim();
@@ -84,7 +78,6 @@ export function useLoginForm(options: UseLoginFormOptions = {}) {
       setErrors(validationErrors);
       setStatus("idle");
 
-      // Auto-focus the first invalid field
       if (validationErrors.email) {
         emailRef.current?.focus();
       } else if (validationErrors.password) {
@@ -98,30 +91,25 @@ export function useLoginForm(options: UseLoginFormOptions = {}) {
 
     const result = await login(credentialsToSubmit);
 
-    if (result.success) {
+    if (result.ok) {
       setStatus("success");
-      acceptLogin(result.user);
+      acceptLogin(result.data);
       // Trang đăng nhập cũ còn nằm ẩn trong DOM sau khi chuyển trang: không để mật khẩu ở lại trong ô nhập.
       setValues((prev) => ({ ...prev, password: "" }));
       return;
     }
 
-    // Handle failure
     setStatus("error");
     setServerError(result.error);
-    if (result.error.fieldViolations) {
-      setErrors(result.error.fieldViolations);
-      if (result.error.fieldViolations.email) emailRef.current?.focus();
-      else if (result.error.fieldViolations.password)
-        passwordRef.current?.focus();
+    if (result.error.fieldErrors) {
+      setErrors(result.error.fieldErrors);
+      if (result.error.fieldErrors.email) emailRef.current?.focus();
+      else if (result.error.fieldErrors.password) passwordRef.current?.focus();
     }
 
-    if (result.error.retryAfterSeconds && result.error.retryAfterSeconds > 0) {
-      setBlockedUntil(syncNow() + result.error.retryAfterSeconds * 1000);
-    }
+    cooldown.blockFor("login", result.error.retryAfterSeconds);
 
     if (result.error.code === "BAD_CREDENTIALS") {
-      // Clear password for security on bad credentials
       setValues((prev) => ({ ...prev, password: "" }));
       passwordRef.current?.focus();
     }
@@ -134,7 +122,7 @@ export function useLoginForm(options: UseLoginFormOptions = {}) {
 
   function retry() {
     if (status === "submitting" || cooldownSeconds > 0) return;
-    performSubmit(values);
+    void performSubmit(values);
   }
 
   return {

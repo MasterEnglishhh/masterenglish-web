@@ -3,10 +3,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { fieldError, StatusLine, type SaveStatus } from "@/components/shared/save-status";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/forms/input";
 import { fetchLearningGoal, updateLearningGoal } from "./goal.api";
 import { toLocalIsoDate, validateGoalInput } from "./goal.model";
-
-type Status = SaveStatus;
 
 /** Thẻ mục tiêu học trong trang tài khoản (`/learn/account`). */
 export function AccountGoalForm() {
@@ -17,13 +16,13 @@ export function AccountGoalForm() {
   const [targetScore, setTargetScore] = useState("");
   const [dailyMinutes, setDailyMinutes] = useState("");
   const [targetDate, setTargetDate] = useState("");
-  const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [status, setStatus] = useState<SaveStatus>({ kind: "idle" });
 
   useEffect(() => {
     let active = true;
     void fetchLearningGoal().then((result) => {
       if (!active) return;
-      if (!result.success) setLoadError(result.error.message);
+      if (!result.ok) setLoadError(result.error.message);
       else {
         setLoadError(null);
         if (result.data) {
@@ -54,7 +53,7 @@ export function AccountGoalForm() {
     });
     if (!validation.ok) {
       const fieldErrors = Object.fromEntries(
-        Object.entries(validation.errors).filter(([, message]) => Boolean(message))
+        Object.entries(validation.errors).filter(([, message]) => Boolean(message)),
       ) as Record<string, string>;
       return setStatus({
         kind: "error",
@@ -67,7 +66,7 @@ export function AccountGoalForm() {
     }
     setStatus({ kind: "saving" });
     const result = await updateLearningGoal(validation.value);
-    if (!result.success) return setStatus({ kind: "error", error: result.error });
+    if (!result.ok) return setStatus({ kind: "error", error: result.error });
     setTargetScore(String(result.data.targetScore));
     setDailyMinutes(String(result.data.dailyMinutes));
     setTargetDate(result.data.targetDate ?? "");
@@ -75,17 +74,25 @@ export function AccountGoalForm() {
   }
 
   return (
-    <form className="account-card auth-form" onSubmit={onSubmit} noValidate>
-      <h2>Mục tiêu học tập</h2>
+    <form
+      className="glass-card grid gap-4 rounded-card-lg p-6 sm:p-7"
+      onSubmit={onSubmit}
+      noValidate
+    >
+      <h2 className="m-0 font-display text-xl font-black text-ink">Mục tiêu học tập</h2>
       {!loaded ? (
-        <p role="status">Đang tải mục tiêu...</p>
+        <p role="status" className="m-0 text-sm font-semibold text-text-muted">
+          Đang tải mục tiêu...
+        </p>
       ) : loadError ? (
-        <div role="alert">
-          <p className="account-status account-status-error">{loadError}</p>
+        <div role="alert" className="grid gap-3">
+          <p className="m-0 rounded-card-sm border border-[rgba(192,57,43,0.22)] bg-danger-soft px-3.5 py-2.5 text-sm font-bold text-danger-ink">
+            {loadError}
+          </p>
           <Button
             variant="primary"
             size="lg"
-            className="auth-submit w-full mt-1.5 min-h-[54px] border-0"
+            className="mt-1.5 min-h-[54px] w-full border-0"
             onClick={retryLoad}
           >
             Thử lại
@@ -93,28 +100,83 @@ export function AccountGoalForm() {
         </div>
       ) : (
         <>
-          <div className="account-row">
-            <div className="auth-field">
-              <label htmlFor="goal-score">Điểm TOEIC mục tiêu</label>
-              <input id="goal-score" type="number" min={10} max={990} step={5} required value={targetScore} onChange={(e) => setTargetScore(e.target.value)} aria-invalid={Boolean(fieldError(status, "targetScore"))} aria-describedby={fieldError(status, "targetScore") ? "goal-score-error" : undefined} />
-              {fieldError(status, "targetScore") && <small id="goal-score-error" className="auth-error" role="alert">{fieldError(status, "targetScore")}</small>}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid gap-1.5">
+              <label htmlFor="goal-score" className="text-sm font-extrabold text-ink">
+                Điểm TOEIC mục tiêu
+              </label>
+              <Input
+                id="goal-score"
+                type="number"
+                min={10}
+                max={990}
+                step={5}
+                required
+                value={targetScore}
+                onChange={(e) => setTargetScore(e.target.value)}
+                aria-invalid={Boolean(fieldError(status, "targetScore"))}
+                aria-describedby={
+                  fieldError(status, "targetScore") ? "goal-score-error" : undefined
+                }
+              />
+              {fieldError(status, "targetScore") && (
+                <small id="goal-score-error" className="text-xs font-bold text-danger" role="alert">
+                  {fieldError(status, "targetScore")}
+                </small>
+              )}
             </div>
-            <div className="auth-field">
-              <label htmlFor="goal-minutes">Số phút mỗi ngày</label>
-              <input id="goal-minutes" type="number" min={5} max={240} required value={dailyMinutes} onChange={(e) => setDailyMinutes(e.target.value)} aria-invalid={Boolean(fieldError(status, "dailyMinutes"))} aria-describedby={fieldError(status, "dailyMinutes") ? "goal-minutes-error" : undefined} />
-              {fieldError(status, "dailyMinutes") && <small id="goal-minutes-error" className="auth-error" role="alert">{fieldError(status, "dailyMinutes")}</small>}
+            <div className="grid gap-1.5">
+              <label htmlFor="goal-minutes" className="text-sm font-extrabold text-ink">
+                Số phút mỗi ngày
+              </label>
+              <Input
+                id="goal-minutes"
+                type="number"
+                min={5}
+                max={240}
+                required
+                value={dailyMinutes}
+                onChange={(e) => setDailyMinutes(e.target.value)}
+                aria-invalid={Boolean(fieldError(status, "dailyMinutes"))}
+                aria-describedby={
+                  fieldError(status, "dailyMinutes") ? "goal-minutes-error" : undefined
+                }
+              />
+              {fieldError(status, "dailyMinutes") && (
+                <small
+                  id="goal-minutes-error"
+                  className="text-xs font-bold text-danger"
+                  role="alert"
+                >
+                  {fieldError(status, "dailyMinutes")}
+                </small>
+              )}
             </div>
           </div>
-          <div className="auth-field">
-            <label htmlFor="goal-date">Ngày thi dự kiến</label>
-            <input id="goal-date" type="date" min={toLocalIsoDate()} value={targetDate} onChange={(e) => setTargetDate(e.target.value)} aria-invalid={Boolean(fieldError(status, "targetDate"))} aria-describedby={fieldError(status, "targetDate") ? "goal-date-error" : undefined} />
-            {fieldError(status, "targetDate") && <small id="goal-date-error" className="auth-error" role="alert">{fieldError(status, "targetDate")}</small>}
+          <div className="grid gap-1.5">
+            <label htmlFor="goal-date" className="text-sm font-extrabold text-ink">
+              Ngày thi dự kiến
+            </label>
+            <Input
+              id="goal-date"
+              type="date"
+              min={toLocalIsoDate()}
+              value={targetDate}
+              onChange={(e) => setTargetDate(e.target.value)}
+              aria-invalid={Boolean(fieldError(status, "targetDate"))}
+              aria-describedby={fieldError(status, "targetDate") ? "goal-date-error" : undefined}
+            />
+            {fieldError(status, "targetDate") && (
+              <small id="goal-date-error" className="text-xs font-bold text-danger" role="alert">
+                {fieldError(status, "targetDate")}
+              </small>
+            )}
           </div>
           <StatusLine status={status} />
           <Button
             variant="primary"
             size="lg"
-            className="auth-submit w-full mt-1.5 min-h-[54px] border-0"
+            className="mt-1.5 min-h-[54px] w-full border-0"
             type="submit"
             disabled={status.kind === "saving" || !targetScore || !dailyMinutes}
             aria-busy={status.kind === "saving"}
