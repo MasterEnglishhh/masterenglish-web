@@ -12,10 +12,10 @@ function Block({ block, index }: { block: LessonBlock; index: number }) {
     return <h3 id={`lesson-block-${index}`}>{block.text}</h3>;
   if (block.type === "paragraph") return <p>{block.text}</p>;
   if (block.type === "note")
-    return <aside className="lesson-note">{block.text}</aside>;
+    return <aside className="lesson-note p-[16px] [background:var(--lavender-wash)] [border-radius:var(--radius-sm)]">{block.text}</aside>;
   if (block.type === "example")
     return (
-      <blockquote className="lesson-example">
+      <blockquote className="lesson-example p-[16px] [border-left:3px_solid_var(--indigo)] [margin-inline:0]">
         <p lang="en">{block.example_en}</p>
         {block.example_vi && <p>{block.example_vi}</p>}
       </blockquote>
@@ -23,7 +23,7 @@ function Block({ block, index }: { block: LessonBlock; index: number }) {
   if (block.type === "table")
     return (
       <div
-        className="lesson-table"
+        className="lesson-table [overflow-x:auto] [max-width:100%] [&_table]:[border-collapse:collapse] [&_table]:w-full [&_td]:p-[12px] [&_td]:[border:1px_solid_var(--border-subtle)] [&_td]:[min-width:100px]"
         role="region"
         aria-label="Bảng nội dung bài học"
         tabIndex={0}
@@ -81,8 +81,8 @@ export function LessonView({ id }: { id: string }) {
         <ErrorState message={warning} onRetry={reload} variant="inline" />
       )}
       {tracking.warning && <p role="status">{tracking.warning}</p>}
-      <div className="lesson-layout">
-        <details className="glass-card study-card lesson-toc" open>
+      <div className="lesson-layout grid [grid-template-columns:minmax(180px,_240px)_minmax(0,_1fr)] gap-[24px] [align-items:start] [@media(max-width:700px)]:[grid-template-columns:minmax(0,_1fr)]">
+        <details className="glass-card study-card p-[24px] min-w-0 wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[color:var(--text-muted)] [&_p]:[line-height:1.6] [@media(max-width:700px)]:p-[20px] lesson-toc sticky [top:100px] [@media(max-width:700px)]:[position:static]" open>
           <summary>Mục lục bài học</summary>
           <ul className="study-list">
             {lesson.body.blocks.map((block, index) =>
@@ -94,7 +94,7 @@ export function LessonView({ id }: { id: string }) {
             )}
           </ul>
         </details>
-        <article className="glass-card study-card lesson-body">
+        <article className="glass-card study-card p-[24px] min-w-0 wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[color:var(--text-muted)] [&_p]:[line-height:1.6] [@media(max-width:700px)]:p-[20px] lesson-body [line-height:1.75] min-w-0 [&>p]:[max-width:65ch]">
           <h2>{lesson.title}</h2>
           <p>
             {lesson.estimatedMinutes === null

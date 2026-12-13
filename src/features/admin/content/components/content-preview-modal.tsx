@@ -5,13 +5,20 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/forms/input";
-import { MODULE_LABELS, REVISION_STATUS_LABELS } from "../../shared/labels.model";
+import {
+  MODULE_LABELS,
+  REVISION_STATUS_LABELS,
+} from "../../shared/labels.model";
 import { DraftEditor } from "../drafts/draft-editor";
-import { ADMIN_CODE_CLASS, ADMIN_NOTE_CLASS, DraftField } from "../drafts/draft-field";
+import {
+  ADMIN_CODE_CLASS,
+  ADMIN_NOTE_CLASS,
+  DraftField,
+} from "../drafts/draft-field";
 import { useContentReview } from "../hooks/use-content-review";
 import type { ContentItem } from "../model/content.model";
 import { SourceSelect } from "../pickers/source-select";
-import { ContentDataPreview } from "./content-data-preview";
+import { contentViews } from "../drafts/content-views";
 import { ContentReviewActions } from "./content-review-actions";
 import { ContentStatusBadge } from "./content-status-badge";
 import { ContentValidationPanel } from "./content-validation-panel";
@@ -27,6 +34,7 @@ export function ContentPreviewModal({
   onClose,
   onReload,
 }: ContentPreviewModalProps) {
+  const { Preview } = contentViews[item.type];
   const review = useContentReview(item, onReload, onClose);
   const busy = review.isSubmitting;
   const currentStatus = review.detail?.status ?? item.status;
@@ -66,14 +74,14 @@ export function ContentPreviewModal({
           <ErrorState variant="inline" message={review.error} />
         )}
 
-        <div className="space-y-1.5 rounded-card-md border border-[var(--glass-line)] bg-white/80 p-3.5 text-sm">
-          <strong className="block text-xs font-extrabold tracking-wide text-indigo-deep uppercase">
+        <div className="rounded-card-md space-y-1.5 border border-[var(--glass-line)] bg-white/80 p-3.5 text-sm">
+          <strong className="text-indigo-deep block text-xs font-extrabold tracking-wide uppercase">
             NỘI DUNG TỔNG QUAN
           </strong>
           <p className={ADMIN_NOTE_CLASS}>
             {item.summary || "Chưa có tóm tắt nội dung."}
           </p>
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-text-muted">
+          <div className="text-text-muted flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
             <span>
               Biên soạn: <strong className="text-ink">{item.author}</strong>
             </span>
@@ -89,7 +97,7 @@ export function ContentPreviewModal({
           </p>
         )}
         {review.detail && !review.editingDraft && (
-          <ContentDataPreview data={review.detail.data} />
+          <Preview data={review.detail.data} />
         )}
 
         {review.validation && (
@@ -108,21 +116,25 @@ export function ContentPreviewModal({
             {currentStatus === "APPROVED" && (
               <p
                 role="status"
-                className="rounded-card-sm border border-lavender-line bg-lavender-wash px-3.5 py-2.5 text-xs font-semibold text-indigo-deep"
+                className="rounded-card-sm border-lavender-line bg-lavender-wash text-indigo-deep border px-3.5 py-2.5 text-xs font-semibold"
               >
-                Lưu thay đổi sẽ đưa phiên bản đã duyệt về Bản nháp; bạn cần gửi duyệt và duyệt lại trước khi xuất bản.
+                Lưu thay đổi sẽ đưa phiên bản đã duyệt về Bản nháp; bạn cần gửi
+                duyệt và duyệt lại trước khi xuất bản.
               </p>
             )}
             <SourceSelect
               value={review.draftSourceIds[0] ?? ""}
               onChange={(id) => {
-                const rest = review.draftSourceIds.slice(1).filter((sid) => sid !== id);
+                const rest = review.draftSourceIds
+                  .slice(1)
+                  .filter((sid) => sid !== id);
                 review.setDraftSourceIds(id ? [id, ...rest] : rest);
               }}
             />
             {review.draftSourceIds.length > 1 && (
               <p className={ADMIN_NOTE_CLASS}>
-                Bản nháp đang gắn thêm {review.draftSourceIds.length - 1} nguồn trích dẫn khác (được giữ nguyên khi lưu).
+                Bản nháp đang gắn thêm {review.draftSourceIds.length - 1} nguồn
+                trích dẫn khác (được giữ nguyên khi lưu).
               </p>
             )}
             <DraftField label="Tóm tắt thay đổi">
@@ -150,8 +162,8 @@ export function ContentPreviewModal({
         />
 
         {review.revisions.length > 0 && (
-          <div className="space-y-2 rounded-card-md border border-[var(--glass-line)] bg-white/80 p-3.5 text-sm">
-            <strong className="block text-xs font-extrabold tracking-wide text-indigo-deep uppercase">
+          <div className="rounded-card-md space-y-2 border border-[var(--glass-line)] bg-white/80 p-3.5 text-sm">
+            <strong className="text-indigo-deep block text-xs font-extrabold tracking-wide uppercase">
               LỊCH SỬ PHIÊN BẢN · {review.revisions.length}
             </strong>
             <ul className="m-0 list-disc space-y-1 pl-5">

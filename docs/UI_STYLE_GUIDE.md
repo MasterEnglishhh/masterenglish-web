@@ -31,7 +31,7 @@ Mọi thiết kế mới trên cả 6 phân hệ phải bám sát cột **MƯỢ
 | **forumflashstudy.com** | Ngôn ngữ EdTech Việt hóa gần gũi: nền giấy kem ấm, nhân vật kèm thẻ từ bay lơ lửng, ẩn dụ tiến độ tự nhiên, nút thao tác rõ ràng. | Kho số liệu lớn (`101 bài`, `250 bài`…) khi sản phẩm chưa có số liệu thật tương đương. | Hero Stage, Learning Home, Vocabulary Deck & Flashcard SM-2. |
 | **Form & Motion (3D Pastel SaaS)** | Sân khấu Hero có chiều sâu 3D tương tác theo chuột/cuộn kết hợp màu pastel dịu và chuyển động chuyển trạng thái có "hồn". | **Cái bẫy "đầu voi đuôi chuột"**: đầu tư Hero thật đẹp nhưng để các trang nội bộ (`/login`, `/learn`, `/admin`) rời rạc, lệch khoảng cách trên mobile. | Đồng bộ token, chuyển trang mượt và kiểm thử 4 kích thước màn hình trên mọi route. |
 
-> **Quy tắc về yếu tố Anime:** Không trang tham khảo nào là anime thuần túy. Nét anime của MasterEnglish đến từ **Linh vật SVG tách lớp nguyên bản** (`src/components/mascot.tsx`) kết hợp chuyển động lò xo (`--spring`). Không dùng ảnh raster nặng cho linh vật và không mô phỏng nhân vật có bản quyền.
+> **Quy tắc về yếu tố Anime:** Không trang tham khảo nào là anime thuần túy. Nét anime của MasterEnglish đến từ **Linh vật SVG tách lớp nguyên bản** (`src/components/shared/mascot.tsx`) kết hợp chuyển động lò xo (`--spring`). Không dùng ảnh raster nặng cho linh vật và không mô phỏng nhân vật có bản quyền.
 
 ### 1.3. Luật Trung Thực Sản Phẩm (Product Truthfulness — Không Ngoại Lệ)
 1. **Không bịa đặt dữ liệu:** Cấm tuyệt đối con số người dùng ảo, điểm đánh giá sao, lời chứng thực giả, logo đối tác chưa có, hay số liệu hệ thống dự phòng giả (khi API chưa tải xong dùng trạng thái tải; khi lỗi hiện thông báo kèm nút thử lại).
@@ -45,9 +45,9 @@ Mọi thiết kế mới trên cả 6 phân hệ phải bám sát cột **MƯỢ
 
 ---
 
-## 2. Hệ Thống Token Hiện Hành (`src/styles/base.css`)
+## 2. Hệ Thống Token Hiện Hành (`src/styles/tokens.css`)
 
-Mọi màu sắc thương hiệu, nền kính và đường cong chuyển động **phải dùng các biến đang định nghĩa tại `:root` trong `src/styles/base.css`** (không tự đặt mã hex mới khi đã có biến tương ứng, và không viện dẫn tên biến chưa được khai báo trong `base.css`).
+Mọi màu sắc thương hiệu, nền kính và đường cong chuyển động **phải dùng các biến đang định nghĩa tại `:root` trong `src/styles/tokens.css`** (không tự đặt mã hex mới khi đã có biến tương ứng, và không viện dẫn tên biến chưa được khai báo trong `tokens.css`).
 
 ### 2.1. Bảng Token Màu Sắc Hiện Có
 | Nhóm | Token CSS | Giá trị | Vai trò chuẩn |
@@ -64,7 +64,7 @@ Mọi màu sắc thương hiệu, nền kính và đường cong chuyển độn
 | | `--mint` | `#c7f2dc` | Loang nền phải, trạng thái tích cực dịu, lối tắt Từ vựng. |
 | | `--peach` | `#ffe1cb` | Loang nền dưới-trái, badge `Đang mở dần`, nút `Quên`. |
 | **Cảnh báo** | `--danger` | `#c0392b` | Chữ/viền lỗi, trạng thái khóa, nút nguy hiểm mềm. |
-| | `--danger-soft` | `#ffe3df` | Nền lỗi dịu và nền của `.btn-danger-soft`. |
+| | `--danger-soft` | `#ffe3df` | Nền lỗi dịu và nền của `variant="danger"`. |
 | **Kính & Motion** | `--glass-line` | viền sáng kính | Viền mảnh của `.glass-card` trên desktop. |
 | | `--glass-shadow` | đổ bóng mềm | Đổ bóng đa lớp cho thẻ kính nổi. |
 | | `--spring` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | Nút bấm nảy, trượt `.slide-indicator`, lật thẻ 3D. |
@@ -85,7 +85,7 @@ Mọi màu sắc thương hiệu, nền kính và đường cong chuyển độn
 
 ### 2.3. Hình Học, Thời Lượng & Thứ Tự Lớp
 *Quy tắc chung: giá trị nào lặp từ 3 lần trở lên phải là token; giá trị dùng một hai lần (bo `12px`–`14px` của ô nhập, màu một lần) được viết trực tiếp. Tránh thêm token chỉ dùng một chỗ.*
-* **Bo góc (token trong `base.css`):** `--radius-xl` `28px` (thẻ kính lớn, modal, sidebar, banner), `--radius-lg` `24px`, `--radius-md` `20px` (thẻ con, thẻ từ vựng, khay tab), `--radius-sm` `16px` (ô nhập, phương án trắc nghiệm), `--radius-pill` `999px` (nút, badge, chip, thanh trượt). Dưới `16px` viết trực tiếp.
+* **Bo góc (token trong `tokens.css`):** `--radius-xl` `28px` (thẻ kính lớn, modal, sidebar, banner), `--radius-lg` `24px`, `--radius-md` `20px` (thẻ con, thẻ từ vựng, khay tab), `--radius-sm` `16px` (ô nhập, phương án trắc nghiệm), `--radius-pill` `999px` (nút, badge, chip, thanh trượt). Dưới `16px` viết trực tiếp.
 * **Thời lượng:** `--dur-fast` `0.2s` (hover, nút), `--dur-base` `0.3s` (đổi màu, mở/đóng nhỏ). `RouteTransition` chạy `0.26s` và `.slide-indicator` `0.42s` (viết trực tiếp trong `ui.css`).
 * **Thứ tự `z-index`:** `--z-sticky` `30` (topbar), `--z-splash` `9999` (`IntroSplash`), `--z-cursor` `10000` (`CustomCursor`); các số khác hiện viết trực tiếp. Chi tiết thứ tự: Nền `.app-pastel-bg::before` ở `-1`; nội dung thường ở `1`; thanh sticky/topbar ở tầng thấp (`10–40`); dropdown như `AccountMenu` cao hơn topbar; `<dialog>` nằm trên top layer gốc của trình duyệt; `IntroSplash` và `CustomCursor` ở tầng trên cùng chỉ trên Landing.
 
@@ -93,8 +93,8 @@ Mọi màu sắc thương hiệu, nền kính và đường cong chuyển độn
 
 ## 3. Hệ Thống Kiểu Chữ Tiếng Việt & Phiên Âm IPA
 
-### 3.1. Cấu Hình Tập Trung (`src/lib/fonts.ts` & `src/app/layout.tsx`)
-* Phông chữ được nạp **một lần duy nhất** tại `src/lib/fonts.ts` và gắn vào `<html>` trong `src/app/layout.tsx` cho toàn bộ 6 phân hệ. Không khai báo lại phông riêng trong feature.
+### 3.1. Cấu Hình Tập Trung (`src/app/fonts.ts` & `src/app/layout.tsx`)
+* Phông chữ được nạp **một lần duy nhất** tại `src/app/fonts.ts` và gắn vào `<html>` trong `src/app/layout.tsx` cho toàn bộ 6 phân hệ. Không khai báo lại phông riêng trong feature.
 * **Bắt buộc** tải đủ hai subset `["vietnamese", "latin"]` (vì subset `vietnamese` chỉ chứa phần dấu).
   * **Phông chính (`--font-sans`):** **Nunito** (`500`, `600`, `700`, `800`, `900`).
   * **Phông nhấn (`--font-serif`):** **Lora Italic** (`600`), chỉ dùng cho thẻ `<em>` bên trong tiêu đề lớn. **Cấm dùng Georgia nghiêng** vì làm vỡ dấu tiếng Việt (`ế`, `ộ`, `ậ`).
@@ -114,7 +114,7 @@ Mọi màu sắc thương hiệu, nền kính và đường cong chuyển độn
 * Nền giấy `--paper` (`#f7f7f2`) kết hợp lớp giả `::before` cố định (`position: fixed; inset: 0; z-index: -1; pointer-events: none;`) phủ 3 vòng `radial-gradient` loang từ `--lavender`, `--mint`, `--peach` để trình duyệt không vẽ lại khi cuộn.
 * Landing Page và Auth dùng độ phủ pastel nổi bật hơn; khu vực học tập (`/learn/*`) và quản trị (`/admin/*`) giữ sắc độ dịu hơn để ưu tiên sự tập trung khi đọc và thao tác bảng dữ liệu.
 
-### 4.2. Quy Tắc Thẻ Kính Thích Ứng (`.glass-card` trong `src/styles/ui.css` & `.lp-glass` trong `marketing.css`)
+### 4.2. Quy Tắc Thẻ Kính Thích Ứng (`.glass-card` trong `src/styles/base.css` & `.lp-glass` trong `marketing.css`)
 * **Mobile (`< 768px`):**
   * Dùng nền bán trong suốt độ đục cao (`rgba(255, 255, 255, 0.9)`), bo góc `24px`, viền rõ.
   * **Tắt hoàn toàn `backdrop-filter`** để giữ 60fps và tiết kiệm pin trên điện thoại tầm trung/yếu.
@@ -126,11 +126,11 @@ Mọi màu sắc thương hiệu, nền kính và đường cong chuyển độn
 
 ## 5. Nhận Diện Thương Hiệu & Linh Vật SVG Tách Lớp (`src/components/`)
 
-### 5.1. Logo `masterenglish` (`src/components/brand.tsx`)
-* Toàn bộ 6 phân hệ dùng chung `BrandMark`, `BrandLogo`, `Brand` từ `src/components/brand.tsx` (Phương án A: chữ `m` bong bóng thoại kèm ngôi sao 4 cánh `✳`, chữ `master` màu `--ink` và `english` màu `--indigo` viết thường liền nhau).
+### 5.1. Logo `masterenglish` (`src/components/shared/brand.tsx`)
+* Toàn bộ 6 phân hệ dùng chung `BrandMark`, `BrandLogo`, `Brand` từ `src/components/shared/brand.tsx` (Phương án A: chữ `m` bong bóng thoại kèm ngôi sao 4 cánh `✳`, chữ `master` màu `--ink` và `english` màu `--indigo` viết thường liền nhau).
 * Hỗ trợ biến thể đơn sắc (`monochrome`), đọc rõ ở `16×16px` (`public/icon.svg`), và gắn badge `ADMIN` nhỏ bên cạnh trong cổng quản trị. Cấm dùng lại logo hộp vuông cũ.
 
-### 5.2. Linh Vật SVG Tách Lớp (`src/components/mascot.tsx` & `src/styles/identity.css`)
+### 5.2. Linh Vật SVG Tách Lớp (`src/components/shared/mascot.tsx` & `src/styles/identity.css`)
 * **Bám vào `data-*`, không bám `id`:** Toàn bộ animation trong `identity.css` và `usePageMotion` phải chọn qua thuộc tính `data-part`, `data-hand`, `data-ear`, `data-mouth`, `data-extra` để sau này có thể thay ruột vector vẽ đẹp hơn (từ Figma + SVGOMG) mà không đổi mã điều khiển.
 * **Chống trùng ID DOM:** Khi một trang hiển thị từ 2 linh vật trở lên, **bắt buộc** truyền `idSuffix` duy nhất cho từng `<Mascot />`.
 * **4 biểu cảm chuẩn theo ngữ cảnh:**
@@ -159,7 +159,7 @@ Mọi màu sắc thương hiệu, nền kính và đường cong chuyển độn
    * `src/app/(auth)/layout.tsx` (dùng chung cho `/login`, `/register`, `/forgot-password`).
    * `src/app/learn/layout.tsx` (`LearningShell`).
    * `src/app/admin/layout.tsx` (`AdminLayoutShell`).
-2. **Thanh chỉ báo trượt (`src/lib/use-sliding-indicator.ts`):**
+2. **Thanh chỉ báo trượt (`src/hooks/use-sliding-indicator.ts`):**
    * Dùng `<span className="slide-indicator" aria-hidden="true" />` làm con trực tiếp của container `position: relative`.
    * Giữ nền tĩnh dự phòng trên mục active cho tới khi container nhận `data-slide="on"`.
    * Lần đo đầu tiên **không chạy transition** (`0s`), chỉ bật `data-slide-ready="true"` sau khung hình đầu tiên. Không tắt transition bên trong `ResizeObserver`.
@@ -172,19 +172,19 @@ Mọi màu sắc thương hiệu, nền kính và đường cong chuyển độn
 
 ## 7. Quy Chuẩn Component Tương Tác & Trạng Thái
 
-### 7.1. Hệ Thống Nút Bấm Chuẩn (`src/styles/ui.css`)
-`.btn-pill` là gốc chung; mã hiện dùng trực tiếp một biến thể (đã mang sẵn kiểu gốc) cho mọi nút mới. Chọn đúng một biến thể:
-* **`.btn-primary`:** Nền `--indigo`, chữ trắng `#fff`, nảy `--spring` — tối đa **1 nút chính** trong mỗi khung nhìn.
-* **`.btn-lime`:** Nền `--lime`, chữ `--ink` — dùng cho điểm nhấn khích lệ (banner Spotlight `/learn`, trạng thái `Đã nhớ`).
-* **`.btn-ghost`:** Nền sáng/trong suốt, viền mảnh, chữ `--ink` — hành động phụ (`Xem cách học`, `Hủy`, `Đóng`).
-* **`.btn-danger-soft`:** Nền `--danger-soft`, chữ `--danger` — thao tác nhạy cảm (`Đăng xuất`, `Khóa tài khoản`, `Thu hồi phiên`, `Từ chối`).
-* **Quy tắc chuyển đổi từ lớp cũ:** Không viết thêm `.button`, `.button-dark`, `.button-light`, `.button-lime` ở bất kỳ màn hình mới nào; các vị trí cũ còn sót (nút gửi của form auth, `RequireAuth`, form mục tiêu ở `/learn/account`, `PronunciationPlayer`) sẽ được thay sang biến thể mới trong một PR riêng (xem Phụ lục A).
+### 7.1. Nút bấm dùng chung (`src/components/ui/button.tsx`)
+Dùng `Button` cho thao tác và `buttonVariants` cho liên kết có hình thức nút.
+* **`variant="primary"`:** Nền `--indigo`, chữ trắng `#fff`, nảy `--spring` — tối đa **1 nút chính** trong mỗi khung nhìn.
+* **`variant="lime"`:** Nền `--lime`, chữ `--ink` — dùng cho điểm nhấn khích lệ (banner Spotlight `/learn`, trạng thái `Đã nhớ`).
+* **`variant="ghost"`:** Nền sáng/trong suốt, viền mảnh, chữ `--ink` — hành động phụ (`Xem cách học`, `Hủy`, `Đóng`).
+* **`variant="danger"`:** Nền `--danger-soft`, chữ `--danger` — thao tác nhạy cảm (`Đăng xuất`, `Khóa tài khoản`, `Thu hồi phiên`, `Từ chối`).
+* Dùng `cn()` để kết hợp lớp theo trạng thái khi các biến thể cùng đặt một thuộc tính.
 * **Vùng chạm & Chống bấm đúp:** Mọi nút/tab/link trên thiết bị cảm ứng (`@media (pointer: coarse)`) phải đạt tối thiểu `44×44px`; khóa sự kiện khi `isSubmitting` và giữ ổn định chiều rộng nút.
 
 ### 7.2. Biểu Mẫu & Hộp Thoại
-* **Khu vực Auth (`src/features/auth/`):** Tiếp tục sử dụng component `AuthField` và class `.auth-field` hiện có (đang dùng đồng nhất trên toàn bộ luồng Đăng nhập, Đăng ký, Quên mật khẩu, OTP và Cài đặt tài khoản) — đảm bảo nhất quán về `aria-invalid`, `aria-describedby`, lỗi trường ngay dưới input, hộp lỗi tổng quát có `role="alert"`, và tự động focus về trường lỗi đầu tiên.
-* **Khu vực ngoài Auth (`learning`, `vocabulary`, `admin`):** Sử dụng các class trường biểu mẫu sẵn có trong `src/styles/ui.css` hoặc CSS của đúng feature đó; không tạo hệ input thứ ba hoặc viết inline style tĩnh.
-* **Hộp thoại (`src/components/dialog.tsx` & `src/styles/dialog.css`):** Luôn dùng `<Dialog>` dựng trên phần tử `<dialog>` gốc (bo `28px`, mở `--spring`, đóng bằng `Esc` trừ khi `busy`, chặn đóng nhầm khi kéo bôi đen từ trong ra backdrop, tự trả focus về nút kích hoạt qua `useFocusReturn`). Cấm `window.alert()`, `confirm()`, `prompt()`.
+* **Khu vực Auth (`src/features/auth/`):** Tiếp tục sử dụng component `AuthField` (đang dùng đồng nhất trên toàn bộ luồng Đăng nhập, Đăng ký, Quên mật khẩu, OTP và Cài đặt tài khoản) — đảm bảo nhất quán về `aria-invalid`, `aria-describedby`, lỗi trường ngay dưới input, hộp lỗi tổng quát có `role="alert"`, và tự động focus về trường lỗi đầu tiên.
+* Ngoài Auth, dùng `Field`, `Input`, `Textarea` và `Select` trong `src/components/ui/forms/`.
+* **Hộp thoại (`src/components/ui/dialog.tsx`):** Luôn dùng `<Dialog>` dựng trên phần tử `<dialog>` gốc (bo `28px`, mở `--spring`, đóng bằng `Esc` trừ khi `busy`, chặn đóng nhầm khi kéo bôi đen từ trong ra backdrop, tự trả focus về nút kích hoạt qua `useFocusReturn`). Cấm `window.alert()`, `confirm()`, `prompt()`.
 
 ### 7.3. Trạng Thái Chờ Tải, Rỗng & Lỗi
 * **Dùng các thành phần chung trong `src/components/`, không tự viết lại:** `EmptyState` (linh vật hoặc biểu tượng, tiêu đề, một câu mô tả, một hành động), `ErrorState` (`variant="page"` thẻ kính có linh vật cho lỗi tải cả vùng; `variant="inline"` dải báo lỗi gọn cho thao tác nhỏ; luôn có `role="alert"` và nút thử lại), `Skeleton` (`line`, `line-lg`, `line-sm`, `card`; shimmer tắt khi giảm chuyển động) và `Pagination` (đánh số trang từ 1, ẩn khi chỉ có một trang trừ khi có `summary`; adapter 0-index nằm ở nơi gọi).
@@ -230,24 +230,15 @@ Mọi màu sắc thương hiệu, nền kính và đường cong chuyển độn
 ## 9. Kiến Trúc CSS Thực Tế, Ranh Giới ESLint & Responsive
 
 ### 9.1. Quy Ước CSS Theo Đúng Cấu Trúc Hiện Tại Của Dự Án
-1. **Tầng dùng chung (`src/styles/`):**
-   * `base.css`: Token `:root`, typography gốc, `.app-pastel-bg`, `.ipa-text`, quy tắc `prefers-reduced-motion`.
-   * `ui.css`: `.glass-card`, hệ nút `.btn-*`, `.slide-indicator`, `.route-transition`, `.page-loading`, `.empty-page`, `.error-state`, `.skeleton`, `.pager`.
-   * `identity.css`: Animation cho `BrandLogo` và `Mascot` bám theo `data-part`/`data-hand`/`data-ear`/`data-mouth`/`data-extra`.
-   * `dialog.css`: Kiểu hiển thị và chuyển động của `<Dialog>`.
-2. **Tầng feature (`src/features/<tên>/`):** Tuân thủ đúng quy ước đang dùng của từng feature khi chỉnh sửa hoặc bổ sung:
-   * `marketing/styles/marketing.css` → dùng tiền tố `lp-*`.
-   * `auth/styles/auth.css` & `account-menu.css` → dùng tiền tố `auth-*` (bao gồm `.auth-field`).
-   * `admin/styles/admin.css` → dùng tiền tố `admin-*`.
-   * `learning/styles/learning.css` → dùng các lớp ngữ nghĩa hiện có (`.learning-*`, `.goal-*`, v.v.).
-   * `vocabulary/components/vocabulary.module.css` & `pronunciation-player.module.css` (CSS Modules cô lập cục bộ) + `vocabulary/styles/vocabulary.css`.
-   * `toeic/styles/toeic.css` → dùng các lớp hiện có của khu TOEIC.
-   * **Nguyên tắc chung cho tầng feature:** Không định nghĩa lại `.glass-card`, hệ nút `.btn-*`, màu thương hiệu hay `<Dialog>` đã có ở `src/styles/`.
+- `src/styles/tokens.css` chứa biến gốc. `theme.css` ánh xạ token sang Tailwind. `base.css` chứa quy tắc nền, chữ và thẻ kính.
+- `src/styles/ui.css` chứa chuyển động, trạng thái trang và các lớp thành phần học tập dùng chung. `identity.css` giữ chuyển động của thương hiệu và linh vật.
+- Trong `src/features/`, chỉ giữ `marketing/styles/marketing.css` và `vocabulary/typing-shooter/components/typing-shooter.module.css`. Script `check-architecture.mjs` kiểm tra hai đường dẫn này.
+- Từ vựng dùng lớp Tailwind trong `vocabulary/shared/vocabulary-styles.ts`. Giữ hoạt ảnh lật thẻ và chế độ giảm chuyển động.
 
 ### 9.2. Ranh Giới ESLint & Độ Gọn Tệp
-* **Luồng phụ thuộc một chiều (`eslint.config.mjs`):** `src/app/` → `src/features/<tên>/index.ts` → `src/components/` & `src/lib/`. Cấm import chéo feature (ngoại lệ duy nhất: được phép import `@/features/auth` qua `index.ts`). `src/components/` và `src/lib/` tuyệt đối không import `features/` hay `app/`.
+* Chỉ nhập feature khác qua `@/features/<tên>`. Các thư mục dùng chung `src/components/`, `src/hooks/` và `src/lib/` không nhập từ `features/` hay `app/`.
 * **Giới hạn độ dài (`max-lines: 350`):** Không vượt 350 dòng code (trừ test và types). Giữ mục tiêu dưới 300 dòng bằng cách tách sub-component, hook và client theo trách nhiệm.
-* **Tương thích `node --test` & Static Export:** Các tệp trong `src/lib/*.ts` và `src/features/*/lib/*.ts` (cùng `.test.ts`) dùng đường dẫn tương đối có đuôi `.ts`. Mọi component gọi `useSearchParams()` phải nằm trong `<Suspense>`.
+* Chạy `npm test` cho hạ tầng và CSS, `npm run test:unit` cho Vitest. Với static export, bọc component gọi `useSearchParams()` trong `<Suspense>`.
 
 ### 9.3. 4 Mốc Responsive Bắt Buộc Kiểm Thử
 * **`1440px` (Desktop):** Đầy đủ kính mờ `backdrop-filter`, bố cục 2 cột (Hero, Auth, Learn Sidebar, Admin Sidebar), hover & `CustomCursor` trên Landing.
@@ -261,8 +252,8 @@ Mọi màu sắc thương hiệu, nền kính và đường cong chuyển độn
 
 - [ ] Trạng thái tải, rỗng, lỗi và phân trang dùng `Skeleton`, `EmptyState`, `ErrorState`, `Pagination` chung.
 - [ ] Tuân thủ đúng Ma trận 9 trang tham khảo (không nền tối sâu, không video/WebGL nặng, không số liệu/đánh giá giả).
-- [ ] Màu thương hiệu, nền kính, bo góc và easing dùng đúng biến hiện có trong `src/styles/base.css`; giá trị mới lặp từ 3 lần trở lên thì thêm token.
-- [ ] Nút mới dùng một biến thể `.btn-primary | .btn-lime | .btn-ghost | .btn-danger-soft`; không thêm `.button-dark` / `.button-light` cũ; không dùng inline `style={{...}}` cho kiểu tĩnh.
+- [ ] Màu thương hiệu, nền kính, bo góc và easing dùng đúng biến hiện có trong `src/styles/tokens.css`; giá trị mới lặp từ 3 lần trở lên thì thêm token.
+- [ ] Nút dùng `Button` hoặc `buttonVariants`. Giữ tên truy cập cho nút chỉ có biểu tượng.
 - [ ] Độ tương phản chữ trên nền kính (`--text-muted`) và nền `--lime` (`--ink`) đạt chuẩn WCAG AA (`>= 4.5:1`).
 - [ ] Mobile `< 768px` tắt `backdrop-filter`, input `>= 16px`, vùng chạm `>= 44×44px`.
 - [ ] Gắn đủ `<SampleTag />` và `<StatusBadge />` cho mọi phần mẫu/sắp ra mắt; đồng bộ RBAC giữa desktop và mobile ở Admin.
@@ -298,15 +289,9 @@ Mọi màu sắc thương hiệu, nền kính và đường cong chuyển độn
 
 ---
 
-## Phụ Lục A: Hạng Mục Chuẩn Hóa Đề Xuất *(Chưa Có Trong Mã Nguồn — Không Giả Định Đã Tồn Tại)*
+## Kiểm tra sau khi chuyển sang Tailwind
 
-Các mục dưới đây là nợ kỹ thuật/mở rộng có thể thực hiện trong các PR dọn dẹp riêng; chỉ cập nhật lên mục 2–9 sau khi đã được triển khai thực tế:
-1. **Màu viết cứng còn lại:** Token đã được thêm cho các giá trị lặp (mục 2.1, 2.3). Còn khoảng 135 mã hex và 125 `rgba()` dùng một hai lần (nhiều nhất ở `auth.css`, `vocabulary.module.css`, `marketing.css`); `--warning`, `--success-soft` chưa có vì chưa có giá trị lặp. Hai đỏ `--danger` (`#c0392b`) và `#dc2626` cùng tồn tại, cần thống nhất.
-2. **Dọn sạch lớp nút cũ `.button-*`:** Còn 11 vị trí dùng `.button button-dark` / `.button-light` (nút gửi form auth, `RequireAuth`, `account-goal-form`, `PronunciationPlayer`). Chuyển sang `.btn-primary`/`.btn-ghost` rồi xóa quy tắc `.button*` trong `src/styles/ui.css`.
-3. **Tailwind chỉ làm reset:** Chưa đo dung lượng CSS do Tailwind sinh ra. Nếu chỉ là preflight, cân nhắc thay bằng reset riêng và gỡ `tailwindcss`, `@tailwindcss/postcss`, `@tailwindcss/turbopack`.
-4. **Hai nơi còn đếm lùi trùng ý:** các hook `use-login-form`, `use-register-form`, `use-forgot-password-form` cùng lặp mẫu `syncNow() + retryAfterSeconds` khi bị giới hạn tần suất; có thể gom thành một hook nhỏ.
-5. **Hook chưa có test:** `use-register-form`, `use-forgot-password-form`, `use-admin-content`, `use-admin-system` (phần thuần của đăng ký đã có test ở `lib/form-validation.ts` và `lib/password-rules.ts`).
-
+Khi đổi biến thể giao diện, kiểm tra màu nền và độ tương phản trên cả hai mặt flashcard, cách xuống dòng của bộ lọc và thao tác bàn phím trên hộp thoại. Xem [bảng đối chiếu kiểm thử](superpowers/plans/v5-test-mapping.md).
 
 ---
 

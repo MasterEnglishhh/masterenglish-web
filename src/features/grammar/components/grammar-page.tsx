@@ -150,13 +150,13 @@ function Topics({
             : "Bài học đã xuất bản sẽ xuất hiện tại đây."}
         </EmptyState>
       ) : (
-        <div className="study-grid study-grid-two">
+        <div className="study-grid mb-[20px] [@media(max-width:1100px)]:[grid-template-columns:repeat(2,_minmax(0,_1fr))] [@media(max-width:700px)]:[grid-template-columns:minmax(0,_1fr)] study-grid-two">
           {data.items.map((topic) => {
             const prog = progressByTopic.get(topic.id);
             return (
               <article
                 key={topic.id}
-                className="glass-card study-card grammar-topic-card"
+                className="glass-card study-card p-[24px] min-w-0 wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[color:var(--text-muted)] [&_p]:[line-height:1.6] [@media(max-width:700px)]:p-[20px] grammar-topic-card"
               >
                 <h2>{topic.name}</h2>
                 <p>{topic.description}</p>
@@ -186,7 +186,7 @@ function Topics({
                 <div className="grammar-topic-actions">
                   <label
                     htmlFor={`mixed-topic-${topic.id}`}
-                    className="study-check"
+                    className="study-check min-h-[44px] [&_input]:w-[18px] [&_input]:h-[18px]"
                   >
                     <Checkbox
                       id={`mixed-topic-${topic.id}`}
@@ -283,7 +283,7 @@ function Topic({ id, practice }: { id: string; practice: boolean }) {
               (p) => p.lessonId === lesson.id
             )?.state;
             return (
-              <li key={lesson.id} className="glass-card study-card">
+              <li key={lesson.id} className="glass-card study-card p-[24px] min-w-0 wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[color:var(--text-muted)] [&_p]:[line-height:1.6] [@media(max-width:700px)]:p-[20px]">
                 <Link
                   href={`/learn/grammar?lesson=${encodeURIComponent(lesson.id)}`}
                 >

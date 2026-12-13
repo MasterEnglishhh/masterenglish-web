@@ -17,12 +17,27 @@ describe("contentTypeRegistry", () => {
     for (const type of CONTENT_TYPES) {
       assert.ok(contentTypeRegistry[type]);
       assert.ok(drafts[type]);
+      assert.equal(
+        contentTypeRegistry[type].createSchema.safeParse(drafts[type]).success,
+        true
+      );
+      assert.equal(
+        contentTypeRegistry[type].editSchema.safeParse({}).success,
+        false
+      );
     }
 
-    const topicDraft = { ...drafts.GRAMMAR_TOPIC, name: "Thì hiện tại", slug: "present" };
+    const topicDraft = {
+      ...drafts.GRAMMAR_TOPIC,
+      name: "Thì hiện tại",
+      slug: "present",
+    };
     assert.equal(
-      validateCreateDraft("GRAMMAR_TOPIC", topicDraft, { sourceId: "src-1", deckSenseIds: [] }),
-      null,
+      validateCreateDraft("GRAMMAR_TOPIC", topicDraft, {
+        sourceId: "src-1",
+        deckSenseIds: [],
+      }),
+      null
     );
     const payload = buildCreatePayload("GRAMMAR_TOPIC", topicDraft, {
       sourceId: "src-1",

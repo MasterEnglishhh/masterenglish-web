@@ -462,3 +462,24 @@ test("Pages proxy forwards admin media complete and import long actions within 2
     assert.equal(over.status, 413, path);
   }
 });
+
+test("Pages proxy allows up to 3 MiB on vocabulary voice submissions", async () => {
+  globalThis.fetch = async () => new Response("{}");
+  const path = "/api/v1/vocabulary/voice-submissions";
+  const ok = await onRequest({
+    env,
+    request: new Request(origin + path, {
+      method: "POST",
+      body: new Uint8Array(2 * MiB + 64 * 1024),
+    }),
+  });
+  assert.equal(ok.status, 200);
+  const over = await onRequest({
+    env,
+    request: new Request(origin + path, {
+      method: "POST",
+      body: new Uint8Array(3 * MiB + 1),
+    }),
+  });
+  assert.equal(over.status, 413);
+});

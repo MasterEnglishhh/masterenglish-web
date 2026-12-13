@@ -10,6 +10,7 @@ import {
   BookOpenCheck,
   Image,
   LayoutDashboard,
+  Mic,
   Sliders,
   Upload,
   Users,
@@ -35,6 +36,7 @@ const iconMap = {
   Bell,
   Upload,
   Image,
+  Mic,
 };
 
 /** Thanh bên cổng quản trị: điều hướng và nhãn theo khu vực (Quản trị nội dung vs Quản trị người dùng). */

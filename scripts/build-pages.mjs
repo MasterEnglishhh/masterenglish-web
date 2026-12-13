@@ -1,3 +1,6 @@
+import assert from "node:assert/strict";
+import { existsSync, readdirSync, renameSync } from "node:fs";
+import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 
@@ -17,4 +20,14 @@ const result = spawnSync(
   }
 );
 if (result.error) throw result.error;
-process.exit(result.status ?? 1);
+if (result.status !== 0) process.exit(result.status ?? 1);
+
+// Next 16.4 on Windows leaves backslashes in segment names. The router requests dots.
+if (process.platform === "win32") {
+  for (const file of readdirSync("out", { recursive: true })) {
+    if (!/(?:^|\\)__next\.[^\\]+\\.+\.txt$/.test(file)) continue;
+    const target = join("out", file.replace(/__next\..+$/, (name) => name.replaceAll("\\", ".")));
+    assert(!existsSync(target), "Duplicate Pages segment: " + target);
+    renameSync(join("out", file), target);
+  }
+}

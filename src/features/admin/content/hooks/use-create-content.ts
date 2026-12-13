@@ -1,5 +1,6 @@
 "use client";
 
+import { useForm, useWatch } from "react-hook-form";
 import { useRef, useState, type FormEvent } from "react";
 import type { ApiResult } from "@/lib/http/result";
 import {
@@ -25,7 +26,9 @@ import type { DeckDraft, WordDraft } from "../model/draft-forms.model";
 export type { DeckDraft, WordDraft };
 
 const CREATE_SUBMITTERS: {
-  [K in ContentType]: (payload: CreatePayloadMap[K]) => Promise<ApiResult<unknown>>;
+  [K in ContentType]: (
+    payload: CreatePayloadMap[K]
+  ) => Promise<ApiResult<unknown>>;
 } = {
   WORD: (p) => createWordDraft(p),
   DECK: (p) => createDeckDraft(p),
@@ -40,9 +43,12 @@ function submitViaRegistry<K extends ContentType>(
   type: K,
   drafts: CreateDraftMap,
   sourceId: string,
-  deckSenseIds: string[],
+  deckSenseIds: string[]
 ): Promise<ApiResult<unknown>> {
-  const payload = buildCreatePayload(type, drafts[type], { sourceId, deckSenseIds });
+  const payload = buildCreatePayload(type, drafts[type], {
+    sourceId,
+    deckSenseIds,
+  });
   return CREATE_SUBMITTERS[type](payload);
 }
 
@@ -54,7 +60,10 @@ export function useCreateContent({
   onClose: () => void;
 }) {
   const [contentType, setContentType] = useState<ContentType>("WORD");
-  const [drafts, setDrafts] = useState<CreateDraftMap>(createInitialDrafts);
+  const { control, getValues, setValue } = useForm<{ drafts: CreateDraftMap }>({
+    defaultValues: { drafts: createInitialDrafts() },
+  });
+  const drafts = useWatch({ control, name: "drafts" });
   const [sourceId, setSourceId] = useState("");
   const [deckSenses, setDeckSenses] = useState<PublishedSense[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -63,8 +72,14 @@ export function useCreateContent({
 
   const patchDraft =
     <K extends ContentType>(type: K) =>
-    (patch: Partial<CreateDraftMap[K]>) =>
-      setDrafts((prev) => ({ ...prev, [type]: { ...prev[type], ...patch } }));
+    (patch: Partial<CreateDraftMap[K]>) => {
+      const prev = getValues("drafts");
+      setValue(
+        "drafts",
+        { ...prev, [type]: { ...prev[type], ...patch } },
+        { shouldDirty: true }
+      );
+    };
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -83,7 +98,7 @@ export function useCreateContent({
         contentType,
         drafts,
         sourceId,
-        deckSenses.map((s) => s.senseId),
+        deckSenses.map((s) => s.senseId)
       );
       if (res.ok) {
         onCreated();
@@ -120,7 +135,9 @@ export function useCreateContent({
     setSourceId,
     deckSenses,
     addSense: (sense: PublishedSense) =>
-      setDeckSenses((p) => (p.some((i) => i.senseId === sense.senseId) ? p : [...p, sense])),
+      setDeckSenses((p) =>
+        p.some((i) => i.senseId === sense.senseId) ? p : [...p, sense]
+      ),
     removeSense: (senseId: string) =>
       setDeckSenses((p) => p.filter((i) => i.senseId !== senseId)),
     isSubmitting,

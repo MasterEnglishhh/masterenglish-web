@@ -7,3 +7,4 @@ export { AdminUserDetail } from "./users/admin-user-detail";
 export { AdminSystem } from "./system/admin-system";
 export { AdminImport } from "./import/admin-import";
 export { AdminMedia } from "./media/admin-media";
+export { AdminVoiceReviews } from "./voice-reviews/admin-voice-reviews";

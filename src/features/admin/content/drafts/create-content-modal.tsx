@@ -1,56 +1,24 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { useCreateContent } from "../hooks/use-create-content";
-import type { ContentType } from "../model/content.model";
 import { CONTENT_TYPE_OPTIONS } from "../model/content-type-registry";
-import { DeckSensePicker } from "../pickers/deck-sense-picker";
 import { MediaUploadCountContext } from "../pickers/media-upload-count";
 import { SourceSelect } from "../pickers/source-select";
-import { DeckDraftFields } from "./deck-draft-fields";
 import { ADMIN_NOTE_CLASS } from "./draft-field";
-import { GrammarLessonDraftFields, GrammarTopicDraftFields } from "./grammar-draft-fields";
-import {
-  PracticeSetDraftFields,
-  QuestionDraftFields,
-  QuestionGroupDraftFields,
-} from "./practice-draft-fields";
-import { WordDraftFields } from "./word-draft-fields";
-
+import { contentViews } from "./content-views";
 interface CreateContentModalProps {
   onClose: () => void;
   onCreated: () => void;
 }
 
-type CreateState = ReturnType<typeof useCreateContent>;
-
-const CREATE_FIELDS_MAP: Record<ContentType, (create: CreateState) => ReactNode> = {
-  WORD: (c) => <WordDraftFields value={c.word} onChange={c.patchWord} />,
-  DECK: (c) => (
-    <>
-      <DeckDraftFields value={c.deck} onChange={c.patchDeck} />
-      <DeckSensePicker selected={c.deckSenses} onAdd={c.addSense} onRemove={c.removeSense} />
-    </>
-  ),
-  GRAMMAR_TOPIC: (c) => (
-    <GrammarTopicDraftFields value={c.grammarTopic} onChange={c.patchGrammarTopic} />
-  ),
-  GRAMMAR_LESSON: (c) => (
-    <GrammarLessonDraftFields value={c.grammarLesson} onChange={c.patchGrammarLesson} />
-  ),
-  QUESTION: (c) => <QuestionDraftFields value={c.question} onChange={c.patchQuestion} />,
-  QUESTION_GROUP: (c) => (
-    <QuestionGroupDraftFields value={c.questionGroup} onChange={c.patchQuestionGroup} />
-  ),
-  PRACTICE_SET: (c) => (
-    <PracticeSetDraftFields value={c.practiceSet} onChange={c.patchPracticeSet} />
-  ),
-};
-
-export function CreateContentModal({ onClose, onCreated }: CreateContentModalProps) {
+export function CreateContentModal({
+  onClose,
+  onCreated,
+}: CreateContentModalProps) {
   const [pendingUploads, setPendingUploads] = useState(0);
   const create = useCreateContent({ onCreated, onClose });
 
@@ -93,11 +61,18 @@ export function CreateContentModal({ onClose, onCreated }: CreateContentModalPro
         className="space-y-4"
       >
         <MediaUploadCountContext.Provider value={setPendingUploads}>
-          <div className="space-y-3.5">{CREATE_FIELDS_MAP[create.contentType](create)}</div>
+          <div className="space-y-3.5">
+            {contentViews[create.contentType].CreateFields(create)}
+          </div>
         </MediaUploadCountContext.Provider>
         <SourceSelect value={create.sourceId} onChange={create.setSourceId} />
         <div className="flex flex-wrap justify-end gap-2.5 pt-2">
-          <Button variant="ghost" size="sm" disabled={create.isSubmitting} onClick={onClose}>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={create.isSubmitting}
+            onClick={onClose}
+          >
             Hủy
           </Button>
           <Button

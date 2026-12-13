@@ -38,8 +38,13 @@ test("giảng viên không thấy mục hệ thống hoặc gửi request vượ
   }
   const nav = page.getByRole("navigation", { name: "Điều hướng quản trị" });
   await expect(nav.getByRole("link", { name: "Quản trị nội dung" })).toBeVisible();
-  await expect(nav.getByRole("link")).toHaveCount(3);
-  for (const name of ["Quản trị nội dung", "Import hàng loạt", "Thư viện Media"]) {
+  await expect(nav.getByRole("link")).toHaveCount(4);
+  for (const name of [
+    "Quản trị nội dung",
+    "Import hàng loạt",
+    "Thư viện Media",
+    "Chấm phát âm",
+  ]) {
     await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
   }
   for (const forbidden of ["Người dùng & Quyền", "Chính sách & Nhật ký", "Thông báo & Nhắc học"]) {

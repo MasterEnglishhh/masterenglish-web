@@ -48,7 +48,7 @@ describe("CSS Cascade Firewall (@layer) & Token Bridge (@theme inline)", () => {
     assert.ok(idx("components") < idx("utilities"));
 
     let legacyGlassCount = 0;
-    let legacyBtnPrimaryCount = 0;
+    let legacyHeadingCount = 0;
     let utilityBgPaperVar = "";
     let utilityTextInkVar = "";
     let utilityPadCount = 0;
@@ -58,7 +58,7 @@ describe("CSS Cascade Firewall (@layer) & Token Bridge (@theme inline)", () => {
       layerRule.walkRules((rule) => {
         if (layerName === "legacy") {
           if (rule.selector.includes(".glass-card")) legacyGlassCount++;
-          if (rule.selector.includes(".btn-primary")) legacyBtnPrimaryCount++;
+          if (rule.selector.includes(".page-heading")) legacyHeadingCount++;
         }
         if (layerName === "utilities") {
           if (rule.selector === ".bg-paper") {
@@ -77,7 +77,8 @@ describe("CSS Cascade Firewall (@layer) & Token Bridge (@theme inline)", () => {
     });
 
     assert.ok(legacyGlassCount >= 1, ".glass-card must be wrapped inside @layer legacy");
-    assert.ok(legacyBtnPrimaryCount >= 1, ".btn-primary must be wrapped inside @layer legacy");
+    assert.ok(legacyHeadingCount >= 1, ".page-heading must be wrapped inside @layer legacy");
+    assert.doesNotMatch(result.css, /\.btn-primary\b/);
     assert.equal(utilityBgPaperVar, "var(--paper)");
     assert.equal(utilityTextInkVar, "var(--ink)");
     assert.ok(utilityPadCount >= 1, ".p-2 utility must live inside @layer utilities");

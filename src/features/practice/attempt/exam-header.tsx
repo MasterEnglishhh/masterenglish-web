@@ -147,7 +147,7 @@ export function ExamHeader({
       </div>
 
       {parts.length > 1 && (
-        <nav className="flex min-w-0 gap-2 overflow-x-auto pb-0.5" aria-label="Chuyển phần thi">
+        <nav className="flex min-w-0 flex-wrap gap-2 pb-0.5" aria-label="Chuyển phần thi">
           {parts.map((part) => {
             const isActive = activePart === part.partNumber;
             const isDone = part.answered === part.total && part.total > 0;

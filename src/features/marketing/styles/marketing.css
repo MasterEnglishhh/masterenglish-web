@@ -1070,12 +1070,6 @@
     gap: 6px;
   }
 
-  .lp-nb-tags b {
-    padding: 0 8px;
-    border-radius: 6px;
-    background: var(--lime);
-    font-size: 0.8125rem;
-  }
 
   .lp-nb-tags i {
     padding: 0 8px;
@@ -1479,20 +1473,6 @@
     color: var(--indigo);
   }
 
-  .lp-splash-skip {
-    position: absolute;
-    right: 20px;
-    bottom: 24px;
-    min-height: 44px;
-    padding: 0 22px;
-    border: 1.5px solid var(--border-subtle);
-    border-radius: var(--radius-pill) 999px 999px 6px;
-    background: #fff;
-    color: var(--ink);
-    font-weight: 900;
-    letter-spacing: 0.06em;
-    box-shadow: var(--glass-shadow);
-  }
 
 
   /* Con trỏ tùy biến: chỉ thêm vòng tròn, không ẩn con trỏ thật */

@@ -94,7 +94,7 @@ describe("admin/shell", () => {
 
     assert.deepEqual(
       getAdminAreaNavItems("/admin/content", false, true).map((i) => i.href),
-      ["/admin/content", "/admin/import", "/admin/media"]
+      ["/admin/content", "/admin/import", "/admin/media", "/admin/voice-reviews"]
     );
     assert.deepEqual(
       getAdminAreaNavItems("/admin/users", true, false).map((i) => i.href),

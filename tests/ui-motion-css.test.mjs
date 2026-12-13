@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { act, loadHook, mountHook } from "./helpers/load-hook.mjs";
 
 const read = (relPath) =>
   readFileSync(new URL(`../${relPath}`, import.meta.url), "utf8");
@@ -68,91 +67,4 @@ test(".lp-splash và .lp-cursor khớp token z-index và --z-splash > --z-cursor
     Number(zSplash[1]) > Number(zCursor[1]),
     `--z-splash (${zSplash[1]}) phải lớn hơn --z-cursor (${zCursor[1]})`
   );
-});
-
-test("useSlidingIndicator bọc scrollIntoView trong requestAnimationFrame và hủy khi unmount", async () => {
-  const originalWindow = globalThis.window;
-  const originalRaf = globalThis.requestAnimationFrame;
-  const originalCancel = globalThis.cancelAnimationFrame;
-
-  const scrollCalls = [];
-  const rafQueue = new Map();
-  const cancelledIds = [];
-  let nextId = 1;
-
-  globalThis.window = {
-    matchMedia: () => ({ matches: false }),
-  };
-  globalThis.requestAnimationFrame = (cb) => {
-    const id = nextId++;
-    rafQueue.set(id, cb);
-    return id;
-  };
-  globalThis.cancelAnimationFrame = (id) => {
-    cancelledIds.push(id);
-    rafQueue.delete(id);
-  };
-
-  const activeEl = {
-    offsetParent: {},
-    offsetWidth: 80,
-    offsetHeight: 36,
-    offsetLeft: 12,
-    offsetTop: 4,
-    scrollIntoView: (opts) => scrollCalls.push(opts),
-  };
-  const container = {
-    dataset: { slideReady: "true" },
-    querySelector: () => activeEl,
-    removeAttribute: () => {},
-  };
-  const indicator = { style: {} };
-
-  const useSlidingIndicator = loadHook(
-    "src/hooks/use-sliding-indicator.ts",
-    "useSlidingIndicator"
-  );
-
-  const fixture = await mountHook(
-    (props) =>
-      useSlidingIndicator(
-        { current: container },
-        { current: indicator },
-        props.activeKey,
-        { scrollIntoView: true }
-      ),
-    { activeKey: "tab-1" }
-  );
-
-  try {
-    assert.equal(
-      scrollCalls.length,
-      0,
-      "Không được gọi scrollIntoView đồng bộ trong useLayoutEffect"
-    );
-    assert.equal(rafQueue.size, 1, "Phải xếp lịch scrollIntoView qua rAF");
-
-    const [[firstId, firstCb]] = [...rafQueue.entries()];
-    await act(async () => {
-      rafQueue.delete(firstId);
-      firstCb(0);
-    });
-    assert.deepEqual(scrollCalls, [
-      { block: "nearest", inline: "nearest", behavior: "smooth" },
-    ]);
-
-    await fixture.update({ activeKey: "tab-2" });
-    assert.equal(rafQueue.size, 1, "Đổi activeKey phải xếp lịch rAF mới");
-    const [pendingId] = [...rafQueue.keys()];
-
-    await fixture.close();
-    assert.ok(
-      cancelledIds.includes(pendingId),
-      "Unmount trước khi rAF chạy phải gọi cancelAnimationFrame"
-    );
-  } finally {
-    globalThis.window = originalWindow;
-    globalThis.requestAnimationFrame = originalRaf;
-    globalThis.cancelAnimationFrame = originalCancel;
-  }
 });

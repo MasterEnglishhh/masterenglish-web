@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { Mascot } from "./mascot";
 
 interface ErrorStateProps {
@@ -20,9 +21,9 @@ export function ErrorState({
   idSuffix = "-error",
 }: ErrorStateProps) {
   const retry = onRetry && (
-    <button type="button" className="btn-ghost btn-sm" onClick={onRetry}>
+    <Button type="button" variant="outline" size="sm" onClick={onRetry}>
       {retryLabel}
-    </button>
+    </Button>
   );
   if (variant === "inline") {
     return (

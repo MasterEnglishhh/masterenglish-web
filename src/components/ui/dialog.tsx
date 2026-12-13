@@ -57,7 +57,10 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
-      className={cn("dialog", className)}
+      className={cn(
+        "dialog [margin:auto] [width:min(100%_-_32px,_640px)] [max-width:none] [max-height:none] p-0 border-0 bg-transparent [color:inherit] [overflow:visible] [&[open]]:[animation:dialog-in_0.32s_var(--spring)] [&::backdrop]:[background:rgba(32,_34,_59,_0.42)] [&::backdrop]:[-webkit-backdrop-filter:blur(4px)] [&::backdrop]:[backdrop-filter:blur(4px)] [&::backdrop]:[animation:dialog-fade_0.25s_ease-out] [@media(prefers-reduced-motion:reduce)]:[&[open]]:[animation:none]! [@media(prefers-reduced-motion:reduce)]:[&::backdrop]:[animation:none]!",
+        className,
+      )}
       aria-labelledby={titleId}
       aria-modal="true"
       onCancel={(event) => {
@@ -83,18 +86,25 @@ export function Dialog({
         pressedOnBackdrop.current = false;
       }}
     >
-      <div className="dialog-card">
+      <div className="dialog-card flex flex-col gap-[20px] [max-height:calc(100dvh_-_32px)] p-[28px] [overflow-y:auto] [overscroll-behavior:contain] [border:1px_solid_var(--glass-line)] [border-radius:var(--radius-xl)] [background:radial-gradient(60%_40%_at_0%_0%,_rgba(222,_219,_253,_0.7),_transparent_70%),_radial-gradient(50%_40%_at_100%_0%,_rgba(199,_242,_220,_0.55),_transparent_70%),_#fff] [box-shadow:0_30px_60px_-20px_rgba(57,_51,_168,_0.35),_0_2px_8px_rgba(32,_34,_59,_0.08)]">
         <div>
           {kicker &&
             (kickerAside ? (
-              <div className="dialog-kicker-row">
-                <span className="dialog-kicker">{kicker}</span>
+              <div className="dialog-kicker-row flex items-center justify-between mb-[6px]">
+                <span className="dialog-kicker block mb-[8px] [color:var(--indigo-deep)] text-[12px] font-extrabold [letter-spacing:0.14em] uppercase">
+                  {kicker}
+                </span>
                 {kickerAside}
               </div>
             ) : (
-              <span className="dialog-kicker">{kicker}</span>
+              <span className="dialog-kicker block mb-[8px] [color:var(--indigo-deep)] text-[12px] font-extrabold [letter-spacing:0.14em] uppercase">
+                {kicker}
+              </span>
             ))}
-          <h2 id={titleId} className="dialog-title">
+          <h2
+            id={titleId}
+            className="dialog-title m-0 [color:var(--ink)] [font-size:1.375rem] font-black [line-height:1.3]"
+          >
             {title}
           </h2>
           {description}

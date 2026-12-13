@@ -27,7 +27,7 @@ export function MixedPracticeLauncher({
     failure,
   } = mixed;
   return (
-    <section className="glass-card study-card grammar-mixed-practice">
+    <section className="glass-card study-card p-[24px] min-w-0 wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[color:var(--text-muted)] [&_p]:[line-height:1.6] [@media(max-width:700px)]:p-[20px] grammar-mixed-practice">
       <h2>Luyện trộn nhiều chủ điểm</h2>
       <p>
         Đánh dấu từ {MIXED_MIN_TOPICS} đến {MIXED_MAX_TOPICS} chủ điểm bên dưới.{" "}
