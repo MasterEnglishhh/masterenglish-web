@@ -16,6 +16,7 @@ export const CONTENT_ROUTES = [
   "/admin/content",
   "/admin/import",
   "/admin/media",
+  "/admin/voice-reviews",
 ] as const;
 
 export const USERS_ROUTES = [
@@ -56,6 +57,12 @@ export const adminNavItems: NavItem[] = [
     iconName: "Image",
   },
   {
+    href: "/admin/voice-reviews",
+    label: "Chấm phát âm",
+    kicker: "VOICE REVIEWS",
+    iconName: "Mic",
+  },
+  {
     href: "/admin/system",
     label: "Chính sách & Nhật ký",
     kicker: "SYSTEM & AUDIT",
@@ -79,7 +86,10 @@ export function getAdminNavItems(
       ["/admin/users", "/admin/system", "/admin/notifications"].includes(href)
     )
       return false;
-    if (!isContentAdmin && ["/admin/import", "/admin/media"].includes(href))
+    if (
+      !isContentAdmin &&
+      ["/admin/import", "/admin/media", "/admin/voice-reviews"].includes(href)
+    )
       return false;
     return true;
   });
@@ -204,6 +214,7 @@ export function getAdminSectionLabel(pathname: string): string {
   if (pathname.includes("/content")) return "QUẢN TRỊ NỘI DUNG";
   if (pathname.includes("/import")) return "IMPORT HÀNG LOẠT";
   if (pathname.includes("/media")) return "THƯ VIỆN MEDIA";
+  if (pathname.includes("/voice-reviews")) return "CHẤM PHÁT ÂM";
   if (pathname.includes("/system")) return "CHÍNH SÁCH & NHẬT KÝ";
   if (pathname.includes("/notifications")) return "THÔNG BÁO & NHẮC HỌC";
   if (pathname === "/admin/account") return "TÀI KHOẢN CÁ NHÂN";
