@@ -128,7 +128,8 @@ export function isAdminDelivery(value: unknown): boolean {
     nullableInstant(value.nextRetryAt) &&
     textOrNull(value.providerMessageId) &&
     instant(value.createdAt) &&
-    instant(value.updatedAt)
+    instant(value.updatedAt) &&
+    (value.userEmail === undefined || textOrNull(value.userEmail))
   );
 }
 export function isAdminHistory(value: unknown): boolean {
@@ -144,7 +145,8 @@ export function isAdminHistory(value: unknown): boolean {
     nullableInstant(value.readAt) &&
     instant(value.createdAt) &&
     Array.isArray(value.deliveries) &&
-    value.deliveries.every(isDeliveryOutcome)
+    value.deliveries.every(isDeliveryOutcome) &&
+    (value.userEmail === undefined || textOrNull(value.userEmail))
   );
 }
 export function isReminderRule(value: unknown): boolean {

@@ -42,9 +42,13 @@ Trong phần biến môi trường của **Production**, thêm:
 ```env
 NODE_VERSION=24
 BACKEND_URL=https://apimaster.trinhdanghuy.id.vn
+NEXT_PUBLIC_SITE_URL=https://master.trinhdanghuy.id.vn
+PROXY_CLIENT_IP_SECRET=<khóa_hmac_tối_thiểu_32_bytes_trùng_với_backend>
 ```
 
 `BACKEND_URL` là origin API, không thêm `/api`, đường dẫn, query hay credential.
+`NEXT_PUBLIC_SITE_URL` dùng lúc build để `metadataBase` và `sitemap.xml` trỏ đúng domain production (tránh fallback về `https://masterenglish.app`).
+`PROXY_CLIENT_IP_SECRET` là secret tùy chọn (khớp với `PROXY_CLIENT_IP_SECRET` trong `.env.prod` của backend) để Pages Functions ký `CF-Connecting-IP` chuyển IP người dùng thật sang API cho rate limit và audit log.
 Đặt biến ở runtime của Pages Functions nữa nếu giao diện phân biệt build/runtime.
 Không dùng địa chỉ Docker nội bộ `http://api:8080` trên Cloudflare.
 

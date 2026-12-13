@@ -213,6 +213,7 @@ test("uploadMediaAsset thực hiện đủ 3 bước và trả asset READY", asy
 
 test("uploadMediaAsset polls when backend returns VERIFYING until READY", async () => {
   let statusPolls = 0;
+  let completeUrl = "";
   const original = globalThis.fetch;
   globalThis.fetch = mock.fn(async (input: string | URL | Request) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
@@ -234,7 +235,8 @@ test("uploadMediaAsset polls when backend returns VERIFYING until READY", async 
         sha256Checksum: SHA,
         status: "STAGED",
       });
-    if (url.includes("/complete"))
+    if (url.includes("/complete")) {
+      completeUrl = url;
       return Response.json(
         {
           uploadRequestId: UP,
@@ -244,6 +246,7 @@ test("uploadMediaAsset polls when backend returns VERIFYING until READY", async 
         },
         { status: 202 }
       );
+    }
     if (url.endsWith(`/upload-requests/${UP}`)) {
       statusPolls += 1;
       return Response.json({
@@ -270,6 +273,7 @@ test("uploadMediaAsset polls when backend returns VERIFYING until READY", async 
       pollDelayMs: 0,
     });
     assert.equal(res.success, true);
+    assert.match(completeUrl, /\/complete\?sync=false$/);
     assert.equal(statusPolls, 3);
   } finally {
     globalThis.fetch = original;

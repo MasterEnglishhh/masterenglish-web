@@ -26,7 +26,15 @@ function load(file) {
           ? load("../src/features/practice/components/material-references.tsx")
           : name === "../lib/review-format"
             ? load("../src/features/practice/lib/review-format.ts")
-            : require(name),
+            : name === "@/lib/use-media-ticket"
+              ? {
+                  useMediaTicket: (mediaUrl) => ({
+                    url: mediaUrl,
+                    loading: false,
+                    failed: false,
+                  }),
+                }
+              : require(name),
     mod,
     mod.exports
   );

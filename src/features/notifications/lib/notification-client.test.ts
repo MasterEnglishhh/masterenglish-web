@@ -419,3 +419,56 @@ test("tra người dùng theo email chỉ nhận email trùng đúng, không ph�
     globalThis.fetch = original;
   }
 });
+
+test("admin deliveries and history accept optional userEmail alongside userId", async () => {
+  await withFetch(
+    (path) => {
+      if (path.includes("/deliveries")) {
+        return Response.json(
+          page([
+            {
+              id,
+              notificationId: id,
+              userId: id,
+              userEmail: "learner@example.test",
+              type: "DAILY_GOAL",
+              ...outcome,
+              nextRetryAt: null,
+              providerMessageId: null,
+              createdAt,
+              updatedAt: createdAt,
+            },
+          ])
+        );
+      }
+      return Response.json(
+        page([
+          {
+            notificationId: id,
+            userId: id,
+            userEmail: null,
+            type: "DAILY_GOAL",
+            reminderRuleId: id,
+            reminderRuleCode: "DAILY_GOAL",
+            targetUrl: "/learn",
+            readAt: null,
+            createdAt,
+            deliveries: [outcome],
+          },
+        ])
+      );
+    },
+    async () => {
+      const deliveries = await fetchAdminDeliveries();
+      assert.equal(deliveries.ok, true);
+      if (deliveries.ok) {
+        assert.equal(deliveries.data.items[0].userEmail, "learner@example.test");
+      }
+      const history = await fetchAdminReminderHistory();
+      assert.equal(history.ok, true);
+      if (history.ok) {
+        assert.equal(history.data.items[0].userEmail, null);
+      }
+    }
+  );
+});

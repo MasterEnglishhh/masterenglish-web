@@ -910,3 +910,129 @@
     opacity: 1;
   }
 }
+
+/* Thu voice từ vựng */
+.voiceBox {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.72);
+}
+.voiceBoxCompact {
+  margin: 12px 0;
+  padding: 12px 14px;
+}
+.voiceHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.voiceTitle {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+.voiceStatusBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(90, 84, 232, 0.12);
+  color: var(--indigo-deep);
+}
+.voiceStatusBadge[data-status="PASS"] {
+  background: rgba(39, 174, 96, 0.15);
+  color: var(--success);
+}
+.voiceStatusBadge[data-status="NEEDS_PRACTICE"] {
+  background: rgba(217, 119, 6, 0.16);
+  color: #9a5b2a;
+}
+.voiceFeedback {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+.voiceControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.voiceDraft {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+.voiceDraft audio {
+  width: 100%;
+  max-width: 360px;
+  height: 36px;
+}
+.voiceDraftActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.voiceReplay {
+  margin-top: 2px;
+}
+.voiceNotice {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--success);
+}
+.voiceListSection {
+  display: grid;
+  gap: 18px;
+}
+.voiceFilterBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.voiceList {
+  display: grid;
+  gap: 14px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.voiceCard {
+  display: grid;
+  gap: 10px;
+  padding: 18px 20px;
+  border-radius: var(--radius-xl);
+}
+.voiceCardTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.voiceWord {
+  font-size: 1.15rem;
+}
+.voiceMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.voiceCardActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}

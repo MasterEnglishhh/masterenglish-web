@@ -127,7 +127,9 @@ function AdminDeliveries() {
     [filters]
   );
   const { data, error, isLoading, reload } = useApiResource(load);
-  const emails = useUserEmails(data?.items.map((item) => item.userId) ?? []);
+  const emails = useUserEmails(
+    data?.items.filter((item) => !item.userEmail).map((item) => item.userId) ?? []
+  );
   return (
     <section aria-labelledby="admin-deliveries-title" aria-busy={isLoading}>
       <div className="notification-toolbar">
@@ -168,7 +170,7 @@ function AdminDeliveries() {
                   <dl className="notification-facts">
                     <div>
                       <dt>Người dùng</dt>
-                      <dd>{emails[item.userId] ?? item.userId}</dd>
+                      <dd>{item.userEmail ?? emails[item.userId] ?? item.userId}</dd>
                     </div>
                     <div>
                       <dt>Thông báo</dt>
@@ -245,7 +247,9 @@ function AdminHistory({ initialUserId }: { initialUserId?: string }) {
     [filters]
   );
   const { data, error, isLoading, reload } = useApiResource(load);
-  const emails = useUserEmails(data?.items.map((item) => item.userId) ?? []);
+  const emails = useUserEmails(
+    data?.items.filter((item) => !item.userEmail).map((item) => item.userId) ?? []
+  );
   return (
     <section
       aria-labelledby="admin-reminder-history-title"
@@ -293,7 +297,7 @@ function AdminHistory({ initialUserId }: { initialUserId?: string }) {
                   <dl className="notification-facts">
                     <div>
                       <dt>Người dùng</dt>
-                      <dd>{emails[item.userId] ?? item.userId}</dd>
+                      <dd>{item.userEmail ?? emails[item.userId] ?? item.userId}</dd>
                     </div>
                     <div>
                       <dt>Thông báo</dt>

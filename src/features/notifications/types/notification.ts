@@ -48,6 +48,7 @@ export interface AdminDelivery extends DeliveryOutcome {
   providerMessageId: string | null;
   createdAt: string;
   updatedAt: string;
+  userEmail?: string | null;
 }
 export interface AdminReminderHistory {
   notificationId: string;
@@ -59,6 +60,7 @@ export interface AdminReminderHistory {
   readAt: string | null;
   createdAt: string;
   deliveries: DeliveryOutcome[];
+  userEmail?: string | null;
 }
 export interface ReminderRule {
   id: string;
