@@ -102,15 +102,44 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    // Nhắc tách file theo việc (cảnh báo, chưa chặn). Đếm dòng code, bỏ dòng trống và comment.
-    // Ngưỡng 350 vì file dài nhất hiện nay (client API gồm các hàm độc lập, component trình bày)
-    // khoảng 348 dòng; vượt ngưỡng nghĩa là file mới phình ra. Test và kiểu dữ liệu được miễn.
+    // Khóa trần kích thước file nguồn (350 dòng code, bỏ dòng trống và comment).
+    // Test và kiểu dữ liệu được miễn.
     files: ["src/**/*.{ts,tsx}"],
     ignores: ["**/*.test.ts", "**/*.spec.ts", "**/*.spec.tsx", "**/types/**"],
     rules: {
       "max-lines": [
-        "warn",
+        "error",
         { max: 350, skipBlankLines: true, skipComments: true },
+      ],
+    },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["**/*.test.*", "**/*.spec.*"],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "error",
+      "no-console": ["error", { allow: ["warn", "error"] }],
+    },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: [
+      "src/lib/http/**",
+      "src/lib/session.ts",
+      "src/lib/auth-audio.ts",
+      "**/*.api.ts",
+      "**/audio/**",
+      "**/*.test.*",
+      "**/*.spec.*",
+    ],
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        {
+          name: "fetch",
+          message:
+            "Chỉ gọi fetch() trong src/lib/http, *.api.ts, auth-audio.ts hoặc audio/.",
+        },
       ],
     },
   },

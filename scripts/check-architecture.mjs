@@ -6,10 +6,7 @@ import ts from "typescript";
 const MAX_FILES_PER_DIR = 12;
 
 /** Ratchet: thu hẹp về [] ở PR 12 (6 → 5 → 3 → 2 → 1 → 0). */
-const OVER_12_ALLOWLIST = new Set([
-  "src/features/marketing/components",
-  "src/features/vocabulary/components",
-]);
+const OVER_12_ALLOWLIST = new Set([]);
 
 /** Ratchet tạm cho chu kỳ thư mục ngang cũ trước khi chia slice (xóa dần ở PR 8). */
 const SLICE_CYCLE_ALLOWLIST = new Set([]);
@@ -17,10 +14,7 @@ const SLICE_CYCLE_ALLOWLIST = new Set([]);
 /** Ratchet CSS trong features/: cấm tạo .css mới từ PR 3, thu hẹp dần khi xóa CSS qua Pha 2. */
 const FEATURE_CSS_ALLOWLIST = new Set([
   "src/features/marketing/styles/marketing.css",
-  "src/features/vocabulary/components/pronunciation-player.module.css",
-  "src/features/vocabulary/components/typing-shooter/typing-shooter.module.css",
-  "src/features/vocabulary/components/vocabulary.module.css",
-  "src/features/vocabulary/styles/vocabulary.css",
+  "src/features/vocabulary/typing-shooter/components/typing-shooter.module.css",
 ]);
 
 const root = resolve("src/features");
@@ -64,9 +58,12 @@ function scan(directory) {
     if (!/\.(ts|tsx)$/.test(file) || isTestFile(file)) continue;
 
     const rawSource = readFileSync(file, "utf8");
+    const repoRel = toPosix(relative(process.cwd(), file));
     if (/\bbutton-(dark|light|lime)\b/.test(rawSource)) {
-      const repoRel = toPosix(relative(process.cwd(), file));
       violations.push(`Legacy button-dark/light/lime class forbidden from PR 4: ${repoRel}`);
+    }
+    if (file.endsWith(".api.ts") && !/\b(ApiResult|toApiResult)\b/.test(rawSource)) {
+      violations.push(`API client must use ApiResult/toApiResult contract: ${repoRel}`);
     }
 
     const dirRel = toPosix(relative(process.cwd(), dirname(file)));
@@ -237,9 +234,53 @@ for (const cssPath of FEATURE_CSS_ALLOWLIST) {
   }
 }
 
-if (existsSync(resolve("src/components")) && existsSync(resolve("src/hooks"))) {
-  // Placeholder hook check ready for Phase 1.
+// Chống over-nesting (thư mục chỉ có 1 file nguồn) cho src/lib/* và slice cấp 1 src/features/<feat>/<slice>.
+function checkSingleFileDirs(baseDir) {
+  if (!existsSync(baseDir)) return;
+  for (const entry of readdirSync(baseDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const childDir = resolve(baseDir, entry.name);
+    const entries = readdirSync(childDir, { withFileTypes: true });
+    const hasSubdir = entries.some((e) => e.isDirectory());
+    if (hasSubdir) continue;
+    const sourceFiles = entries.filter(
+      (e) =>
+        e.isFile() && /\.(ts|tsx)$/.test(e.name) && !isTestFile(e.name)
+    );
+    if (sourceFiles.length === 1) {
+      violations.push(
+        `Single-file directory forbidden (flatten it): ${toPosix(relative(process.cwd(), childDir))}`
+      );
+    }
+  }
 }
+
+checkSingleFileDirs(resolve("src/lib"));
+for (const feat of features) {
+  checkSingleFileDirs(resolve("src/features", feat));
+}
+
+// Khóa E2E CSS locator: cấm .locator(".xxx") mới trong e2e/**/*.spec.ts.
+function scanE2eLocators(dir) {
+  if (!existsSync(dir)) return;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const file = resolve(dir, entry.name);
+    if (entry.isDirectory()) {
+      scanE2eLocators(file);
+      continue;
+    }
+    if (!file.endsWith(".spec.ts")) continue;
+    const lines = readFileSync(file, "utf8").split(/\r?\n/);
+    lines.forEach((lineText, idx) => {
+      if (/\.locator\s*\(\s*["'`]\./.test(lineText)) {
+        violations.push(
+          `E2E CSS class locator forbidden (use getByRole/getByLabel/getByTestId): ${toPosix(relative(process.cwd(), file))}:${idx + 1}`
+        );
+      }
+    });
+  }
+}
+scanE2eLocators(resolve("e2e"));
 
 if (violations.length > 0) {
   throw new Error(
