@@ -1,0 +1,12 @@
+.next/
+out/
+build/
+coverage/
+test-results/
+playwright-report/
+.audit/
+.claude/
+.superpowers/
+package-lock.json
+next-env.d.ts
+*.tsbuildinfo

@@ -14,19 +14,19 @@ Nếu có [hướng dẫn chung ở workspace](../AGENTS.md), đọc cùng tệp
 
 ## Ranh giới frontend hiện hành
 
-- Giữ `src/app/` cho route, layout, metadata và ghép tính năng. Đặt UI, hook, client và type theo tính năng trong `src/features/`. Hiện có **10 feature**: `admin`, `auth`, `grammar`, `learning`, `marketing`, `notifications`, `practice`, `results`, `toeic`, `vocabulary`. Chỉ đưa thành phần dùng chung giữa nhiều feature vào tầng dùng chung (`src/components/`, `src/lib/`, và `src/hooks/` khi tách ở Pha 1).
-- Ranh giới phụ thuộc một chiều hiện khóa trong `eslint.config.mjs` (`import/no-restricted-paths`) và `scripts/check-architecture.mjs`: `src/app/` và các feature chỉ được import feature khác qua `@/features/<tên>` (`index.ts`), không vòng phụ thuộc; `src/components/` và `src/lib/` (cùng `src/hooks/` khi tách) tuyệt đối không import `features/` hay `app/`.
+- Giữ `src/app/` cho route, layout, metadata và ghép tính năng. Đặt UI, hook, client và type theo tính năng trong `src/features/`. Hiện có **10 feature**: `admin`, `auth`, `grammar`, `learning`, `marketing`, `notifications`, `practice`, `results`, `toeic`, `vocabulary`. Chỉ đưa thành phần dùng chung giữa nhiều feature vào tầng dùng chung (`src/components/`, `src/hooks/`, `src/lib/`).
+- Ranh giới phụ thuộc một chiều hiện khóa trong `eslint.config.mjs` (`import/no-restricted-paths`) và `scripts/check-architecture.mjs`: `src/app/` và các feature chỉ được import feature khác qua `@/features/<tên>` (`index.ts`), không vòng phụ thuộc; `src/components/`, `src/hooks/` và `src/lib/` tuyệt đối không import `features/` hay `app/`.
 - Dùng component, hook và style hiện có; bám [UI_STYLE_GUIDE.md](docs/UI_STYLE_GUIDE.md). Hook giữ trạng thái và điều phối hành động, component lo trình bày UI. Đặt `"use client"` tại ranh giới tối thiểu cần state, event hoặc browser API.
 - Gọi API qua URL tương đối `/api/*` và validate JSON ở ranh giới client trước khi dùng. Khi sửa proxy hoặc auth, soát cookie, CSRF, redirect an toàn, refresh phiên (`navigator.locks`) và cache. Backend sở hữu phân quyền.
 - Tính năng phải tương thích static export của Pages (`out/`): đối chiếu `next.config.ts`, `generateStaticParams`, bọc `<Suspense>` quanh `useSearchParams()`, và kết quả `npm run build:pages`.
-- Khi đổi giao diện hoặc form, kiểm tra đủ 4 mốc (`1440 / 850 / 600 / 360px`), focus, thao tác bàn phím, trạng thái tải/rỗng/lỗi/retry và giữ ngân sách JS Landing `< 30 KB` gzip.
+- Khi đổi giao diện hoặc form, kiểm tra đủ 4 mốc (`1440 / 850 / 600 / 360px`), focus, thao tác bàn phím, trạng thái tải/rỗng/lỗi/retry và giữ ngân sách JS riêng của Landing `<= 30 KB` gzip so với `/privacy` (đo tự động qua `npm run check:build`).
 
 ## Chuẩn Clean Architecture & Thiết kế mới
 
 Áp dụng cho mọi mã mới và lộ trình tái cấu trúc tại [kế hoạch Clean Architecture](docs/superpowers/plans/2026-12-11-frontend-clean-architecture.md) (chỉ dùng thành phần đã thật sự có trong repo ở thời điểm hiện tại):
 
 - **SOLID (SRP · OCP · LSP · ISP · DIP):**
-  - Tách 4 vai trò rõ ràng: UI trình bày / Hook điều phối / `*.api.ts` (chỉ I/O `/api/*`) / `*.model.ts` (pure TS: types, schema, logic thuần — **cấm import `react`, `react-dom`, `next/*`, `*.api*`**). Giữ file code `<= 300` dòng (cảnh báo ESLint ở `350`).
+  - Tách 4 vai trò rõ ràng: UI trình bày / Hook điều phối / `*.api.ts` (chỉ I/O `/api/*`) / `*.model.ts` (pure TS: types, schema, logic thuần — **cấm import `react`, `react-dom`, `next/*`, `*.api*`, `hooks/`, `components/`, `session`**). Giữ file code `<= 300` dòng (khóa lỗi ESLint ở `350` dòng code, mức `error`).
   - Với nhiều biến thể cùng loại, ưu tiên Registry hoặc bảng ánh xạ thay cho nhiều khối `switch` lặp lại; truyền đúng props tối thiểu và giữ type ở đúng slice sở hữu.
 - **KISS & Làm phẳng thích ứng (_Adaptive Flatness_):**
   - Tầng dùng chung không tạo thư mục chỉ có 1 file: `src/components/` hướng tới 2 nhóm `ui/` (primitive design-system thuần) và `shared/` (khối mang bản sắc MasterEnglish); `src/lib/` giữ phẳng cho file đơn, chỉ tạo thư mục con cho nhóm `>= 3` file gắn kết (như `http/`).
@@ -62,13 +62,13 @@ Bắt buộc áp dụng trước khi lập kế hoạch, tái cấu trúc hoặc
 
 Chạy từ gốc repo. Node.js 24 của CI hỗ trợ chạy test TypeScript trực tiếp (`npm test`). Nếu repo đã kích hoạt Vitest (`test:unit`) ở pha chuyển đổi, chạy kèm theo `package.json`.
 
-| Tầng  | Lệnh                                                                                                                                                                                                  |
-| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Trong | Một ca cụ thể bằng `node --test --test-name-pattern='keeps 401 and quota' tests/pages-proxy.test.ts`. Khi sửa kiểu, chạy `npm exec -- tsc --noEmit`.                                                  |
-| Giữa  | Chạy test theo file, ví dụ `node --test tests/pages-proxy.test.ts`, chạy `npm run lint` và `node scripts/check-architecture.mjs`.                                                                     |
-| Ngoài | `npm run lint`, `npm test` (kèm `npm run test:unit` khi đã bật), `npm run build:pages`, `npm run test:e2e`. Thêm `npm run build` với `BACKEND_URL` khi thay đổi ảnh hưởng standalone hoặc layout/CSS. |
+| Tầng  | Lệnh                                                                                                                                                                                                                                                                                                                                                      |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trong | Một ca cụ thể bằng `node --test --test-name-pattern='keeps 401 and quota' tests/pages-proxy.test.ts`. Khi sửa kiểu, chạy `npm exec -- tsc --noEmit`.                                                                                                                                                                                                      |
+| Giữa  | Chạy test theo file, ví dụ `node --test tests/pages-proxy.test.ts`, chạy `npm run lint` và `node scripts/check-architecture.mjs`.                                                                                                                                                                                                                         |
+| Ngoài | `npm exec -- tsc --noEmit`, `npm exec -- tsc -p tsconfig.test.json --noEmit`, `npm run lint`, `npm run check:tests` (chạy đủ `npm test` + `npm run test:unit` kèm khóa sàn số lượng ca pass), `npm run build:pages`, `npm run check:build`, `npm run test:e2e`. Thêm `npm run build` với `BACKEND_URL` khi thay đổi ảnh hưởng standalone hoặc layout/CSS. |
 
-[Frontend CI](.github/workflows/ci.yml) chạy tầng ngoài cho Pages trên Linux với Node.js 24. Khi cần kiểm tra format, dùng `npm exec -- prettier --check AGENTS.md` hoặc thay bằng file đã sửa. `npm run format:check` kiểm tra cả repo và hiện nằm ngoài CI.
+[Frontend CI](.github/workflows/ci.yml) chạy `verify` trên `main`, `dev`, `staging` (Linux, Node.js 24) gồm typecheck app/test, `lint` + kiến trúc AST, `check:tests`, `build:pages` + `check:build`, `build` standalone, kiểm tra Prettier cho file thay đổi trên PR và cảnh báo PR Harness-Guard. Khi cần kiểm tra format cục bộ, dùng `npm exec -- prettier --check <file>`.
 
 ## Git và bàn giao
 

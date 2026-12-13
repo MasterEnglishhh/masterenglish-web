@@ -13,7 +13,9 @@
     "test:e2e": "playwright test",
     "test:e2e:real": "node scripts/acceptance/run-frontend.mjs",
     "test:unit": "vitest run",
-    "test": "node --test \"tests/*.test.ts\" \"tests/*.test.mjs\""
+    "test": "node --test \"tests/*.test.ts\" \"tests/*.test.mjs\"",
+    "check:build": "node scripts/check-build-ratchet.mjs",
+    "check:tests": "node scripts/check-test-ratchet.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.13",

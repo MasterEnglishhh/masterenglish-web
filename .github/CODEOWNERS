@@ -1,0 +1,11 @@
+# Khóa duyệt tay cho các tệp cấu hình harness, CI và E2E (chống agent tự nới luật)
+/AGENTS.md @Duc-AnhTp
+/docs/UI_STYLE_GUIDE.md @Duc-AnhTp
+/eslint.config.mjs @Duc-AnhTp
+/tsconfig.json @Duc-AnhTp
+/tsconfig.test.json @Duc-AnhTp
+/next.config.ts @Duc-AnhTp
+/scripts/check-*.mjs @Duc-AnhTp
+/.github/workflows/ci.yml @Duc-AnhTp
+/.github/CODEOWNERS @Duc-AnhTp
+/e2e/ @Duc-AnhTp

@@ -1,25 +1,25 @@
+import { readdirSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
 /**
- * Phụ thuộc một chiều: app → features → components / lib.
+ * Phụ thuộc một chiều: app → features → components / hooks / lib.
  * - Mỗi feature chỉ lộ ra `index.ts`; bên ngoài không import sâu vào thư mục của nó.
  * - `auth` là nền: các feature khác chỉ được dùng `auth` (qua index), không dùng nhau.
- * - `components/` và `lib/` không biết gì về `features/` hay `app/`.
+ * - `components/`, `hooks/` và `lib/` không biết gì về `features/` hay `app/`.
  */
-const features = [
-  "admin",
-  "auth",
-  "learning",
-  "marketing",
-  "toeic",
-  "vocabulary",
-  "grammar",
-  "practice",
-  "results",
-  "notifications",
-];
+const featuresDir = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  "src/features"
+);
+const features = readdirSync(featuresDir, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .sort();
+const featureSet = new Set(features);
 const indexOf = (name) => `./${name}/index.ts`;
 const featureDependencies = {
   grammar: ["learning", "practice"],
@@ -29,6 +29,21 @@ const featureDependencies = {
   vocabulary: ["practice", "learning"],
   results: ["practice", "vocabulary"],
 };
+
+for (const [owner, deps] of Object.entries(featureDependencies)) {
+  if (!featureSet.has(owner)) {
+    throw new Error(
+      `featureDependencies khai báo feature không tồn tại: ${owner}`
+    );
+  }
+  for (const dep of deps) {
+    if (!featureSet.has(dep)) {
+      throw new Error(
+        `featureDependencies["${owner}"] tham chiếu feature không tồn tại: ${dep}`
+      );
+    }
+  }
+}
 
 const featureZones = features.map((name) => ({
   target: `./src/features/${name}`,
@@ -92,9 +107,18 @@ const eslintConfig = defineConfig([
                 "*.api",
                 "*.api.*",
                 "**/api/*",
+                "@/hooks",
+                "@/hooks/*",
+                "@/components",
+                "@/components/*",
+                "@/lib/session",
+                "**/hooks/*",
+                "**/components/*",
+                "**/session",
+                "**/session.ts",
               ],
               message:
-                "model/schema/rules thuần túy không được import React, Next.js hoặc *.api*.",
+                "model/schema/rules thuần túy không được import React, Next.js, *.api*, hooks/, components/ hoặc session.",
             },
           ],
         },
@@ -103,9 +127,9 @@ const eslintConfig = defineConfig([
   },
   {
     // Khóa trần kích thước file nguồn (350 dòng code, bỏ dòng trống và comment).
-    // Test và kiểu dữ liệu được miễn.
+    // Chỉ miễn tệp kiểm thử.
     files: ["src/**/*.{ts,tsx}"],
-    ignores: ["**/*.test.ts", "**/*.spec.ts", "**/*.spec.tsx", "**/types/**"],
+    ignores: ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts", "**/*.spec.tsx"],
     rules: {
       "max-lines": [
         "error",
@@ -127,7 +151,7 @@ const eslintConfig = defineConfig([
       "src/lib/http/**",
       "src/lib/session.ts",
       "src/lib/auth-audio.ts",
-      "**/*.api.ts",
+      "src/features/auth/session/session.api.ts",
       "**/audio/**",
       "**/*.test.*",
       "**/*.spec.*",
@@ -138,7 +162,21 @@ const eslintConfig = defineConfig([
         {
           name: "fetch",
           message:
-            "Chỉ gọi fetch() trong src/lib/http, *.api.ts, auth-audio.ts hoặc audio/.",
+            "Chỉ gọi fetch() trong src/lib/http, session.ts, auth-audio.ts, session.api.ts hoặc audio/.",
+        },
+      ],
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "MemberExpression[object.name=/^(window|globalThis|self)$/][property.name='fetch']",
+          message:
+            "Không gọi window/globalThis/self.fetch trực tiếp; dùng requestJson() trong src/lib/http.",
+        },
+        {
+          selector: "NewExpression[callee.name='XMLHttpRequest']",
+          message:
+            "Không dùng XMLHttpRequest trực tiếp; dùng requestJson() trong src/lib/http.",
         },
       ],
     },
