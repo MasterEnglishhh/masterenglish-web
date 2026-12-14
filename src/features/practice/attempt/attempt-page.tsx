@@ -3,56 +3,74 @@
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { EmptyState } from "@/components/shared/empty-state";
-import { ErrorState } from "@/components/shared/error-state";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 import { buttonVariants } from "@/components/ui/button";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { cn } from "@/lib/cn";
 import { isUuid } from "@/lib/http/api-validation";
-import { buildExamUnits, buildPartSummaries, findUnitIndexForQuestion } from "../shared/exam-units";
-import { fetchAttempt } from "../shared/practice.api";
-import type { ActiveAttempt } from "../shared/practice.model";
-import { ExamUnitView } from "../shared/questions";
-import { AnswerSheet } from "./answer-sheet";
-import { AttemptLeaveDialog, ExamUnitPager } from "./attempt-controls";
-import { SubmitAttemptDialog } from "./attempt-submit-dialog";
-import { ExamHeader } from "./exam-header";
-import { useAttemptSession } from "./use-attempt-session";
-import { useExamShortcuts } from "./use-exam-shortcuts";
-import { useFlaggedQuestions } from "./use-flagged-questions";
-import { usePracticeNavigation } from "./use-practice-navigation";
-import { useResponsiveSheet } from "./use-responsive-sheet";
+import {
+  buildExamUnits,
+  buildPartSummaries,
+  findUnitIndexForQuestion,
+} from "../shared/model/exam-units";
+import { fetchAttempt } from "../shared/api/practice.api";
+import type { ActiveAttempt } from "../shared/model/practice.model";
+import { ExamUnitView } from "../shared/questions/questions";
+import { AnswerSheet } from "./components/answer-sheet";
+import {
+  AttemptLeaveDialog,
+  ExamUnitPager,
+} from "./components/attempt-controls";
+import { SubmitAttemptDialog } from "./components/attempt-submit-dialog";
+import { ExamHeader } from "./components/exam-header";
+import { useAttemptSession } from "./hooks/use-attempt-session";
+import { useExamShortcuts } from "./hooks/use-exam-shortcuts";
+import { useFlaggedQuestions } from "./hooks/use-flagged-questions";
+import { usePracticeNavigation } from "./hooks/use-practice-navigation";
+import { useResponsiveSheet } from "./hooks/use-responsive-sheet";
 
 function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
   const session = useAttemptSession(attempt);
-  const navigation = usePracticeNavigation(!session.saves.settled || session.submitting);
+  const navigation = usePracticeNavigation(
+    !session.saves.settled || session.submitting
+  );
   const { sheetOpen, setSheetOpen, closeSheet } = useResponsiveSheet();
   const { flagged, toggleFlag } = useFlaggedQuestions(attempt.id);
   const [confirm, setConfirm] = useState(false);
   const [unitIndex, setUnitIndex] = useState(0);
   const [focusedQuestionId, setFocusedQuestionId] = useState<string | null>(
-    attempt.questions[0]?.snapshotId ?? null,
+    attempt.questions[0]?.snapshotId ?? null
   );
 
-  const units = useMemo(() => buildExamUnits(attempt.groups, attempt.questions), [attempt]);
+  const units = useMemo(
+    () => buildExamUnits(attempt.groups, attempt.questions),
+    [attempt]
+  );
   const parts = useMemo(
     () => buildPartSummaries(units, session.saves.selected),
-    [units, session.saves.selected],
+    [units, session.saves.selected]
   );
   const safeUnitIndex = Math.min(unitIndex, Math.max(0, units.length - 1));
   const currentUnit = units[safeUnitIndex];
   const activeQuestionIds = useMemo(
     () => new Set(currentUnit?.questions.map((q) => q.snapshotId) ?? []),
-    [currentUnit],
+    [currentUnit]
   );
 
-  const answered = Object.values(session.saves.selected).filter((v) => v !== null).length;
+  const answered = Object.values(session.saves.selected).filter(
+    (v) => v !== null
+  ).length;
   const locked =
     session.submitting ||
     session.submitUncertain ||
     session.closedStatus !== "IN_PROGRESS" ||
     session.expired;
-  const saveState = session.saves.saving ? "saving" : session.saves.failed ? "failed" : "saved";
+  const saveState = session.saves.saving
+    ? "saving"
+    : session.saves.failed
+      ? "failed"
+      : "saved";
   const saveStatus = session.saves.saving
     ? "Đang lưu..."
     : session.saves.failed
@@ -66,7 +84,9 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
       const clamped = Math.max(0, Math.min(nextIndex, units.length - 1));
       setUnitIndex(clamped);
       const nextUnit = units[clamped];
-      setFocusedQuestionId(targetQuestionId ?? nextUnit?.questions[0]?.snapshotId ?? null);
+      setFocusedQuestionId(
+        targetQuestionId ?? nextUnit?.questions[0]?.snapshotId ?? null
+      );
       requestAnimationFrame(() => {
         if (targetQuestionId) {
           document
@@ -75,26 +95,32 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
           return;
         }
         const pane = document.querySelector(".exam-main-pane");
-        if (pane && pane.scrollTop > 0) pane.scrollTo({ top: 0, behavior: "smooth" });
+        if (pane && pane.scrollTop > 0)
+          pane.scrollTo({ top: 0, behavior: "smooth" });
         if (typeof window !== "undefined" && window.scrollY > 0) {
           window.scrollTo({ top: 0, behavior: "smooth" });
         }
       });
     },
-    [units],
+    [units]
   );
 
   const findNextQuestion = (predicate: (qId: string) => boolean) => {
     const list = attempt.questions;
     if (list.length === 0) return null;
-    const start = Math.max(0, list.findIndex((q) => q.snapshotId === focusedQuestionId) + 1);
+    const start = Math.max(
+      0,
+      list.findIndex((q) => q.snapshotId === focusedQuestionId) + 1
+    );
     for (let offset = 0; offset < list.length; offset++) {
       const candidate = list[(start + offset) % list.length];
       if (predicate(candidate.snapshotId)) return candidate.snapshotId;
     }
     return null;
   };
-  const nextUnansweredId = findNextQuestion((id) => !session.saves.selected[id]);
+  const nextUnansweredId = findNextQuestion(
+    (id) => !session.saves.selected[id]
+  );
   const nextFlaggedId = findNextQuestion((id) => flagged.has(id));
 
   const jumpToQuestion = (snapshotId: string | null) => {
@@ -123,7 +149,10 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
   return (
     <>
       {navigation.destination && (
-        <AttemptLeaveDialog onStay={navigation.stay} onLeave={navigation.leave} />
+        <AttemptLeaveDialog
+          onStay={navigation.stay}
+          onLeave={navigation.leave}
+        />
       )}
 
       <ExamHeader
@@ -156,7 +185,7 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
         />
       )}
       {session.studyWarning && (
-        <p role="status" className="my-4 rounded-control bg-lavender-wash p-4">
+        <p role="status" className="rounded-control bg-lavender-wash my-4 p-4">
           {session.studyWarning}
         </p>
       )}
@@ -173,7 +202,7 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
         />
       )}
       {session.expired && (
-        <p role="status" className="my-4 rounded-control bg-lavender-wash p-4">
+        <p role="status" className="rounded-control bg-lavender-wash my-4 p-4">
           Đã hết thời gian. Đang xác nhận kết quả trên máy chủ...
         </p>
       )}
@@ -182,7 +211,10 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
         <EmptyState
           title="Bài luyện đã đóng"
           action={
-            <Link className={buttonVariants({ variant: "primary" })} href={retryRoute}>
+            <Link
+              className={buttonVariants({ variant: "primary" })}
+              href={retryRoute}
+            >
               Chọn bài luyện khác
             </Link>
           }
@@ -193,7 +225,7 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
         <div
           className={cn(
             "grid grid-cols-1 items-start gap-5",
-            sheetOpen && "lg:grid-cols-[minmax(0,1fr)_224px]",
+            sheetOpen && "lg:grid-cols-[minmax(0,1fr)_224px]"
           )}
         >
           <div className="exam-main-pane @container grid min-w-0 gap-5">
@@ -229,7 +261,8 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
             onClose={() => closeSheet(true)}
             onJumpToQuestion={(snapshotId) => {
               jumpToQuestion(snapshotId);
-              if (!window.matchMedia("(min-width: 1024px)").matches) closeSheet(true);
+              if (!window.matchMedia("(min-width: 1024px)").matches)
+                closeSheet(true);
             }}
           />
         </div>
@@ -251,7 +284,10 @@ function AttemptSession({ attempt }: { attempt: ActiveAttempt }) {
 }
 
 function AttemptLoader({ id }: { id: string }) {
-  const load = useCallback((signal: AbortSignal) => fetchAttempt(id, signal), [id]);
+  const load = useCallback(
+    (signal: AbortSignal) => fetchAttempt(id, signal),
+    [id]
+  );
   const { data, error, reload, isLoading } = useApiResource(load);
   if (!data) {
     return error ? (
@@ -262,7 +298,9 @@ function AttemptLoader({ id }: { id: string }) {
   }
   return (
     <>
-      {error && <ErrorState message={error} onRetry={reload} variant="inline" />}
+      {error && (
+        <ErrorState message={error} onRetry={reload} variant="inline" />
+      )}
       {isLoading && <p role="status">Đang đồng bộ bài luyện...</p>}
       <AttemptSession key={data.id} attempt={data} />
     </>
@@ -272,15 +310,21 @@ function AttemptLoader({ id }: { id: string }) {
 export function AttemptPage() {
   const id = useSearchParams().get("attempt");
   return (
-    <main className="exam-page mx-auto w-full min-w-0 max-w-[1680px] px-[clamp(16px,2vw,32px)] pt-6 pb-16">
+    <main className="exam-page mx-auto w-full max-w-[1680px] min-w-0 px-[clamp(16px,2vw,32px)] pt-6 pb-16">
       {id && !isUuid(id) ? (
         <>
           <ErrorState message="Mã bài luyện không hợp lệ." />
           <div className="my-5 flex flex-wrap gap-3">
-            <Link className={buttonVariants({ variant: "ghost" })} href="/learn/results">
+            <Link
+              className={buttonVariants({ variant: "ghost" })}
+              href="/learn/results"
+            >
               Xem lịch sử bài luyện
             </Link>
-            <Link className={buttonVariants({ variant: "primary" })} href="/learn/toeic">
+            <Link
+              className={buttonVariants({ variant: "primary" })}
+              href="/learn/toeic"
+            >
               Bắt đầu bài luyện TOEIC
             </Link>
           </div>
@@ -291,7 +335,10 @@ export function AttemptPage() {
         <EmptyState
           title="Chưa chọn bài luyện"
           action={
-            <Link className={buttonVariants({ variant: "primary" })} href="/learn/toeic">
+            <Link
+              className={buttonVariants({ variant: "primary" })}
+              href="/learn/toeic"
+            >
               Chọn bài luyện TOEIC
             </Link>
           }

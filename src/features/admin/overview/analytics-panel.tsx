@@ -2,10 +2,13 @@
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ContentBreakdownCard, UsersBreakdownCard } from "./content-users-cards";
-import { DailyTrendCard } from "./daily-trend-card";
+import {
+  ContentBreakdownCard,
+  UsersBreakdownCard,
+} from "./cards/content-users-cards";
+import { DailyTrendCard } from "./cards/daily-trend-card";
 import type { AdminOverviewAnalytics } from "./overview.model";
-import { PracticeBreakdownCard } from "./practice-breakdown-card";
+import { PracticeBreakdownCard } from "./cards/practice-breakdown-card";
 import type { OverviewAnalyticsDays } from "./use-admin-overview";
 
 const PERIOD_OPTIONS: readonly OverviewAnalyticsDays[] = [7, 14, 30];
@@ -30,16 +33,16 @@ export function AnalyticsPanel({
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span className="mb-1 block text-xs font-extrabold tracking-[0.14em] text-indigo-deep uppercase">
+          <span className="text-indigo-deep mb-1 block text-xs font-extrabold tracking-[0.14em] uppercase">
             PHÂN TÍCH HỆ THỐNG
           </span>
-          <h2 className="m-0 font-display text-lg font-black text-ink">
+          <h2 className="font-display text-ink m-0 text-lg font-black">
             Biểu đồ &amp; Phân bổ <em className="text-indigo">vận hành</em>
           </h2>
         </div>
 
         <div
-          className="inline-flex flex-wrap gap-1.5 rounded-pill border border-[var(--glass-line)] bg-white/75 p-1"
+          className="rounded-pill inline-flex flex-wrap gap-1.5 border border-[var(--glass-line)] bg-white/75 p-1"
           role="group"
           aria-label="Khung thời gian phân tích"
         >
@@ -59,11 +62,14 @@ export function AnalyticsPanel({
       </div>
 
       {isLoading && !analytics ? (
-        <div className="grid grid-cols-1 gap-[18px] min-[960px]:grid-cols-2" aria-hidden="true">
+        <div
+          className="grid grid-cols-1 gap-[18px] min-[960px]:grid-cols-2"
+          aria-hidden="true"
+        >
           {Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
-              className="flex flex-col gap-3 rounded-card-md border border-[var(--glass-line)] bg-white/80 p-4"
+              className="rounded-card-md flex flex-col gap-3 border border-[var(--glass-line)] bg-white/80 p-4"
             >
               <Skeleton className="h-5 w-40" />
               <Skeleton className="h-24 w-full" />
@@ -72,7 +78,9 @@ export function AnalyticsPanel({
           ))}
         </div>
       ) : !analytics ? (
-        <p className="m-0 font-semibold text-text-muted">Chưa có dữ liệu phân tích để hiển thị.</p>
+        <p className="text-text-muted m-0 font-semibold">
+          Chưa có dữ liệu phân tích để hiển thị.
+        </p>
       ) : (
         <div className="grid grid-cols-1 gap-[18px] min-[960px]:grid-cols-2">
           <DailyTrendCard analytics={analytics} />

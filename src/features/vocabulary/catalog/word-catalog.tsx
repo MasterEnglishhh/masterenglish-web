@@ -8,7 +8,7 @@ import { WordDetail } from "./word-detail";
 import { WordFilterBar } from "./word-filter-bar";
 import { WordPage } from "./word-page";
 import { isUuid } from "@/lib/http/api-validation";
-import { ErrorState } from "@/components/shared/error-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 
 /** Tra từ / sổ tay: giữ bộ lọc và trang trên URL, hiện chi tiết khi có `?word=`. */
 export function WordCatalog({ mode }: { mode: WordListMode }) {
@@ -27,14 +27,16 @@ export function WordCatalog({ mode }: { mode: WordListMode }) {
     (updates: Record<string, string | null>) => {
       const next = new URLSearchParams(query);
       next.set("view", mode);
-      Object.entries(updates).forEach(([key, value]) => (value ? next.set(key, value) : next.delete(key)));
+      Object.entries(updates).forEach(([key, value]) =>
+        value ? next.set(key, value) : next.delete(key)
+      );
       router.push("/learn/vocabulary?" + next.toString(), { scroll: false });
     },
-    [query, mode, router],
+    [query, mode, router]
   );
   const changePage = useCallback(
     (value: number) => navigate({ page: value ? String(value) : null }),
-    [navigate],
+    [navigate]
   );
   const reload = () => setAttempt((value) => value + 1);
   if (wordId && !isUuid(wordId))
@@ -58,7 +60,14 @@ export function WordCatalog({ mode }: { mode: WordListMode }) {
     <>
       <WordFilterBar mode={mode} filter={filter} onSearch={navigate} />
       <WordPage
-        key={[mode, page, filter.q, filter.cefrLevel, filter.partOfSpeech, attempt].join(":")}
+        key={[
+          mode,
+          page,
+          filter.q,
+          filter.cefrLevel,
+          filter.partOfSpeech,
+          attempt,
+        ].join(":")}
         mode={mode}
         page={page}
         filter={filter}

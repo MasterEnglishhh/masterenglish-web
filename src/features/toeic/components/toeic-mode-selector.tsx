@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { ErrorState } from "@/components/shared/error-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -50,8 +50,7 @@ export function ToeicModeSelector({
     [data.partBreakdown]
   );
   const allSelected =
-    allPartNumbers.length > 0 &&
-    selectedParts.length === allPartNumbers.length;
+    allPartNumbers.length > 0 && selectedParts.length === allPartNumbers.length;
   const sortedSelectedParts = useMemo(
     () => [...selectedParts].sort((a, b) => a - b),
     [selectedParts]
@@ -80,9 +79,7 @@ export function ToeicModeSelector({
   }
 
   const practiceDisabled =
-    blocked ||
-    launch.pending ||
-    (canPickParts && selectedParts.length === 0);
+    blocked || launch.pending || (canPickParts && selectedParts.length === 0);
 
   return (
     <Card
@@ -94,11 +91,16 @@ export function ToeicModeSelector({
       <Tabs value={effectiveTab} onValueChange={handleTabChange}>
         <TabsList aria-label="Chế độ làm bài TOEIC">
           <TabsTrigger value="PRACTICE">Luyện tập</TabsTrigger>
-          {supportsExam && <TabsTrigger value="EXAM">Làm full test</TabsTrigger>}
+          {supportsExam && (
+            <TabsTrigger value="EXAM">Làm full test</TabsTrigger>
+          )}
         </TabsList>
 
         {availabilityChecking && (
-          <p role="status" className="mt-3 text-sm font-semibold text-text-muted">
+          <p
+            role="status"
+            className="text-text-muted mt-3 text-sm font-semibold"
+          >
             Đang kiểm tra trạng thái bộ đề...
           </p>
         )}
@@ -109,17 +111,23 @@ export function ToeicModeSelector({
             onRetry={onRetryAvailability}
           />
         )}
-        {!availabilityChecking && !availabilityError && blocked && availability && (
-          <p role="status" className="mt-3 text-sm font-semibold text-text-muted">
-            Bộ đề tạm chưa sẵn sàng ({availability.status}).
-          </p>
-        )}
+        {!availabilityChecking &&
+          !availabilityError &&
+          blocked &&
+          availability && (
+            <p
+              role="status"
+              className="text-text-muted mt-3 text-sm font-semibold"
+            >
+              Bộ đề tạm chưa sẵn sàng ({availability.status}).
+            </p>
+          )}
 
         <TabsContent value="PRACTICE" className="mt-4">
           {data.partBreakdown.length > 0 && (
             <>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h3 className="m-0 text-[1.05rem] font-black text-ink">
+                <h3 className="text-ink m-0 text-[1.05rem] font-black">
                   {canPickParts
                     ? "Chọn phần thi muốn luyện"
                     : "Các phần thi trong bộ đề"}
@@ -150,7 +158,7 @@ export function ToeicModeSelector({
                     </Button>
                   </div>
                 ) : (
-                  <span className="text-sm text-text-muted">
+                  <span className="text-text-muted text-sm">
                     Bộ đề này luyện toàn bộ phần thi
                   </span>
                 )}
@@ -161,17 +169,17 @@ export function ToeicModeSelector({
                   const checked = selectedParts.includes(part.partNumber);
                   const partInfo = (
                     <div className="grid min-w-0 gap-1">
-                      <strong className="text-[14.5px] font-extrabold text-ink">
+                      <strong className="text-ink text-[14.5px] font-extrabold">
                         Part {part.partNumber} · {part.title}
                       </strong>
-                      <span className="text-[12.5px] font-bold text-indigo-deep">
+                      <span className="text-indigo-deep text-[12.5px] font-bold">
                         {part.questionCount === null
                           ? "Số câu được chọn khi bắt đầu"
                           : `${part.questionCount} câu`}
                         {part.groupCount ? ` · ${part.groupCount} nhóm` : ""}
                       </span>
                       {part.description && (
-                        <p className="m-0 text-[13px] leading-normal text-text-muted">
+                        <p className="text-text-muted m-0 text-[13px] leading-normal">
                           {part.description}
                         </p>
                       )}
@@ -182,22 +190,22 @@ export function ToeicModeSelector({
                       {canPickParts ? (
                         <label
                           className={cn(
-                            "flex cursor-pointer items-start gap-3 rounded-card-md border-[1.5px] px-4 py-3.5 transition-colors",
+                            "rounded-card-md flex cursor-pointer items-start gap-3 border-[1.5px] px-4 py-3.5 transition-colors",
                             checked
                               ? "border-indigo bg-lavender-wash"
-                              : "border-border-subtle bg-[var(--glass-bg-solid)] hover:border-indigo"
+                              : "border-border-subtle hover:border-indigo bg-[var(--glass-bg-solid)]"
                           )}
                         >
                           <input
                             type="checkbox"
-                            className="mt-0.5 h-5 w-5 flex-none cursor-pointer accent-indigo"
+                            className="accent-indigo mt-0.5 h-5 w-5 flex-none cursor-pointer"
                             checked={checked}
                             onChange={() => togglePart(part.partNumber)}
                           />
                           {partInfo}
                         </label>
                       ) : (
-                        <div className="flex items-start gap-3 rounded-card-md border-[1.5px] border-border-subtle bg-[var(--glass-bg-solid)] px-4 py-3.5">
+                        <div className="rounded-card-md border-border-subtle flex items-start gap-3 border-[1.5px] bg-[var(--glass-bg-solid)] px-4 py-3.5">
                           {partInfo}
                         </div>
                       )}
@@ -209,12 +217,15 @@ export function ToeicModeSelector({
           )}
 
           <div className="grid max-w-[320px] gap-2">
-            <label htmlFor="toeic-time-limit" className="text-sm font-extrabold text-ink">
+            <label
+              htmlFor="toeic-time-limit"
+              className="text-ink text-sm font-extrabold"
+            >
               Giới hạn thời gian (Để trống để làm không giới hạn)
             </label>
             <select
               id="toeic-time-limit"
-              className="min-h-11 w-full rounded-card-sm border border-border-subtle bg-[var(--glass-bg-solid)] px-3.5 py-2.5 text-base font-semibold text-ink sm:text-sm"
+              className="rounded-card-sm border-border-subtle text-ink min-h-11 w-full border bg-[var(--glass-bg-solid)] px-3.5 py-2.5 text-base font-semibold sm:text-sm"
               value={timeLimitMinutes}
               onChange={(e) => {
                 launch.reset();
@@ -261,22 +272,22 @@ export function ToeicModeSelector({
 
         {supportsExam && (
           <TabsContent value="EXAM" className="mt-4">
-            <div className="grid gap-2.5 rounded-card-md border border-lavender-line bg-lavender-wash px-5 py-4.5">
-              <p className="m-0 font-bold leading-relaxed text-ink">
+            <div className="rounded-card-md border-lavender-line bg-lavender-wash grid gap-2.5 border px-5 py-4.5">
+              <p className="text-ink m-0 leading-relaxed font-bold">
                 Sẵn sàng để bắt đầu làm full test? Để đạt được kết quả chính xác
                 nhất, bạn hãy dành trọn {examMinutes} phút cho bài thi này.
               </p>
-              <ul className="m-0 grid gap-1.5 pl-5 text-sm leading-normal text-text-muted">
+              <ul className="text-text-muted m-0 grid gap-1.5 pl-5 text-sm leading-normal">
                 <li>
                   Bao gồm toàn bộ các phần của bộ đề theo đúng cấu trúc đề thi.
                 </li>
                 <li>
-                  Đồng hồ đếm ngược {examMinutes} phút và tự động nộp bài khi hết
-                  giờ.
+                  Đồng hồ đếm ngược {examMinutes} phút và tự động nộp bài khi
+                  hết giờ.
                 </li>
                 <li>
-                  Đáp án, giải thích và bản chép lời chi tiết được mở sau khi nộp
-                  bài.
+                  Đáp án, giải thích và bản chép lời chi tiết được mở sau khi
+                  nộp bài.
                 </li>
               </ul>
             </div>

@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { ErrorState } from "@/components/shared/error-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Pagination } from "@/components/ui/pagination";
+import { Pagination } from "@/components/ui/data-display/pagination";
 import type { AttemptHistory } from "@/features/practice";
 import { formatAttemptModeAndParts, formatDuration } from "../toeic.model";
 
@@ -38,7 +38,10 @@ export function ToeicSetHistory({
       className="grid gap-4 p-5 sm:p-7"
       aria-labelledby="toeic-history-heading"
     >
-      <h2 id="toeic-history-heading" className="m-0 text-xl font-black text-ink">
+      <h2
+        id="toeic-history-heading"
+        className="text-ink m-0 text-xl font-black"
+      >
         Kết quả làm bài của bạn
       </h2>
       {error ? (
@@ -46,16 +49,18 @@ export function ToeicSetHistory({
       ) : isLoading && !hasData ? (
         <p role="status">Đang tải lịch sử làm bài...</p>
       ) : submittedAttempts.length === 0 ? (
-        <p className="m-0 text-sm text-text-muted">
+        <p className="text-text-muted m-0 text-sm">
           Bạn chưa hoàn thành lượt nào cho bộ đề này.
         </p>
       ) : (
         <div className="max-w-full overflow-x-auto">
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="border-b border-border-subtle text-left text-xs font-extrabold tracking-wider text-text-muted uppercase">
+              <tr className="border-border-subtle text-text-muted border-b text-left text-xs font-extrabold tracking-wider uppercase">
                 <th className="px-3.5 py-3 whitespace-nowrap">Ngày làm</th>
-                <th className="px-3.5 py-3 whitespace-nowrap">Chế độ &amp; Phần thi</th>
+                <th className="px-3.5 py-3 whitespace-nowrap">
+                  Chế độ &amp; Phần thi
+                </th>
                 <th className="px-3.5 py-3 whitespace-nowrap">Kết quả</th>
                 <th className="px-3.5 py-3 whitespace-nowrap">Thời gian làm</th>
                 <th className="px-3.5 py-3 whitespace-nowrap" />
@@ -71,7 +76,7 @@ export function ToeicSetHistory({
                 return (
                   <tr
                     key={item.id}
-                    className="border-b border-border-subtle font-semibold tabular-nums text-ink"
+                    className="border-border-subtle text-ink border-b font-semibold tabular-nums"
                   >
                     <td className="px-3.5 py-3 align-middle">
                       {new Date(
@@ -86,7 +91,7 @@ export function ToeicSetHistory({
                         {item.correctCount ?? 0}/{item.totalCount}
                       </strong>
                       {hasLR && (
-                        <span className="mt-0.5 block text-[12.5px] text-text-muted">
+                        <span className="text-text-muted mt-0.5 block text-[12.5px]">
                           L {item.listeningCorrect} · R {item.readingCorrect}
                         </span>
                       )}
@@ -96,7 +101,10 @@ export function ToeicSetHistory({
                     </td>
                     <td className="px-3.5 py-3 align-middle">
                       <Link
-                        className={buttonVariants({ variant: "ghost", size: "sm" })}
+                        className={buttonVariants({
+                          variant: "ghost",
+                          size: "sm",
+                        })}
                         href={`/learn/results?attempt=${encodeURIComponent(item.id)}`}
                       >
                         Xem chi tiết

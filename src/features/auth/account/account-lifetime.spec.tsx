@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { act, fireEvent, render } from "@testing-library/react";
 import { beforeEach, describe, it, vi } from "vitest";
 import type { ApiResult } from "@/lib/http/result";
-import type { AuthUser } from "../session/auth.model";
+import type { AuthUser } from "../session/model/auth.model";
 import { AccountSettings } from "./account-settings";
 
 const accepted: AuthUser[] = [];
@@ -19,11 +19,11 @@ const sampleUser: AuthUser = {
 
 let updateProfileHandler: (
   input: { firstName: string; lastName: string; phone: string },
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ) => Promise<ApiResult<AuthUser>>;
 let changePasswordHandler: (
   input: { currentPassword: string; newPassword: string },
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ) => Promise<ApiResult<void>>;
 
 vi.mock("../session/use-auth-session", () => ({
@@ -41,11 +41,11 @@ vi.mock("./account-security-cards", () => ({
 vi.mock("./account.api", () => ({
   updateProfile: (
     input: { firstName: string; lastName: string; phone: string },
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ) => updateProfileHandler(input, signal),
   changePassword: (
     input: { currentPassword: string; newPassword: string },
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ) => changePasswordHandler(input, signal),
 }));
 
@@ -61,13 +61,17 @@ describe("AccountSettings unmount lifetime", () => {
       const pending = (_input: unknown, requestSignal?: AbortSignal) => {
         capturedSignal = requestSignal;
         return new Promise<ApiResult<AuthUser> & ApiResult<void>>((resolve) => {
-          release = resolve as (value: ApiResult<AuthUser> & ApiResult<void>) => void;
+          release = resolve as (
+            value: ApiResult<AuthUser> & ApiResult<void>
+          ) => void;
         });
       };
       updateProfileHandler = pending as typeof updateProfileHandler;
       changePasswordHandler = pending as typeof changePasswordHandler;
 
-      const replaceSpy = vi.spyOn(window.location, "replace").mockImplementation(() => {});
+      const replaceSpy = vi
+        .spyOn(window.location, "replace")
+        .mockImplementation(() => {});
       try {
         const view = render(<AccountSettings />);
         const forms = view.container.querySelectorAll("form");
@@ -77,7 +81,8 @@ describe("AccountSettings unmount lifetime", () => {
         view.unmount();
         assert.equal(capturedSignal?.aborted, true);
         await act(async () => {
-          release({ ok: true, data: sampleUser } as ApiResult<AuthUser> & ApiResult<void>);
+          release({ ok: true, data: sampleUser } as ApiResult<AuthUser> &
+            ApiResult<void>);
         });
         assert.deepEqual(accepted, []);
         assert.equal(replaceSpy.mock.calls.length, 0);

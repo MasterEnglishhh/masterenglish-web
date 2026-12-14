@@ -3,19 +3,22 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { AlertTriangle, Info, ShieldAlert } from "lucide-react";
 import { useMemo } from "react";
-import { EmptyState } from "@/components/shared/empty-state";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { Badge } from "@/components/ui/badge";
-import { DataTable } from "@/components/ui/data-table";
-import { Pagination } from "@/components/ui/pagination";
+import { DataTable } from "@/components/ui/data-display/data-table";
+import { Pagination } from "@/components/ui/data-display/pagination";
 import type { PageResponse } from "@/lib/http/http";
 import { AdminFilterBar } from "../shared/admin-filter-bar";
-import { AUDIT_ACTION_LABELS, AUDIT_ENTITY_LABELS } from "../shared/labels.model";
+import {
+  AUDIT_ACTION_LABELS,
+  AUDIT_ENTITY_LABELS,
+} from "../shared/labels.model";
 import type {
   AuditEntityFilter,
   AuditLogEntry,
   SystemResource,
 } from "./system.model";
-import { SystemSectionStatus } from "./system-section-status";
+import { SystemSectionStatus } from "./panels/system-section-status";
 
 interface AuditLogsTableProps {
   logs: SystemResource<PageResponse<AuditLogEntry>>;
@@ -32,7 +35,7 @@ function SeverityIcon({ severity }: { severity: AuditLogEntry["severity"] }) {
     return (
       <ShieldAlert
         size={14}
-        className="shrink-0 text-danger-ink"
+        className="text-danger-ink shrink-0"
         aria-label="Nghiêm trọng"
       />
     );
@@ -41,7 +44,7 @@ function SeverityIcon({ severity }: { severity: AuditLogEntry["severity"] }) {
     return (
       <AlertTriangle
         size={14}
-        className="shrink-0 text-warning-ink"
+        className="text-warning-ink shrink-0"
         aria-label="Cảnh báo"
       />
     );
@@ -49,7 +52,7 @@ function SeverityIcon({ severity }: { severity: AuditLogEntry["severity"] }) {
   return (
     <Info
       size={14}
-      className="shrink-0 text-indigo-deep"
+      className="text-indigo-deep shrink-0"
       aria-label="Thông tin"
     />
   );
@@ -64,7 +67,7 @@ const COLUMNS: ColumnDef<AuditLogEntry, unknown>[] = [
       return (
         <div className="flex items-center gap-2 whitespace-nowrap">
           <SeverityIcon severity={log.severity} />
-          <span className="text-xs font-medium text-text-muted">
+          <span className="text-text-muted text-xs font-medium">
             {new Date(log.timestamp).toLocaleTimeString("vi-VN", {
               hour: "2-digit",
               minute: "2-digit",
@@ -79,7 +82,7 @@ const COLUMNS: ColumnDef<AuditLogEntry, unknown>[] = [
     accessorKey: "actorEmail",
     header: "Người thực hiện",
     cell: ({ row }) => (
-      <span className="font-bold text-ink">{row.original.actorEmail}</span>
+      <span className="text-ink font-bold">{row.original.actorEmail}</span>
     ),
   },
   {
@@ -95,8 +98,9 @@ const COLUMNS: ColumnDef<AuditLogEntry, unknown>[] = [
     id: "entity",
     header: "Đối tượng",
     cell: ({ row }) => (
-      <span className="font-semibold text-ink">
-        {AUDIT_ENTITY_LABELS[row.original.entityType] ?? row.original.entityType}
+      <span className="text-ink font-semibold">
+        {AUDIT_ENTITY_LABELS[row.original.entityType] ??
+          row.original.entityType}
         {row.original.entityId && ` · ${row.original.entityId}`}
       </span>
     ),
@@ -105,14 +109,14 @@ const COLUMNS: ColumnDef<AuditLogEntry, unknown>[] = [
     accessorKey: "details",
     header: "Chi tiết tác động",
     cell: ({ row }) => (
-      <span className="text-xs text-text-muted">{row.original.details}</span>
+      <span className="text-text-muted text-xs">{row.original.details}</span>
     ),
   },
   {
     id: "ipAddress",
     header: "Địa chỉ IP",
     cell: ({ row }) => (
-      <span className="font-mono text-xs text-text-muted">
+      <span className="text-text-muted font-mono text-xs">
         {row.original.ipAddress ?? "—"}
       </span>
     ),
@@ -132,16 +136,16 @@ export function AuditLogsTable({
   const rows = useMemo(() => confirmed?.items ?? [], [confirmed?.items]);
 
   return (
-    <section className="glass-card min-w-0 overflow-hidden rounded-card-lg p-6">
+    <section className="glass-card rounded-card-lg min-w-0 overflow-hidden p-6">
       <div className="mb-4">
-        <span className="text-xs font-extrabold tracking-[0.14em] text-indigo-deep uppercase">
+        <span className="text-indigo-deep text-xs font-extrabold tracking-[0.14em] uppercase">
           NHẬT KÝ KIỂM TOÁN
         </span>
-        <h2 className="mt-1 font-display text-xl font-extrabold text-ink">
+        <h2 className="font-display text-ink mt-1 text-xl font-extrabold">
           Sổ cái kiểm toán hệ thống{" "}
-          <em className="italic text-indigo">(Audit Ledger)</em>
+          <em className="text-indigo italic">(Audit Ledger)</em>
         </h2>
-        <p className="mt-1 text-sm text-text-muted">
+        <p className="text-text-muted mt-1 text-sm">
           Ghi lại thao tác quản trị: phân quyền, khóa tài khoản, cấu hình và
           vòng đời nội dung. Đăng nhập của người dùng không được ghi ở đây.
         </p>
@@ -153,7 +157,7 @@ export function AuditLogsTable({
         placeholder="Tìm theo hành động hoặc lý do..."
       >
         <select
-          className="h-11 w-full min-w-0 max-w-full rounded-pill border border-border-subtle bg-white px-4 text-sm font-semibold text-ink focus:border-indigo focus:outline-none sm:w-auto"
+          className="rounded-pill border-border-subtle text-ink focus:border-indigo h-11 w-full max-w-full min-w-0 border bg-white px-4 text-sm font-semibold focus:outline-none sm:w-auto"
           aria-label="Lọc theo đối tượng tác động"
           value={selectedEntity}
           onChange={(e) => onEntityChange(e.target.value as AuditEntityFilter)}
@@ -181,7 +185,7 @@ export function AuditLogsTable({
           getRowId={(log) => log.id}
           footer={
             <Pagination
-              className="border-t border-ink/6 px-5 py-3.5"
+              className="border-ink/6 border-t px-5 py-3.5"
               label="Phân trang nhật ký kiểm toán"
               page={page}
               totalPages={confirmed.totalPages}

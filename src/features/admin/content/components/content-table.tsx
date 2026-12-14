@@ -3,21 +3,28 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
 import { Eye, Plus } from "lucide-react";
-import { EmptyState } from "@/components/shared/empty-state";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DataTable, type DataTableColumnMeta } from "@/components/ui/data-table";
-import { Pagination } from "@/components/ui/pagination";
+import {
+  DataTable,
+  type DataTableColumnMeta,
+} from "@/components/ui/data-display/data-table";
+import { Pagination } from "@/components/ui/data-display/pagination";
 import { AdminFilterBar } from "../../shared/admin-filter-bar";
-import { CreateContentModal } from "../drafts/create-content-modal";
-import { ADMIN_CODE_CLASS, ADMIN_NOTE_CLASS, ADMIN_SELECT_CLASS } from "../drafts/draft-field";
+import { CreateContentModal } from "../drafts/editor/create-content-modal";
+import {
+  ADMIN_CODE_CLASS,
+  ADMIN_NOTE_CLASS,
+  ADMIN_SELECT_CLASS,
+} from "../drafts/editor/draft-field";
 import type {
   ContentFilterState,
   ContentItem,
   ContentStatusFilter,
   ContentType,
 } from "../model/content.model";
-import { ContentPreviewModal } from "./content-preview-modal";
+import { ContentPreviewModal } from "./preview/content-preview-modal";
 import { ContentStatusBadge } from "./content-status-badge";
 import { SetBundleDialog } from "./set-bundle-dialog";
 
@@ -64,7 +71,7 @@ export function ContentTable({
         header: "Mã / Tiêu đề",
         cell: ({ row }) => (
           <div>
-            <div className="font-bold text-ink">{row.original.title}</div>
+            <div className="text-ink font-bold">{row.original.title}</div>
             <code className={ADMIN_CODE_CLASS}>{row.original.code}</code>
           </div>
         ),
@@ -72,12 +79,16 @@ export function ContentTable({
       {
         accessorKey: "module",
         header: "Phân hệ",
-        cell: ({ row }) => <span className="font-semibold text-ink">{row.original.module}</span>,
+        cell: ({ row }) => (
+          <span className="text-ink font-semibold">{row.original.module}</span>
+        ),
       },
       {
         accessorKey: "level",
         header: "Cấp độ",
-        cell: ({ row }) => <Badge variant="neutral">{row.original.level || "Tất cả"}</Badge>,
+        cell: ({ row }) => (
+          <Badge variant="neutral">{row.original.level || "Tất cả"}</Badge>
+        ),
       },
       {
         accessorKey: "versionNo",
@@ -92,7 +103,9 @@ export function ContentTable({
       {
         accessorKey: "author",
         header: "Biên soạn",
-        cell: ({ row }) => <span className="text-text-muted">{row.original.author}</span>,
+        cell: ({ row }) => (
+          <span className="text-text-muted">{row.original.author}</span>
+        ),
       },
       {
         id: "actions",
@@ -111,28 +124,39 @@ export function ContentTable({
             >
               <Eye size={13} aria-hidden="true" /> Thẩm định
             </Button>
-            {row.original.type === "PRACTICE_SET" && row.original.status !== "ARCHIVED" && (
-              <Button variant="ghost" size="sm" onClick={() => setBundleItem(row.original)}>
-                Cả bộ
-              </Button>
-            )}
+            {row.original.type === "PRACTICE_SET" &&
+              row.original.status !== "ARCHIVED" && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setBundleItem(row.original)}
+                >
+                  Cả bộ
+                </Button>
+              )}
           </div>
         ),
       },
     ],
-    [],
+    []
   );
 
   return (
     <div className="space-y-4">
-      <div role="group" aria-label="Lọc theo loại nội dung" className="flex flex-wrap gap-2">
+      <div
+        role="group"
+        aria-label="Lọc theo loại nội dung"
+        className="flex flex-wrap gap-2"
+      >
         {TABS.map((tab) => (
           <Button
             key={tab.value}
             variant={filters.contentType === tab.value ? "primary" : "ghost"}
             size="sm"
             aria-pressed={filters.contentType === tab.value}
-            onClick={() => onFilterChange({ ...filters, contentType: tab.value, page: 1 })}
+            onClick={() =>
+              onFilterChange({ ...filters, contentType: tab.value, page: 1 })
+            }
           >
             {tab.label}
           </Button>
@@ -141,7 +165,9 @@ export function ContentTable({
 
       <AdminFilterBar
         search={filters.search}
-        onSearchChange={(search) => onFilterChange({ ...filters, search, page: 1 })}
+        onSearchChange={(search) =>
+          onFilterChange({ ...filters, search, page: 1 })
+        }
         searchLabel="Tìm nội dung theo tiêu đề hoặc mã"
         placeholder="Tìm theo tiêu đề hoặc mã..."
       >
@@ -186,7 +212,7 @@ export function ContentTable({
           getRowId={(row) => row.id}
           footer={
             <Pagination
-              className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/8 px-5 py-3.5 text-sm text-text-muted"
+              className="border-ink/8 text-text-muted flex flex-wrap items-center justify-between gap-3 border-t px-5 py-3.5 text-sm"
               label="Phân trang nội dung"
               page={filters.page}
               totalPages={totalPages}

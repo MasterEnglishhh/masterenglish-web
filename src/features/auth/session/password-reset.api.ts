@@ -5,7 +5,7 @@ import {
   passwordResetGrantSchema,
   type PasswordResetChallenge,
   type PasswordResetGrant,
-} from "./auth.model";
+} from "./model/auth.model";
 import { authNetworkError, readAuthActionError } from "./session.api";
 
 function invalidResetResponse<T = never>(status: number): ApiResult<T> {
@@ -21,7 +21,7 @@ function invalidResetResponse<T = never>(status: number): ApiResult<T> {
 }
 
 export async function requestPasswordReset(
-  email: string,
+  email: string
 ): Promise<ApiResult<PasswordResetChallenge>> {
   try {
     const res = await postAuth("password/forgot", { email: email.trim() });

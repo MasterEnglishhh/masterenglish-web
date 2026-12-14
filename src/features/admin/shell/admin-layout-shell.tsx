@@ -3,14 +3,14 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AdminContentTransition } from "./admin-content-transition";
-import { AdminMobileNav } from "./admin-mobile-nav";
-import { AdminSidebar } from "./admin-sidebar";
-import { AdminTopbar } from "./admin-topbar";
+import { AdminMobileNav } from "./navigation/admin-mobile-nav";
+import { AdminSidebar } from "./navigation/admin-sidebar";
+import { AdminTopbar } from "./navigation/admin-topbar";
 
 /** Khung cổng quản trị: nền pastel, thanh bên kính (màn rộng), thanh đầu, điều hướng ngang (màn hẹp) và chân trang. */
 export function AdminLayoutShell({ children }: { children: ReactNode }) {
   return (
-    <div className="block min-h-screen app-pastel-bg text-ink min-[900px]:grid min-[900px]:grid-cols-[264px_minmax(0,1fr)]">
+    <div className="app-pastel-bg text-ink block min-h-screen min-[900px]:grid min-[900px]:grid-cols-[264px_minmax(0,1fr)]">
       <AdminSidebar />
       <div className="flex min-h-screen min-w-0 flex-col">
         <AdminTopbar />
@@ -21,12 +21,12 @@ export function AdminLayoutShell({ children }: { children: ReactNode }) {
           <AdminContentTransition>{children}</AdminContentTransition>
         </main>
 
-        <footer className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 px-[clamp(16px,4vw,56px)] pt-5 pb-7 text-[13px] font-semibold text-text-muted">
+        <footer className="text-text-muted flex flex-wrap items-center justify-between gap-x-5 gap-y-2 px-[clamp(16px,4vw,56px)] pt-5 pb-7 text-[13px] font-semibold">
           <span>© 2026 MasterEnglish · Cổng quản trị</span>
           <nav aria-label="Liên kết cuối trang quản trị" className="flex gap-1">
             <Link
               href="/"
-              className="inline-flex min-h-11 items-center rounded-pill px-3 font-extrabold text-indigo-deep transition-colors hover:bg-lavender"
+              className="rounded-pill text-indigo-deep hover:bg-lavender inline-flex min-h-11 items-center px-3 font-extrabold transition-colors"
             >
               Trang chủ
             </Link>

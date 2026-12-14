@@ -1,7 +1,7 @@
 // Toàn bộ chữ trên landing nằm ở đây. Quy tắc trung thực: không số liệu người dùng,
 // không đánh giá/lời chứng thực/logo đối tác; mọi giao diện mô phỏng gắn "Ví dụ minh họa".
 
-import type { Status } from "@/components/shared/status-badge";
+import type { Status } from "@/components/shared/feedback/status-badge";
 
 export const CTA_NOTE = "Miễn phí hoàn toàn · Đăng ký bằng email";
 
@@ -67,8 +67,16 @@ export const AUDIENCE = {
 export const HOW = {
   kicker: "03 / CÁCH HỌC",
   steps: [
-    { n: "01", title: "Chọn điều muốn học", body: "Một bộ từ, hoặc những từ bạn đã lưu trong sổ tay." },
-    { n: "02", title: "Luyện trong ngữ cảnh", body: "Xem từ cùng ví dụ, nghe phát âm mẫu của từ." },
+    {
+      n: "01",
+      title: "Chọn điều muốn học",
+      body: "Một bộ từ, hoặc những từ bạn đã lưu trong sổ tay.",
+    },
+    {
+      n: "02",
+      title: "Luyện trong ngữ cảnh",
+      body: "Xem từ cùng ví dụ, nghe phát âm mẫu của từ.",
+    },
     {
       n: "03",
       title: "Ôn lại đúng lúc sắp quên",

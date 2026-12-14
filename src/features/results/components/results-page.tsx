@@ -3,21 +3,16 @@
 import Link from "next/link";
 import { useCallback, useSyncExternalStore } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { EmptyState } from "@/components/shared/empty-state";
-import { ErrorState } from "@/components/shared/error-state";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Pagination } from "@/components/ui/pagination";
-import {
-  AttemptReview,
-  fetchHistory,
-  fetchResults,
-  fetchTopicStatistics,
-} from "@/features/practice";
+import { Pagination } from "@/components/ui/data-display/pagination";
+import { AttemptReview, fetchHistory, fetchResults } from "@/features/practice";
 import { ProgressView } from "@/features/vocabulary";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { dateRange } from "../date-range.model";
-import { fetchGrammarTopicsProgress } from "../results.api";
+import { GrammarStatistics } from "./grammar-statistics";
 import { MistakesView } from "./mistakes-view";
 import { StatisticsPanel } from "./statistics-panel";
 
@@ -44,72 +39,6 @@ function ResultDetail({ id }: { id: string }) {
         !error && <p role="status">Đang tải kết quả...</p>
       )}
     </>
-  );
-}
-
-function GrammarStatistics({ from, to }: { from?: string; to?: string }) {
-  const load = useCallback(
-    async (signal: AbortSignal) => {
-      const [statsRes, topicsRes] = await Promise.all([
-        fetchTopicStatistics(signal, from && to ? { from, to } : undefined),
-        fetchGrammarTopicsProgress(signal),
-      ]);
-      if (!statsRes.ok) return statsRes;
-      const topicNames: Record<string, string> = {};
-      if (topicsRes.ok) {
-        for (const t of topicsRes.data) topicNames[t.topicId] = t.name;
-      }
-      return {
-        ...statsRes,
-        data: { stats: statsRes.data, topicNames },
-      };
-    },
-    [from, to]
-  );
-  const { data, error, reload } = useApiResource(load);
-  return (
-    <Card variant="glass" padding="none" className="min-w-0 p-5 sm:p-6 break-words">
-      <h2 className="mt-0 font-black text-ink">Thống kê ngữ pháp theo chủ điểm</h2>
-      <p className="leading-relaxed text-text-muted">
-        Tổng hợp các câu đã nộp, bao gồm bài luyện kết hợp nhiều chủ điểm.
-      </p>
-      {error && (
-        <ErrorState variant="inline" message={error} onRetry={reload} />
-      )}
-      {data ? (
-        data.stats.length ? (
-          <ul className="m-0 grid list-none gap-3 p-0">
-            {data.stats.map((item) => (
-              <li
-                key={item.topicId}
-                className="border-b border-border-subtle py-2.5"
-              >
-                <Link
-                  href={`/learn/grammar?topic=${item.topicId}`}
-                  className="block min-h-11"
-                >
-                  <strong className="block text-ink">
-                    {data.topicNames[item.topicId] ??
-                      `Chủ điểm · ${item.topicId.slice(0, 8)}`}
-                  </strong>
-                  <span className="mt-1 block text-text-muted">
-                    {item.attemptCount} lượt · {item.correctCount}/
-                    {item.questionCount} câu đúng ·{" "}
-                    {item.accuracyPercent === null
-                      ? "Chưa có dữ liệu"
-                      : `${item.accuracyPercent}%`}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-text-muted">Chưa có thống kê từ bài luyện đã nộp.</p>
-        )
-      ) : (
-        !error && <p role="status">Đang tải thống kê...</p>
-      )}
-    </Card>
   );
 }
 
@@ -156,10 +85,10 @@ function History() {
   return (
     <>
       <div className="my-5 flex flex-wrap items-end gap-4">
-        <label className="grid min-w-0 flex-[1_1_160px] gap-2 font-bold text-ink">
+        <label className="text-ink grid min-w-0 flex-[1_1_160px] gap-2 font-bold">
           Loại bài
           <select
-            className="min-h-11 w-full min-w-0 rounded-card-sm border border-border-subtle bg-[var(--glass-bg-solid)] px-3.5 py-2.5 text-base font-semibold text-ink sm:text-sm"
+            className="rounded-card-sm border-border-subtle text-ink min-h-11 w-full min-w-0 border bg-[var(--glass-bg-solid)] px-3.5 py-2.5 text-base font-semibold sm:text-sm"
             value={category}
             onChange={(e) => update("category", e.target.value)}
           >
@@ -169,10 +98,10 @@ function History() {
             <option value="VOCABULARY">Từ vựng</option>
           </select>
         </label>
-        <label className="grid min-w-0 flex-[1_1_160px] gap-2 font-bold text-ink">
+        <label className="text-ink grid min-w-0 flex-[1_1_160px] gap-2 font-bold">
           Trạng thái
           <select
-            className="min-h-11 w-full min-w-0 rounded-card-sm border border-border-subtle bg-[var(--glass-bg-solid)] px-3.5 py-2.5 text-base font-semibold text-ink sm:text-sm"
+            className="rounded-card-sm border-border-subtle text-ink min-h-11 w-full min-w-0 border bg-[var(--glass-bg-solid)] px-3.5 py-2.5 text-base font-semibold sm:text-sm"
             value={status}
             onChange={(e) => update("status", e.target.value)}
           >
@@ -182,20 +111,20 @@ function History() {
             <option value="ABANDONED">Đã đóng</option>
           </select>
         </label>
-        <label className="grid min-w-0 flex-[1_1_160px] gap-2 font-bold text-ink">
+        <label className="text-ink grid min-w-0 flex-[1_1_160px] gap-2 font-bold">
           Từ ngày
           <input
-            className="min-h-11 w-full min-w-0 rounded-card-sm border border-border-subtle bg-[var(--glass-bg-solid)] px-3.5 py-2.5 text-base font-semibold text-ink sm:text-sm"
+            className="rounded-card-sm border-border-subtle text-ink min-h-11 w-full min-w-0 border bg-[var(--glass-bg-solid)] px-3.5 py-2.5 text-base font-semibold sm:text-sm"
             type="date"
             max={today}
             value={fromDraft}
             onChange={(e) => update("from", e.target.value)}
           />
         </label>
-        <label className="grid min-w-0 flex-[1_1_160px] gap-2 font-bold text-ink">
+        <label className="text-ink grid min-w-0 flex-[1_1_160px] gap-2 font-bold">
           Đến ngày
           <input
-            className="min-h-11 w-full min-w-0 rounded-card-sm border border-border-subtle bg-[var(--glass-bg-solid)] px-3.5 py-2.5 text-base font-semibold text-ink sm:text-sm"
+            className="rounded-card-sm border-border-subtle text-ink min-h-11 w-full min-w-0 border bg-[var(--glass-bg-solid)] px-3.5 py-2.5 text-base font-semibold sm:text-sm"
             type="date"
             max={today}
             value={toDraft}
@@ -217,10 +146,10 @@ function History() {
                   <Card
                     variant="glass"
                     padding="none"
-                    className="flex min-w-0 flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-6 break-words"
+                    className="flex min-w-0 flex-wrap items-center justify-between gap-3 px-5 py-5 break-words sm:px-6"
                   >
                     <div>
-                      <h2 className="mt-0 font-black text-ink">
+                      <h2 className="text-ink mt-0 font-black">
                         {item.category === "TOEIC"
                           ? "TOEIC"
                           : item.category === "GRAMMAR"
@@ -228,7 +157,7 @@ function History() {
                             : "Từ vựng"}{" "}
                         · {item.totalCount} câu
                       </h2>
-                      <p className="m-0 leading-relaxed text-text-muted">
+                      <p className="text-text-muted m-0 leading-relaxed">
                         {new Date(item.startedAt).toLocaleString("vi-VN")} ·{" "}
                         {item.status === "IN_PROGRESS"
                           ? "Đang làm"
@@ -237,7 +166,7 @@ function History() {
                             : "Đã đóng"}
                       </p>
                       {item.status === "SUBMITTED" && (
-                        <p className="m-0 leading-relaxed text-text-muted">
+                        <p className="text-text-muted m-0 leading-relaxed">
                           {item.correctCount ?? 0}/{item.totalCount} câu đúng
                           {item.category !== "TOEIC" && item.score !== null
                             ? ` · ${item.score}%`
@@ -247,7 +176,10 @@ function History() {
                     </div>
                     {item.status !== "ABANDONED" && (
                       <Link
-                        className={buttonVariants({ variant: "primary", size: "md" })}
+                        className={buttonVariants({
+                          variant: "primary",
+                          size: "md",
+                        })}
                         href={`/learn/${item.status === "SUBMITTED" ? "results" : "practice"}?attempt=${item.id}`}
                       >
                         {item.status === "SUBMITTED"
@@ -266,7 +198,10 @@ function History() {
                 <div className="my-4 flex flex-wrap gap-3">
                   <Link
                     href="/learn/grammar"
-                    className={buttonVariants({ variant: "primary", size: "md" })}
+                    className={buttonVariants({
+                      variant: "primary",
+                      size: "md",
+                    })}
                   >
                     Luyện ngữ pháp
                   </Link>
@@ -311,26 +246,37 @@ export function ResultsPage() {
         <h1>
           Mỗi lần luyện, <em>một điều hiểu thêm.</em>
         </h1>
-        <p>Lịch sử bài luyện, thống kê, sổ lỗi sai và tiến độ học tập của bạn.</p>
+        <p>
+          Lịch sử bài luyện, thống kê, sổ lỗi sai và tiến độ học tập của bạn.
+        </p>
       </div>
       <nav className="my-4 flex flex-wrap gap-3" aria-label="Nhóm kết quả">
         <Link
           href="/learn/results"
-          className={buttonVariants({ variant: !vocabulary && !mistakes ? "primary" : "ghost", size: "md" })}
+          className={buttonVariants({
+            variant: !vocabulary && !mistakes ? "primary" : "ghost",
+            size: "md",
+          })}
           aria-current={!vocabulary && !mistakes ? "page" : undefined}
         >
           Ngữ pháp &amp; TOEIC
         </Link>
         <Link
           href="/learn/results?view=mistakes"
-          className={buttonVariants({ variant: mistakes ? "primary" : "ghost", size: "md" })}
+          className={buttonVariants({
+            variant: mistakes ? "primary" : "ghost",
+            size: "md",
+          })}
           aria-current={mistakes ? "page" : undefined}
         >
           Sổ lỗi sai
         </Link>
         <Link
           href="/learn/results?view=vocabulary"
-          className={buttonVariants({ variant: vocabulary ? "primary" : "ghost", size: "md" })}
+          className={buttonVariants({
+            variant: vocabulary ? "primary" : "ghost",
+            size: "md",
+          })}
           aria-current={vocabulary ? "page" : undefined}
         >
           Tiến độ từ vựng

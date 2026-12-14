@@ -1,7 +1,7 @@
 "use client";
 
 import { useContext } from "react";
-import { AuthSessionContext } from "./auth-session-provider";
+import { AuthSessionContext } from "./components/auth-session-provider";
 
 export function useAuthSession() {
   const session = useContext(AuthSessionContext);

@@ -21,7 +21,7 @@ import {
   type CreateDraftMap,
   type CreatePayloadMap,
 } from "../model/content-type-registry";
-import type { DeckDraft, WordDraft } from "../model/draft-forms.model";
+import type { DeckDraft, WordDraft } from "../model/drafts/draft-forms.model";
 
 export type { DeckDraft, WordDraft };
 

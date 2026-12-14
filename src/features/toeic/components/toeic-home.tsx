@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useCallback, useMemo, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
-import { EmptyState } from "@/components/shared/empty-state";
-import { ErrorState } from "@/components/shared/error-state";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/forms/input";
-import { Pagination } from "@/components/ui/pagination";
+import { Pagination } from "@/components/ui/data-display/pagination";
 import { fetchHistory, fetchPracticeSets } from "@/features/practice";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { cn } from "@/lib/cn";
@@ -44,7 +44,10 @@ function ToeicCatalogView() {
 
   const loadInProgress = useCallback(
     (signal: AbortSignal) =>
-      fetchHistory({ category: "TOEIC", status: "IN_PROGRESS", page: 0 }, signal),
+      fetchHistory(
+        { category: "TOEIC", status: "IN_PROGRESS", page: 0 },
+        signal
+      ),
     []
   );
   const inProgressHistory = useApiResource(loadInProgress);
@@ -129,12 +132,12 @@ function ToeicCatalogView() {
           className="flex flex-wrap items-end gap-3"
           onSubmit={applyForm}
         >
-          <label className="grid min-w-0 flex-[2_1_240px] gap-1.5 text-[13px] font-extrabold text-ink">
+          <label className="text-ink grid min-w-0 flex-[2_1_240px] gap-1.5 text-[13px] font-extrabold">
             Tìm bộ đề
             <span className="relative flex items-center">
               <Search
                 size={16}
-                className="pointer-events-none absolute left-3.5 text-text-muted"
+                className="text-text-muted pointer-events-none absolute left-3.5"
                 aria-hidden
               />
               <Input
@@ -147,12 +150,12 @@ function ToeicCatalogView() {
               />
             </span>
           </label>
-          <label className="grid min-w-0 flex-[1_1_160px] gap-1.5 text-[13px] font-extrabold text-ink">
+          <label className="text-ink grid min-w-0 flex-[1_1_160px] gap-1.5 text-[13px] font-extrabold">
             Độ khó
             <select
               name="difficulty"
               defaultValue={difficulty}
-              className="min-h-[46px] w-full rounded-card-sm border-[1.5px] border-border-subtle bg-white px-3.5 text-base font-semibold text-ink sm:text-sm"
+              className="rounded-card-sm border-border-subtle text-ink min-h-[46px] w-full border-[1.5px] bg-white px-3.5 text-base font-semibold sm:text-sm"
               onChange={(e) =>
                 pushQuery({ q, part, difficulty: e.target.value })
               }
@@ -191,10 +194,10 @@ function ToeicCatalogView() {
                 type="button"
                 aria-pressed={active}
                 className={cn(
-                  "inline-flex min-h-9 [@media(pointer:coarse)]:min-h-11 items-center rounded-pill border px-3.5 py-1.5 text-[13px] font-bold transition-[background-color,border-color,color,transform] duration-200 cursor-pointer",
+                  "rounded-pill inline-flex min-h-9 cursor-pointer items-center border px-3.5 py-1.5 text-[13px] font-bold transition-[background-color,border-color,color,transform] duration-200 [@media(pointer:coarse)]:min-h-11",
                   active
                     ? "border-indigo bg-indigo text-white"
-                    : "border-border-subtle bg-[var(--glass-bg-solid)] text-ink hover:-translate-y-px hover:border-indigo"
+                    : "border-border-subtle text-ink hover:border-indigo bg-[var(--glass-bg-solid)] hover:-translate-y-px"
                 )}
                 onClick={() => pushQuery({ q, part: chip.value, difficulty })}
               >
@@ -243,7 +246,10 @@ function ToeicCatalogView() {
                 hasActiveFilter ? (
                   <Link
                     href="/learn/toeic"
-                    className={buttonVariants({ variant: "primary", size: "md" })}
+                    className={buttonVariants({
+                      variant: "primary",
+                      size: "md",
+                    })}
                   >
                     Xem tất cả bộ đề
                   </Link>

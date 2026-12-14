@@ -9,7 +9,7 @@ export {
   fetchPracticeSets,
   fetchPracticeSet,
   isUncertain,
-} from "./shared/practice.api";
+} from "./shared/api/practice.api";
 export {
   fetchStatisticsOverview,
   fetchPartStatistics,
@@ -17,7 +17,7 @@ export {
   fetchPracticeSetAvailability,
   type PracticeSetAvailability,
   type AvailabilityStatus,
-} from "./shared/practice-reports.api";
+} from "./shared/api/practice-reports.api";
 export { useStartAttempt } from "./shared/use-start-attempt";
 export type {
   ActiveAttempt,
@@ -27,4 +27,4 @@ export type {
   PracticeSet,
   PracticeSetDetail,
   StartAttemptInput,
-} from "./shared/practice.model";
+} from "./shared/model/practice.model";

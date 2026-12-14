@@ -7,8 +7,12 @@ import {
   questionSchema,
   groupSchema,
   practiceSetSchema,
-} from "./draft-schemas";
-import type { ContentType, CreateDeckDraftPayload, CreateWordDraftPayload } from "./content.model";
+} from "./drafts/draft-schemas";
+import type {
+  ContentType,
+  CreateDeckDraftPayload,
+  CreateWordDraftPayload,
+} from "./content.model";
 import {
   buildGroupData,
   buildQuestionData,
@@ -31,7 +35,7 @@ import {
   type GroupEdit,
   type QuestionEdit,
   type SetEdit,
-} from "./draft-edits.model";
+} from "./drafts/draft-edits.model";
 import {
   applyDeckDraft,
   applyLessonDraft,
@@ -57,7 +61,7 @@ import {
   type GrammarTopicDraft,
   type PracticeSetDraft,
   type WordDraft,
-} from "./draft-forms.model";
+} from "./drafts/draft-forms.model";
 
 type Json = Record<string, unknown>;
 
@@ -71,7 +75,11 @@ export interface SnapshotWrapperPayload {
   data: Json;
 }
 
-export interface ContentTypePlugin<TCreate = unknown, TEdit = unknown, TPayload = unknown> {
+export interface ContentTypePlugin<
+  TCreate = unknown,
+  TEdit = unknown,
+  TPayload = unknown,
+> {
   type: ContentType;
   label: string;
   createSchema: z.ZodType;
@@ -117,7 +125,10 @@ export interface CreatePayloadMap {
 }
 
 const snapshotPlugin = <TCreate, TEdit>(
-  config: Omit<ContentTypePlugin<TCreate, TEdit, SnapshotWrapperPayload>, "buildCreatePayload"> & {
+  config: Omit<
+    ContentTypePlugin<TCreate, TEdit, SnapshotWrapperPayload>,
+    "buildCreatePayload"
+  > & {
     toCreateSnapshot: (draft: TCreate) => Json;
   }
 ): ContentTypePlugin<TCreate, TEdit, SnapshotWrapperPayload> => ({
@@ -153,9 +164,12 @@ export const contentTypeRegistry: {
     editSchema: deckSchema,
     label: "Bộ thẻ",
     defaultCreate: () => ({ ...emptyDeck }),
-    validateCreate: (draft) => (draft.title.trim() ? null : "Vui lòng nhập Tiêu đề bộ thẻ Flashcard."),
+    validateCreate: (draft) =>
+      draft.title.trim() ? null : "Vui lòng nhập Tiêu đề bộ thẻ Flashcard.",
     validateCreateContext: (_draft, ctx) =>
-      ctx.deckSenseIds.length === 0 ? "Vui lòng chọn ít nhất một thẻ (nghĩa từ đã xuất bản) cho bộ." : null,
+      ctx.deckSenseIds.length === 0
+        ? "Vui lòng chọn ít nhất một thẻ (nghĩa từ đã xuất bản) cho bộ."
+        : null,
     buildCreatePayload: (draft, ctx) => ({
       title: draft.title.trim(),
       description: draft.description.trim() || undefined,
@@ -165,7 +179,8 @@ export const contentTypeRegistry: {
     }),
     fromSnapshot: toDeckDraft,
     toEditPayload: (draft, snapshot) => applyDeckDraft(snapshot, draft),
-    validateEdit: (draft) => (draft.title.trim() ? null : "Vui lòng nhập tiêu đề bộ thẻ."),
+    validateEdit: (draft) =>
+      draft.title.trim() ? null : "Vui lòng nhập tiêu đề bộ thẻ.",
   },
   GRAMMAR_TOPIC: snapshotPlugin<GrammarTopicDraft, GrammarTopicDraft>({
     type: "GRAMMAR_TOPIC",
@@ -174,11 +189,16 @@ export const contentTypeRegistry: {
     label: "Chủ điểm ngữ pháp",
     defaultCreate: () => ({ ...emptyGrammarTopic }),
     validateCreate: (draft) =>
-      draft.name.trim() && draft.slug.trim() ? null : "Vui lòng nhập Tên và Slug cho chủ điểm ngữ pháp.",
+      draft.name.trim() && draft.slug.trim()
+        ? null
+        : "Vui lòng nhập Tên và Slug cho chủ điểm ngữ pháp.",
     toCreateSnapshot: topicData,
     fromSnapshot: toTopicDraft,
     toEditPayload: (draft, snapshot) => ({ ...snapshot, ...topicData(draft) }),
-    validateEdit: (draft) => (draft.name.trim() && draft.slug.trim() ? null : "Vui lòng nhập tên và slug chủ điểm."),
+    validateEdit: (draft) =>
+      draft.name.trim() && draft.slug.trim()
+        ? null
+        : "Vui lòng nhập tên và slug chủ điểm.",
   }),
   GRAMMAR_LESSON: snapshotPlugin<GrammarLessonDraft, GrammarLessonDraft>({
     type: "GRAMMAR_LESSON",
@@ -232,12 +252,17 @@ export const contentTypeRegistry: {
     toCreateSnapshot: practiceSetData,
     fromSnapshot: toSetEdit,
     toEditPayload: (draft, snapshot) => applySetEdit(snapshot, draft),
-    validateEdit: (draft) => (draft.title.trim() ? null : "Vui lòng nhập tiêu đề bộ đề."),
+    validateEdit: (draft) =>
+      draft.title.trim() ? null : "Vui lòng nhập tiêu đề bộ đề.",
   }),
 };
 
 export const CONTENT_TYPE_OPTIONS = (
-  Object.values(contentTypeRegistry) as ContentTypePlugin<unknown, unknown, unknown>[]
+  Object.values(contentTypeRegistry) as ContentTypePlugin<
+    unknown,
+    unknown,
+    unknown
+  >[]
 ).map((plugin) => [plugin.type, plugin.label] as const);
 
 export function createInitialDrafts(): CreateDraftMap {
@@ -257,12 +282,19 @@ export function validateCreateDraft<K extends ContentType>(
   draft: CreateDraftMap[K],
   ctx: CreateContext
 ): string | null {
-  const plugin = contentTypeRegistry[type] as ContentTypePlugin<CreateDraftMap[K], unknown, CreatePayloadMap[K]>;
-  if (!plugin.createSchema.safeParse(draft).success) return "Dữ liệu bản thảo không hợp lệ.";
+  const plugin = contentTypeRegistry[type] as ContentTypePlugin<
+    CreateDraftMap[K],
+    unknown,
+    CreatePayloadMap[K]
+  >;
+  if (!plugin.createSchema.safeParse(draft).success)
+    return "Dữ liệu bản thảo không hợp lệ.";
   const draftErr = plugin.validateCreate(draft);
   if (draftErr) return draftErr;
   if (!ctx.sourceId) return "Vui lòng chọn hoặc thêm nguồn trích dẫn.";
-  return plugin.validateCreateContext ? plugin.validateCreateContext(draft, ctx) : null;
+  return plugin.validateCreateContext
+    ? plugin.validateCreateContext(draft, ctx)
+    : null;
 }
 
 export function buildCreatePayload<K extends ContentType>(
@@ -270,25 +302,46 @@ export function buildCreatePayload<K extends ContentType>(
   draft: CreateDraftMap[K],
   ctx: CreateContext
 ): CreatePayloadMap[K] {
-  const plugin = contentTypeRegistry[type] as ContentTypePlugin<CreateDraftMap[K], unknown, CreatePayloadMap[K]>;
+  const plugin = contentTypeRegistry[type] as ContentTypePlugin<
+    CreateDraftMap[K],
+    unknown,
+    CreatePayloadMap[K]
+  >;
   return plugin.buildCreatePayload(draft, ctx);
 }
 
-export function createDraftForm(type: ContentType, snapshot: Json): DraftFormModel | null {
-  const descriptor = contentTypeRegistry[type] as ContentTypePlugin<unknown, unknown, unknown> | undefined;
+export function createDraftForm(
+  type: ContentType,
+  snapshot: Json
+): DraftFormModel | null {
+  const descriptor = contentTypeRegistry[type] as
+    ContentTypePlugin<unknown, unknown, unknown> | undefined;
   if (!descriptor) return null;
   const draft = descriptor.fromSnapshot(snapshot);
-  if (draft === null || !descriptor.editSchema.safeParse(draft).success) return null;
+  if (draft === null || !descriptor.editSchema.safeParse(draft).success)
+    return null;
   return { type, draft } as DraftFormModel;
 }
 
-export function validateDraftForm(form: DraftFormModel, snapshot: Json): string | null {
-  const descriptor = contentTypeRegistry[form.type] as ContentTypePlugin<unknown, unknown, unknown>;
-  if (!descriptor.editSchema.safeParse(form.draft).success) return "Dữ liệu chỉnh sửa không hợp lệ.";
+export function validateDraftForm(
+  form: DraftFormModel,
+  snapshot: Json
+): string | null {
+  const descriptor = contentTypeRegistry[form.type] as ContentTypePlugin<
+    unknown,
+    unknown,
+    unknown
+  >;
+  if (!descriptor.editSchema.safeParse(form.draft).success)
+    return "Dữ liệu chỉnh sửa không hợp lệ.";
   return descriptor.validateEdit(form.draft, snapshot);
 }
 
 export function applyDraftForm(form: DraftFormModel, snapshot: Json): Json {
-  const descriptor = contentTypeRegistry[form.type] as ContentTypePlugin<unknown, unknown, unknown>;
+  const descriptor = contentTypeRegistry[form.type] as ContentTypePlugin<
+    unknown,
+    unknown,
+    unknown
+  >;
   return descriptor.toEditPayload(form.draft, snapshot);
 }

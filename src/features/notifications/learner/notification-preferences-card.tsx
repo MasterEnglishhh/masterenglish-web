@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ErrorState } from "@/components/shared/error-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/forms/checkbox";
 import { Input } from "@/components/ui/forms/input";
@@ -85,18 +85,27 @@ function PreferencesForm({
   return (
     <section
       id="notification-preferences"
-      className="glass-card grid gap-4 rounded-card-lg p-5 sm:p-6"
+      className="glass-card rounded-card-lg grid gap-4 p-5 sm:p-6"
       aria-labelledby="notification-preferences-title"
     >
       <div className="grid gap-1.5">
-        <h2 id="notification-preferences-title" className="m-0 font-display text-xl font-extrabold text-ink">
+        <h2
+          id="notification-preferences-title"
+          className="font-display text-ink m-0 text-xl font-extrabold"
+        >
           Nhắc học theo nhịp của bạn
         </h2>
-        <p className="m-0 text-sm font-semibold text-text-muted">
-          Chọn kênh nhận tin và thời điểm phù hợp. Giờ yên lặng có thể qua nửa đêm.
+        <p className="text-text-muted m-0 text-sm font-semibold">
+          Chọn kênh nhận tin và thời điểm phù hợp. Giờ yên lặng có thể qua nửa
+          đêm.
         </p>
       </div>
-      <form className="grid gap-4" onSubmit={submit} noValidate aria-busy={isSaving}>
+      <form
+        className="grid gap-4"
+        onSubmit={submit}
+        noValidate
+        aria-busy={isSaving}
+      >
         <fieldset
           className="m-0 grid min-w-0 gap-4 border-0 p-0 disabled:opacity-70"
           disabled={isSaving || isLoading}
@@ -105,31 +114,35 @@ function PreferencesForm({
           <div className="grid gap-1">
             <label
               htmlFor="pref-in-app"
-              className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-bold text-ink"
+              className="text-ink flex min-h-11 cursor-pointer items-center gap-3 text-sm font-bold"
             >
               <Checkbox
                 id="pref-in-app"
                 name="inAppEnabled"
                 checked={draft.inAppEnabled}
-                onCheckedChange={(checked) => change("inAppEnabled", Boolean(checked))}
+                onCheckedChange={(checked) =>
+                  change("inAppEnabled", Boolean(checked))
+                }
               />
               <span>Nhận thông báo trong ứng dụng</span>
             </label>
             <label
               htmlFor="pref-email"
-              className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-bold text-ink"
+              className="text-ink flex min-h-11 cursor-pointer items-center gap-3 text-sm font-bold"
             >
               <Checkbox
                 id="pref-email"
                 name="emailEnabled"
                 checked={draft.emailEnabled}
-                onCheckedChange={(checked) => change("emailEnabled", Boolean(checked))}
+                onCheckedChange={(checked) =>
+                  change("emailEnabled", Boolean(checked))
+                }
               />
               <span>Nhận nhắc học qua email</span>
             </label>
             <label
               htmlFor="pref-content"
-              className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-bold text-ink"
+              className="text-ink flex min-h-11 cursor-pointer items-center gap-3 text-sm font-bold"
             >
               <Checkbox
                 id="pref-content"
@@ -143,7 +156,7 @@ function PreferencesForm({
             </label>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label className="grid min-w-0 gap-2 text-sm font-bold text-ink">
+            <label className="text-ink grid min-w-0 gap-2 text-sm font-bold">
               Giờ nhắc mỗi ngày
               <Input
                 name="dailyReminderTime"
@@ -155,7 +168,7 @@ function PreferencesForm({
                 }
               />
             </label>
-            <label className="grid min-w-0 gap-2 text-sm font-bold text-ink">
+            <label className="text-ink grid min-w-0 gap-2 text-sm font-bold">
               Múi giờ
               <Input
                 name="timezone"
@@ -166,7 +179,7 @@ function PreferencesForm({
                 onChange={(event) => change("timezone", event.target.value)}
               />
             </label>
-            <label className="grid min-w-0 gap-2 text-sm font-bold text-ink">
+            <label className="text-ink grid min-w-0 gap-2 text-sm font-bold">
               Bắt đầu giờ yên lặng
               <Input
                 name="quietHoursStart"
@@ -178,7 +191,7 @@ function PreferencesForm({
                 }
               />
             </label>
-            <label className="grid min-w-0 gap-2 text-sm font-bold text-ink">
+            <label className="text-ink grid min-w-0 gap-2 text-sm font-bold">
               Kết thúc giờ yên lặng
               <Input
                 name="quietHoursEnd"
@@ -191,8 +204,12 @@ function PreferencesForm({
               />
             </label>
           </div>
-          <small id="notification-timezone-help" className="text-xs font-semibold text-text-muted">
-            Ví dụ: Asia/Ho_Chi_Minh hoặc Europe/Paris. Để trống cả hai giờ yên lặng nếu không dùng.
+          <small
+            id="notification-timezone-help"
+            className="text-text-muted text-xs font-semibold"
+          >
+            Ví dụ: Asia/Ho_Chi_Minh hoặc Europe/Paris. Để trống cả hai giờ yên
+            lặng nếu không dùng.
           </small>
           <div>
             <Button variant="primary" type="submit">
@@ -203,7 +220,10 @@ function PreferencesForm({
         {(validation || error) && (
           <ErrorState message={validation || error!} variant="inline" />
         )}
-        <p role="status" className="m-0 min-h-5 text-sm font-bold text-indigo-deep">
+        <p
+          role="status"
+          className="text-indigo-deep m-0 min-h-5 text-sm font-bold"
+        >
           {notice}
         </p>
       </form>

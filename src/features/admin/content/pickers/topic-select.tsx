@@ -1,13 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ErrorState } from "@/components/shared/error-state";
-import { fetchGrammarTopics, type GrammarTopicOption } from "../api/content-lookup.api";
+import { ErrorState } from "@/components/shared/feedback/error-state";
+import {
+  fetchGrammarTopics,
+  type GrammarTopicOption,
+} from "../api/content-lookup.api";
 import {
   ADMIN_NOTE_CLASS,
   ADMIN_SELECT_CLASS,
   DraftField,
-} from "../drafts/draft-field";
+} from "../drafts/editor/draft-field";
 
 /** Chọn chủ điểm ngữ pháp đã xuất bản theo tên. */
 export function TopicSelect({
@@ -37,7 +40,8 @@ export function TopicSelect({
   }, []);
 
   // Chủ điểm đã gắn nhưng không còn xuất bản vẫn hiện để không âm thầm bị bỏ khi lưu.
-  const missing = value && topics && !topics.some((topic) => topic.id === value);
+  const missing =
+    value && topics && !topics.some((topic) => topic.id === value);
   return (
     <div className="space-y-1.5">
       <DraftField label={label}>
@@ -48,8 +52,14 @@ export function TopicSelect({
           disabled={!topics && !error}
           onChange={(e) => onChange(e.target.value)}
         >
-          <option value="">{topics ? "— Chọn chủ điểm —" : "Đang tải chủ điểm..."}</option>
-          {missing && <option value={value}>Chủ điểm chưa xuất bản · {value.slice(0, 8)}</option>}
+          <option value="">
+            {topics ? "— Chọn chủ điểm —" : "Đang tải chủ điểm..."}
+          </option>
+          {missing && (
+            <option value={value}>
+              Chủ điểm chưa xuất bản · {value.slice(0, 8)}
+            </option>
+          )}
           {topics?.map((topic) => (
             <option key={topic.id} value={topic.id}>
               {topic.name}
@@ -57,9 +67,16 @@ export function TopicSelect({
           ))}
         </select>
       </DraftField>
-      {error && <ErrorState variant="inline" message={`Không tải được chủ điểm: ${error}`} />}
+      {error && (
+        <ErrorState
+          variant="inline"
+          message={`Không tải được chủ điểm: ${error}`}
+        />
+      )}
       {topics?.length === 0 && (
-        <span className={ADMIN_NOTE_CLASS}>Chưa có chủ điểm nào được xuất bản.</span>
+        <span className={ADMIN_NOTE_CLASS}>
+          Chưa có chủ điểm nào được xuất bản.
+        </span>
       )}
     </div>
   );

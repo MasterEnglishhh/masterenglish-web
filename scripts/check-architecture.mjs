@@ -4,11 +4,21 @@ import { resolve, relative, dirname, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
-export const MAX_FILES_PER_DIR = 12;
+export const MAX_FILES_PER_DIR = 8;
 export const MAX_ESLINT_DISABLES = 16;
 
-/** Ratchet: thu hẹp về [] ở PR 12 (6 → 5 → 3 → 2 → 1 → 0). */
-const OVER_12_ALLOWLIST = new Set([]);
+export function findOverfullDirs(paths) {
+  const counts = new Map();
+  for (const file of paths) {
+    if (!/\.tsx?$/.test(file)) continue;
+    const dir = dirname(file);
+    counts.set(dir, (counts.get(dir) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .filter(([, count]) => count > MAX_FILES_PER_DIR)
+    .sort()
+    .map(([dir, count]) => ({ dir, count }));
+}
 
 /** Ratchet tạm cho chu kỳ thư mục ngang cũ trước khi chia slice (xóa dần ở PR 8). */
 const SLICE_CYCLE_ALLOWLIST = new Set([]);
@@ -292,7 +302,7 @@ export function runArchitectureCheck() {
 
   const graph = new Map(features.map((name) => [name, new Set()]));
   const sliceGraphs = new Map(features.map((name) => [name, new Map()]));
-  const dirFileCounts = new Map();
+  const sourcePaths = [];
   const seenApiAllowlist = new Set();
   const edges = [];
   const violations = [];
@@ -326,10 +336,12 @@ export function runArchitectureCheck() {
         }
         continue;
       }
-      if (!/\.(ts|tsx)$/.test(file) || isTestFile(file)) continue;
+      if (!/\.tsx?$/.test(file)) continue;
+      const repoRel = toPosix(relative(process.cwd(), file));
+      sourcePaths.push(repoRel);
+      if (isTestFile(file)) continue;
 
       const rawSource = readFileSync(file, "utf8");
-      const repoRel = toPosix(relative(process.cwd(), file));
       if (/\bbutton-(dark|light|lime)\b/.test(rawSource)) {
         violations.push(
           `Legacy button-dark/light/lime class forbidden from PR 4: ${repoRel}`
@@ -358,9 +370,6 @@ export function runArchitectureCheck() {
           )
         );
       }
-
-      const dirRel = toPosix(relative(process.cwd(), dirname(file)));
-      dirFileCounts.set(dirRel, (dirFileCounts.get(dirRel) ?? 0) + 1);
 
       const srcRel = toPosix(relative(resolve("src"), file));
       const inFeatures = srcRel.startsWith("features/");
@@ -455,16 +464,11 @@ export function runArchitectureCheck() {
     }
   }
 
-  const dirsOver12 = [];
-  for (const [dir, count] of [...dirFileCounts.entries()].sort()) {
-    if (count > MAX_FILES_PER_DIR) {
-      dirsOver12.push({ dir, count });
-      if (!OVER_12_ALLOWLIST.has(dir)) {
-        violations.push(
-          `Directory exceeds ${MAX_FILES_PER_DIR} source files (${count}): ${dir}`
-        );
-      }
-    }
+  const dirsOverLimit = findOverfullDirs(sourcePaths);
+  for (const { dir, count } of dirsOverLimit) {
+    violations.push(
+      `Directory exceeds ${MAX_FILES_PER_DIR} TS/TSX files (${count}): ${dir}`
+    );
   }
 
   for (const cssPath of [...CORE_CSS_ALLOWLIST, ...FEATURE_CSS_ALLOWLIST]) {
@@ -547,7 +551,7 @@ export function runArchitectureCheck() {
     edges,
     cycles: [],
     sliceCyclesAllowlisted: sliceCycles,
-    dirsOver12,
+    dirsOverLimit,
     eslintDisables,
     maxEslintDisables: MAX_ESLINT_DISABLES,
   };

@@ -5,7 +5,7 @@ import type {
   SavedAnswer,
   SaveAnswerInput,
   SaveAnswerResponse,
-} from "../shared/practice.model";
+} from "../shared/model/practice.model";
 
 interface QueueSnapshot {
   selected: Record<string, string | null>;
@@ -192,7 +192,8 @@ export class AnswerQueue {
           this.pending = null;
           continue;
         }
-        const saveStatus = "error" in result ? result.error.status : result.status;
+        const saveStatus =
+          "error" in result ? result.error.status : result.status;
         if (saveStatus === 409) {
           const fresh = await this.reload();
           if (this.stopped || generation !== this.generation) return;

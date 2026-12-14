@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ErrorState } from "@/components/shared/error-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/forms/input";
 import { fetchContentItems } from "../api/content.api";
@@ -11,8 +11,12 @@ import {
   ADMIN_LIST_CLASS,
   ADMIN_SELECT_CLASS,
   DraftField,
-} from "../drafts/draft-field";
-import { countByPart, moveItem, type SetItemDraft } from "../model/content-payloads.model";
+} from "../drafts/editor/draft-field";
+import {
+  countByPart,
+  moveItem,
+  type SetItemDraft,
+} from "../model/content-payloads.model";
 import type { ContentItem } from "../model/content.model";
 
 /** Chọn câu lẻ hoặc nhóm cho bộ đề cố định và sắp thứ tự. */
@@ -73,18 +77,29 @@ export function SetItemPicker({
         />
       </DraftField>
       <div>
-        <Button variant="ghost" size="sm" disabled={busy} onClick={() => void search()}>
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={busy}
+          onClick={() => void search()}
+        >
           {busy ? "Đang tìm..." : "Tìm"}
         </Button>
       </div>
       {error && <ErrorState variant="inline" message={error} />}
       {results && (
         <ul className={ADMIN_LIST_CLASS} aria-label="Kết quả tìm câu">
-          {results.length === 0 && <li className="text-text-muted">Không thấy mục phù hợp.</li>}
+          {results.length === 0 && (
+            <li className="text-text-muted">Không thấy mục phù hợp.</li>
+          )}
           {results.map((item) => (
-            <li key={item.id} className="flex items-center justify-between gap-2">
-              <span className="min-w-0 text-ink">
-                {item.title} <code className={ADMIN_CODE_CLASS}>{item.code}</code>
+            <li
+              key={item.id}
+              className="flex items-center justify-between gap-2"
+            >
+              <span className="text-ink min-w-0">
+                {item.title}{" "}
+                <code className={ADMIN_CODE_CLASS}>{item.code}</code>
               </span>
               <Button
                 variant="ghost"
@@ -93,7 +108,11 @@ export function SetItemPicker({
                 onClick={() =>
                   onChange([
                     ...items,
-                    { id: item.id, title: item.title, isGroup: item.type === "QUESTION_GROUP" },
+                    {
+                      id: item.id,
+                      title: item.title,
+                      isGroup: item.type === "QUESTION_GROUP",
+                    },
                   ])
                 }
               >
@@ -103,17 +122,19 @@ export function SetItemPicker({
           ))}
         </ul>
       )}
-      <h3 className="m-0 text-sm font-extrabold text-ink">
+      <h3 className="text-ink m-0 text-sm font-extrabold">
         Đã chọn ({items.length}){" "}
         {countByPart(items)
           .map(([part, count]) => `· ${part}: ${count}`)
           .join(" ")}
       </h3>
       <ol className={ADMIN_LIST_CLASS} aria-label="Thứ tự trong bộ đề">
-        {items.length === 0 && <li className="text-text-muted">Chưa chọn mục nào.</li>}
+        {items.length === 0 && (
+          <li className="text-text-muted">Chưa chọn mục nào.</li>
+        )}
         {items.map((item, index) => (
           <li key={item.id} className="flex items-center justify-between gap-2">
-            <span className="min-w-0 text-ink">
+            <span className="text-ink min-w-0">
               {index + 1}. {item.title}
             </span>
             <span className="flex shrink-0 flex-wrap gap-1.5">
@@ -138,7 +159,9 @@ export function SetItemPicker({
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => onChange(items.filter((picked) => picked.id !== item.id))}
+                onClick={() =>
+                  onChange(items.filter((picked) => picked.id !== item.id))
+                }
               >
                 Bỏ
               </Button>

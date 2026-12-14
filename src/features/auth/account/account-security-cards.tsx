@@ -1,10 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { fieldError, StatusLine, type SaveStatus } from "@/components/shared/save-status";
+import {
+  fieldError,
+  StatusLine,
+  type SaveStatus,
+} from "@/components/shared/feedback/save-status";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/forms/checkbox";
-import { AuthField } from "../session/auth-field";
+import { AuthField } from "../session/components/auth-field";
 import {
   deactivateAccount,
   fetchActiveSessions,
@@ -59,17 +63,20 @@ export function ActiveSessionsCard() {
   }
 
   return (
-    <section className="glass-card grid gap-4 rounded-card-lg p-6 sm:p-7">
-      <h2 className="m-0 font-display text-xl font-black text-ink">
+    <section className="glass-card rounded-card-lg grid gap-4 p-6 sm:p-7">
+      <h2 className="font-display text-ink m-0 text-xl font-black">
         Phiên đăng nhập đang hoạt động
       </h2>
-      <p className="m-0 text-sm font-semibold text-text-muted">
-        Kiểm tra các thiết bị đang giữ phiên đăng nhập và thu hồi nếu phát hiện bất thường.
+      <p className="text-text-muted m-0 text-sm font-semibold">
+        Kiểm tra các thiết bị đang giữ phiên đăng nhập và thu hồi nếu phát hiện
+        bất thường.
       </p>
       {loading ? (
-        <p className="m-0 text-sm font-semibold text-text-muted">Đang tải danh sách phiên...</p>
+        <p className="text-text-muted m-0 text-sm font-semibold">
+          Đang tải danh sách phiên...
+        </p>
       ) : sessions.length === 0 ? (
-        <p className="m-0 text-sm font-semibold text-text-muted">
+        <p className="text-text-muted m-0 text-sm font-semibold">
           Không có phiên hoạt động nào được ghi nhận.
         </p>
       ) : (
@@ -77,19 +84,22 @@ export function ActiveSessionsCard() {
           {sessions.map((session) => (
             <li
               key={session.sessionId}
-              className="grid gap-1 rounded-xl border border-border-subtle bg-white/70 p-3 text-sm"
+              className="border-border-subtle grid gap-1 rounded-xl border bg-white/70 p-3 text-sm"
             >
-              <div className="font-bold text-ink">
-                <strong>{session.current ? "Phiên hiện tại" : "Thiết bị khác"}</strong>
+              <div className="text-ink font-bold">
+                <strong>
+                  {session.current ? "Phiên hiện tại" : "Thiết bị khác"}
+                </strong>
                 {session.ipAddress ? ` · ${session.ipAddress}` : ""}
               </div>
               {session.userAgent ? (
-                <div className="break-words text-xs font-semibold text-text-muted">
+                <div className="text-text-muted text-xs font-semibold break-words">
                   {session.userAgent}
                 </div>
               ) : null}
-              <div className="text-xs font-semibold text-text-muted">
-                Hoạt động gần nhất: {new Date(session.lastActiveAt).toLocaleString("vi-VN")}
+              <div className="text-text-muted text-xs font-semibold">
+                Hoạt động gần nhất:{" "}
+                {new Date(session.lastActiveAt).toLocaleString("vi-VN")}
               </div>
             </li>
           ))}
@@ -108,7 +118,9 @@ export function ActiveSessionsCard() {
         <Button
           variant="primary"
           size="lg"
-          disabled={status.kind === "saving" || loading || sessions.length === 0}
+          disabled={
+            status.kind === "saving" || loading || sessions.length === 0
+          }
           onClick={() => void onRevoke(true)}
         >
           Đăng xuất tất cả thiết bị
@@ -144,13 +156,16 @@ export function DeactivateAccountCard() {
 
   return (
     <form
-      className="glass-card grid gap-4 rounded-card-lg p-6 sm:p-7"
+      className="glass-card rounded-card-lg grid gap-4 p-6 sm:p-7"
       onSubmit={onSubmit}
       noValidate
     >
-      <h2 className="m-0 font-display text-xl font-black text-ink">Vô hiệu hóa tài khoản</h2>
-      <p className="m-0 text-sm font-semibold text-text-muted">
-        Tài khoản sẽ bị khóa ngay lập tức và mọi phiên đăng nhập trên các thiết bị đều bị thu hồi.
+      <h2 className="font-display text-ink m-0 text-xl font-black">
+        Vô hiệu hóa tài khoản
+      </h2>
+      <p className="text-text-muted m-0 text-sm font-semibold">
+        Tài khoản sẽ bị khóa ngay lập tức và mọi phiên đăng nhập trên các thiết
+        bị đều bị thu hồi.
       </p>
       <AuthField
         id="account-deactivate-password"
@@ -167,14 +182,16 @@ export function DeactivateAccountCard() {
       />
       <label
         htmlFor="account-deactivate-confirm"
-        className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm font-semibold text-ink"
+        className="text-ink flex min-h-11 cursor-pointer items-center gap-2.5 text-sm font-semibold"
       >
         <Checkbox
           id="account-deactivate-confirm"
           checked={confirmed}
           onCheckedChange={(checked) => setConfirmed(Boolean(checked))}
         />
-        <span>Tôi hiểu tài khoản sẽ bị vô hiệu hóa và không thể tự đăng nhập lại.</span>
+        <span>
+          Tôi hiểu tài khoản sẽ bị vô hiệu hóa và không thể tự đăng nhập lại.
+        </span>
       </label>
       <StatusLine status={status} />
       <Button

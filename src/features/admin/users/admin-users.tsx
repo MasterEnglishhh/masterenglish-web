@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { ErrorState } from "@/components/shared/error-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 import { buttonVariants } from "@/components/ui/button";
 import { RequireSystemAdmin } from "../shell/require-admin";
-import { useAdminUsers } from "./use-admin-users";
+import { useAdminUsers } from "./hooks/use-admin-users";
 import { UserTable } from "./user-table";
 
 export function AdminUsers() {
@@ -37,13 +37,14 @@ function AdminUsersContent() {
     <div>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="text-xs font-extrabold tracking-[0.14em] text-indigo-deep uppercase">
+          <span className="text-indigo-deep text-xs font-extrabold tracking-[0.14em] uppercase">
             QUẢN TRỊ TÀI KHOẢN & PHÂN QUYỀN
           </span>
-          <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-ink">
-            Quản lý Người dùng & <em className="italic text-indigo">Phân quyền</em>
+          <h1 className="font-display text-ink mt-1 text-3xl font-extrabold tracking-tight">
+            Quản lý Người dùng &{" "}
+            <em className="text-indigo italic">Phân quyền</em>
           </h1>
-          <p className="mt-1.5 max-w-2xl text-sm text-text-muted">
+          <p className="text-text-muted mt-1.5 max-w-2xl text-sm">
             Tra cứu tài khoản, gán/thu hồi vai trò quản trị (SYSTEM_ADMIN,
             CONTENT_ADMIN), kiểm soát trạng thái khóa và quản lý các phiên đăng
             nhập đang hoạt động.
@@ -72,7 +73,7 @@ function AdminUsersContent() {
       {notice && (
         <div
           role="status"
-          className="mb-4 rounded-card-md border border-mint bg-mint/60 px-4 py-3 text-sm font-semibold text-success-ink"
+          className="rounded-card-md border-mint bg-mint/60 text-success-ink mb-4 border px-4 py-3 text-sm font-semibold"
         >
           {notice}
         </div>

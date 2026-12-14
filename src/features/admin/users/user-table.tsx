@@ -4,15 +4,15 @@ import type { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Key, LogOut, ShieldAlert } from "lucide-react";
-import { EmptyState } from "@/components/shared/empty-state";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DataTable } from "@/components/ui/data-table";
-import { Pagination } from "@/components/ui/pagination";
+import { DataTable } from "@/components/ui/data-display/data-table";
+import { Pagination } from "@/components/ui/data-display/pagination";
 import { AdminFilterBar } from "../shared/admin-filter-bar";
-import { RevokeSessionsDialog } from "./revoke-sessions-dialog";
-import { UserLockModal } from "./user-lock-modal";
-import { UserRoleModal } from "./user-role-modal";
+import { RevokeSessionsDialog } from "./dialogs/revoke-sessions-dialog";
+import { UserLockModal } from "./dialogs/user-lock-modal";
+import { UserRoleModal } from "./dialogs/user-role-modal";
 import {
   formatUserDateTime,
   ROLE_BADGE_VARIANT,
@@ -73,14 +73,14 @@ export function UserTable({
           return (
             <div>
               <Link
-                className="font-bold text-ink no-underline hover:text-indigo hover:underline"
+                className="text-ink hover:text-indigo font-bold no-underline hover:underline"
                 href={`/admin/users/detail?id=${u.id}`}
               >
                 {u.displayName}
               </Link>
-              <div className="text-xs text-text-muted">{u.email}</div>
+              <div className="text-text-muted text-xs">{u.email}</div>
               <Link
-                className="text-xs font-semibold text-indigo-deep no-underline hover:underline"
+                className="text-indigo-deep text-xs font-semibold no-underline hover:underline"
                 href={`/admin/notifications?userId=${u.id}`}
               >
                 Xem thông báo
@@ -120,7 +120,7 @@ export function UserTable({
         id: "lastLoginAt",
         header: "Đăng nhập cuối",
         cell: ({ row }) => (
-          <span className="text-xs text-text-muted">
+          <span className="text-text-muted text-xs">
             {formatUserDateTime(row.original.lastLoginAt)}
           </span>
         ),
@@ -233,7 +233,7 @@ export function UserTable({
       </AdminFilterBar>
 
       {isLoading && (
-        <p className="mt-3 text-sm text-text-muted" role="status">
+        <p className="text-text-muted mt-3 text-sm" role="status">
           Đang tải danh sách tài khoản...
         </p>
       )}
@@ -251,7 +251,7 @@ export function UserTable({
           getRowId={(u) => u.id}
           footer={
             <Pagination
-              className="border-t border-ink/6 px-5 py-3.5"
+              className="border-ink/6 border-t px-5 py-3.5"
               label="Phân trang người dùng"
               page={filters.page}
               totalPages={totalPages}

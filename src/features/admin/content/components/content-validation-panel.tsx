@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { ADMIN_CODE_CLASS } from "../drafts/draft-field";
+import { ADMIN_CODE_CLASS } from "../drafts/editor/draft-field";
 import type { AdminValidationResult } from "../model/content.model";
 
 const FIELD_LABELS: Record<string, string> = {
@@ -35,8 +35,8 @@ export function ContentValidationPanel({
       role="status"
       className={
         validation.valid
-          ? "rounded-card-md border border-mint bg-mint/45 p-3.5 text-sm text-success-ink"
-          : "rounded-card-md border border-[rgba(192,57,43,0.28)] bg-danger-soft p-3.5 text-sm text-danger-ink"
+          ? "rounded-card-md border-mint bg-mint/45 text-success-ink border p-3.5 text-sm"
+          : "rounded-card-md bg-danger-soft text-danger-ink border border-[rgba(192,57,43,0.28)] p-3.5 text-sm"
       }
     >
       <strong className="block font-extrabold">
@@ -50,7 +50,8 @@ export function ContentValidationPanel({
             {validation.errors.map((err, i) => (
               <li key={`${err.field}-${i}`}>
                 <strong>{FIELD_LABELS[err.field] ?? err.field}</strong> ·{" "}
-                <code className={ADMIN_CODE_CLASS}>{err.field}</code>: {err.message}
+                <code className={ADMIN_CODE_CLASS}>{err.field}</code>:{" "}
+                {err.message}
               </li>
             ))}
           </ul>

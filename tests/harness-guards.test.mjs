@@ -9,10 +9,24 @@ import {
   checkApiExports,
   collectModuleSpecifiers,
   findForbiddenE2eLocators,
+  findOverfullDirs,
   inspectEslintDisables,
 } from "../scripts/check-architecture.mjs";
 import { evaluateBuildRatchet } from "../scripts/check-build-ratchet.mjs";
 import { parseTapSummary } from "../scripts/check-test-ratchet.mjs";
+
+test("folder limit includes colocated tests and excludes child folders", () => {
+  const files = Array.from({ length: 8 }, (_, i) => "src/demo/" + i + ".tsx");
+  assert.deepEqual(
+    findOverfullDirs([...files, "src/demo/a.css", "src/demo/sub/a.ts"]),
+    []
+  );
+  for (const suffix of ["spec.ts", "test.tsx"]) {
+    assert.deepEqual(findOverfullDirs([...files, "src/demo/a." + suffix]), [
+      { dir: "src/demo", count: 9 },
+    ]);
+  }
+});
 
 test("collectModuleSpecifiers detects static imports and dynamic import() calls", () => {
   const source = `

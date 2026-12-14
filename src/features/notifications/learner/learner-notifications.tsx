@@ -3,16 +3,19 @@
 import { useCallback, useState } from "react";
 import Link from "next/link";
 import { RequireAuth } from "@/features/auth";
-import { ErrorState } from "@/components/shared/error-state";
-import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Pagination } from "@/components/ui/pagination";
+import { Pagination } from "@/components/ui/data-display/pagination";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { cn } from "@/lib/cn";
 import { useLearnerNotifications } from "./use-learner-notifications";
 import { fetchReminderHistory } from "../shared/notifications.api";
-import { NotificationFiltersForm, typeLabels } from "../shared/notification-filters";
+import {
+  NotificationFiltersForm,
+  typeLabels,
+} from "../shared/notification-filters";
 import {
   DeliveryOutcomes,
   NotificationTarget,
@@ -32,13 +35,13 @@ function LearnerContent() {
   return (
     <main className="learning-content inner-page">
       <header className="mb-7 space-y-2.5">
-        <span className="block text-xs font-extrabold tracking-[0.14em] text-indigo-deep uppercase">
+        <span className="text-indigo-deep block text-xs font-extrabold tracking-[0.14em] uppercase">
           NHỊP HỌC CỦA BẠN
         </span>
-        <h1 className="m-0 font-display text-[clamp(1.75rem,3.4vw,2.5rem)] font-black leading-[1.15] text-ink">
+        <h1 className="font-display text-ink m-0 text-[clamp(1.75rem,3.4vw,2.5rem)] leading-[1.15] font-black">
           Thông báo
         </h1>
-        <p className="m-0 max-w-[62ch] font-semibold text-text-muted">
+        <p className="text-text-muted m-0 max-w-[62ch] font-semibold">
           Cập nhật nội dung mới và theo dõi những lời nhắc học của bạn.
         </p>
         <Link
@@ -48,10 +51,15 @@ function LearnerContent() {
           Tùy chọn nhận thông báo
         </Link>
       </header>
-      <nav className="mb-6 flex flex-wrap gap-2.5" aria-label="Các mục thông báo">
+      <nav
+        className="mb-6 flex flex-wrap gap-2.5"
+        aria-label="Các mục thông báo"
+      >
         <Button
           variant="ghost"
-          className={cn(view === "feed" && "border-indigo bg-lavender-wash text-indigo-deep")}
+          className={cn(
+            view === "feed" && "border-indigo bg-lavender-wash text-indigo-deep"
+          )}
           aria-pressed={view === "feed"}
           onClick={() => setView("feed")}
         >
@@ -59,7 +67,10 @@ function LearnerContent() {
         </Button>
         <Button
           variant="ghost"
-          className={cn(view === "history" && "border-indigo bg-lavender-wash text-indigo-deep")}
+          className={cn(
+            view === "history" &&
+              "border-indigo bg-lavender-wash text-indigo-deep"
+          )}
           aria-pressed={view === "history"}
           onClick={() => setView("history")}
         >
@@ -86,10 +97,13 @@ function NotificationFeed() {
   return (
     <section aria-labelledby="notification-feed-title" aria-busy={busy}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 id="notification-feed-title" className="m-0 font-display text-xl font-extrabold text-ink">
+        <h2
+          id="notification-feed-title"
+          className="font-display text-ink m-0 text-xl font-extrabold"
+        >
           Hộp thông báo
         </h2>
-        <span role="status" className="text-sm font-bold text-text-muted">
+        <span role="status" className="text-text-muted text-sm font-bold">
           {isLoading
             ? "Đang cập nhật số chưa đọc..."
             : data?.count != null
@@ -126,16 +140,23 @@ function NotificationFeed() {
           ) : (
             <ul className="mb-5 grid list-none gap-3.5 p-0">
               {data.feed.items.map((item) => (
-                <li className="glass-card grid gap-2.5 rounded-card-lg p-5 sm:p-6" key={item.id}>
-                  <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-text-muted">
+                <li
+                  className="glass-card rounded-card-lg grid gap-2.5 p-5 sm:p-6"
+                  key={item.id}
+                >
+                  <div className="text-text-muted flex flex-wrap items-center gap-2 text-xs font-semibold">
                     <Badge variant="indigo">{typeLabels[item.type]}</Badge>
                     <Badge variant={item.readAt ? "neutral" : "warning"}>
                       {item.readAt ? "Đã đọc" : "Chưa đọc"}
                     </Badge>
                     <NotificationTime value={item.createdAt} />
                   </div>
-                  <h3 className="m-0 text-base font-extrabold text-ink">{item.title}</h3>
-                  <p className="m-0 text-sm leading-relaxed text-text-muted">{item.body}</p>
+                  <h3 className="text-ink m-0 text-base font-extrabold">
+                    {item.title}
+                  </h3>
+                  <p className="text-text-muted m-0 text-sm leading-relaxed">
+                    {item.body}
+                  </p>
                   <div className="flex flex-wrap items-center gap-2.5 pt-1">
                     <NotificationTarget targetUrl={item.targetUrl} />
                     {!item.readAt && (
@@ -180,7 +201,10 @@ function LearnerReminderHistory() {
   return (
     <section aria-labelledby="reminder-history-title" aria-busy={isLoading}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 id="reminder-history-title" className="m-0 font-display text-xl font-extrabold text-ink">
+        <h2
+          id="reminder-history-title"
+          className="font-display text-ink m-0 text-xl font-extrabold"
+        >
           Lịch sử nhắc học
         </h2>
         <Button variant="ghost" size="sm" disabled={isLoading} onClick={reload}>
@@ -205,17 +229,23 @@ function LearnerReminderHistory() {
             <ul className="mb-5 grid list-none gap-3.5 p-0">
               {data.items.map((item) => (
                 <li
-                  className="glass-card grid gap-2.5 rounded-card-lg p-5 sm:p-6"
+                  className="glass-card rounded-card-lg grid gap-2.5 p-5 sm:p-6"
                   key={item.notificationId}
                 >
-                  <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-text-muted">
+                  <div className="text-text-muted flex flex-wrap items-center gap-2 text-xs font-semibold">
                     <Badge variant="indigo">{typeLabels[item.type]}</Badge>
                     <NotificationTime value={item.createdAt} />
                   </div>
-                  <h3 className="m-0 text-base font-extrabold text-ink">{item.title}</h3>
-                  <p className="m-0 text-sm leading-relaxed text-text-muted">{item.body}</p>
+                  <h3 className="text-ink m-0 text-base font-extrabold">
+                    {item.title}
+                  </h3>
+                  <p className="text-text-muted m-0 text-sm leading-relaxed">
+                    {item.body}
+                  </p>
                   {item.ruleCode && (
-                    <p className="m-0 text-xs font-bold text-text-muted">Quy tắc: {item.ruleCode}</p>
+                    <p className="text-text-muted m-0 text-xs font-bold">
+                      Quy tắc: {item.ruleCode}
+                    </p>
                   )}
                   <DeliveryOutcomes deliveries={item.deliveries} />
                   <NotificationTarget targetUrl={item.targetUrl} />

@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
-import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+} from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PageResponse } from "@/lib/http/http";
@@ -21,13 +27,13 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("./system.api", () => mocks);
-vi.mock("@/components/ui/dialog", () => ({
+vi.mock("@/components/ui/overlays/dialog", () => ({
   Dialog: ({ children }: { children: ReactNode }) => (
     <dialog open>{children}</dialog>
   ),
 }));
 
-import { FeatureFlagsPanel } from "./feature-flags-panel";
+import { FeatureFlagsPanel } from "./panels/feature-flags-panel";
 import { useAdminSystem } from "./use-admin-system";
 
 const storageQuota: StorageQuota = {
@@ -233,7 +239,12 @@ describe("admin system & feature flags", () => {
   it("chỉ hiện cờ điều khiển được và chỉ đổi sau khi xác nhận", () => {
     const flags: SystemResource<FeatureFlag[]> = {
       data: [
-        { ...baseFlag, key: "ai_tutor_chat", name: "AI chat", controllable: true },
+        {
+          ...baseFlag,
+          key: "ai_tutor_chat",
+          name: "AI chat",
+          controllable: true,
+        },
         {
           ...baseFlag,
           key: "r2_direct_upload",

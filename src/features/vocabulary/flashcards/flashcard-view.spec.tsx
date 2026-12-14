@@ -13,7 +13,12 @@ let mockPracticeState: {
   isPending: boolean;
   error: string | null;
   isFinished: boolean;
-  summary: { totalReviewed: number; againCount: number; hardCount: number; goodCount: number };
+  summary: {
+    totalReviewed: number;
+    againCount: number;
+    hardCount: number;
+    goodCount: number;
+  };
   flip: () => void;
   toggleSave: () => Promise<void>;
   rate: () => Promise<void>;
@@ -50,7 +55,7 @@ vi.mock("../shared/pronunciation-player", () => ({
   PronunciationPlayer: () => null,
 }));
 
-vi.mock("@/components/shared/empty-state", () => ({
+vi.mock("@/components/shared/feedback/empty-state", () => ({
   EmptyState: () => null,
 }));
 

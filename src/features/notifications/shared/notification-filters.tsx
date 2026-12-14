@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ErrorState } from "@/components/shared/error-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/forms/checkbox";
 import { Input } from "@/components/ui/forms/input";
@@ -81,7 +81,9 @@ export function NotificationFiltersForm({
       (to && !Number.isFinite(to.getTime())) ||
       (from && to && from > to)
     ) {
-      setError("Khoảng thời gian không hợp lệ: thời điểm bắt đầu cần trước hoặc bằng kết thúc.");
+      setError(
+        "Khoảng thời gian không hợp lệ: thời điểm bắt đầu cần trước hoặc bằng kết thúc."
+      );
       return;
     }
     setError(null);
@@ -92,7 +94,8 @@ export function NotificationFiltersForm({
       const found = await findUserIdByEmail(userEmail);
       setResolving(false);
       if (!found.ok) return setError(found.error.message);
-      if (!found.data) return setError("Không tìm thấy tài khoản có email này.");
+      if (!found.data)
+        return setError("Không tìm thấy tài khoản có email này.");
       userId = found.data;
       setPinnedUserId(undefined);
     }
@@ -112,15 +115,18 @@ export function NotificationFiltersForm({
 
   return (
     <form
-      className="glass-card mb-5 min-w-0 rounded-card-lg p-5 sm:p-6"
+      className="glass-card rounded-card-lg mb-5 min-w-0 p-5 sm:p-6"
       onSubmit={(event) => submit(event)}
       noValidate
       aria-label="Bộ lọc thông báo"
     >
-      <fieldset className="m-0 grid min-w-0 gap-4 border-0 p-0 disabled:opacity-70" disabled={busy || resolving}>
-        <legend className="mb-1 text-sm font-extrabold text-ink">Bộ lọc</legend>
+      <fieldset
+        className="m-0 grid min-w-0 gap-4 border-0 p-0 disabled:opacity-70"
+        disabled={busy || resolving}
+      >
+        <legend className="text-ink mb-1 text-sm font-extrabold">Bộ lọc</legend>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <label className="grid min-w-0 gap-2 text-sm font-bold text-ink">
+          <label className="text-ink grid min-w-0 gap-2 text-sm font-bold">
             Loại thông báo
             <select
               name="type"
@@ -137,7 +143,7 @@ export function NotificationFiltersForm({
             </select>
           </label>
           {mode !== "feed" && (
-            <label className="grid min-w-0 gap-2 text-sm font-bold text-ink">
+            <label className="text-ink grid min-w-0 gap-2 text-sm font-bold">
               Trạng thái gửi
               <select
                 name="status"
@@ -155,7 +161,7 @@ export function NotificationFiltersForm({
             </label>
           )}
           {mode === "deliveries" && (
-            <label className="grid min-w-0 gap-2 text-sm font-bold text-ink">
+            <label className="text-ink grid min-w-0 gap-2 text-sm font-bold">
               Kênh gửi
               <select
                 name="channel"
@@ -173,7 +179,7 @@ export function NotificationFiltersForm({
             </label>
           )}
           {mode === "learnerHistory" && (
-            <label className="grid min-w-0 gap-2 text-sm font-bold text-ink">
+            <label className="text-ink grid min-w-0 gap-2 text-sm font-bold">
               Mã quy tắc
               <Input
                 name="ruleCode"
@@ -184,7 +190,7 @@ export function NotificationFiltersForm({
           )}
           {mode === "adminHistory" && (
             <>
-              <label className="grid min-w-0 gap-2 text-sm font-bold text-ink">
+              <label className="text-ink grid min-w-0 gap-2 text-sm font-bold">
                 Email người dùng
                 <Input
                   name="userEmail"
@@ -193,7 +199,7 @@ export function NotificationFiltersForm({
                   onChange={(event) => update("userEmail", event.target.value)}
                 />
               </label>
-              <label className="grid min-w-0 gap-2 text-sm font-bold text-ink">
+              <label className="text-ink grid min-w-0 gap-2 text-sm font-bold">
                 Quy tắc
                 <select
                   name="ruleId"
@@ -213,7 +219,7 @@ export function NotificationFiltersForm({
           )}
           {mode !== "feed" && (
             <>
-              <label className="grid min-w-0 gap-2 text-sm font-bold text-ink">
+              <label className="text-ink grid min-w-0 gap-2 text-sm font-bold">
                 Từ thời điểm
                 <Input
                   name="from"
@@ -222,7 +228,7 @@ export function NotificationFiltersForm({
                   onChange={(event) => update("from", event.target.value)}
                 />
               </label>
-              <label className="grid min-w-0 gap-2 text-sm font-bold text-ink">
+              <label className="text-ink grid min-w-0 gap-2 text-sm font-bold">
                 Đến thời điểm
                 <Input
                   name="to"
@@ -235,20 +241,22 @@ export function NotificationFiltersForm({
           )}
         </div>
         {mode === "feed" ? (
-          <label className="flex min-h-11 items-center gap-3 text-sm font-bold text-ink">
+          <label className="text-ink flex min-h-11 items-center gap-3 text-sm font-bold">
             <Checkbox
               checked={draft.unreadOnly}
-              onCheckedChange={(checked) => update("unreadOnly", Boolean(checked))}
+              onCheckedChange={(checked) =>
+                update("unreadOnly", Boolean(checked))
+              }
             />
             Chỉ thông báo chưa đọc
           </label>
         ) : (
-          <small className="text-xs font-semibold text-text-muted">
+          <small className="text-text-muted text-xs font-semibold">
             Thời điểm theo múi giờ trên thiết bị của bạn.
           </small>
         )}
         {pinnedUserId && (
-          <p className="m-0 flex flex-wrap items-center gap-2 text-sm text-text-muted">
+          <p className="text-text-muted m-0 flex flex-wrap items-center gap-2 text-sm">
             <span>Đang lọc theo người dùng đã chọn.</span>
             <Button
               variant="ghost"

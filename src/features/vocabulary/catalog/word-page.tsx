@@ -1,9 +1,13 @@
 "use client";
 
-import { EmptyState } from "@/components/shared/empty-state";
-import { ErrorState } from "@/components/shared/error-state";
-import { Pagination } from "@/components/ui/pagination";
-import { useWordList, type WordFilter, type WordListMode } from "./use-word-list";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
+import { Pagination } from "@/components/ui/data-display/pagination";
+import {
+  useWordList,
+  type WordFilter,
+  type WordListMode,
+} from "./use-word-list";
 import { SavedWordCard, WordCard } from "./word-card";
 import { VocabularyLoading } from "../shared/vocabulary-status";
 import { styles } from "../shared/vocabulary-styles";
@@ -25,7 +29,10 @@ export function WordPage({
   reload: () => void;
 }) {
   const { data, error } = useWordList({ mode, page, filter, changePage });
-  if (error) return <ErrorState message={error} onRetry={reload} idSuffix="-words-error" />;
+  if (error)
+    return (
+      <ErrorState message={error} onRetry={reload} idSuffix="-words-error" />
+    );
   if (!data) return <VocabularyLoading label="Đang tải từ vựng" />;
   return (
     <>
@@ -37,7 +44,9 @@ export function WordPage({
       </div>
       {data.totalItems === 0 ? (
         <EmptyState
-          title={mode === "saved" ? "Sổ tay đang trống" : "Chưa tìm thấy từ phù hợp"}
+          title={
+            mode === "saved" ? "Sổ tay đang trống" : "Chưa tìm thấy từ phù hợp"
+          }
           mascot={mode === "saved" ? "sleepy" : "thinking"}
           idSuffix="-words-empty"
         >
@@ -51,7 +60,12 @@ export function WordPage({
             <WordCard key={word.id} word={word} onOpen={open} />
           ))}
           {data.saved.map((word) => (
-            <SavedWordCard key={word.wordSenseId} word={word} onOpen={open} onRemoved={reload} />
+            <SavedWordCard
+              key={word.wordSenseId}
+              word={word}
+              onOpen={open}
+              onRemoved={reload}
+            />
           ))}
         </div>
       )}

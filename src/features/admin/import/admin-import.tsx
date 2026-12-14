@@ -2,20 +2,23 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ErrorState } from "@/components/shared/error-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Pagination } from "@/components/ui/pagination";
+import { Pagination } from "@/components/ui/data-display/pagination";
 import { useAuthSession } from "@/features/auth";
-import { ContentPreviewModal } from "../content/components/content-preview-modal";
+import { ContentPreviewModal } from "../content/components/preview/content-preview-modal";
 import type { ContentItem } from "../content/model/content.model";
-import { ImportHistory } from "./import-history";
-import { ImportPrepPanel } from "./import-prep-panel";
-import { ImportReviewActions } from "./import-review-actions";
-import { ImportRowsTable } from "./import-rows-table";
-import { summarizeRevisionStatuses, toImportModalItem } from "./import-ui-helpers";
+import { ImportHistory } from "./components/import-history";
+import { ImportPrepPanel } from "./components/import-prep-panel";
+import { ImportReviewActions } from "./components/import-review-actions";
+import { ImportRowsTable } from "./components/import-rows-table";
+import {
+  summarizeRevisionStatuses,
+  toImportModalItem,
+} from "./import-ui-helpers";
 import { canConfirmImport } from "./import.model";
-import { useImportJob } from "./use-import-job";
+import { useImportJob } from "./hooks/use-import-job";
 
 function failureText(code: string | null): string {
   if (code === "ALL_ROWS_INVALID") {
@@ -54,18 +57,21 @@ export function AdminImport() {
     const backLabel = isSystemAdmin ? "Về Quản trị người dùng" : "Về trang học";
     return (
       <div className="glass-card rounded-card-lg p-6">
-        <span className="text-xs font-extrabold tracking-[0.14em] text-indigo-deep uppercase">
+        <span className="text-indigo-deep text-xs font-extrabold tracking-[0.14em] uppercase">
           403 / QUYỀN BIÊN SOẠN
         </span>
-        <h1 className="mt-1 font-display text-2xl font-extrabold text-ink">
+        <h1 className="font-display text-ink mt-1 text-2xl font-extrabold">
           Cần vai trò CONTENT_ADMIN
         </h1>
-        <p className="mt-1.5 text-sm text-text-muted">
+        <p className="text-text-muted mt-1.5 text-sm">
           Tính năng Import hàng loạt chỉ dành cho tài khoản có quyền
           CONTENT_ADMIN theo cấu hình backend.
         </p>
         <div className="mt-4">
-          <Link href={backHref} className={buttonVariants({ variant: "primary" })}>
+          <Link
+            href={backHref}
+            className={buttonVariants({ variant: "primary" })}
+          >
             {backLabel}
           </Link>
         </div>
@@ -73,7 +79,9 @@ export function AdminImport() {
     );
   }
 
-  const ownsJob = Boolean(job && (!job.createdBy || job.createdBy === user?.id));
+  const ownsJob = Boolean(
+    job && (!job.createdBy || job.createdBy === user?.id)
+  );
   const reviewable =
     job?.status === "COMPLETED" || job?.status === "PARTIAL_SUCCESS";
   const authorName = user?.displayName || user?.email || "Biên tập viên";
@@ -83,16 +91,23 @@ export function AdminImport() {
       <div>
         <Link
           href="/admin/content"
-          className={buttonVariants({ variant: "ghost", size: "sm", className: "mb-3" })}
+          className={buttonVariants({
+            variant: "ghost",
+            size: "sm",
+            className: "mb-3",
+          })}
         >
           ← Về Quản trị nội dung
         </Link>
         <div>
-          <span className="text-xs font-extrabold tracking-[0.14em] text-indigo-deep uppercase">
+          <span className="text-indigo-deep text-xs font-extrabold tracking-[0.14em] uppercase">
             NHẬP HỌC LIỆU &amp; ĐỀ LUYỆN
           </span>
-          <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-ink">
-            Nhập dữ liệu <em className="italic text-indigo">Ngữ pháp, TOEIC &amp; Từ vựng</em>
+          <h1 className="font-display text-ink mt-1 text-3xl font-extrabold tracking-tight">
+            Nhập dữ liệu{" "}
+            <em className="text-indigo italic">
+              Ngữ pháp, TOEIC &amp; Từ vựng
+            </em>
           </h1>
         </div>
       </div>
@@ -103,20 +118,20 @@ export function AdminImport() {
 
       {job && (
         <section
-          className="glass-card min-w-0 space-y-4 overflow-hidden rounded-card-lg p-6"
+          className="glass-card rounded-card-lg min-w-0 space-y-4 overflow-hidden p-6"
           aria-busy={busy}
         >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-1">
-              <span className="text-xs font-extrabold tracking-[0.14em] text-indigo-deep uppercase">
+              <span className="text-indigo-deep text-xs font-extrabold tracking-[0.14em] uppercase">
                 BƯỚC 2 &amp; 3 · KIỂM TRA, TẠO NHÁP &amp; DUYỆT ĐỢT
               </span>
-              <h2 className="font-display text-xl font-extrabold text-ink">
+              <h2 className="font-display text-ink text-xl font-extrabold">
                 {job.originalFilename}
               </h2>
-              <div className="flex flex-wrap items-center gap-2 text-xs text-text-muted">
+              <div className="text-text-muted flex flex-wrap items-center gap-2 text-xs">
                 <strong>Mã đợt</strong>
-                <code className="break-all rounded bg-lavender/40 px-1.5 py-0.5 font-mono text-indigo-deep">
+                <code className="bg-lavender/40 text-indigo-deep rounded px-1.5 py-0.5 font-mono break-all">
                   {job.id}
                 </code>
                 <Badge variant="neutral">{job.status}</Badge>
@@ -154,32 +169,45 @@ export function AdminImport() {
             </div>
           </div>
 
-          <p className="text-sm text-text-muted">
+          <p className="text-text-muted text-sm">
             Tổng dòng: <strong className="text-ink">{job.totalRows}</strong>
             {job.status === "READY" && (
               <>
                 {" "}
-                · Hợp lệ: <strong className="text-ink">{job.totalRows - job.failedRows}</strong> ·
-                Lỗi: <strong className="text-danger-ink">{job.failedRows}</strong>
+                · Hợp lệ:{" "}
+                <strong className="text-ink">
+                  {job.totalRows - job.failedRows}
+                </strong>{" "}
+                · Lỗi:{" "}
+                <strong className="text-danger-ink">{job.failedRows}</strong>
               </>
             )}
-            {["COMPLETED", "PARTIAL_SUCCESS", "FAILED"].includes(job.status) && (
+            {["COMPLETED", "PARTIAL_SUCCESS", "FAILED"].includes(
+              job.status
+            ) && (
               <>
                 {" "}
-                · Thành công: <strong className="text-success-ink">{job.successRows}</strong> ·
-                Lỗi: <strong className="text-danger-ink">{job.failedRows}</strong> · Bỏ qua:{" "}
-                <strong className="text-ink">{job.skippedRows}</strong>
+                · Thành công:{" "}
+                <strong className="text-success-ink">
+                  {job.successRows}
+                </strong>{" "}
+                · Lỗi:{" "}
+                <strong className="text-danger-ink">{job.failedRows}</strong> ·
+                Bỏ qua: <strong className="text-ink">{job.skippedRows}</strong>
               </>
             )}
           </p>
 
           {job.status === "FAILED" && (
-            <ErrorState variant="inline" message={failureText(job.failureCode)} />
+            <ErrorState
+              variant="inline"
+              message={failureText(job.failureCode)}
+            />
           )}
           {confirmResult && (
             <p
               role="status"
-              className="rounded-card-sm border border-mint bg-mint/55 px-4 py-2.5 text-sm font-semibold text-success-ink"
+              className="rounded-card-sm border-mint bg-mint/55 text-success-ink border px-4 py-2.5 text-sm font-semibold"
             >
               Đã tạo bản nháp trong hệ thống. Kiểm tra cảnh báo (nếu có) và sửa
               trực tiếp từng mục trước khi gửi duyệt/xuất bản.
@@ -188,13 +216,13 @@ export function AdminImport() {
           {reviewMessage && (
             <p
               role="status"
-              className="rounded-card-sm border border-mint bg-mint/55 px-4 py-2.5 text-sm font-semibold text-success-ink"
+              className="rounded-card-sm border-mint bg-mint/55 text-success-ink border px-4 py-2.5 text-sm font-semibold"
             >
               {reviewMessage}
             </p>
           )}
           {reviewable && (
-            <p className="text-xs text-text-muted">
+            <p className="text-text-muted text-xs">
               Thao tác duyệt/xuất bản áp dụng cho các câu hỏi &amp; nhóm trong
               đợt. Nếu tệp có mục bộ đề (set), hãy kiểm tra và xuất bản bộ đề
               tại màn Quản trị nội dung.
@@ -207,7 +235,7 @@ export function AdminImport() {
           {ownsJob && (
             <div>
               <select
-                className="h-11 w-full min-w-0 max-w-full rounded-pill border border-border-subtle bg-white px-4 text-sm font-semibold text-ink focus:border-indigo focus:outline-none sm:w-auto"
+                className="rounded-pill border-border-subtle text-ink focus:border-indigo h-11 w-full max-w-full min-w-0 border bg-white px-4 text-sm font-semibold focus:outline-none sm:w-auto"
                 aria-label="Lọc trạng thái dòng"
                 value={rowStatus}
                 disabled={busy}
@@ -232,7 +260,9 @@ export function AdminImport() {
             onInspectItem={
               reviewable
                 ? (item, row) =>
-                    setEditingItem(toImportModalItem(item, row, job, authorName))
+                    setEditingItem(
+                      toImportModalItem(item, row, job, authorName)
+                    )
                 : undefined
             }
           />

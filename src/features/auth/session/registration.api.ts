@@ -5,12 +5,12 @@ import {
   type RegisterCredentials,
   type RegistrationChallenge,
   type RegistrationIdentity,
-} from "./auth.model";
+} from "./model/auth.model";
 import { authNetworkError, readAuthActionError } from "./session.api";
 
 async function requestRegistrationChallenge(
   path: string,
-  payload: object,
+  payload: object
 ): Promise<ApiResult<RegistrationChallenge>> {
   try {
     const res = await postAuth(path, payload);
@@ -35,7 +35,7 @@ async function requestRegistrationChallenge(
 }
 
 export function registerAccount(
-  credentials: RegisterCredentials,
+  credentials: RegisterCredentials
 ): Promise<ApiResult<RegistrationChallenge>> {
   return requestRegistrationChallenge("register", {
     email: credentials.email.trim(),
@@ -46,7 +46,7 @@ export function registerAccount(
 }
 
 export function resendRegistrationOtp(
-  identity: RegistrationIdentity,
+  identity: RegistrationIdentity
 ): Promise<ApiResult<RegistrationChallenge>> {
   return requestRegistrationChallenge("register/resend", {
     ...identity,
@@ -55,7 +55,7 @@ export function resendRegistrationOtp(
 }
 
 export async function verifyRegistrationOtp(
-  identity: RegistrationIdentity & { otp: string },
+  identity: RegistrationIdentity & { otp: string }
 ): Promise<ApiResult<void>> {
   try {
     const res = await postAuth("register/verify", {

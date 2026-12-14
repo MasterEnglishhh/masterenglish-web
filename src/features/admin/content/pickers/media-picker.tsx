@@ -1,7 +1,7 @@
 "use client";
 
 import { useContext, useEffect, useId, useRef, useState } from "react";
-import { ErrorState } from "@/components/shared/error-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/forms/input";
 import {
@@ -15,7 +15,7 @@ import {
   ADMIN_LIST_CLASS,
   ADMIN_NOTE_CLASS,
   DraftField,
-} from "../drafts/draft-field";
+} from "../drafts/editor/draft-field";
 import type { MediaPick } from "../model/content-payloads.model";
 import { MediaUploadCountContext } from "./media-upload-count";
 
@@ -110,7 +110,12 @@ export function MediaPicker({
           if (picked) void handleUpload(picked);
         }}
       />
-      <Button variant="ghost" size="sm" disabled={busy} onClick={() => fileRef.current?.click()}>
+      <Button
+        variant="ghost"
+        size="sm"
+        disabled={busy}
+        onClick={() => fileRef.current?.click()}
+      >
         {value ? "Tải tệp khác" : "Tải tệp mới"}
       </Button>
     </>
@@ -136,16 +141,25 @@ export function MediaPicker({
   if (value) {
     return (
       <div className="space-y-2">
-        <span className="block text-sm font-extrabold text-ink">{label}</span>
+        <span className="text-ink block text-sm font-extrabold">{label}</span>
         <div className="flex flex-wrap items-center gap-2">
           <span className={ADMIN_NOTE_CLASS}>{value.filename}</span>
-          <Button variant="ghost" size="sm" disabled={busy} onClick={() => onChange(null)}>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={busy}
+            onClick={() => onChange(null)}
+          >
             Chọn từ thư viện
           </Button>
           {uploadControl}
         </div>
         {feedback}
-        <MediaPreview id={value.id} mediaType={mediaType} alt={value.filename} />
+        <MediaPreview
+          id={value.id}
+          mediaType={mediaType}
+          alt={value.filename}
+        />
       </div>
     );
   }
@@ -167,7 +181,12 @@ export function MediaPicker({
         />
       </DraftField>
       <div className="flex flex-wrap gap-2">
-        <Button variant="ghost" size="sm" disabled={busy} onClick={() => void search()}>
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={busy}
+          onClick={() => void search()}
+        >
           {busy && !uploadStep ? "Đang tìm..." : "Chọn từ thư viện"}
         </Button>
         {uploadControl}
@@ -177,14 +196,24 @@ export function MediaPicker({
         <ul className={ADMIN_LIST_CLASS} aria-label={`Kết quả tìm ${label}`}>
           {results.length === 0 && (
             <li className="text-text-muted">
-              Không thấy tệp sẵn sàng. Bấm &quot;Tải tệp mới&quot; để thêm ngay tại đây.
+              Không thấy tệp sẵn sàng. Bấm &quot;Tải tệp mới&quot; để thêm ngay
+              tại đây.
             </li>
           )}
           {results.map((item) => (
-            <li key={item.id} className="flex items-center justify-between gap-2">
-              <span className="min-w-0 space-y-1 text-ink">
-                <span className="block truncate">{item.originalFilename ?? item.id}</span>
-                <MediaPreview id={item.id} mediaType={mediaType} alt={item.originalFilename ?? undefined} />
+            <li
+              key={item.id}
+              className="flex items-center justify-between gap-2"
+            >
+              <span className="text-ink min-w-0 space-y-1">
+                <span className="block truncate">
+                  {item.originalFilename ?? item.id}
+                </span>
+                <MediaPreview
+                  id={item.id}
+                  mediaType={mediaType}
+                  alt={item.originalFilename ?? undefined}
+                />
               </span>
               <Button
                 variant="ghost"

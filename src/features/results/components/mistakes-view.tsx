@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { EmptyState } from "@/components/shared/empty-state";
-import { ErrorState } from "@/components/shared/error-state";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Pagination } from "@/components/ui/pagination";
+import { Pagination } from "@/components/ui/data-display/pagination";
 import { useStartAttempt } from "@/features/practice";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { fetchMistakes } from "../mistakes.api";
@@ -74,10 +74,10 @@ export function MistakesView() {
   return (
     <>
       <div className="my-5 flex flex-wrap items-end gap-4">
-        <label className="grid min-w-0 flex-[1_1_180px] max-w-xs gap-2 font-bold text-ink">
+        <label className="text-ink grid max-w-xs min-w-0 flex-[1_1_180px] gap-2 font-bold">
           Phân hệ
           <select
-            className="min-h-11 w-full min-w-0 rounded-card-sm border border-border-subtle bg-[var(--glass-bg-solid)] px-3.5 py-2.5 text-base font-semibold text-ink sm:text-sm"
+            className="rounded-card-sm border-border-subtle text-ink min-h-11 w-full min-w-0 border bg-[var(--glass-bg-solid)] px-3.5 py-2.5 text-base font-semibold sm:text-sm"
             value={category}
             onChange={(e) => {
               setCategory(e.target.value);
@@ -96,12 +96,14 @@ export function MistakesView() {
           disabled={!category || preparing || pending}
           onClick={() => void retryMistakes()}
         >
-          {preparing || pending ? "Đang tạo lượt luyện..." : "Luyện lại các câu này"}
+          {preparing || pending
+            ? "Đang tạo lượt luyện..."
+            : "Luyện lại các câu này"}
         </Button>
       </div>
 
       {(retryError || failure) && (
-        <p role="alert" className="my-2 text-sm font-bold text-danger">
+        <p role="alert" className="text-danger my-2 text-sm font-bold">
           {retryError ?? failure}
         </p>
       )}
@@ -121,7 +123,7 @@ export function MistakesView() {
                   <Card
                     variant="glass"
                     padding="none"
-                    className="flex min-w-0 flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-6 break-words"
+                    className="flex min-w-0 flex-wrap items-center justify-between gap-3 px-5 py-5 break-words sm:px-6"
                   >
                     <div className="grid gap-1.5">
                       <div className="flex flex-wrap items-center gap-2">
@@ -137,17 +139,20 @@ export function MistakesView() {
                           {STATUS_LABELS[m.status] ?? m.status}
                         </Badge>
                       </div>
-                      <p className="m-0 leading-relaxed text-text-muted">
+                      <p className="text-text-muted m-0 leading-relaxed">
                         {m.prompt || `Câu #${m.displayNumber}`}
                       </p>
                       {!m.canPractice && m.unavailableReason && (
-                        <span className="text-xs font-semibold text-danger">
+                        <span className="text-danger text-xs font-semibold">
                           {m.unavailableReason}
                         </span>
                       )}
                     </div>
                     <Link
-                      className={buttonVariants({ variant: "ghost", size: "md" })}
+                      className={buttonVariants({
+                        variant: "ghost",
+                        size: "md",
+                      })}
                       href={`/learn/results?attempt=${encodeURIComponent(m.sourceAttemptId)}`}
                     >
                       Xem bài gốc

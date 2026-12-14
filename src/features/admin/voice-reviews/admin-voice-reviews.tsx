@@ -1,9 +1,9 @@
 "use client";
 
-import { EmptyState } from "@/components/shared/empty-state";
-import { ErrorState } from "@/components/shared/error-state";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 import { Button } from "@/components/ui/button";
-import { Pagination } from "@/components/ui/pagination";
+import { Pagination } from "@/components/ui/data-display/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuthSession } from "@/features/auth";
 import { useVoiceReviews } from "./use-voice-reviews";
@@ -38,12 +38,12 @@ export function AdminVoiceReviews() {
 
   if (!isContentAdmin) {
     return (
-      <section className="rounded-3xl border border-ink/10 bg-white/80 p-8 text-center">
+      <section className="border-ink/10 rounded-3xl border bg-white/80 p-8 text-center">
         <p className="section-kicker">403 / TRUY CẬP GIỚI HẠN</p>
-        <h1 className="mt-2 text-2xl font-bold text-ink">
+        <h1 className="text-ink mt-2 text-2xl font-bold">
           Chỉ quản trị nội dung mới có quyền chấm phát âm
         </h1>
-        <p className="mt-2 text-sm text-ink-soft">
+        <p className="text-ink-soft mt-2 text-sm">
           Tài khoản hiện tại không có vai trò CONTENT_ADMIN để xem hoặc chấm bài
           thu âm của học viên.
         </p>
@@ -55,10 +55,10 @@ export function AdminVoiceReviews() {
     <section className="space-y-5">
       <header className="space-y-1">
         <p className="section-kicker">QUẢN TRỊ NỘI DUNG / PHÁT ÂM</p>
-        <h1 className="text-2xl font-extrabold text-ink">
+        <h1 className="text-ink text-2xl font-extrabold">
           Chấm phát âm từ vựng
         </h1>
-        <p className="text-sm text-ink-soft">
+        <p className="text-ink-soft text-sm">
           Nghe bản thu của học viên, đối chiếu phát âm chuẩn và gửi nhận xét.
         </p>
       </header>
@@ -97,7 +97,7 @@ export function AdminVoiceReviews() {
             placeholder="Tìm từ vựng hoặc email..."
             value={searchDraft}
             onChange={(e) => setSearchDraft(e.target.value)}
-            className="h-9 w-56 rounded-pill border border-ink/15 bg-white/90 px-3.5 text-sm text-ink placeholder:text-ink-soft/70 focus:border-indigo focus:outline-none"
+            className="rounded-pill border-ink/15 text-ink placeholder:text-ink-soft/70 focus:border-indigo h-9 w-56 border bg-white/90 px-3.5 text-sm focus:outline-none"
           />
           <Button type="submit" variant="secondary" size="sm">
             Tìm

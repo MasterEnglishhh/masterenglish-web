@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ErrorState } from "@/components/shared/error-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/forms/input";
 import {
@@ -18,7 +18,7 @@ import {
   ADMIN_SELECT_CLASS,
   DraftField,
   DraftRow,
-} from "../drafts/draft-field";
+} from "../drafts/editor/draft-field";
 import { useContentSources } from "../hooks/use-content-sources";
 
 const EMPTY: Required<SourceDraft> = {
@@ -33,23 +33,34 @@ const EMPTY: Required<SourceDraft> = {
 };
 
 /** Chọn nguồn trích dẫn của bản thảo hoặc thêm nguồn mới; nội dung không có nguồn thì không xuất bản được. */
-export function SourceSelect({ value, onChange }: { value: string; onChange: (id: string) => void }) {
-  const { sources, isLoading, error, addSource, editSource, archiveSource } = useContentSources();
-  const [mode, setMode] = useState<"idle" | "add" | "edit" | "confirm-archive">("idle");
+export function SourceSelect({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (id: string) => void;
+}) {
+  const { sources, isLoading, error, addSource, editSource, archiveSource } =
+    useContentSources();
+  const [mode, setMode] = useState<"idle" | "add" | "edit" | "confirm-archive">(
+    "idle"
+  );
   const [draft, setDraft] = useState(EMPTY);
   const [addError, setAddError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const selectedSource = sources.find((s) => s.id === value);
   const options = visibleSources(sources, value);
-  const set = (field: keyof SourceDraft) => (event: { target: { value: string } }) =>
-    setDraft((previous) => ({ ...previous, [field]: event.target.value }));
+  const set =
+    (field: keyof SourceDraft) => (event: { target: { value: string } }) =>
+      setDraft((previous) => ({ ...previous, [field]: event.target.value }));
 
   function openEdit() {
     const selected = sources.find((s) => s.id === value);
     if (!selected) return;
     setDraft({
       title: selected.title,
-      sourceType: selected.sourceType === "SELF_AUTHORED" ? "SELF_AUTHORED" : "EXTERNAL",
+      sourceType:
+        selected.sourceType === "SELF_AUTHORED" ? "SELF_AUTHORED" : "EXTERNAL",
       licenseCode: selected.licenseCode ?? "",
       attribution: selected.attribution ?? "",
       sourceUrl: selected.sourceUrl ?? "",
@@ -119,7 +130,9 @@ export function SourceSelect({ value, onChange }: { value: string; onChange: (id
             }
           }}
         >
-          <option value="">{isLoading ? "Đang tải nguồn..." : "Chọn nguồn trích dẫn"}</option>
+          <option value="">
+            {isLoading ? "Đang tải nguồn..." : "Chọn nguồn trích dẫn"}
+          </option>
           {options.map((source) => (
             <option key={source.id} value={source.id}>
               {source.title}
@@ -165,9 +178,12 @@ export function SourceSelect({ value, onChange }: { value: string; onChange: (id
         </div>
       ) : mode === "confirm-archive" ? (
         <fieldset className={ADMIN_FIELDSET_CLASS}>
-          <legend className="px-1 text-sm font-extrabold text-ink">Lưu trữ nguồn</legend>
+          <legend className="text-ink px-1 text-sm font-extrabold">
+            Lưu trữ nguồn
+          </legend>
           <p className={ADMIN_NOTE_CLASS}>
-            Lưu trữ nguồn &ldquo;{selectedSource?.title}&rdquo;? Nguồn sẽ ẩn khỏi danh sách chọn mới nhưng vẫn được giữ trên các nội dung đã gắn.
+            Lưu trữ nguồn &ldquo;{selectedSource?.title}&rdquo;? Nguồn sẽ ẩn
+            khỏi danh sách chọn mới nhưng vẫn được giữ trên các nội dung đã gắn.
           </p>
           {addError && <ErrorState variant="inline" message={addError} />}
           <div className="flex flex-wrap justify-end gap-2 pt-1">
@@ -194,11 +210,15 @@ export function SourceSelect({ value, onChange }: { value: string; onChange: (id
         </fieldset>
       ) : (
         <fieldset className={ADMIN_FIELDSET_CLASS}>
-          <legend className="px-1 text-sm font-extrabold text-ink">
+          <legend className="text-ink px-1 text-sm font-extrabold">
             {mode === "edit" ? "Cập nhật nguồn" : "Nguồn mới"}
           </legend>
           <DraftField label="Tên nguồn *">
-            <Input maxLength={255} value={draft.title} onChange={set("title")} />
+            <Input
+              maxLength={255}
+              value={draft.title}
+              onChange={set("title")}
+            />
           </DraftField>
           <DraftField label="Loại nguồn">
             <select
@@ -223,31 +243,62 @@ export function SourceSelect({ value, onChange }: { value: string; onChange: (id
               />
             </DraftField>
             <DraftField label="Ghi chú cấp phép">
-              <Input value={draft.permissionNote} onChange={set("permissionNote")} />
+              <Input
+                value={draft.permissionNote}
+                onChange={set("permissionNote")}
+              />
             </DraftField>
           </DraftRow>
           <DraftField
-            label={draft.sourceType === "EXTERNAL" && mode === "add" ? "Dòng ghi công *" : "Dòng ghi công"}
+            label={
+              draft.sourceType === "EXTERNAL" && mode === "add"
+                ? "Dòng ghi công *"
+                : "Dòng ghi công"
+            }
           >
             <Input value={draft.attribution} onChange={set("attribution")} />
           </DraftField>
           <DraftRow>
             <DraftField label="Tác giả">
-              <Input maxLength={255} value={draft.author} onChange={set("author")} />
+              <Input
+                maxLength={255}
+                value={draft.author}
+                onChange={set("author")}
+              />
             </DraftField>
             <DraftField label="URL nguồn">
-              <Input type="url" placeholder="https://" value={draft.sourceUrl} onChange={set("sourceUrl")} />
+              <Input
+                type="url"
+                placeholder="https://"
+                value={draft.sourceUrl}
+                onChange={set("sourceUrl")}
+              />
             </DraftField>
           </DraftRow>
           <DraftField label="URL giấy phép">
-            <Input type="url" placeholder="https://" value={draft.licenseUrl} onChange={set("licenseUrl")} />
+            <Input
+              type="url"
+              placeholder="https://"
+              value={draft.licenseUrl}
+              onChange={set("licenseUrl")}
+            />
           </DraftField>
           {addError && <ErrorState variant="inline" message={addError} />}
           <div className="flex flex-wrap justify-end gap-2 pt-1">
-            <Button variant="ghost" size="sm" disabled={saving} onClick={() => setMode("idle")}>
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={saving}
+              onClick={() => setMode("idle")}
+            >
               Hủy
             </Button>
-            <Button variant="lime" size="sm" disabled={saving} onClick={() => void save()}>
+            <Button
+              variant="lime"
+              size="sm"
+              disabled={saving}
+              onClick={() => void save()}
+            >
               {saving ? "Đang lưu..." : "Lưu nguồn"}
             </Button>
           </div>

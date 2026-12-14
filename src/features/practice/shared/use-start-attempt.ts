@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { isUncertain, startAttempt } from "./practice.api";
-import type { StartAttemptInput } from "./practice.model";
+import { isUncertain, startAttempt } from "./api/practice.api";
+import type { StartAttemptInput } from "./model/practice.model";
 
 const START_ERROR_BY_CODE: Record<string, string> = {
   OPEN_ATTEMPT_LIMIT_REACHED:
@@ -62,13 +62,17 @@ export function useStartAttempt() {
         router.push(
           `/learn/${result.data.status === "SUBMITTED" ? "results" : "practice"}?${
             result.data.status === "SUBMITTED" &&
-            ["GRAMMAR_TOPIC", "MIXED_GRAMMAR"].includes(current.body.source.type)
+            ["GRAMMAR_TOPIC", "MIXED_GRAMMAR"].includes(
+              current.body.source.type
+            )
               ? "view=grammar&"
               : ""
-          }attempt=${encodeURIComponent(result.data.id)}`,
+          }attempt=${encodeURIComponent(result.data.id)}`
         );
       } else {
-        setFailure(START_ERROR_BY_CODE[result.error.code] ?? result.error.message);
+        setFailure(
+          START_ERROR_BY_CODE[result.error.code] ?? result.error.message
+        );
         if (!isUncertain(result)) request.current = null;
         setHasRetry(Boolean(request.current));
       }

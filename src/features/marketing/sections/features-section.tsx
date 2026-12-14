@@ -3,7 +3,7 @@ import { CTA_NOTE, FEATURES } from "../content.data";
 import { FlipCardDemo } from "../mocks/flip-card-demo";
 import { NotebookMock, ProgressMock } from "../mocks/feature-mocks";
 import { GoalMock } from "../mocks/goal-mock";
-import { PrimaryCta } from "./primary-cta";
+import { PrimaryCta } from "./conversion/primary-cta";
 
 const FRAMES = [
   <FlipCardDemo key="review" compact />,
@@ -14,7 +14,12 @@ const FRAMES = [
 
 export function FeaturesSection() {
   return (
-    <section id="tinh-nang" className="lp-section" data-mood="happy" aria-labelledby="lp-feat-title">
+    <section
+      id="tinh-nang"
+      className="lp-section"
+      data-mood="happy"
+      aria-labelledby="lp-feat-title"
+    >
       <div className="lp-wrap">
         <Reveal>
           <span className="lp-kicker">{FEATURES.kicker}</span>

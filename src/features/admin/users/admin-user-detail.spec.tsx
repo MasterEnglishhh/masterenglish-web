@@ -17,7 +17,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("./users.api", () => mocks);
-vi.mock("./user-lock-modal", () => ({
+vi.mock("./dialogs/user-lock-modal", () => ({
   UserLockModal: ({
     user,
     onConfirm,

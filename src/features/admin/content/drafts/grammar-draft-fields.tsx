@@ -10,12 +10,23 @@ import {
   type GrammarLessonDraft,
   type GrammarTopicDraft,
   type LessonBlock,
-} from "../model/draft-forms.model";
+} from "../model/drafts/draft-forms.model";
 import { TopicSelect } from "../pickers/topic-select";
-import { ADMIN_FIELDSET_CLASS, ADMIN_SELECT_CLASS, DraftField, DraftRow } from "./draft-field";
+import {
+  ADMIN_FIELDSET_CLASS,
+  ADMIN_SELECT_CLASS,
+  DraftField,
+  DraftRow,
+} from "./editor/draft-field";
 
-export type { GrammarLessonDraft, GrammarTopicDraft } from "../model/draft-forms.model";
-export { emptyGrammarLesson, emptyGrammarTopic } from "../model/draft-forms.model";
+export type {
+  GrammarLessonDraft,
+  GrammarTopicDraft,
+} from "../model/drafts/draft-forms.model";
+export {
+  emptyGrammarLesson,
+  emptyGrammarTopic,
+} from "../model/drafts/draft-forms.model";
 
 const BLOCK_LABELS: Record<LessonBlock["kind"], string> = {
   heading: "Tiêu đề mục",
@@ -35,7 +46,10 @@ export function GrammarTopicDraftFields({
   return (
     <div className="space-y-3.5">
       <div>
-        <label htmlFor={`${id}-name`} className="mb-1.5 block text-sm font-extrabold text-ink">
+        <label
+          htmlFor={`${id}-name`}
+          className="text-ink mb-1.5 block text-sm font-extrabold"
+        >
           Tên chủ điểm ngữ pháp *
         </label>
         <Input
@@ -48,7 +62,10 @@ export function GrammarTopicDraftFields({
       </div>
       <DraftRow>
         <div>
-          <label htmlFor={`${id}-slug`} className="mb-1.5 block text-sm font-extrabold text-ink">
+          <label
+            htmlFor={`${id}-slug`}
+            className="text-ink mb-1.5 block text-sm font-extrabold"
+          >
             Slug (đường dẫn) *
           </label>
           <Input
@@ -60,7 +77,10 @@ export function GrammarTopicDraftFields({
           />
         </div>
         <div>
-          <label htmlFor={`${id}-diff`} className="mb-1.5 block text-sm font-extrabold text-ink">
+          <label
+            htmlFor={`${id}-diff`}
+            className="text-ink mb-1.5 block text-sm font-extrabold"
+          >
             Độ khó
           </label>
           <select
@@ -80,7 +100,10 @@ export function GrammarTopicDraftFields({
         </div>
       </DraftRow>
       <div>
-        <label htmlFor={`${id}-order`} className="mb-1.5 block text-sm font-extrabold text-ink">
+        <label
+          htmlFor={`${id}-order`}
+          className="text-ink mb-1.5 block text-sm font-extrabold"
+        >
           Thứ tự hiển thị
         </label>
         <Input
@@ -92,7 +115,10 @@ export function GrammarTopicDraftFields({
         />
       </div>
       <div>
-        <label htmlFor={`${id}-desc`} className="mb-1.5 block text-sm font-extrabold text-ink">
+        <label
+          htmlFor={`${id}-desc`}
+          className="text-ink mb-1.5 block text-sm font-extrabold"
+        >
           Mô tả chủ điểm
         </label>
         <Textarea
@@ -117,10 +143,16 @@ function BlockFields({
     return (
       <DraftRow>
         <DraftField label="Ví dụ tiếng Anh">
-          <Input value={block.en} onChange={(e) => onChange({ ...block, en: e.target.value })} />
+          <Input
+            value={block.en}
+            onChange={(e) => onChange({ ...block, en: e.target.value })}
+          />
         </DraftField>
         <DraftField label="Dịch nghĩa ví dụ">
-          <Input value={block.vi} onChange={(e) => onChange({ ...block, vi: e.target.value })} />
+          <Input
+            value={block.vi}
+            onChange={(e) => onChange({ ...block, vi: e.target.value })}
+          />
         </DraftField>
       </DraftRow>
     );
@@ -128,7 +160,10 @@ function BlockFields({
   return (
     <DraftField label={BLOCK_LABELS[block.kind]}>
       {block.kind === "heading" ? (
-        <Input value={block.text} onChange={(e) => onChange({ ...block, text: e.target.value })} />
+        <Input
+          value={block.text}
+          onChange={(e) => onChange({ ...block, text: e.target.value })}
+        />
       ) : (
         <Textarea
           value={block.text}
@@ -151,12 +186,14 @@ function LessonBlocks({
     <section aria-label="Nội dung bài học" className="space-y-3">
       {blocks.map((block, index) => (
         <fieldset key={index} className={ADMIN_FIELDSET_CLASS}>
-          <legend className="px-1 text-sm font-extrabold text-ink">
+          <legend className="text-ink px-1 text-sm font-extrabold">
             Khối {index + 1} · {BLOCK_LABELS[block.kind]}
           </legend>
           <BlockFields
             block={block}
-            onChange={(next) => onChange(blocks.map((old, i) => (i === index ? next : old)))}
+            onChange={(next) =>
+              onChange(blocks.map((old, i) => (i === index ? next : old)))
+            }
           />
           <div className="flex flex-wrap gap-2 pt-1">
             <Button
@@ -221,7 +258,10 @@ export function GrammarLessonDraftFields({
       />
       <DraftRow>
         <div>
-          <label htmlFor={`${id}-title`} className="mb-1.5 block text-sm font-extrabold text-ink">
+          <label
+            htmlFor={`${id}-title`}
+            className="text-ink mb-1.5 block text-sm font-extrabold"
+          >
             Tiêu đề bài học *
           </label>
           <Input
@@ -233,7 +273,10 @@ export function GrammarLessonDraftFields({
           />
         </div>
         <div>
-          <label htmlFor={`${id}-slug`} className="mb-1.5 block text-sm font-extrabold text-ink">
+          <label
+            htmlFor={`${id}-slug`}
+            className="text-ink mb-1.5 block text-sm font-extrabold"
+          >
             Slug bài học *
           </label>
           <Input
@@ -247,7 +290,10 @@ export function GrammarLessonDraftFields({
       </DraftRow>
       <DraftRow>
         <div>
-          <label htmlFor={`${id}-min`} className="mb-1.5 block text-sm font-extrabold text-ink">
+          <label
+            htmlFor={`${id}-min`}
+            className="text-ink mb-1.5 block text-sm font-extrabold"
+          >
             Thời lượng dự kiến (phút)
           </label>
           <Input
@@ -262,7 +308,10 @@ export function GrammarLessonDraftFields({
           />
         </div>
         <div>
-          <label htmlFor={`${id}-order`} className="mb-1.5 block text-sm font-extrabold text-ink">
+          <label
+            htmlFor={`${id}-order`}
+            className="text-ink mb-1.5 block text-sm font-extrabold"
+          >
             Thứ tự bài học
           </label>
           <Input
@@ -270,11 +319,16 @@ export function GrammarLessonDraftFields({
             type="number"
             min={0}
             value={value.sortOrder}
-            onChange={(e) => onChange({ sortOrder: Number(e.target.value) || 0 })}
+            onChange={(e) =>
+              onChange({ sortOrder: Number(e.target.value) || 0 })
+            }
           />
         </div>
       </DraftRow>
-      <LessonBlocks blocks={value.blocks} onChange={(blocks) => onChange({ blocks })} />
+      <LessonBlocks
+        blocks={value.blocks}
+        onChange={(blocks) => onChange({ blocks })}
+      />
     </div>
   );
 }

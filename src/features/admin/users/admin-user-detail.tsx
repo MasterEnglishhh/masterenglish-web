@@ -3,15 +3,15 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { EmptyState } from "@/components/shared/empty-state";
-import { ErrorState } from "@/components/shared/error-state";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { isUuid } from "@/lib/http/api-validation";
 import type { ApiResult } from "@/lib/http/result";
 import { RequireSystemAdmin } from "../shell/require-admin";
-import { RevokeSessionsDialog } from "./revoke-sessions-dialog";
-import { UserLockModal } from "./user-lock-modal";
-import { UserRoleModal } from "./user-role-modal";
+import { RevokeSessionsDialog } from "./dialogs/revoke-sessions-dialog";
+import { UserLockModal } from "./dialogs/user-lock-modal";
+import { UserRoleModal } from "./dialogs/user-role-modal";
 import {
   fetchAdminUser,
   lockAdminUser,
@@ -101,21 +101,28 @@ export function UserDetailContent({ id }: { id: string }) {
       <div className="mb-6">
         <Link
           href="/admin/users"
-          className={buttonVariants({ variant: "ghost", size: "sm", className: "mb-3" })}
+          className={buttonVariants({
+            variant: "ghost",
+            size: "sm",
+            className: "mb-3",
+          })}
         >
           ← Danh sách người dùng
         </Link>
-        <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink">
+        <h1 className="font-display text-ink text-3xl font-extrabold tracking-tight">
           {user?.displayName ?? "Người dùng"}
         </h1>
-        {user && <p className="mt-1 text-sm text-text-muted">{user.email}</p>}
+        {user && <p className="text-text-muted mt-1 text-sm">{user.email}</p>}
       </div>
 
       {loadError && (
         <ErrorState variant="inline" message={loadError} onRetry={load} />
       )}
       {revokeError && (
-        <ErrorState variant="inline" message={`Hủy phiên thất bại. ${revokeError}`} />
+        <ErrorState
+          variant="inline"
+          message={`Hủy phiên thất bại. ${revokeError}`}
+        />
       )}
       {!user && !loadError && <p role="status">Đang tải tài khoản...</p>}
 
@@ -123,68 +130,68 @@ export function UserDetailContent({ id }: { id: string }) {
         <section className="glass-card rounded-card-lg p-6">
           <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div>
-              <dt className="text-xs font-extrabold tracking-wider text-text-muted uppercase">
+              <dt className="text-text-muted text-xs font-extrabold tracking-wider uppercase">
                 Trạng thái
               </dt>
-              <dd className="mt-1 font-semibold text-ink">
+              <dd className="text-ink mt-1 font-semibold">
                 {USER_DETAIL_STATUS_LABELS[user.status] ?? user.status}
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-extrabold tracking-wider text-text-muted uppercase">
+              <dt className="text-text-muted text-xs font-extrabold tracking-wider uppercase">
                 Vai trò
               </dt>
-              <dd className="mt-1 font-semibold text-ink">
+              <dd className="text-ink mt-1 font-semibold">
                 {user.roles.join(", ")}
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-extrabold tracking-wider text-text-muted uppercase">
+              <dt className="text-text-muted text-xs font-extrabold tracking-wider uppercase">
                 Số điện thoại
               </dt>
-              <dd className="mt-1 font-semibold text-ink">
+              <dd className="text-ink mt-1 font-semibold">
                 {user.phone || "Chưa có"}
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-extrabold tracking-wider text-text-muted uppercase">
+              <dt className="text-text-muted text-xs font-extrabold tracking-wider uppercase">
                 Ngày đăng ký
               </dt>
-              <dd className="mt-1 font-semibold text-ink">
+              <dd className="text-ink mt-1 font-semibold">
                 {formatUserDateTime(user.createdAt)}
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-extrabold tracking-wider text-text-muted uppercase">
+              <dt className="text-text-muted text-xs font-extrabold tracking-wider uppercase">
                 Đăng nhập cuối
               </dt>
-              <dd className="mt-1 font-semibold text-ink">
+              <dd className="text-ink mt-1 font-semibold">
                 {formatUserDateTime(user.lastLoginAt)}
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-extrabold tracking-wider text-text-muted uppercase">
+              <dt className="text-text-muted text-xs font-extrabold tracking-wider uppercase">
                 Phiên đang hoạt động
               </dt>
-              <dd className="mt-1 font-semibold text-ink">
+              <dd className="text-ink mt-1 font-semibold">
                 {user.activeSessionsCount}
               </dd>
             </div>
             {user.status === "LOCKED" && (
               <>
                 <div>
-                  <dt className="text-xs font-extrabold tracking-wider text-text-muted uppercase">
+                  <dt className="text-text-muted text-xs font-extrabold tracking-wider uppercase">
                     Lý do khóa
                   </dt>
-                  <dd className="mt-1 font-semibold text-danger-ink">
+                  <dd className="text-danger-ink mt-1 font-semibold">
                     {user.lockReason || "Không có trong nhật ký"}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-extrabold tracking-wider text-text-muted uppercase">
+                  <dt className="text-text-muted text-xs font-extrabold tracking-wider uppercase">
                     Khóa đến
                   </dt>
-                  <dd className="mt-1 font-semibold text-ink">
+                  <dd className="text-ink mt-1 font-semibold">
                     {formatLockExpiry(user.lockedUntil)}
                   </dd>
                 </div>

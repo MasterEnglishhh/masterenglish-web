@@ -1,12 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { ErrorState } from "@/components/shared/error-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/forms/textarea";
 import { useAuthSession } from "@/features/auth";
 import { setContentSourceAiPermission } from "../api/content-lookup.api";
-import { ADMIN_LIST_CLASS, ADMIN_NOTE_CLASS, ADMIN_SELECT_CLASS, DraftField, DraftRow } from "../drafts/draft-field";
+import {
+  ADMIN_LIST_CLASS,
+  ADMIN_NOTE_CLASS,
+  ADMIN_SELECT_CLASS,
+  DraftField,
+  DraftRow,
+} from "../drafts/editor/draft-field";
 import { useContentSources } from "../hooks/use-content-sources";
 
 /** Danh sách nguồn và quyền AI của từng nguồn. Chỉ SYSTEM_ADMIN thấy nút cấp và thu hồi; backend vẫn kiểm tra quyền. */
@@ -17,18 +23,25 @@ export function SourcePermissions() {
   const [sourceId, setSourceId] = useState("");
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(
+    null
+  );
 
   async function change(allowed: boolean) {
     setBusy(true);
     setMessage(null);
-    const result = await setContentSourceAiPermission(sourceId, { allowed, reason });
+    const result = await setContentSourceAiPermission(sourceId, {
+      allowed,
+      reason,
+    });
     setBusy(false);
     if (result.ok) {
       setReason("");
       setMessage({
         ok: true,
-        text: allowed ? "Đã cấp quyền AI cho nguồn." : "Đã thu hồi quyền AI của nguồn.",
+        text: allowed
+          ? "Đã cấp quyền AI cho nguồn."
+          : "Đã thu hồi quyền AI của nguồn.",
       });
       await reload();
     } else {
@@ -38,21 +51,26 @@ export function SourcePermissions() {
 
   return (
     <section
-      className="glass-card space-y-4 rounded-card-lg p-6"
+      className="glass-card rounded-card-lg space-y-4 p-6"
       aria-labelledby="source-permissions-title"
     >
       <div>
-        <h2 id="source-permissions-title" className="m-0 font-display text-xl font-extrabold text-ink">
+        <h2
+          id="source-permissions-title"
+          className="font-display text-ink m-0 text-xl font-extrabold"
+        >
           Quyền dùng AI của nguồn
         </h2>
       </div>
       <div className="space-y-4">
         <p className={ADMIN_NOTE_CLASS}>
-          Quyền AI quyết định nguồn có được xử lý bằng AI hay không. Đổi loại nguồn, đường dẫn, tác
-          giả, mã hoặc đường dẫn giấy phép, dòng ghi công, ghi chú quyền hoặc trạng thái sẽ tự thu
-          hồi quyền AI.
+          Quyền AI quyết định nguồn có được xử lý bằng AI hay không. Đổi loại
+          nguồn, đường dẫn, tác giả, mã hoặc đường dẫn giấy phép, dòng ghi công,
+          ghi chú quyền hoặc trạng thái sẽ tự thu hồi quyền AI.
         </p>
-        {error && <ErrorState message={error} onRetry={reload} variant="inline" />}
+        {error && (
+          <ErrorState message={error} onRetry={reload} variant="inline" />
+        )}
         {isLoading ? (
           <p role="status" className={ADMIN_NOTE_CLASS}>
             Đang tải nguồn...
@@ -62,7 +80,9 @@ export function SourcePermissions() {
             {sources.map((source) => (
               <li key={source.id} className="text-ink">
                 <strong>{source.title}</strong>:{" "}
-                {source.aiProcessingAllowed ? "Đã cấp quyền AI" : "Chưa cấp quyền AI"}
+                {source.aiProcessingAllowed
+                  ? "Đã cấp quyền AI"
+                  : "Chưa cấp quyền AI"}
               </li>
             ))}
           </ul>
@@ -97,17 +117,31 @@ export function SourcePermissions() {
               </DraftField>
             </DraftRow>
             <div className="flex flex-wrap gap-2">
-              <Button variant="primary" size="sm" disabled={busy || !sourceId} onClick={() => void change(true)}>
+              <Button
+                variant="primary"
+                size="sm"
+                disabled={busy || !sourceId}
+                onClick={() => void change(true)}
+              >
                 Cấp quyền AI
               </Button>
-              <Button variant="ghost" size="sm" disabled={busy || !sourceId} onClick={() => void change(false)}>
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={busy || !sourceId}
+                onClick={() => void change(false)}
+              >
                 Thu hồi quyền AI
               </Button>
             </div>
             {message && (
               <p
                 role={message.ok ? "status" : "alert"}
-                className={message.ok ? "text-sm font-semibold text-success-ink" : "text-sm font-semibold text-danger"}
+                className={
+                  message.ok
+                    ? "text-success-ink text-sm font-semibold"
+                    : "text-danger text-sm font-semibold"
+                }
               >
                 {message.text}
               </p>

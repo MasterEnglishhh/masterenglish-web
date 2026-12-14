@@ -1,6 +1,6 @@
 "use client";
 
-import { ErrorState } from "@/components/shared/error-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/forms/input";
 import { useGrammarPractice } from "../hooks/use-grammar-practice";
@@ -18,7 +18,7 @@ export function GrammarPracticeLauncher({ topicId }: { topicId: string }) {
     start,
   } = useGrammarPractice(topicId);
   return (
-    <section className="glass-card study-card p-[24px] min-w-0 wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[color:var(--text-muted)] [&_p]:[line-height:1.6] [@media(max-width:700px)]:p-[20px]">
+    <section className="glass-card study-card min-w-0 p-[24px] wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[line-height:1.6] [&_p]:[color:var(--text-muted)] [@media(max-width:700px)]:p-[20px]">
       <h2>Luyện chủ điểm</h2>
       {error && (
         <ErrorState message={error} onRetry={reload} variant="inline" />

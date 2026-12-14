@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Clock, FileText, Layers, PlayCircle } from "lucide-react";
-import { ErrorState } from "@/components/shared/error-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -119,8 +119,8 @@ function SetDetailContent({
             size="sm"
             className={
               data.partNumber === null
-                ? "border-transparent bg-indigo text-white"
-                : "border-transparent bg-lavender-wash text-indigo-deep"
+                ? "bg-indigo border-transparent text-white"
+                : "bg-lavender-wash text-indigo-deep border-transparent"
             }
           >
             {data.partNumber === null
@@ -134,31 +134,31 @@ function SetDetailContent({
           )}
         </div>
 
-        <h1 className="m-0 text-[clamp(1.6rem,3.2vw,2.3rem)] font-black leading-tight text-ink">
+        <h1 className="text-ink m-0 text-[clamp(1.6rem,3.2vw,2.3rem)] leading-tight font-black">
           {data.title}
         </h1>
         {data.description && (
-          <p className="m-0 max-w-[72ch] leading-relaxed text-text-muted">
+          <p className="text-text-muted m-0 max-w-[72ch] leading-relaxed">
             {data.description}
           </p>
         )}
 
         <dl className="m-0 grid grid-cols-1 gap-3 md:grid-cols-3">
-          <div className="grid gap-1 rounded-card-md border border-border-subtle bg-[var(--glass-bg-solid)] px-4 py-3.5">
-            <dt className="flex items-center gap-1.5 text-xs font-extrabold tracking-wider text-text-muted uppercase">
+          <div className="rounded-card-md border-border-subtle grid gap-1 border bg-[var(--glass-bg-solid)] px-4 py-3.5">
+            <dt className="text-text-muted flex items-center gap-1.5 text-xs font-extrabold tracking-wider uppercase">
               <Clock size={12} aria-hidden /> Thời gian làm bài
             </dt>
-            <dd className="m-0 text-[1.15rem] font-black tabular-nums text-ink">
+            <dd className="text-ink m-0 text-[1.15rem] font-black tabular-nums">
               {data.timeLimitSeconds === null
                 ? "Không giới hạn"
                 : `${Math.ceil(data.timeLimitSeconds / 60)} phút`}
             </dd>
           </div>
-          <div className="grid gap-1 rounded-card-md border border-border-subtle bg-[var(--glass-bg-solid)] px-4 py-3.5">
-            <dt className="flex items-center gap-1.5 text-xs font-extrabold tracking-wider text-text-muted uppercase">
+          <div className="rounded-card-md border-border-subtle grid gap-1 border bg-[var(--glass-bg-solid)] px-4 py-3.5">
+            <dt className="text-text-muted flex items-center gap-1.5 text-xs font-extrabold tracking-wider uppercase">
               <Layers size={12} aria-hidden /> Số phần thi
             </dt>
-            <dd className="m-0 text-[1.15rem] font-black tabular-nums text-ink">
+            <dd className="text-ink m-0 text-[1.15rem] font-black tabular-nums">
               {data.partBreakdown.length > 0
                 ? `${data.partBreakdown.length} phần`
                 : data.partNumber === null
@@ -166,11 +166,11 @@ function SetDetailContent({
                   : `Part ${data.partNumber}`}
             </dd>
           </div>
-          <div className="grid gap-1 rounded-card-md border border-border-subtle bg-[var(--glass-bg-solid)] px-4 py-3.5">
-            <dt className="flex items-center gap-1.5 text-xs font-extrabold tracking-wider text-text-muted uppercase">
+          <div className="rounded-card-md border-border-subtle grid gap-1 border bg-[var(--glass-bg-solid)] px-4 py-3.5">
+            <dt className="text-text-muted flex items-center gap-1.5 text-xs font-extrabold tracking-wider uppercase">
               <FileText size={12} aria-hidden /> Tổng số câu
             </dt>
-            <dd className="m-0 text-[1.15rem] font-black tabular-nums text-ink">
+            <dd className="text-ink m-0 text-[1.15rem] font-black tabular-nums">
               {data.questionCount === null
                 ? "Chọn khi mở đề"
                 : `${data.questionCount} câu`}
@@ -191,14 +191,14 @@ function SetDetailContent({
         <Card
           variant="solid"
           padding="none"
-          className="flex flex-wrap items-center justify-between gap-4 border-[1.5px] border-warning bg-[linear-gradient(135deg,rgba(254,243,199,0.9),rgba(255,255,255,0.9))] px-6 py-4"
+          className="border-warning flex flex-wrap items-center justify-between gap-4 border-[1.5px] bg-[linear-gradient(135deg,rgba(254,243,199,0.9),rgba(255,255,255,0.9))] px-6 py-4"
           aria-label="Bài làm đang dở"
         >
           <div className="grid gap-1">
             <strong className="text-base text-[#78350f]">
               Bạn đang có lượt làm dở cho bộ đề này
             </strong>
-            <span className="text-[13.5px] font-semibold text-warning-ink">
+            <span className="text-warning-ink text-[13.5px] font-semibold">
               {formatAttemptModeAndParts(inProgressAttempt)} ·{" "}
               {inProgressAttempt.totalCount} câu · Bắt đầu lúc{" "}
               {new Date(inProgressAttempt.startedAt).toLocaleString("vi-VN")}
@@ -223,7 +223,9 @@ function SetDetailContent({
         page={historyPage + 1}
         totalPages={submittedHistory.data?.totalPages ?? 1}
         hasNext={submittedHistory.data?.hasNext ?? false}
-        totalItems={submittedHistory.data?.totalItems ?? submittedAttempts.length}
+        totalItems={
+          submittedHistory.data?.totalItems ?? submittedAttempts.length
+        }
         onPageChange={(nextPage) => onHistoryPageChange(nextPage - 1)}
       />
 
@@ -292,7 +294,7 @@ export function ToeicSetDetail({ setId }: { setId: string }) {
     <main className="learning-content inner-page">
       <Link
         href="/learn/toeic"
-        className="mb-3 inline-flex min-h-11 items-center gap-2 font-extrabold text-indigo-deep hover:underline"
+        className="text-indigo-deep mb-3 inline-flex min-h-11 items-center gap-2 font-extrabold hover:underline"
       >
         <ArrowLeft size={16} aria-hidden />
         Danh sách bộ đề

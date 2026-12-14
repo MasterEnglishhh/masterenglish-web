@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
+import { Dialog } from "@/components/ui/overlays/dialog";
 import { useMediaTicket } from "@/hooks/use-media-ticket";
 import { mediaContentUrl } from "./media.model";
 
@@ -54,7 +54,7 @@ export function MediaPreview({
       <>
         {/* eslint-disable-next-line @next/next/no-img-element -- URL ký sẵn đổi mỗi lần, không qua bộ tối ưu ảnh */}
         <img
-          className="mt-2 max-h-48 max-w-full rounded-lg border border-border-subtle object-contain"
+          className="border-border-subtle mt-2 max-h-48 max-w-full rounded-lg border object-contain"
           src={ticketUrl}
           alt={label}
           loading="lazy"
@@ -78,7 +78,11 @@ export function MediaPreview({
               className="mx-auto block max-h-[75vh] max-w-full rounded-lg"
             />
             <div className="mt-4 flex justify-end">
-              <Button variant="ghost" size="sm" onClick={() => setZoomed(false)}>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setZoomed(false)}
+              >
                 Đóng
               </Button>
             </div>
@@ -103,7 +107,7 @@ export function MediaPreview({
       href={src}
       target="_blank"
       rel="noreferrer"
-      className="text-sm font-semibold text-indigo-deep hover:underline"
+      className="text-indigo-deep text-sm font-semibold hover:underline"
     >
       Mở tệp
     </a>

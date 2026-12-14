@@ -4,14 +4,20 @@ import { Button } from "@/components/ui/button";
 import { useCallback, useEffect, useState } from "react";
 import { useDeckBatch } from "./use-deck-batch";
 import { FlashcardView } from "../flashcards/flashcard-view";
-import { ErrorState } from "@/components/shared/error-state";
-import { EmptyState } from "@/components/shared/empty-state";
-import { Pagination } from "@/components/ui/pagination";
+import { ErrorState } from "@/components/shared/feedback/error-state";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
+import { Pagination } from "@/components/ui/data-display/pagination";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { fetchPracticeSets, useStartAttempt } from "@/features/practice";
 import { VocabularyLoading } from "../shared/vocabulary-status";
 
-export function DeckStudy({ deckId, back }: { deckId: string; back: () => void }) {
+export function DeckStudy({
+  deckId,
+  back,
+}: {
+  deckId: string;
+  back: () => void;
+}) {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
@@ -36,8 +42,9 @@ export function DeckStudy({ deckId, back }: { deckId: string; back: () => void }
 }
 function DeckQuizzes({ deckId }: { deckId: string }) {
   const load = useCallback(
-    (signal: AbortSignal) => fetchPracticeSets({ category: "VOCABULARY", deckId }, signal),
-    [deckId],
+    (signal: AbortSignal) =>
+      fetchPracticeSets({ category: "VOCABULARY", deckId }, signal),
+    [deckId]
   );
   const { data, error, isLoading, reload } = useApiResource(load);
   const { start, pending, failure } = useStartAttempt();
@@ -47,7 +54,9 @@ function DeckQuizzes({ deckId }: { deckId: string }) {
         <h2 id="deck-quiz-title">Quiz của bộ thẻ</h2>
       </div>
       {isLoading && <p role="status">Đang tải quiz...</p>}
-      {error && <ErrorState message={error} onRetry={reload} idSuffix="-quiz-error" />}
+      {error && (
+        <ErrorState message={error} onRetry={reload} idSuffix="-quiz-error" />
+      )}
       {data &&
         !isLoading &&
         !error &&
@@ -60,7 +69,7 @@ function DeckQuizzes({ deckId }: { deckId: string }) {
             {data.items.map((set) => (
               <li
                 key={set.id}
-                className="glass-card study-card p-[24px] min-w-0 wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[color:var(--text-muted)] [&_p]:[line-height:1.6] [@media(max-width:700px)]:p-[20px]"
+                className="glass-card study-card min-w-0 p-[24px] wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[line-height:1.6] [&_p]:[color:var(--text-muted)] [@media(max-width:700px)]:p-[20px]"
               >
                 <div>
                   <strong>{set.title}</strong>
@@ -100,7 +109,10 @@ function DeckBatch({
   changePage: (page: number) => void;
 }) {
   const { data, error } = useDeckBatch(deckId, page);
-  if (error) return <ErrorState message={error} onRetry={reload} idSuffix="-study-error" />;
+  if (error)
+    return (
+      <ErrorState message={error} onRetry={reload} idSuffix="-study-error" />
+    );
   if (!data) return <VocabularyLoading />;
   return (
     <>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ErrorState } from "@/components/shared/error-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { getSafeRedirectUrl } from "@/features/auth";
@@ -61,8 +61,14 @@ export function DashboardPanel() {
     practiceStatistics: practice,
   } = data;
   const weakToeic = [
-    ...data.weaknessAnalysis.toeicListening.weakToeicParts.map((p) => ({ ...p, skill: "Nghe" })),
-    ...data.weaknessAnalysis.toeicReading.weakToeicParts.map((p) => ({ ...p, skill: "Đọc" })),
+    ...data.weaknessAnalysis.toeicListening.weakToeicParts.map((p) => ({
+      ...p,
+      skill: "Nghe",
+    })),
+    ...data.weaknessAnalysis.toeicReading.weakToeicParts.map((p) => ({
+      ...p,
+      skill: "Đọc",
+    })),
   ];
   return (
     <section className="study-section" aria-label="Tiến độ học tập của bạn">
@@ -76,15 +82,18 @@ export function DashboardPanel() {
         <ErrorState message={error} onRetry={reload} variant="inline" />
       )}
       <div className="study-grid mb-[20px] [@media(max-width:1100px)]:[grid-template-columns:repeat(2,_minmax(0,_1fr))] [@media(max-width:700px)]:[grid-template-columns:minmax(0,_1fr)]">
-        <article className="glass-card study-card p-[24px] min-w-0 wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[color:var(--text-muted)] [&_p]:[line-height:1.6] [@media(max-width:700px)]:p-[20px]">
+        <article className="glass-card study-card min-w-0 p-[24px] wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[line-height:1.6] [&_p]:[color:var(--text-muted)] [@media(max-width:700px)]:p-[20px]">
           <h3>Ôn tập đến hạn</h3>
           <strong className="study-number">{data.todayReview.dueNow}</strong>
           <p>thẻ đang chờ bạn</p>
-          <Link href="/learn/review" className={buttonVariants({ variant: "lime" })}>
+          <Link
+            href="/learn/review"
+            className={buttonVariants({ variant: "lime" })}
+          >
             Ôn ngay
           </Link>
         </article>
-        <article className="glass-card study-card p-[24px] min-w-0 wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[color:var(--text-muted)] [&_p]:[line-height:1.6] [@media(max-width:700px)]:p-[20px]">
+        <article className="glass-card study-card min-w-0 p-[24px] wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[line-height:1.6] [&_p]:[color:var(--text-muted)] [@media(max-width:700px)]:p-[20px]">
           <h3>Thời gian học thực tế</h3>
           <strong className="study-number">
             {plan.studySession.trackingAvailable &&
@@ -96,7 +105,7 @@ export function DashboardPanel() {
             {data.overview.streakDays} ngày liên tiếp · {data.overview.timezone}
           </p>
         </article>
-        <article className="glass-card study-card p-[24px] min-w-0 wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[color:var(--text-muted)] [&_p]:[line-height:1.6] [@media(max-width:700px)]:p-[20px]">
+        <article className="glass-card study-card min-w-0 p-[24px] wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[line-height:1.6] [&_p]:[color:var(--text-muted)] [@media(max-width:700px)]:p-[20px]">
           <h3>Mục tiêu mỗi ngày</h3>
           <strong className="study-number">
             {plan.studyGoal.configured
@@ -110,7 +119,7 @@ export function DashboardPanel() {
           </p>
           <Link href="/learn/account">Điều chỉnh mục tiêu →</Link>
         </article>
-        <article className="glass-card study-card p-[24px] min-w-0 wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[color:var(--text-muted)] [&_p]:[line-height:1.6] [@media(max-width:700px)]:p-[20px]">
+        <article className="glass-card study-card min-w-0 p-[24px] wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[line-height:1.6] [&_p]:[color:var(--text-muted)] [@media(max-width:700px)]:p-[20px]">
           <h3>Điểm TOEIC hướng tới</h3>
           <strong className="study-number" data-testid="study-number">
             {plan.toeicTarget.targetScore ?? "Chưa đặt"}
@@ -125,8 +134,8 @@ export function DashboardPanel() {
           )}
         </article>
       </div>
-      <div className="study-grid mb-[20px] [@media(max-width:1100px)]:[grid-template-columns:repeat(2,_minmax(0,_1fr))] [@media(max-width:700px)]:[grid-template-columns:minmax(0,_1fr)] study-grid-two">
-        <article className="glass-card study-card p-[24px] min-w-0 wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[color:var(--text-muted)] [&_p]:[line-height:1.6] [@media(max-width:700px)]:p-[20px]">
+      <div className="study-grid study-grid-two mb-[20px] [@media(max-width:1100px)]:[grid-template-columns:repeat(2,_minmax(0,_1fr))] [@media(max-width:700px)]:[grid-template-columns:minmax(0,_1fr)]">
+        <article className="glass-card study-card min-w-0 p-[24px] wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[line-height:1.6] [&_p]:[color:var(--text-muted)] [@media(max-width:700px)]:p-[20px]">
           <h3>Lịch học</h3>
           <p>
             {plan.studySchedule.available
@@ -134,7 +143,7 @@ export function DashboardPanel() {
               : "Tính năng lập lịch học chưa khả dụng."}
           </p>
         </article>
-        <article className="glass-card study-card p-[24px] min-w-0 wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[color:var(--text-muted)] [&_p]:[line-height:1.6] [@media(max-width:700px)]:p-[20px]">
+        <article className="glass-card study-card min-w-0 p-[24px] wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[line-height:1.6] [&_p]:[color:var(--text-muted)] [@media(max-width:700px)]:p-[20px]">
           <h3>Thông báo</h3>
           <p>
             {data.notificationSummary.available
@@ -144,8 +153,8 @@ export function DashboardPanel() {
           <Link href="/learn/notifications">Mở thông báo →</Link>
         </article>
       </div>
-      <div className="study-grid mb-[20px] [@media(max-width:1100px)]:[grid-template-columns:repeat(2,_minmax(0,_1fr))] [@media(max-width:700px)]:[grid-template-columns:minmax(0,_1fr)] study-grid-two">
-        <article className="glass-card study-card p-[24px] min-w-0 wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[color:var(--text-muted)] [&_p]:[line-height:1.6] [@media(max-width:700px)]:p-[20px]">
+      <div className="study-grid study-grid-two mb-[20px] [@media(max-width:1100px)]:[grid-template-columns:repeat(2,_minmax(0,_1fr))] [@media(max-width:700px)]:[grid-template-columns:minmax(0,_1fr)]">
+        <article className="glass-card study-card min-w-0 p-[24px] wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[line-height:1.6] [&_p]:[color:var(--text-muted)] [@media(max-width:700px)]:p-[20px]">
           <h3>Tiến độ tích lũy</h3>
           <dl className="study-facts">
             <div>
@@ -170,7 +179,7 @@ export function DashboardPanel() {
             </div>
           </dl>
         </article>
-        <article className="glass-card study-card p-[24px] min-w-0 wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[color:var(--text-muted)] [&_p]:[line-height:1.6] [@media(max-width:700px)]:p-[20px]">
+        <article className="glass-card study-card min-w-0 p-[24px] wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[line-height:1.6] [&_p]:[color:var(--text-muted)] [@media(max-width:700px)]:p-[20px]">
           <h3>Tiến độ TOEIC</h3>
           <SkillProgress
             label="Nghe"
@@ -183,7 +192,7 @@ export function DashboardPanel() {
             minimumSampleSize={data.weaknessAnalysis.minimumSampleSize}
           />
         </article>
-        <article className="glass-card study-card p-[24px] min-w-0 wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[color:var(--text-muted)] [&_p]:[line-height:1.6] [@media(max-width:700px)]:p-[20px]">
+        <article className="glass-card study-card min-w-0 p-[24px] wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[line-height:1.6] [&_p]:[color:var(--text-muted)] [@media(max-width:700px)]:p-[20px]">
           <h3>Nên học tiếp</h3>
           {data.recommendations.length === 0 ? (
             <p>Khám phá một bài học hoặc ôn từ để bắt đầu.</p>
@@ -207,7 +216,7 @@ export function DashboardPanel() {
             </ul>
           )}
         </article>
-        <article className="glass-card study-card p-[24px] min-w-0 wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[color:var(--text-muted)] [&_p]:[line-height:1.6] [@media(max-width:700px)]:p-[20px]">
+        <article className="glass-card study-card min-w-0 p-[24px] wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[line-height:1.6] [&_p]:[color:var(--text-muted)] [@media(max-width:700px)]:p-[20px]">
           <h3>Chủ điểm cần củng cố</h3>
           <p>
             {weaknessLabels[data.weaknessAnalysis.status] ??
@@ -233,21 +242,22 @@ export function DashboardPanel() {
           {weakToeic.length > 0 && (
             <>
               <p>
-                Part TOEIC dưới {data.weaknessAnalysis.weaknessThresholdPercent}%
-                cần củng cố:
+                Part TOEIC dưới {data.weaknessAnalysis.weaknessThresholdPercent}
+                % cần củng cố:
               </p>
               <ul className="study-list">
                 {weakToeic.map((part) => (
                   <li key={`${part.skill}-${part.partNumber}`}>
-                    {part.skill} · Part {part.partNumber}: {part.accuracyPercent}%
-                    chính xác ({part.correctCount}/{part.questionCount} câu)
+                    {part.skill} · Part {part.partNumber}:{" "}
+                    {part.accuracyPercent}% chính xác ({part.correctCount}/
+                    {part.questionCount} câu)
                   </li>
                 ))}
               </ul>
             </>
           )}
         </article>
-        <article className="glass-card study-card p-[24px] min-w-0 wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[color:var(--text-muted)] [&_p]:[line-height:1.6] [@media(max-width:700px)]:p-[20px]">
+        <article className="glass-card study-card min-w-0 p-[24px] wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[line-height:1.6] [&_p]:[color:var(--text-muted)] [@media(max-width:700px)]:p-[20px]">
           <h3>Lượt luyện gần đây</h3>
           {practice.recentAttempts.length === 0 ? (
             <p>Chưa có kết quả luyện tập.</p>

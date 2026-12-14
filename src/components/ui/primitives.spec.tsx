@@ -12,9 +12,9 @@ import {
   CardTitle,
 } from "./card";
 import { Field } from "./forms/field";
-import { FilterBar } from "./filter-bar";
+import { FilterBar } from "./data-display/filter-bar";
 import { Input } from "./forms/input";
-import { Pagination } from "./pagination";
+import { Pagination } from "./data-display/pagination";
 import { Skeleton } from "./skeleton";
 import { Textarea } from "./forms/textarea";
 
@@ -34,7 +34,9 @@ describe("Core UI primitives", () => {
       </Card>
     );
 
-    expect(screen.getByRole("heading", { name: "Tiêu đề thẻ" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Tiêu đề thẻ" })
+    ).toBeInTheDocument();
     expect(screen.getByText("Cấp B1").className).toContain("bg-lavender-wash");
     // Ensure backdrop-blur only activates at md: (>= 768px), never unprefixed on mobile
     const cardEl = container.firstElementChild!;
@@ -45,7 +47,12 @@ describe("Core UI primitives", () => {
   it("wires Field label, hint, and error to Input and Textarea with aria-invalid", () => {
     render(
       <>
-        <Field label="Email" hint="Dùng email trường" error="Email không hợp lệ" required>
+        <Field
+          label="Email"
+          hint="Dùng email trường"
+          error="Email không hợp lệ"
+          required
+        >
           {(props) => <Input {...props} defaultValue="sai" />}
         </Field>
         <Field label="Ghi chú">
@@ -76,7 +83,12 @@ describe("Core UI primitives", () => {
         <FilterBar hasActiveFilters onReset={onReset}>
           <Input aria-label="Tìm kiếm" />
         </FilterBar>
-        <Pagination page={1} totalPages={3} onChange={onPage} summary="Hiển thị 10 / 30" />
+        <Pagination
+          page={1}
+          totalPages={3}
+          onChange={onPage}
+          summary="Hiển thị 10 / 30"
+        />
       </>
     );
 

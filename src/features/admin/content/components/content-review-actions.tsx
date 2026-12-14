@@ -1,11 +1,11 @@
 "use client";
 
 import { useId } from "react";
-import { ErrorState } from "@/components/shared/error-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/forms/input";
 import { Textarea } from "@/components/ui/forms/textarea";
-import { ADMIN_NOTE_CLASS } from "../drafts/draft-field";
+import { ADMIN_NOTE_CLASS } from "../drafts/editor/draft-field";
 import type { useContentReview } from "../hooks/use-content-review";
 import type { ContentRevisionStatus } from "../model/content.model";
 
@@ -31,7 +31,10 @@ export function ContentReviewActions({
         currentStatus === "DRAFT" ||
         currentStatus === "PUBLISHED") && (
         <div>
-          <label htmlFor={noteId} className="mb-1.5 block text-sm font-extrabold text-ink">
+          <label
+            htmlFor={noteId}
+            className="text-ink mb-1.5 block text-sm font-extrabold"
+          >
             Ghi chú thẩm định / Lý do thay đổi:
           </label>
           <Textarea
@@ -43,14 +46,19 @@ export function ContentReviewActions({
         </div>
       )}
 
-      <div className="space-y-3 rounded-card-md border border-[var(--glass-line)] bg-white/80 p-4">
-        <span className="block text-xs font-extrabold tracking-[0.14em] text-indigo-deep uppercase">
+      <div className="rounded-card-md space-y-3 border border-[var(--glass-line)] bg-white/80 p-4">
+        <span className="text-indigo-deep block text-xs font-extrabold tracking-[0.14em] uppercase">
           HÀNH ĐỘNG THEO VÒNG ĐỜI HỌC LIỆU
         </span>
         <div className="flex flex-wrap gap-2">
           {canEdit && (
             <>
-              <Button variant="ghost" size="sm" disabled={busy} onClick={() => void review.runValidate()}>
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={busy}
+                onClick={() => void review.runValidate()}
+              >
                 Kiểm tra hợp lệ
               </Button>
               <Button
@@ -59,48 +67,90 @@ export function ContentReviewActions({
                 disabled={busy || !review.detail}
                 onClick={() => review.setEditingDraft(!review.editingDraft)}
               >
-                {currentStatus === "APPROVED" ? "Sửa và gửi duyệt lại" : "Sửa bản nháp"}
+                {currentStatus === "APPROVED"
+                  ? "Sửa và gửi duyệt lại"
+                  : "Sửa bản nháp"}
               </Button>
             </>
           )}
           {currentStatus === "DRAFT" && (
-            <Button variant="lime" size="sm" disabled={busy} onClick={review.submitForReview}>
+            <Button
+              variant="lime"
+              size="sm"
+              disabled={busy}
+              onClick={review.submitForReview}
+            >
               Gửi thẩm định
             </Button>
           )}
           {currentStatus === "IN_REVIEW" && (
             <>
-              <Button variant="lime" size="sm" disabled={busy} onClick={review.approve}>
+              <Button
+                variant="lime"
+                size="sm"
+                disabled={busy}
+                onClick={review.approve}
+              >
                 Phê duyệt
               </Button>
-              <Button variant="danger" size="sm" disabled={busy} onClick={review.reject}>
+              <Button
+                variant="danger"
+                size="sm"
+                disabled={busy}
+                onClick={review.reject}
+              >
                 Từ chối
               </Button>
             </>
           )}
           {currentStatus === "APPROVED" && (
-            <Button variant="lime" size="sm" disabled={busy} onClick={review.publish}>
+            <Button
+              variant="lime"
+              size="sm"
+              disabled={busy}
+              onClick={review.publish}
+            >
               Xuất bản chính thức
             </Button>
           )}
           {currentStatus === "PUBLISHED" && (
             <>
-              <Button variant="lime" size="sm" disabled={busy} onClick={review.createNewRevision}>
+              <Button
+                variant="lime"
+                size="sm"
+                disabled={busy}
+                onClick={review.createNewRevision}
+              >
                 Tạo bản nháp mới
               </Button>
-              <Button variant="danger" size="sm" disabled={busy} onClick={review.unpublish}>
-                {review.isUnpublishing ? "Xác nhận ngừng xuất bản" : "Ngừng xuất bản"}
+              <Button
+                variant="danger"
+                size="sm"
+                disabled={busy}
+                onClick={review.unpublish}
+              >
+                {review.isUnpublishing
+                  ? "Xác nhận ngừng xuất bản"
+                  : "Ngừng xuất bản"}
               </Button>
             </>
           )}
           {currentStatus !== "ARCHIVED" && (
-            <Button variant="ghost" size="sm" disabled={busy} onClick={review.archive}>
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={busy}
+              onClick={review.archive}
+            >
               {review.isArchiving ? "Xác nhận lưu trữ" : "Lưu trữ"}
             </Button>
           )}
         </div>
         {review.publishError && (
-          <ErrorState variant="inline" message={`Không thể xuất bản: ${review.publishError}`} />
+          <ErrorState
+            variant="inline"
+            message={`Không thể xuất bản: ${review.publishError}`}
+          />
         )}
         {review.isUnpublishing && (
           <p role="status" className={ADMIN_NOTE_CLASS}>
@@ -109,7 +159,10 @@ export function ContentReviewActions({
         )}
         {review.isArchiving && (
           <div>
-            <label htmlFor={reasonId} className="mb-1.5 block text-sm font-extrabold text-ink">
+            <label
+              htmlFor={reasonId}
+              className="text-ink mb-1.5 block text-sm font-extrabold"
+            >
               Lý do lưu trữ / thu hồi nội dung:
             </label>
             <Input

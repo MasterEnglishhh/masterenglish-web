@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { ReviewQuestion } from "../shared/practice.model";
+import type { ReviewQuestion } from "../shared/model/practice.model";
 import {
   clearIdempotencyKey,
   explainQuestion,
@@ -97,7 +97,10 @@ function AnswerView({
     <div className="grid gap-3.5">
       <AnswerBlock title="Tóm tắt" text={answer.summary} />
       <AnswerBlock title="Vì sao bạn sai" text={answer.mistakeAnalysis} />
-      <AnswerBlock title="Vì sao đáp án đúng" text={answer.correctAnswerReason} />
+      <AnswerBlock
+        title="Vì sao đáp án đúng"
+        text={answer.correctAnswerReason}
+      />
       {answer.optionAnalysis.length > 0 && (
         <>
           <h4 className="m-0 font-black">Các lựa chọn</h4>
@@ -128,10 +131,14 @@ function AnswerView({
         <p>Giới hạn: {answer.limitations.join("; ")}</p>
       )}
       {result.relatedLessons.length > 0 && (
-        <p>Bài liên quan: {result.relatedLessons.map((r) => r.title).join(", ")}</p>
+        <p>
+          Bài liên quan: {result.relatedLessons.map((r) => r.title).join(", ")}
+        </p>
       )}
       {result.relatedDecks.length > 0 && (
-        <p>Bộ thẻ liên quan: {result.relatedDecks.map((r) => r.title).join(", ")}</p>
+        <p>
+          Bộ thẻ liên quan: {result.relatedDecks.map((r) => r.title).join(", ")}
+        </p>
       )}
       <div className="mt-0 mb-2 flex flex-wrap items-center gap-3">
         <span>Giải thích này có hữu ích không?</span>
@@ -166,7 +173,9 @@ export function AiExplain({
 }) {
   const [status, setStatus] = useState<AiStatus | null>(null);
   const [selected, setSelected] = useState(
-    () => (questions.find((q) => !q.answer.isCorrect) ?? questions[0])?.snapshotId ?? "",
+    () =>
+      (questions.find((q) => !q.answer.isCorrect) ?? questions[0])
+        ?.snapshotId ?? ""
   );
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const controller = useRef<AbortController | null>(null);
@@ -255,15 +264,19 @@ export function AiExplain({
   }
 
   return (
-    <details className="glass-card my-5 rounded-card-lg px-6 py-3 leading-relaxed">
-      <summary className="cursor-pointer py-2.5 font-black">Hỏi AI Tutor về một câu đã nộp</summary>
+    <details className="glass-card rounded-card-lg my-5 px-6 py-3 leading-relaxed">
+      <summary className="cursor-pointer py-2.5 font-black">
+        Hỏi AI Tutor về một câu đã nộp
+      </summary>
       <p>
         Còn {status.remainingRequests}/{status.dailyRequestLimit} lượt hôm nay.
       </p>
       <label className="my-3 block max-w-[360px]">
-        <span className="mb-1.5 block text-[13px] font-bold text-ink">Câu hỏi</span>
+        <span className="text-ink mb-1.5 block text-[13px] font-bold">
+          Câu hỏi
+        </span>
         <select
-          className="min-h-11 w-full rounded-control border border-line bg-white/95 px-3.5 py-2 text-sm text-ink"
+          className="rounded-control border-line text-ink min-h-11 w-full border bg-white/95 px-3.5 py-2 text-sm"
           value={selected}
           onChange={(e) => {
             controller.current?.abort();
@@ -280,7 +293,7 @@ export function AiExplain({
       </label>
       <div className="my-5 flex flex-wrap gap-3">
         {INTENTS.filter(
-          (i) => i.intent !== "EXPLAIN_MISTAKE" || !current?.answer.isCorrect,
+          (i) => i.intent !== "EXPLAIN_MISTAKE" || !current?.answer.isCorrect
         ).map((i) => (
           <Button
             key={i.intent}
@@ -300,7 +313,11 @@ export function AiExplain({
       {phase.kind === "pending" && (
         <div>
           <p role="status">AI chưa xong. Bạn có thể xem lại sau.</p>
-          <Button type="button" variant="ghost" onClick={() => void recheck(phase.id)}>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => void recheck(phase.id)}
+          >
             Xem lại
           </Button>
         </div>

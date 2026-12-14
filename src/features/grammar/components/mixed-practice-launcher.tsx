@@ -1,6 +1,6 @@
 "use client";
 
-import { ErrorState } from "@/components/shared/error-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/forms/input";
 import {
@@ -27,7 +27,7 @@ export function MixedPracticeLauncher({
     failure,
   } = mixed;
   return (
-    <section className="glass-card study-card p-[24px] min-w-0 wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[color:var(--text-muted)] [&_p]:[line-height:1.6] [@media(max-width:700px)]:p-[20px] grammar-mixed-practice">
+    <section className="glass-card study-card grammar-mixed-practice min-w-0 p-[24px] wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[line-height:1.6] [&_p]:[color:var(--text-muted)] [@media(max-width:700px)]:p-[20px]">
       <h2>Luyện trộn nhiều chủ điểm</h2>
       <p>
         Đánh dấu từ {MIXED_MIN_TOPICS} đến {MIXED_MAX_TOPICS} chủ điểm bên dưới.{" "}
@@ -58,11 +58,7 @@ export function MixedPracticeLauncher({
               : "Luyện trộn"}
         </Button>
         {topicIds.length > 0 && (
-          <Button
-            variant="ghost"
-            disabled={locked}
-            onClick={clear}
-          >
+          <Button variant="ghost" disabled={locked} onClick={clear}>
             Bỏ chọn
           </Button>
         )}

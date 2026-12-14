@@ -2,7 +2,7 @@ import { z } from "zod";
 import { isUuid } from "@/lib/http/api-validation";
 import { requestJson } from "@/lib/http/http";
 import { toApiResult, type ApiResult } from "@/lib/http/result";
-import { isAuthUser, type AuthUser } from "../session/auth.model";
+import { isAuthUser, type AuthUser } from "../session/model/auth.model";
 
 export type AccountResult<T> = ApiResult<T>;
 
@@ -36,7 +36,7 @@ const fieldLabels: Record<string, string> = {
 
 async function accountRequest<T>(
   path: string,
-  init: Parameters<typeof requestJson>[1] = {},
+  init: Parameters<typeof requestJson>[1] = {}
 ): Promise<ApiResult<T>> {
   return toApiResult(await requestJson<T>(path, init), { fieldLabels });
 }
@@ -47,7 +47,7 @@ export function updateProfile(
     lastName: string;
     phone: string;
   },
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<ApiResult<AuthUser>> {
   return accountRequest<AuthUser>("/api/v1/users/me", {
     method: "PUT",
@@ -67,7 +67,7 @@ export function changePassword(
     currentPassword: string;
     newPassword: string;
   },
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<ApiResult<void>> {
   return accountRequest<void>("/api/v1/users/me/password", {
     method: "POST",
@@ -76,18 +76,21 @@ export function changePassword(
   });
 }
 
-export function fetchActiveSessions(signal?: AbortSignal): Promise<ApiResult<UserSessionInfo[]>> {
+export function fetchActiveSessions(
+  signal?: AbortSignal
+): Promise<ApiResult<UserSessionInfo[]>> {
   return accountRequest<UserSessionInfo[]>("/api/v1/users/me/sessions", {
     method: "GET",
     signal,
     validate: (data): data is UserSessionInfo[] =>
-      Array.isArray(data) && data.every((item) => userSessionInfoSchema.safeParse(item).success),
+      Array.isArray(data) &&
+      data.every((item) => userSessionInfoSchema.safeParse(item).success),
   });
 }
 
 export function revokeAllSessions(
   includeCurrent: boolean,
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<ApiResult<void>> {
   return accountRequest<void>("/api/v1/users/me/sessions/revoke-all", {
     method: "POST",
@@ -98,7 +101,7 @@ export function revokeAllSessions(
 
 export function deactivateAccount(
   currentPassword: string,
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<ApiResult<void>> {
   return accountRequest<void>("/api/v1/users/me", {
     method: "DELETE",

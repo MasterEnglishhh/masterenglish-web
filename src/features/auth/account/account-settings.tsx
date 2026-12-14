@@ -1,15 +1,28 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { fieldError, StatusLine, type SaveStatus } from "@/components/shared/save-status";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
+import {
+  fieldError,
+  StatusLine,
+  type SaveStatus,
+} from "@/components/shared/feedback/save-status";
 import { Button } from "@/components/ui/button";
-import type { AuthUser } from "../session/auth.model";
-import { AuthField } from "../session/auth-field";
-import { PasswordChecklist } from "../session/password-checklist";
-import { checkPassword } from "../session/password-rules";
+import type { AuthUser } from "../session/model/auth.model";
+import { AuthField } from "../session/components/auth-field";
+import { PasswordChecklist } from "../session/components/password-checklist";
+import { checkPassword } from "../session/model/password-rules";
 import { useAuthSession } from "../session/use-auth-session";
 import { changePassword, updateProfile } from "./account.api";
-import { ActiveSessionsCard, DeactivateAccountCard } from "./account-security-cards";
+import {
+  ActiveSessionsCard,
+  DeactivateAccountCard,
+} from "./account-security-cards";
 
 /** `children` là chỗ cho các thẻ của phân hệ khác (vd. mục tiêu học) trong cùng bố cục. */
 export function AccountSettings({ children }: { children?: ReactNode }) {
@@ -41,7 +54,10 @@ function ProfileForm({ user }: { user: AuthUser }) {
     const controller = new AbortController();
     request.current = controller;
     setStatus({ kind: "saving" });
-    const result = await updateProfile({ firstName, lastName, phone }, controller.signal);
+    const result = await updateProfile(
+      { firstName, lastName, phone },
+      controller.signal
+    );
     request.current = null;
     if (controller.signal.aborted) return;
     if (!result.ok) return setStatus({ kind: "error", error: result.error });
@@ -51,11 +67,11 @@ function ProfileForm({ user }: { user: AuthUser }) {
 
   return (
     <form
-      className="glass-card grid gap-4 rounded-card-lg p-6 sm:p-7"
+      className="glass-card rounded-card-lg grid gap-4 p-6 sm:p-7"
       onSubmit={onSubmit}
       noValidate
     >
-      <h2 className="m-0 font-display text-xl font-black text-ink">Hồ sơ</h2>
+      <h2 className="font-display text-ink m-0 text-xl font-black">Hồ sơ</h2>
       <AuthField
         id="account-email"
         name="email"
@@ -128,7 +144,10 @@ function PasswordForm() {
     const controller = new AbortController();
     request.current = controller;
     setStatus({ kind: "saving" });
-    const result = await changePassword({ currentPassword, newPassword }, controller.signal);
+    const result = await changePassword(
+      { currentPassword, newPassword },
+      controller.signal
+    );
     request.current = null;
     if (controller.signal.aborted) return;
     if (!result.ok) return setStatus({ kind: "error", error: result.error });
@@ -138,12 +157,14 @@ function PasswordForm() {
 
   return (
     <form
-      className="glass-card grid gap-4 rounded-card-lg p-6 sm:p-7"
+      className="glass-card rounded-card-lg grid gap-4 p-6 sm:p-7"
       onSubmit={onSubmit}
       noValidate
     >
-      <h2 className="m-0 font-display text-xl font-black text-ink">Đổi mật khẩu</h2>
-      <p className="m-0 text-sm font-semibold text-text-muted">
+      <h2 className="font-display text-ink m-0 text-xl font-black">
+        Đổi mật khẩu
+      </h2>
+      <p className="text-text-muted m-0 text-sm font-semibold">
         Sau khi đổi, mọi thiết bị sẽ bị đăng xuất và bạn cần đăng nhập lại.
       </p>
       <AuthField

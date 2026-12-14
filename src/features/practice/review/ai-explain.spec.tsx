@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AttemptResult, ReviewQuestion } from "../shared/practice.model";
+import type {
+  AttemptResult,
+  ReviewQuestion,
+} from "../shared/model/practice.model";
 import { AiExplain } from "./ai-explain";
 import { AttemptReview } from "./attempt-review";
 
-vi.mock("../shared/questions", () => ({
+vi.mock("../shared/questions/question-list", () => ({
   Questions: ({ questions }: { questions: ReviewQuestion[] }) => (
     <div>
       {questions.map((q) => (
@@ -34,10 +37,21 @@ const QUESTION: ReviewQuestion = {
   refs: [],
   materials: [],
   options: [
-    { optionId: "e5000000-0123-4000-8000-000000000001", label: "A", body: "are" },
-    { optionId: "e5000000-0124-4000-8000-000000000002", label: "B", body: "is" },
+    {
+      optionId: "e5000000-0123-4000-8000-000000000001",
+      label: "A",
+      body: "are",
+    },
+    {
+      optionId: "e5000000-0124-4000-8000-000000000002",
+      label: "B",
+      body: "is",
+    },
   ],
-  answer: { selectedOptionId: "e5000000-0123-4000-8000-000000000001", isCorrect: false },
+  answer: {
+    selectedOptionId: "e5000000-0123-4000-8000-000000000001",
+    isCorrect: false,
+  },
   review: {
     correctOptionId: "e5000000-0124-4000-8000-000000000002",
     correctOptionLabel: "B",
@@ -53,9 +67,9 @@ function stubAiStatus(payload: {
   remainingRequests: number;
   dailyRequestLimit: number;
 }) {
-  return vi.spyOn(globalThis, "fetch").mockResolvedValue(
-    new Response(JSON.stringify(payload), { status: 200 }),
-  );
+  return vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(new Response(JSON.stringify(payload), { status: 200 }));
 }
 
 describe("AiExplain & AttemptReview AI integration", () => {
@@ -64,8 +78,14 @@ describe("AiExplain & AttemptReview AI integration", () => {
   });
 
   it("AiExplain ẩn hoàn toàn khi AI Tutor đang tắt", async () => {
-    stubAiStatus({ enabled: false, remainingRequests: 0, dailyRequestLimit: 5 });
-    const { container } = render(<AiExplain attemptId={ATTEMPT} questions={[QUESTION]} />);
+    stubAiStatus({
+      enabled: false,
+      remainingRequests: 0,
+      dailyRequestLimit: 5,
+    });
+    const { container } = render(
+      <AiExplain attemptId={ATTEMPT} questions={[QUESTION]} />
+    );
     await Promise.resolve();
     assert.equal(container.innerHTML, "");
   });
@@ -73,7 +93,9 @@ describe("AiExplain & AttemptReview AI integration", () => {
   it("AiExplain hiện khung hỏi khi AI Tutor đã bật và ghi số lượt còn lại", async () => {
     stubAiStatus({ enabled: true, remainingRequests: 3, dailyRequestLimit: 5 });
     render(<AiExplain attemptId={ATTEMPT} questions={[QUESTION]} />);
-    expect(await screen.findByText(/Hỏi AI Tutor về một câu đã nộp/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Hỏi AI Tutor về một câu đã nộp/)
+    ).toBeInTheDocument();
     expect(screen.getByText(/Còn 3\/5 lượt hôm nay/)).toBeInTheDocument();
   });
 
@@ -95,12 +117,20 @@ describe("AiExplain & AttemptReview AI integration", () => {
           relatedDecks: [],
         });
       }
-      return Response.json({ enabled: true, remainingRequests: remaining, dailyRequestLimit: 5 });
+      return Response.json({
+        enabled: true,
+        remainingRequests: remaining,
+        dailyRequestLimit: 5,
+      });
     });
 
     render(<AiExplain attemptId={ATTEMPT} questions={[QUESTION]} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Vì sao đáp án đúng?" }));
-    expect(await screen.findByText(/Còn 2\/5 lượt hôm nay/)).toBeInTheDocument();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Vì sao đáp án đúng?" })
+    );
+    expect(
+      await screen.findByText(/Còn 2\/5 lượt hôm nay/)
+    ).toBeInTheDocument();
   });
 
   it("AiExplain hiển thị thông báo tiếng Việt cho AI_PROVIDER_RATE_LIMITED, không retry và giữ nguyên câu hỏi/đáp án", async () => {
@@ -121,7 +151,11 @@ describe("AiExplain & AttemptReview AI integration", () => {
           relatedDecks: [],
         });
       }
-      return Response.json({ enabled: true, remainingRequests: 9, dailyRequestLimit: 10 });
+      return Response.json({
+        enabled: true,
+        remainingRequests: 9,
+        dailyRequestLimit: 10,
+      });
     });
 
     const attempt: AttemptResult = {
@@ -149,18 +183,30 @@ describe("AiExplain & AttemptReview AI integration", () => {
     };
 
     render(<AttemptReview attempt={attempt} />);
-    fireEvent.click(screen.getByRole("button", { name: "Xem điểm & đáp án chi tiết" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Vì sao tôi sai?" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Xem điểm & đáp án chi tiết" })
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Vì sao tôi sai?" })
+    );
 
     expect(
       await screen.findByText(
-        /Chưa thể tạo giải thích AI\. Dịch vụ AI đang nhận quá nhiều yêu cầu\. Vui lòng thử lại sau ít phút\./,
-      ),
+        /Chưa thể tạo giải thích AI\. Dịch vụ AI đang nhận quá nhiều yêu cầu\. Vui lòng thử lại sau ít phút\./
+      )
     ).toBeInTheDocument();
     assert.equal(explainCalls, 1);
-    expect(screen.getByText(/Lời giải chuẩn vẫn hiển thị trong phần đánh giá bên dưới\./)).toBeInTheDocument();
-    expect(screen.getByText(/Each of the students ___ ready\./)).toBeInTheDocument();
-    expect(screen.getByText(/Subject Each takes singular verb is\./)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /Lời giải chuẩn vẫn hiển thị trong phần đánh giá bên dưới\./
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Each of the students ___ ready\./)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Subject Each takes singular verb is\./)
+    ).toBeInTheDocument();
   });
 
   it("AiExplain giữ nguyên thông báo tiếng Việt cho các mã lỗi hiện tại", async () => {
@@ -169,7 +215,10 @@ describe("AiExplain & AttemptReview AI integration", () => {
       ["AI_DISABLED", "AI Tutor đang tạm tắt."],
       ["AI_PROVIDER_UNAVAILABLE", "Dịch vụ AI đang bận. Hãy thử lại sau."],
       ["AI_PROVIDER_TIMEOUT", "AI phản hồi quá lâu. Hãy thử lại sau."],
-      ["AI_CONTENT_NOT_ALLOWED", "Nội dung của câu này chưa được phép dùng cho AI."],
+      [
+        "AI_CONTENT_NOT_ALLOWED",
+        "Nội dung của câu này chưa được phép dùng cho AI.",
+      ],
       ["AI_CONTEXT_UNAVAILABLE", "Chưa đủ ngữ cảnh để giải thích câu này."],
       ["AI_INVALID_OUTPUT", "AI trả về kết quả không hợp lệ. Hãy thử lại sau."],
     ] as const;
@@ -192,11 +241,19 @@ describe("AiExplain & AttemptReview AI integration", () => {
             relatedDecks: [],
           });
         }
-        return Response.json({ enabled: true, remainingRequests: 3, dailyRequestLimit: 5 });
+        return Response.json({
+          enabled: true,
+          remainingRequests: 3,
+          dailyRequestLimit: 5,
+        });
       });
 
-      const view = render(<AiExplain attemptId={ATTEMPT} questions={[QUESTION]} />);
-      fireEvent.click(await screen.findByRole("button", { name: "Vì sao đáp án đúng?" }));
+      const view = render(
+        <AiExplain attemptId={ATTEMPT} questions={[QUESTION]} />
+      );
+      fireEvent.click(
+        await screen.findByRole("button", { name: "Vì sao đáp án đúng?" })
+      );
       await waitFor(() => {
         expect(screen.getByRole("alert")).toHaveTextContent(expected);
       });

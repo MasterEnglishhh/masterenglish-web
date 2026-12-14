@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { ErrorState } from "@/components/shared/error-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -80,10 +80,10 @@ export function StatisticsPanel({
       {totals && (
         <Card variant="glass" padding="md" className="grid gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="m-0 text-[1.1rem] font-black text-ink">
+            <h2 className="text-ink m-0 text-[1.1rem] font-black">
               Tổng quan kết quả luyện tập
             </h2>
-            <p className="m-0 text-[0.9rem] text-text-muted">
+            <p className="text-text-muted m-0 text-[0.9rem]">
               {from && to ? `Từ ${from} đến ${to}` : "30 ngày gần nhất"}
             </p>
           </div>
@@ -93,35 +93,35 @@ export function StatisticsPanel({
               insufficientData={totals.insufficientData}
             />
             <div className="grid grid-cols-2 gap-3">
-              <div className="grid gap-1.5 rounded-card-md border border-border-subtle bg-[var(--glass-bg-solid)] px-4 py-3.5">
-                <span className="text-[0.84rem] font-bold text-text-muted">
+              <div className="rounded-card-md border-border-subtle grid gap-1.5 border bg-[var(--glass-bg-solid)] px-4 py-3.5">
+                <span className="text-text-muted text-[0.84rem] font-bold">
                   Số câu trả lời đúng
                 </span>
-                <strong className="text-xl font-black tabular-nums text-[#15803d]">
+                <strong className="text-xl font-black text-[#15803d] tabular-nums">
                   {totals.correctCount}/{totals.questionCount}
                 </strong>
               </div>
-              <div className="grid gap-1.5 rounded-card-md border border-border-subtle bg-[var(--glass-bg-solid)] px-4 py-3.5">
-                <span className="text-[0.84rem] font-bold text-text-muted">
+              <div className="rounded-card-md border-border-subtle grid gap-1.5 border bg-[var(--glass-bg-solid)] px-4 py-3.5">
+                <span className="text-text-muted text-[0.84rem] font-bold">
                   Số câu trả lời sai
                 </span>
-                <strong className="text-xl font-black tabular-nums text-[#dc2626]">
+                <strong className="text-xl font-black text-[#dc2626] tabular-nums">
                   {wrongCount}
                 </strong>
               </div>
-              <div className="grid gap-1.5 rounded-card-md border border-border-subtle bg-[var(--glass-bg-solid)] px-4 py-3.5">
-                <span className="text-[0.84rem] font-bold text-text-muted">
+              <div className="rounded-card-md border-border-subtle grid gap-1.5 border bg-[var(--glass-bg-solid)] px-4 py-3.5">
+                <span className="text-text-muted text-[0.84rem] font-bold">
                   Tổng lượt đã nộp
                 </span>
-                <strong className="text-xl font-black tabular-nums text-ink">
+                <strong className="text-ink text-xl font-black tabular-nums">
                   {totals.attemptCount}
                 </strong>
               </div>
-              <div className="grid gap-1.5 rounded-card-md border border-border-subtle bg-[var(--glass-bg-solid)] px-4 py-3.5">
-                <span className="text-[0.84rem] font-bold text-text-muted">
+              <div className="rounded-card-md border-border-subtle grid gap-1.5 border bg-[var(--glass-bg-solid)] px-4 py-3.5">
+                <span className="text-text-muted text-[0.84rem] font-bold">
                   Tổng câu đã làm
                 </span>
-                <strong className="text-xl font-black tabular-nums text-ink">
+                <strong className="text-ink text-xl font-black tabular-nums">
                   {totals.questionCount}
                 </strong>
               </div>
@@ -133,12 +133,12 @@ export function StatisticsPanel({
       {showParts && parts.data && parts.data.items.length > 0 && (
         <Card variant="glass" padding="md" className="grid gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="m-0 text-[1.1rem] font-black text-ink">
+            <h3 className="text-ink m-0 text-[1.1rem] font-black">
               Thống kê tỷ lệ đúng sai theo từng Part TOEIC
             </h3>
           </div>
           <div className="w-full overflow-x-auto">
-            <div className="grid min-h-[240px] grid-cols-[repeat(auto-fit,minmax(64px,1fr))] items-end gap-3.5 rounded-card-md border border-border-subtle bg-[var(--glass-bg-solid)] px-3 pt-4 pb-2">
+            <div className="rounded-card-md border-border-subtle grid min-h-[240px] grid-cols-[repeat(auto-fit,minmax(64px,1fr))] items-end gap-3.5 border bg-[var(--glass-bg-solid)] px-3 pt-4 pb-2">
               {parts.data.items.map((p) => {
                 const hasData =
                   !p.insufficientData &&
@@ -149,9 +149,12 @@ export function StatisticsPanel({
                   : 0;
                 const wrongPct = hasData ? 100 - rightPct : 0;
                 return (
-                  <div key={p.partNumber} className="flex flex-col items-center gap-2">
+                  <div
+                    key={p.partNumber}
+                    className="flex flex-col items-center gap-2"
+                  >
                     <div
-                      className="flex h-[180px] w-10 flex-col overflow-hidden rounded-lg border border-border-subtle bg-[#f1f5f9]"
+                      className="border-border-subtle flex h-[180px] w-10 flex-col overflow-hidden rounded-lg border bg-[#f1f5f9]"
                       title={`Part ${p.partNumber}: ${p.correctCount}/${p.questionCount} câu đúng`}
                     >
                       {hasData ? (
@@ -174,15 +177,15 @@ export function StatisticsPanel({
                           )}
                         </>
                       ) : (
-                        <div className="flex flex-1 items-center justify-center p-1 text-center text-[0.72rem] text-text-muted">
+                        <div className="text-text-muted flex flex-1 items-center justify-center p-1 text-center text-[0.72rem]">
                           Chưa đủ
                         </div>
                       )}
                     </div>
-                    <span className="text-[0.85rem] font-extrabold text-ink">
+                    <span className="text-ink text-[0.85rem] font-extrabold">
                       Part {p.partNumber}
                     </span>
-                    <span className="text-xs tabular-nums text-text-muted">
+                    <span className="text-text-muted text-xs tabular-nums">
                       {p.correctCount}/{p.questionCount}
                     </span>
                   </div>
@@ -190,13 +193,19 @@ export function StatisticsPanel({
               })}
             </div>
           </div>
-          <div className="flex flex-wrap justify-center gap-4.5 text-[0.84rem] font-bold text-ink">
+          <div className="text-ink flex flex-wrap justify-center gap-4.5 text-[0.84rem] font-bold">
             <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#16a34a]" aria-hidden="true" />
+              <span
+                className="inline-block h-2.5 w-2.5 rounded-full bg-[#16a34a]"
+                aria-hidden="true"
+              />
               Tỷ lệ trả lời đúng
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#ef4444]" aria-hidden="true" />
+              <span
+                className="inline-block h-2.5 w-2.5 rounded-full bg-[#ef4444]"
+                aria-hidden="true"
+              />
               Tỷ lệ trả lời sai
             </span>
           </div>
@@ -206,7 +215,7 @@ export function StatisticsPanel({
       {trends.data && (
         <Card variant="glass" padding="md" className="grid gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="m-0 text-[1.1rem] font-black text-ink">
+            <h3 className="text-ink m-0 text-[1.1rem] font-black">
               Xu hướng làm bài
             </h3>
             <div className="flex flex-wrap gap-3">
@@ -229,15 +238,18 @@ export function StatisticsPanel({
           {trends.data.points.length > 0 ? (
             <>
               <TrendLineChart points={trends.data.points} />
-              <div className="flex flex-wrap justify-center gap-4.5 text-[0.84rem] font-bold text-ink">
+              <div className="text-ink flex flex-wrap justify-center gap-4.5 text-[0.84rem] font-bold">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#16a34a]" aria-hidden="true" />
+                  <span
+                    className="inline-block h-2.5 w-2.5 rounded-full bg-[#16a34a]"
+                    aria-hidden="true"
+                  />
                   Độ chính xác trung bình theo mốc
                 </span>
               </div>
             </>
           ) : (
-            <p className="m-0 text-[0.9rem] text-text-muted">
+            <p className="text-text-muted m-0 text-[0.9rem]">
               Chưa có dữ liệu xu hướng trong giai đoạn này.
             </p>
           )}

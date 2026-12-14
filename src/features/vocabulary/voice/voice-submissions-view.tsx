@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { EmptyState } from "@/components/shared/empty-state";
-import { ErrorState } from "@/components/shared/error-state";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 import { AuthenticatedAudioPlayer } from "@/components/shared/authenticated-audio-player";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Pagination } from "@/components/ui/pagination";
+import { Pagination } from "@/components/ui/data-display/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { PageResponse } from "@/lib/http/http";
 import { fetchMyVoiceSubmissions } from "./voice.api";
@@ -112,18 +112,20 @@ export function VoiceSubmissionsView() {
               <Card key={item.id} className="space-y-2.5 p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <h3 className="text-lg font-bold text-ink" lang="en">
+                    <h3 className="text-ink text-lg font-bold" lang="en">
                       {item.lemma ?? "Từ vựng"}
                     </h3>
                     {item.ipa && (
-                      <p className="text-sm text-ink-soft">{item.ipa}</p>
+                      <p className="text-ink-soft text-sm">{item.ipa}</p>
                     )}
-                    <p className="text-xs text-ink-soft">
+                    <p className="text-ink-soft text-xs">
                       {formatDateTime(item.createdAt)} ·{" "}
                       {formatDuration(item.durationMs)}
                     </p>
                   </div>
-                  <Badge variant={tone}>{VOICE_STATUS_LABELS[item.status]}</Badge>
+                  <Badge variant={tone}>
+                    {VOICE_STATUS_LABELS[item.status]}
+                  </Badge>
                 </div>
 
                 <AuthenticatedAudioPlayer
@@ -132,7 +134,7 @@ export function VoiceSubmissionsView() {
                 />
 
                 {item.feedbackNote && (
-                  <p className="rounded-xl bg-amber-50/80 px-3 py-2 text-sm text-ink">
+                  <p className="text-ink rounded-xl bg-amber-50/80 px-3 py-2 text-sm">
                     <strong>Nhận xét:</strong> {item.feedbackNote}
                   </p>
                 )}

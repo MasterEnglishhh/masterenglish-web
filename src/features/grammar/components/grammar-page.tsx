@@ -5,20 +5,15 @@ import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { isUuid } from "@/lib/http/api-validation";
 import { useApiResource } from "@/hooks/use-api-resource";
-import { EmptyState } from "@/components/shared/empty-state";
-import { ErrorState } from "@/components/shared/error-state";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/forms/checkbox";
 import { Input } from "@/components/ui/forms/input";
-import { Pagination } from "@/components/ui/pagination";
+import { Pagination } from "@/components/ui/data-display/pagination";
 import { pageFromQuery } from "@/lib/http/pagination";
-import {
-  fetchTopics,
-  fetchLessons,
-  fetchLessonProgress,
-  fetchTopicProgress,
-} from "../grammar.api";
+import { fetchTopics, fetchTopicProgress } from "../grammar.api";
 import { GRAMMAR_DIFFICULTIES, type TopicFilters } from "../grammar.model";
 import {
   useMixedPractice,
@@ -26,7 +21,7 @@ import {
 } from "../hooks/use-mixed-practice";
 import { MixedPracticeLauncher } from "./mixed-practice-launcher";
 import { LessonView } from "./lesson-view";
-import { GrammarPracticeLauncher } from "./grammar-practice-launcher";
+import { Topic } from "./topic";
 
 const DIFFICULTY_LABELS: Record<string, string> = {
   BASIC: "Cơ bản",
@@ -150,13 +145,13 @@ function Topics({
             : "Bài học đã xuất bản sẽ xuất hiện tại đây."}
         </EmptyState>
       ) : (
-        <div className="study-grid mb-[20px] [@media(max-width:1100px)]:[grid-template-columns:repeat(2,_minmax(0,_1fr))] [@media(max-width:700px)]:[grid-template-columns:minmax(0,_1fr)] study-grid-two">
+        <div className="study-grid study-grid-two mb-[20px] [@media(max-width:1100px)]:[grid-template-columns:repeat(2,_minmax(0,_1fr))] [@media(max-width:700px)]:[grid-template-columns:minmax(0,_1fr)]">
           {data.items.map((topic) => {
             const prog = progressByTopic.get(topic.id);
             return (
               <article
                 key={topic.id}
-                className="glass-card study-card p-[24px] min-w-0 wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[color:var(--text-muted)] [&_p]:[line-height:1.6] [@media(max-width:700px)]:p-[20px] grammar-topic-card"
+                className="glass-card study-card grammar-topic-card min-w-0 p-[24px] wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[line-height:1.6] [&_p]:[color:var(--text-muted)] [@media(max-width:700px)]:p-[20px]"
               >
                 <h2>{topic.name}</h2>
                 <p>{topic.description}</p>
@@ -186,7 +181,7 @@ function Topics({
                 <div className="grammar-topic-actions">
                   <label
                     htmlFor={`mixed-topic-${topic.id}`}
-                    className="study-check min-h-[44px] [&_input]:w-[18px] [&_input]:h-[18px]"
+                    className="study-check min-h-[44px] [&_input]:h-[18px] [&_input]:w-[18px]"
                   >
                     <Checkbox
                       id={`mixed-topic-${topic.id}`}
@@ -223,90 +218,6 @@ function Topics({
         }
         label="Phân trang chủ điểm ngữ pháp"
       />
-    </>
-  );
-}
-
-function Topic({ id, practice }: { id: string; practice: boolean }) {
-  const load = useCallback(
-    (signal: AbortSignal) => fetchLessons(id, signal),
-    [id]
-  );
-  const progressLoad = useCallback(
-    (signal: AbortSignal) => fetchLessonProgress(signal),
-    []
-  );
-  const lessons = useApiResource(load);
-  const progress = useApiResource(progressLoad);
-  if (!lessons.data)
-    return lessons.error ? (
-      <ErrorState message={lessons.error} onRetry={lessons.reload} />
-    ) : (
-      <p role="status">Đang tải danh sách bài học...</p>
-    );
-  return (
-    <>
-      <div className="study-actions">
-        <Link className={buttonVariants({ variant: "ghost" })} href="/learn/grammar">
-          ← Tất cả chủ điểm
-        </Link>
-        <Link
-          className={buttonVariants({ variant: "primary" })}
-          href={`/learn/grammar?topic=${encodeURIComponent(id)}&mode=practice`}
-        >
-          Luyện chủ điểm
-        </Link>
-      </div>
-      {lessons.error && (
-        <ErrorState
-          message={lessons.error}
-          onRetry={lessons.reload}
-          variant="inline"
-        />
-      )}
-      {progress.error && (
-        <ErrorState
-          message={progress.error}
-          onRetry={progress.reload}
-          variant="inline"
-        />
-      )}
-      {practice && <GrammarPracticeLauncher topicId={id} />}
-      {lessons.data.length === 0 ? (
-        <EmptyState title="Chưa có bài học đã xuất bản">
-          Bạn có thể quay lại sau hoặc chọn một chủ điểm khác.
-        </EmptyState>
-      ) : (
-        <ul className="study-list">
-          {lessons.data.map((lesson) => {
-            const state = progress.data?.find(
-              (p) => p.lessonId === lesson.id
-            )?.state;
-            return (
-              <li key={lesson.id} className="glass-card study-card p-[24px] min-w-0 wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[color:var(--text-muted)] [&_p]:[line-height:1.6] [@media(max-width:700px)]:p-[20px]">
-                <Link
-                  href={`/learn/grammar?lesson=${encodeURIComponent(lesson.id)}`}
-                >
-                  <strong>{lesson.title}</strong>
-                  <span>
-                    {lesson.estimatedMinutes === null
-                      ? "Tự học"
-                      : `${lesson.estimatedMinutes} phút`}{" "}
-                    ·{" "}
-                    {state === "COMPLETED"
-                      ? "Đã hoàn thành"
-                      : state === "IN_PROGRESS"
-                        ? "Đang học"
-                        : progress.data
-                          ? "Chưa bắt đầu"
-                          : "Chưa tải tiến độ"}
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
     </>
   );
 }

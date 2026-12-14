@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { Popover, PopoverContent, PopoverTrigger } from "../popover";
+import { Popover, PopoverContent, PopoverTrigger } from "../overlays/popover";
 import { Checkbox } from "./checkbox";
 import {
   Select,
@@ -47,7 +47,9 @@ describe("Radix Form Controls & Popover", () => {
       </div>
     );
 
-    expect(screen.getByRole("combobox", { name: "Trình độ" })).toHaveTextContent("B1");
+    expect(
+      screen.getByRole("combobox", { name: "Trình độ" })
+    ).toHaveTextContent("B1");
     fireEvent.click(screen.getByRole("button", { name: "Mở gợi ý" }));
     expect(screen.getByText("Nội dung chi tiết")).toBeInTheDocument();
   });

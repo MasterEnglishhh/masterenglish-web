@@ -23,14 +23,15 @@ Nếu có [hướng dẫn chung ở workspace](../AGENTS.md), đọc cùng tệp
 
 ## Chuẩn Clean Architecture & Thiết kế mới
 
-Áp dụng cho mọi mã mới và lộ trình tái cấu trúc tại [kế hoạch Clean Architecture](docs/superpowers/plans/2026-12-11-frontend-clean-architecture.md) (chỉ dùng thành phần đã thật sự có trong repo ở thời điểm hiện tại):
+Áp dụng cho mã mới và khi tái cấu trúc. Về tổ chức thư mục, dùng [kế hoạch ngày 14/12/2026](docs/superpowers/plans/2026-12-14-frontend-folder-structure.md) cùng quy tắc dưới đây thay cho phần tương ứng trong [kế hoạch Clean Architecture](docs/superpowers/plans/2026-12-11-frontend-clean-architecture.md).
 
 - **SOLID (SRP · OCP · LSP · ISP · DIP):**
   - Tách 4 vai trò rõ ràng: UI trình bày / Hook điều phối / `*.api.ts` (chỉ I/O `/api/*`) / `*.model.ts` (pure TS: types, schema, logic thuần — **cấm import `react`, `react-dom`, `next/*`, `*.api*`, `hooks/`, `components/`, `session`**). Giữ file code `<= 300` dòng (khóa lỗi ESLint ở `350` dòng code, mức `error`).
   - Với nhiều biến thể cùng loại, ưu tiên Registry hoặc bảng ánh xạ thay cho nhiều khối `switch` lặp lại; truyền đúng props tối thiểu và giữ type ở đúng slice sở hữu.
-- **KISS & Làm phẳng thích ứng (_Adaptive Flatness_):**
-  - Tầng dùng chung không tạo thư mục chỉ có 1 file: `src/components/` hướng tới 2 nhóm `ui/` (primitive design-system thuần) và `shared/` (khối mang bản sắc MasterEnglish); `src/lib/` giữ phẳng cho file đơn, chỉ tạo thư mục con cho nhóm `>= 3` file gắn kết (như `http/`).
-  - Trong từng feature: **1 file → để ở gốc feature**; **slice `<= 8` file nguồn → để phẳng**; **slice `> 8` file nguồn → chia `components/`, `hooks/`, `api/`, `model/`**. Mỗi thư mục giữ `<= 12` file nguồn (`*.ts`/`*.tsx`, không tính `*.test.*`/`*.spec.*`).
+- **Tổ chức thư mục trong `src/`**
+  - Nhóm theo chức năng trước. Trong cụm lớn, tách theo trách nhiệm như `components/`, `hooks/`, `api/`, `model/`. Có thể tách sớm khi các luồng độc lập. Giữ các file TS và TSX thường sửa cùng nhau ở gần nhau. Đặt test cạnh nguồn hoặc trong `__tests__/` của cụm lớn.
+  - Mỗi thư mục chứa tối đa **8 file trực tiếp** có đuôi `.ts` hoặc `.tsx`, gồm cả `*.spec.*` và `*.test.*`. Đếm riêng từng thư mục con. Mốc 3–6 file là gợi ý. Giữ nguyên cấu trúc route của `src/app/`.
+  - Giữ `src/components/ui/` và `src/components/shared/` cho UI dùng chung. Trong `src/lib/`, chỉ tạo nhóm con khi có ít nhất 3 file gắn kết. Tránh thư mục chỉ có một file. Thư mục lá ngay dưới `src/lib/` hoặc `src/features/<feature>/` không được chỉ có một file nguồn, dù có test đi kèm.
 - **YAGNI & DRY:**
   - Cài dependency/Radix/form/table đúng lúc có màn hình dùng thật (_Just-In-Time_); ưu tiên phần tử gốc ổn định (`<dialog>`, `<details>`) thay vì bọc thêm thư viện thừa.
   - Chỉ gom logic trùng lặp khi xuất hiện `>= 3` nơi cùng bản chất; không gộp ép các luồng khác vòng đời hay bỏ hiệu ứng CSS đặc thù làm nặng JS Landing.
@@ -48,7 +49,7 @@ Bắt buộc áp dụng trước khi lập kế hoạch, tái cấu trúc hoặc
    - **Contracts & Business Invariants:** khóa chữ ký TypeScript lõi và liệt kê bất biến nghiệp vụ không được vỡ (cookie/CSRF, `<Dialog busy>`, RBAC, SM-2, `AnswerQueue`, fallback JSON raw...).
    - **DoD định lượng:** mọi tiêu chí nghiệm thu gắn với lệnh kiểm tra máy cụ thể và chỉ số đo được.
 3. **Kiểm soát đầu ra (Ratchet & Contract Lock):**
-   - Tách bạch di chuyển/đổi tên (`git mv` giữ `git blame`) khỏi sửa logic/UI (tách PR hoặc commit riêng).
+   - Khi dùng `git mv`, cập nhật cùng đợt các import, re-export, mock và đường dẫn đọc file bị ảnh hưởng. Giữ nguyên API công khai, hành vi và assertion. Tách riêng sửa logic/UI. Chỉ tạo commit hoặc PR khi được giao.
    - Giữ cơ chế **Ratchet (cấm đi lùi)**: không tăng ESLint warnings, không giảm tổng số test pass, không mất route tĩnh trong `out/`, giữ `e2e/` làm nguồn sự thật độc lập (không tự sửa assertion cho khớp bug).
    - Khi chuyển test từ harness tự chế sang Vitest + React Testing Library, phải lập bảng đối chiếu ca kiểm thử 1-to-1 và xác nhận test mới fail khi logic sai (Red-before-Green) trước khi xóa test cũ.
 

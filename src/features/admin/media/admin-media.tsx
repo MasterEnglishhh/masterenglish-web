@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useRef, type FormEvent } from "react";
 import { Upload } from "lucide-react";
-import { EmptyState } from "@/components/shared/empty-state";
-import { ErrorState } from "@/components/shared/error-state";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Pagination } from "@/components/ui/pagination";
+import { Pagination } from "@/components/ui/data-display/pagination";
 import { useAuthSession } from "@/features/auth";
 import { MediaCard } from "./media-card";
 import { useAdminMedia } from "./use-admin-media";
@@ -26,24 +26,29 @@ export function AdminMedia() {
   }
 
   if (!isContentAdmin) {
-    const backHref = user?.roles?.includes("SYSTEM_ADMIN") ? "/admin/users" : "/learn";
+    const backHref = user?.roles?.includes("SYSTEM_ADMIN")
+      ? "/admin/users"
+      : "/learn";
     const backLabel = user?.roles?.includes("SYSTEM_ADMIN")
       ? "Về Quản trị người dùng"
       : "Về trang học";
     return (
       <div className="glass-card rounded-card-lg p-6">
-        <span className="text-xs font-extrabold tracking-[0.14em] text-indigo-deep uppercase">
+        <span className="text-indigo-deep text-xs font-extrabold tracking-[0.14em] uppercase">
           403 / QUYỀN BIÊN SOẠN
         </span>
-        <h1 className="mt-1 font-display text-2xl font-extrabold text-ink">
+        <h1 className="font-display text-ink mt-1 text-2xl font-extrabold">
           Cần vai trò CONTENT_ADMIN
         </h1>
-        <p className="mt-1.5 text-sm text-text-muted">
+        <p className="text-text-muted mt-1.5 text-sm">
           Tính năng Quản lý Media chỉ dành cho tài khoản có quyền CONTENT_ADMIN
           theo cấu hình backend.
         </p>
         <div className="mt-4">
-          <Link href={backHref} className={buttonVariants({ variant: "primary" })}>
+          <Link
+            href={backHref}
+            className={buttonVariants({ variant: "primary" })}
+          >
             {backLabel}
           </Link>
         </div>
@@ -56,18 +61,23 @@ export function AdminMedia() {
       <div>
         <Link
           href="/admin/content"
-          className={buttonVariants({ variant: "ghost", size: "sm", className: "mb-3" })}
+          className={buttonVariants({
+            variant: "ghost",
+            size: "sm",
+            className: "mb-3",
+          })}
         >
           ← Về Quản trị nội dung
         </Link>
         <div>
-          <span className="text-xs font-extrabold tracking-[0.14em] text-indigo-deep uppercase">
+          <span className="text-indigo-deep text-xs font-extrabold tracking-[0.14em] uppercase">
             THƯ VIỆN MEDIA
           </span>
-          <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-ink">
-            Tải lên & quản lý <em className="italic text-indigo">Ảnh & Âm thanh</em>
+          <h1 className="font-display text-ink mt-1 text-3xl font-extrabold tracking-tight">
+            Tải lên & quản lý{" "}
+            <em className="text-indigo italic">Ảnh & Âm thanh</em>
           </h1>
-          <p className="mt-1.5 text-sm text-text-muted">
+          <p className="text-text-muted mt-1.5 text-sm">
             Quy trình 3 bước an toàn để lấy Media UUID gắn vào câu hỏi TOEIC.
           </p>
         </div>
@@ -77,10 +87,10 @@ export function AdminMedia() {
 
       <form
         onSubmit={onUploadSubmit}
-        className="glass-card space-y-4 rounded-card-lg p-6"
+        className="glass-card rounded-card-lg space-y-4 p-6"
       >
         <div>
-          <label className="mb-1.5 block text-sm font-bold text-ink">
+          <label className="text-ink mb-1.5 block text-sm font-bold">
             Chọn tệp Media *
           </label>
           <input
@@ -88,12 +98,12 @@ export function AdminMedia() {
             type="file"
             multiple
             accept="image/*,audio/*"
-            className="w-full rounded-card-sm border border-border-subtle bg-white p-2.5 text-sm text-ink"
+            className="rounded-card-sm border-border-subtle text-ink w-full border bg-white p-2.5 text-sm"
             onChange={(e) => media.setFiles(Array.from(e.target.files ?? []))}
           />
         </div>
         {media.step && (
-          <p role="status" className="text-sm text-text-muted">
+          <p role="status" className="text-text-muted text-sm">
             {media.step}
           </p>
         )}
@@ -106,11 +116,11 @@ export function AdminMedia() {
       </form>
 
       {media.uploadStatus && (
-        <section className="glass-card space-y-3 rounded-card-lg p-6">
+        <section className="glass-card rounded-card-lg space-y-3 p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <strong>Upload ID:</strong>{" "}
-              <code className="break-all rounded bg-lavender/40 px-1.5 py-0.5 font-mono text-xs text-indigo-deep">
+              <code className="bg-lavender/40 text-indigo-deep rounded px-1.5 py-0.5 font-mono text-xs break-all">
                 {media.uploadStatus.uploadRequestId}
               </code>
               <Badge variant="neutral">{media.uploadStatus.status}</Badge>
@@ -125,9 +135,9 @@ export function AdminMedia() {
             </Button>
           </div>
           {media.uploadStatus.mediaId && (
-            <p className="text-sm text-text-muted">
+            <p className="text-text-muted text-sm">
               Media Asset ID:{" "}
-              <code className="break-all rounded bg-lavender/40 px-1.5 py-0.5 font-mono text-xs text-indigo-deep">
+              <code className="bg-lavender/40 text-indigo-deep rounded px-1.5 py-0.5 font-mono text-xs break-all">
                 {media.uploadStatus.mediaId}
               </code>
             </p>
@@ -142,16 +152,19 @@ export function AdminMedia() {
       )}
 
       <section
-        className="glass-card min-w-0 space-y-4 overflow-hidden rounded-card-lg p-6"
+        className="glass-card rounded-card-lg min-w-0 space-y-4 overflow-hidden p-6"
         aria-labelledby="media-library"
       >
-        <h2 id="media-library" className="font-display text-xl font-extrabold text-ink">
+        <h2
+          id="media-library"
+          className="font-display text-ink text-xl font-extrabold"
+        >
           Thư viện học liệu
         </h2>
         <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
           <input
             type="search"
-            className="h-11 w-full rounded-pill border border-border-subtle bg-white px-4 text-sm text-ink focus:border-indigo focus:outline-none"
+            className="rounded-pill border-border-subtle text-ink focus:border-indigo h-11 w-full border bg-white px-4 text-sm focus:outline-none"
             aria-label="Tìm theo tên file"
             placeholder="Tìm theo tên file..."
             value={media.search}
@@ -161,7 +174,7 @@ export function AdminMedia() {
             }}
           />
           <select
-            className="h-11 w-full min-w-0 max-w-full rounded-pill border border-border-subtle bg-white px-4 text-sm font-semibold text-ink focus:border-indigo focus:outline-none sm:w-auto"
+            className="rounded-pill border-border-subtle text-ink focus:border-indigo h-11 w-full max-w-full min-w-0 border bg-white px-4 text-sm font-semibold focus:outline-none sm:w-auto"
             aria-label="Lọc theo loại tệp"
             value={media.typeFilter}
             onChange={(e) => {
@@ -208,19 +221,24 @@ export function AdminMedia() {
 
       <form
         onSubmit={media.handleLookup}
-        className="glass-card space-y-3 rounded-card-lg p-6"
+        className="glass-card rounded-card-lg space-y-3 p-6"
       >
-        <label className="block text-sm font-bold text-ink">
+        <label className="text-ink block text-sm font-bold">
           Tra cứu Media Asset theo UUID
         </label>
         <div className="flex flex-wrap gap-2">
           <input
-            className="h-11 min-w-0 flex-1 rounded-card-sm border border-border-subtle bg-white px-3.5 text-sm text-ink focus:border-indigo focus:outline-none"
+            className="rounded-card-sm border-border-subtle text-ink focus:border-indigo h-11 min-w-0 flex-1 border bg-white px-3.5 text-sm focus:outline-none"
             value={media.lookupId}
             onChange={(e) => media.setLookupId(e.target.value)}
             placeholder="Nhập Media Asset UUID..."
           />
-          <Button type="submit" variant="primary" size="sm" disabled={media.busy}>
+          <Button
+            type="submit"
+            variant="primary"
+            size="sm"
+            disabled={media.busy}
+          >
             Tra cứu
           </Button>
         </div>

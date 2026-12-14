@@ -1,6 +1,6 @@
 // Session
-export { AuthSessionProvider } from "./session/auth-session-provider";
-export { RequireAuth } from "./session/require-auth";
+export { AuthSessionProvider } from "./session/components/auth-session-provider";
+export { RequireAuth } from "./session/components/require-auth";
 export { useAuthSession } from "./session/use-auth-session";
 export {
   fetchCsrfToken,
@@ -19,17 +19,17 @@ export {
   verifyPasswordResetOtp,
   resetPassword,
 } from "./session/password-reset.api";
-export { getRoleHome, getSafeRedirectUrl } from "./session/redirect";
+export { getRoleHome, getSafeRedirectUrl } from "./session/model/redirect";
 
 // Sign-in
-export { AuthLayout } from "./sign-in/auth-layout";
-export { LoginForm } from "./sign-in/login-form";
-export { RegisterForm } from "./sign-in/register-form";
-export { ForgotPasswordForm } from "./sign-in/forgot-password-form";
-export { useLoginForm } from "./sign-in/use-login-form";
+export { AuthLayout } from "./shared/auth-layout";
+export { LoginForm } from "./login/login-form";
+export { RegisterForm } from "./register/register-form";
+export { ForgotPasswordForm } from "./forgot-password/forgot-password-form";
+export { useLoginForm } from "./login/use-login-form";
 
 // Account
-export { AccountActions, AccountMenu } from "./account/account-menu";
+export { AccountActions, AccountMenu } from "./account/menu/account-menu";
 export { AccountSettings } from "./account/account-settings";
 
 // Types
@@ -42,5 +42,5 @@ export type {
   ProblemDetail,
   PasswordResetChallenge,
   PasswordResetGrant,
-} from "./session/auth.model";
+} from "./session/model/auth.model";
 export type { ApiError, ApiResult } from "@/lib/http/result";

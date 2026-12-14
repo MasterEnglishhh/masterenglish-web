@@ -1,10 +1,14 @@
 import { WHY } from "../content.data";
 import { Reveal } from "@/components/shared/reveal";
-import { StatusBadge } from "@/components/shared/status-badge";
+import { StatusBadge } from "@/components/shared/feedback/status-badge";
 
 export function WhySection() {
   return (
-    <section className="lp-section lp-why" data-mood="happy" aria-labelledby="lp-why-title">
+    <section
+      className="lp-section lp-why"
+      data-mood="happy"
+      aria-labelledby="lp-why-title"
+    >
       <div className="lp-wrap">
         <Reveal>
           <span className="lp-kicker">{WHY.kicker}</span>

@@ -3,7 +3,14 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRef } from "react";
-import { BookOpen, Bookmark, Crosshair, LibraryBig, Mic, Search } from "lucide-react";
+import {
+  BookOpen,
+  Bookmark,
+  Crosshair,
+  LibraryBig,
+  Mic,
+  Search,
+} from "lucide-react";
 import { RouteTransition } from "@/components/shared/route-transition";
 import { useSlidingIndicator } from "@/hooks/use-sliding-indicator";
 import { styles } from "./shared/vocabulary-styles";
@@ -13,7 +20,7 @@ import { DeckStudy } from "./decks/deck-study";
 import { WordCatalog } from "./catalog/word-catalog";
 import { VoiceSubmissionsView } from "./voice/voice-submissions-view";
 import { isUuid } from "@/lib/http/api-validation";
-import { ErrorState } from "@/components/shared/error-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 
 const VIEWS = ["decks", "words", "saved", "voices"] as const;
 
@@ -44,7 +51,10 @@ export function VocabularyView() {
         />
       </>
     );
-  if (deckId) return <DeckStudy key={user?.id + ":" + deckId} deckId={deckId} back={back} />;
+  if (deckId)
+    return (
+      <DeckStudy key={user?.id + ":" + deckId} deckId={deckId} back={back} />
+    );
   return (
     <>
       <header className={styles.header}>
@@ -53,7 +63,9 @@ export function VocabularyView() {
           <h1>
             Từ mới, <em>thêm tự tin.</em>
           </h1>
-          <p>Chọn bộ từ, nghe phát âm và lưu lại những nghĩa bạn muốn ghi nhớ.</p>
+          <p>
+            Chọn bộ từ, nghe phát âm và lưu lại những nghĩa bạn muốn ghi nhớ.
+          </p>
         </div>
         <span className={styles.headerIcon}>
           <BookOpen size={30} aria-hidden="true" />
@@ -103,7 +115,9 @@ export function VocabularyView() {
         ) : (
           <DeckLibrary
             key={user?.id}
-            select={(id) => router.push("/learn/vocabulary?deck=" + encodeURIComponent(id))}
+            select={(id) =>
+              router.push("/learn/vocabulary?deck=" + encodeURIComponent(id))
+            }
             review={() => router.push("/learn/review")}
           />
         )}

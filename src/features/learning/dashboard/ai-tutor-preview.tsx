@@ -3,8 +3,8 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { EmptyState } from "@/components/shared/empty-state";
-import { StatusBadge } from "@/components/shared/status-badge";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
+import { StatusBadge } from "@/components/shared/feedback/status-badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { fetchAiTutorStatus, type AiTutorStatus } from "./ai-status.api";
 
@@ -26,7 +26,9 @@ export function AiTutorPreview() {
         setStatus(res.data);
         setErrorMessage(null);
       } else {
-        setErrorMessage("Không thể kiểm tra trạng thái AI Tutor lúc này. Vui lòng thử lại.");
+        setErrorMessage(
+          "Không thể kiểm tra trạng thái AI Tutor lúc này. Vui lòng thử lại."
+        );
       }
     });
     return () => controller.abort();
@@ -42,8 +44,8 @@ export function AiTutorPreview() {
           Còn thắc mắc? <em>Cùng tìm lời giải.</em>
         </h1>
         <p>
-          Sau khi hoàn thành bài luyện, bạn có thể hỏi thêm về một câu đã nộp và đọc lời giải
-          chuẩn ngay tại đó.
+          Sau khi hoàn thành bài luyện, bạn có thể hỏi thêm về một câu đã nộp và
+          đọc lời giải chuẩn ngay tại đó.
         </p>
         {!loading && !errorMessage && !live && <StatusBadge status="soon" />}
       </div>
@@ -74,14 +76,17 @@ export function AiTutorPreview() {
               >
                 Thử lại
               </Button>
-              <Link href="/learn/toeic" className={buttonVariants({ variant: "ghost" })}>
+              <Link
+                href="/learn/toeic"
+                className={buttonVariants({ variant: "ghost" })}
+              >
                 Mở khu luyện TOEIC <ArrowRight size={18} aria-hidden="true" />
               </Link>
             </div>
           }
         >
-          {errorMessage} Trong lúc chờ, bạn có thể luyện các bộ đề TOEIC theo từng Part để tạo
-          bài nộp mới.
+          {errorMessage} Trong lúc chờ, bạn có thể luyện các bộ đề TOEIC theo
+          từng Part để tạo bài nộp mới.
         </EmptyState>
       ) : live ? (
         <EmptyState
@@ -90,13 +95,16 @@ export function AiTutorPreview() {
           mascot="thinking"
           idSuffix="-tutor"
           action={
-            <Link href="/learn/results" className={buttonVariants({ variant: "primary" })}>
+            <Link
+              href="/learn/results"
+              className={buttonVariants({ variant: "primary" })}
+            >
               Mở kết quả luyện tập <ArrowRight size={18} aria-hidden="true" />
             </Link>
           }
         >
-          Mở một bài đã nộp, chọn câu muốn hỏi rồi bấm loại giải thích cần xem. Hôm nay còn{" "}
-          {live.remainingRequests}/{live.dailyRequestLimit} lượt.
+          Mở một bài đã nộp, chọn câu muốn hỏi rồi bấm loại giải thích cần xem.
+          Hôm nay còn {live.remainingRequests}/{live.dailyRequestLimit} lượt.
         </EmptyState>
       ) : (
         <EmptyState
@@ -105,13 +113,16 @@ export function AiTutorPreview() {
           mascot="thinking"
           idSuffix="-tutor-soon"
           action={
-            <Link href="/learn/toeic" className={buttonVariants({ variant: "primary" })}>
+            <Link
+              href="/learn/toeic"
+              className={buttonVariants({ variant: "primary" })}
+            >
               Mở khu luyện TOEIC <ArrowRight size={18} aria-hidden="true" />
             </Link>
           }
         >
-          Bạn có thể luyện các bộ đề TOEIC theo từng Part trước, sau đó quay lại đây để xem lời
-          giải chi tiết cho từng câu.
+          Bạn có thể luyện các bộ đề TOEIC theo từng Part trước, sau đó quay lại
+          đây để xem lời giải chi tiết cho từng câu.
         </EmptyState>
       )}
     </main>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState, type FormEvent } from "react";
-import { ErrorState } from "@/components/shared/error-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/forms/input";
 import { useApiResource } from "@/hooks/use-api-resource";
@@ -11,7 +11,10 @@ import {
   fetchQuotaUsage,
   updateQuotaPolicy,
 } from "../shared/notifications.api";
-import { validateQuotaPolicy, type QuotaPolicy } from "../shared/notifications.model";
+import {
+  validateQuotaPolicy,
+  type QuotaPolicy,
+} from "../shared/notifications.model";
 
 export function AdminQuota() {
   const loadPolicy = useCallback(
@@ -30,11 +33,14 @@ export function AdminQuota() {
       aria-busy={policy.isLoading || usage.isLoading}
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h2 id="admin-quota-title" className="m-0 font-display text-xl font-extrabold text-ink">
+        <h2
+          id="admin-quota-title"
+          className="font-display text-ink m-0 text-xl font-extrabold"
+        >
           Hạn mức gửi thông báo
         </h2>
       </div>
-      <p className="mt-0 mb-4 text-sm font-semibold text-text-muted">
+      <p className="text-text-muted mt-0 mb-4 text-sm font-semibold">
         Mức dùng và hạn mức được tính theo ngày UTC: ngày mới bắt đầu lúc 00:00
         UTC, tức 07:00 giờ Việt Nam.
       </p>
@@ -50,20 +56,28 @@ export function AdminQuota() {
           <p role="status">Đang tải mức dùng...</p>
         ) : (
           usage.data && (
-            <dl className="glass-card m-0 grid grid-cols-1 gap-3 rounded-card-lg p-5 sm:grid-cols-3 sm:p-6">
+            <dl className="glass-card rounded-card-lg m-0 grid grid-cols-1 gap-3 p-5 sm:grid-cols-3 sm:p-6">
               <div className="grid gap-1">
-                <dt className="text-xs font-bold text-text-muted">Ngày tính (UTC)</dt>
-                <dd className="m-0 text-base font-black text-ink">{usage.data.utcDay}</dd>
+                <dt className="text-text-muted text-xs font-bold">
+                  Ngày tính (UTC)
+                </dt>
+                <dd className="text-ink m-0 text-base font-black">
+                  {usage.data.utcDay}
+                </dd>
               </div>
               <div className="grid gap-1">
-                <dt className="text-xs font-bold text-text-muted">
+                <dt className="text-text-muted text-xs font-bold">
                   Thông báo trong ứng dụng đã tạo
                 </dt>
-                <dd className="m-0 text-base font-black text-ink">{usage.data.inAppCreated}</dd>
+                <dd className="text-ink m-0 text-base font-black">
+                  {usage.data.inAppCreated}
+                </dd>
               </div>
               <div className="grid gap-1">
-                <dt className="text-xs font-bold text-text-muted">Email đã gửi đi</dt>
-                <dd className="m-0 text-base font-black text-ink">
+                <dt className="text-text-muted text-xs font-bold">
+                  Email đã gửi đi
+                </dt>
+                <dd className="text-ink m-0 text-base font-black">
                   {usage.data.emailDispatches}
                 </dd>
               </div>
@@ -89,7 +103,11 @@ export function AdminQuota() {
 
 function QuotaForm({ initial }: { initial: QuotaPolicy }) {
   const [values, setValues] = useState(initial);
-  const { isSaving, error, save: savePolicy } = useNotificationSave(updateQuotaPolicy);
+  const {
+    isSaving,
+    error,
+    save: savePolicy,
+  } = useNotificationSave(updateQuotaPolicy);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
 
@@ -102,7 +120,9 @@ function QuotaForm({ initial }: { initial: QuotaPolicy }) {
       (v) => !Number.isFinite(v) || v < 0
     );
     if (invalid) {
-      setValidationError("Vui lòng nhập đầy đủ số hợp lệ không âm cho mọi hạn mức.");
+      setValidationError(
+        "Vui lòng nhập đầy đủ số hợp lệ không âm cho mọi hạn mức."
+      );
       return;
     }
     const boundError = validateQuotaPolicy(values);
@@ -118,7 +138,7 @@ function QuotaForm({ initial }: { initial: QuotaPolicy }) {
   }
 
   const field = (key: keyof QuotaPolicy, label: string, max: number) => (
-    <label className="grid min-w-0 gap-2 text-sm font-bold text-ink">
+    <label className="text-ink grid min-w-0 gap-2 text-sm font-bold">
       <span>{label}</span>
       <Input
         type="number"
@@ -144,7 +164,7 @@ function QuotaForm({ initial }: { initial: QuotaPolicy }) {
 
   return (
     <form
-      className="glass-card grid gap-4 rounded-card-lg p-5 sm:p-6"
+      className="glass-card rounded-card-lg grid gap-4 p-5 sm:p-6"
       onSubmit={save}
       aria-busy={isSaving}
     >
@@ -177,12 +197,12 @@ function QuotaForm({ initial }: { initial: QuotaPolicy }) {
         </div>
       </fieldset>
       {alertMessage && (
-        <p role="alert" className="m-0 text-sm font-bold text-danger-ink">
+        <p role="alert" className="text-danger-ink m-0 text-sm font-bold">
           {alertMessage}
         </p>
       )}
       {savedNotice && (
-        <p role="status" className="m-0 text-sm font-bold text-indigo-deep">
+        <p role="status" className="text-indigo-deep m-0 text-sm font-bold">
           {savedNotice}
         </p>
       )}

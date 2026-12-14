@@ -8,7 +8,11 @@ import {
   waitForRefresh,
   withAuthLock,
 } from "@/lib/session";
-import { isAuthUser, type AuthUser, type LoginCredentials } from "./auth.model";
+import {
+  isAuthUser,
+  type AuthUser,
+  type LoginCredentials,
+} from "./model/auth.model";
 
 export { fetchCsrfToken, refreshSession };
 
@@ -28,7 +32,8 @@ export function authNetworkError<T = never>(): ApiResult<T> {
     ok: false,
     error: {
       code: "NETWORK_ERROR",
-      message: "Không thể kết nối đến máy chủ. Vui lòng kiểm tra mạng và thử lại.",
+      message:
+        "Không thể kết nối đến máy chủ. Vui lòng kiểm tra mạng và thử lại.",
       status: 0,
       retryable: true,
     },
@@ -41,7 +46,11 @@ export async function readAuthActionError(res: Response): Promise<ApiError> {
   const fieldErrors: Record<string, string> = {};
   if (Array.isArray(problem?.errors)) {
     for (const violation of problem.errors) {
-      if (violation && typeof violation.field === "string" && FIELD_LABELS[violation.field]) {
+      if (
+        violation &&
+        typeof violation.field === "string" &&
+        FIELD_LABELS[violation.field]
+      ) {
         fieldErrors[violation.field] = FIELD_LABELS[violation.field];
       }
     }
@@ -59,7 +68,9 @@ export async function readAuthActionError(res: Response): Promise<ApiError> {
   };
 }
 
-export async function login(credentials: LoginCredentials): Promise<ApiResult<AuthUser>> {
+export async function login(
+  credentials: LoginCredentials
+): Promise<ApiResult<AuthUser>> {
   try {
     // Đợi lần kiểm tra phiên trước kết thúc trước khi ghi đè cookie phiên mới.
     await profileRequest?.catch(() => null);
@@ -67,7 +78,7 @@ export async function login(credentials: LoginCredentials): Promise<ApiResult<Au
       postAuth("login", {
         email: credentials.email.trim().toLowerCase(),
         password: credentials.password,
-      }),
+      })
     );
 
     if (res.ok) {
@@ -116,7 +127,9 @@ export async function login(credentials: LoginCredentials): Promise<ApiResult<Au
         for (const violation of problem.errors) {
           if (violation?.field === "email" || violation?.field === "password") {
             fieldErrors[violation.field] =
-              violation.field === "email" ? "Vui lòng nhập email hợp lệ." : "Vui lòng nhập mật khẩu.";
+              violation.field === "email"
+                ? "Vui lòng nhập email hợp lệ."
+                : "Vui lòng nhập mật khẩu.";
           }
         }
       }
@@ -157,9 +170,11 @@ export function getCurrentUser(): Promise<AuthUser | null> {
         try {
           const res = await fetch("/api/v1/users/me", options);
           if (res.status === 401) return { status: 401 as const, data: null };
-          if (!res.ok) throw new Error("Không thể tải tài khoản. Vui lòng thử lại.");
+          if (!res.ok)
+            throw new Error("Không thể tải tài khoản. Vui lòng thử lại.");
           const data: unknown = await res.json();
-          if (!isAuthUser(data)) throw new Error("Thông tin tài khoản không hợp lệ.");
+          if (!isAuthUser(data))
+            throw new Error("Thông tin tài khoản không hợp lệ.");
           return { status: res.status, data };
         } finally {
           cleanup();

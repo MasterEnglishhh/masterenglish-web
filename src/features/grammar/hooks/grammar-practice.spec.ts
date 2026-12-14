@@ -13,7 +13,7 @@ const submitEvent = { preventDefault() {} } as unknown as FormEvent;
 let paths: string[] = [];
 let startAttemptHandler: (
   body: StartAttemptInput,
-  key: string,
+  key: string
 ) => Promise<ApiResult<{ id: string; status: string }>>;
 
 vi.mock("next/navigation", () => ({
@@ -27,7 +27,7 @@ vi.mock("../grammar.api", () => ({
   }),
 }));
 
-vi.mock("@/features/practice/shared/practice.api", () => ({
+vi.mock("@/features/practice/shared/api/practice.api", () => ({
   isUncertain: (result: ApiResult<unknown>) =>
     !result.ok &&
     (result.error.status === 0 ||
@@ -48,7 +48,9 @@ describe("grammar practice hooks", () => {
 
   async function mountGrammar() {
     const hook = renderHook(() => useGrammarPractice(topicId));
-    await waitFor(() => assert.equal(hook.result.current.data?.availableQuestions, 20));
+    await waitFor(() =>
+      assert.equal(hook.result.current.data?.availableQuestions, 20)
+    );
     return hook;
   }
 
@@ -96,7 +98,7 @@ describe("grammar practice hooks", () => {
     assert.equal(calls, 1);
 
     await act(async () =>
-      release({ ok: true, data: { id: topicId, status: "SUBMITTED" } }),
+      release({ ok: true, data: { id: topicId, status: "SUBMITTED" } })
     );
     assert.equal(paths[0], `/learn/results?view=grammar&attempt=${topicId}`);
   });

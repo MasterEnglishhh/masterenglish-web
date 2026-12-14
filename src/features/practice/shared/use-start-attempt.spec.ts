@@ -2,18 +2,22 @@ import assert from "node:assert/strict";
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, it, vi } from "vitest";
 import type { ApiResult } from "@/lib/http/result";
-import type { ActiveAttempt, StartAttemptInput } from "./practice.model";
+import type { ActiveAttempt, StartAttemptInput } from "./model/practice.model";
 import { useStartAttempt } from "./use-start-attempt";
 
 const routes: string[] = [];
-let startHandler: (body: StartAttemptInput, key: string) => Promise<ApiResult<ActiveAttempt>>;
+let startHandler: (
+  body: StartAttemptInput,
+  key: string
+) => Promise<ApiResult<ActiveAttempt>>;
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: (path: string) => routes.push(path) }),
 }));
 
-vi.mock("./practice.api", () => ({
-  startAttempt: (body: StartAttemptInput, key: string) => startHandler(body, key),
+vi.mock("./api/practice.api", () => ({
+  startAttempt: (body: StartAttemptInput, key: string) =>
+    startHandler(body, key),
   isUncertain: (result: ApiResult<unknown>) =>
     !result.ok &&
     (result.error.status === 0 ||
@@ -33,19 +37,34 @@ describe("useStartAttempt", () => {
       return calls.length === 1
         ? {
             ok: false,
-            error: { code: "INVALID_RESPONSE", message: "retry", status: 201, retryable: true },
+            error: {
+              code: "INVALID_RESPONSE",
+              message: "retry",
+              status: 201,
+              retryable: true,
+            },
           }
-        : { ok: true, data: { id: "attempt", status: "SUBMITTED" } as unknown as ActiveAttempt };
+        : {
+            ok: true,
+            data: {
+              id: "attempt",
+              status: "SUBMITTED",
+            } as unknown as ActiveAttempt,
+          };
     };
 
     const { result, unmount } = renderHook(() => useStartAttempt());
     try {
       await act(async () =>
-        result.current.start({ source: { type: "PRACTICE_SET", practiceSetId: "set" } }),
+        result.current.start({
+          source: { type: "PRACTICE_SET", practiceSetId: "set" },
+        })
       );
       assert.equal(result.current.hasRetry, true);
       await act(async () =>
-        result.current.start({ source: { type: "PRACTICE_SET", practiceSetId: "set" } }),
+        result.current.start({
+          source: { type: "PRACTICE_SET", practiceSetId: "set" },
+        })
       );
       assert.deepEqual(calls[0], calls[1]);
       assert.deepEqual(routes, ["/learn/results?attempt=attempt"]);
@@ -60,7 +79,12 @@ describe("useStartAttempt", () => {
       calls.push({ body, key });
       return {
         ok: false,
-        error: { code: "SERVER_ERROR", message: "retry", status: 503, retryable: true },
+        error: {
+          code: "SERVER_ERROR",
+          message: "retry",
+          status: 503,
+          retryable: true,
+        },
       };
     };
 
@@ -68,10 +92,14 @@ describe("useStartAttempt", () => {
     try {
       await act(async () =>
         result.current.start({
-          source: { type: "PRACTICE_SET", practiceSetId: "set", partNumbers: [1] },
+          source: {
+            type: "PRACTICE_SET",
+            practiceSetId: "set",
+            partNumbers: [1],
+          },
           mode: "PRACTICE",
           timeLimitSeconds: 600,
-        }),
+        })
       );
       assert.equal(result.current.hasRetry, true);
 
@@ -79,7 +107,7 @@ describe("useStartAttempt", () => {
         result.current.start({
           source: { type: "PRACTICE_SET", practiceSetId: "set" },
           mode: "EXAM",
-        }),
+        })
       );
       assert.equal(calls.length, 2);
       assert.notEqual(calls[0].key, calls[1].key);
@@ -108,7 +136,13 @@ describe("useStartAttempt", () => {
     });
     unmount();
     await act(async () => {
-      release({ ok: true, data: { id: "attempt", status: "IN_PROGRESS" } as unknown as ActiveAttempt });
+      release({
+        ok: true,
+        data: {
+          id: "attempt",
+          status: "IN_PROGRESS",
+        } as unknown as ActiveAttempt,
+      });
       await starting;
     });
     assert.deepEqual(routes, []);
