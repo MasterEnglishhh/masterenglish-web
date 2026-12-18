@@ -42,7 +42,10 @@ export interface FloatingScore {
   life: number;
 }
 
-export function drawConeNetBeam(ctx: CanvasRenderingContext2D, b: LaserBeam): void {
+export function drawConeNetBeam(
+  ctx: CanvasRenderingContext2D,
+  b: LaserBeam
+): void {
   const dx = b.x2 - b.x1;
   const dy = b.y2 - b.y1;
   const dist = Math.hypot(dx, dy);
@@ -68,7 +71,10 @@ export function drawConeNetBeam(ctx: CanvasRenderingContext2D, b: LaserBeam): vo
   ctx.restore();
 }
 
-export function drawArrowBeam(ctx: CanvasRenderingContext2D, b: LaserBeam): void {
+export function drawArrowBeam(
+  ctx: CanvasRenderingContext2D,
+  b: LaserBeam
+): void {
   const progress = 1 - b.life / b.maxLife;
   const px = b.x1 + (b.x2 - b.x1) * progress;
   const py = b.y1 + (b.y2 - b.y1) * progress;
@@ -126,9 +132,21 @@ export function drawEnemyBadgesAndTiles(
     tileW: number;
     gap: number;
     shakeX: number;
-  },
+  }
 ): void {
-  const { enemy, word, mode, isLocked, centerX, spriteY, cardW, totalTilesW, tileW, gap, shakeX } = opts;
+  const {
+    enemy,
+    word,
+    mode,
+    isLocked,
+    centerX,
+    spriteY,
+    cardW,
+    totalTilesW,
+    tileW,
+    gap,
+    shakeX,
+  } = opts;
 
   if (enemy.kind === "CARRIER") {
     ctx.font = "800 10px system-ui, sans-serif";
@@ -141,9 +159,17 @@ export function drawEnemyBadgesAndTiles(
     ctx.fillText("BOSS", centerX, spriteY - 40);
   } else if (enemy.kind === "SUPPLY_DRONE" && enemy.powerUp) {
     const badgeLabel =
-      enemy.powerUp === "FREEZE" ? "ĐÓNG BĂNG" : enemy.powerUp === "SHIELD" ? "+1 KHIÊN" : "GỢI Ý";
+      enemy.powerUp === "FREEZE"
+        ? "ĐÓNG BĂNG"
+        : enemy.powerUp === "SHIELD"
+          ? "+1 KHIÊN"
+          : "GỢI Ý";
     const badgeColor =
-      enemy.powerUp === "FREEZE" ? "#0284c7" : enemy.powerUp === "SHIELD" ? "#059669" : "#d97706";
+      enemy.powerUp === "FREEZE"
+        ? "#0284c7"
+        : enemy.powerUp === "SHIELD"
+          ? "#059669"
+          : "#d97706";
     ctx.save();
     ctx.strokeStyle = "rgba(251, 191, 36, 0.75)";
     ctx.lineWidth = 2;
@@ -161,7 +187,11 @@ export function drawEnemyBadgesAndTiles(
     ctx.fill();
     ctx.fillStyle = "#ffffff";
     ctx.fillText(badgeLabel, centerX, spriteY - 36);
-  } else if (enemy.kind === "CIPHER" && enemy.revealedCount < word.length && enemy.typedIndex < 2) {
+  } else if (
+    enemy.kind === "CIPHER" &&
+    enemy.revealedCount < word.length &&
+    enemy.typedIndex < 2
+  ) {
     ctx.font = "800 10px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.fillStyle = "#7c3aed";
@@ -184,12 +214,24 @@ export function drawEnemyBadgesAndTiles(
     const isErrorShake = isNext && enemy.shakeRemainingMs > 0;
     const tx = tilesStartX + i * (tileW + gap) + (isErrorShake ? shakeX : 0);
 
-    ctx.fillStyle = isTyped ? "#6ee7b7" : isErrorShake ? "#fca5a5" : isNext ? "#fde047" : "#fef3c7";
+    ctx.fillStyle = isTyped
+      ? "#6ee7b7"
+      : isErrorShake
+        ? "#fca5a5"
+        : isNext
+          ? "#fde047"
+          : "#fef3c7";
     ctx.beginPath();
     ctx.roundRect(tx, tileY, tileW, 21, 5);
     ctx.fill();
     ctx.lineWidth = isNext ? 2 : 1.5;
-    ctx.strokeStyle = isTyped ? "#047857" : isErrorShake ? "#b91c1c" : isNext ? "#b45309" : "#78350f";
+    ctx.strokeStyle = isTyped
+      ? "#047857"
+      : isErrorShake
+        ? "#b91c1c"
+        : isNext
+          ? "#b45309"
+          : "#78350f";
     ctx.stroke();
 
     const ch =
@@ -204,7 +246,9 @@ export function drawEnemyBadgesAndTiles(
 
   ctx.font = "700 11.5px system-ui, -apple-system, sans-serif";
   const meaning =
-    enemy.word.meaningVi.length > 24 ? `${enemy.word.meaningVi.slice(0, 23)}…` : enemy.word.meaningVi;
+    enemy.word.meaningVi.length > 24
+      ? `${enemy.word.meaningVi.slice(0, 23)}…`
+      : enemy.word.meaningVi;
   const mW = Math.min(ctx.measureText(meaning).width + 14, cardW + 26);
   ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
   ctx.beginPath();

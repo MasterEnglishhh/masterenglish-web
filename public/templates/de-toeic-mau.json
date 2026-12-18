@@ -10,12 +10,7 @@
       "external_key": "sample-p5-01",
       "part": 5,
       "prompt": "The marketing team _______ the quarterly brochure before the trade show.",
-      "options": [
-        "revised",
-        "revision",
-        "revisable",
-        "revising"
-      ],
+      "options": ["revised", "revision", "revisable", "revising"],
       "correct": "A",
       "explanation": "Cần động từ chính chia ở quá khứ đơn 'revised' sau chủ ngữ 'The marketing team'."
     },
@@ -33,12 +28,7 @@
       "children": [
         {
           "prompt": "Chọn từ phù hợp cho chỗ trống (1).",
-          "options": [
-            "relocate",
-            "relocated",
-            "relocation",
-            "relocating"
-          ],
+          "options": ["relocate", "relocated", "relocation", "relocating"],
           "correct": "A",
           "explanation": "Sau động từ khuyết thiếu 'will' cần động từ nguyên thể 'relocate'."
         },
@@ -55,12 +45,7 @@
         },
         {
           "prompt": "Chọn liên từ phù hợp cho chỗ trống (3).",
-          "options": [
-            "so that",
-            "even though",
-            "instead of",
-            "as long"
-          ],
+          "options": ["so that", "even though", "instead of", "as long"],
           "correct": "A",
           "explanation": "Mệnh đề sau chỉ mục đích ('để hoạt động bình thường trở lại kịp sáng thứ Hai')."
         },

@@ -237,7 +237,9 @@ function drawAnimalFrame(kind: EnemyKind, frame: 0 | 1): HTMLCanvasElement {
   return canvas;
 }
 
-export function createWildlifeSprites(themeId: "SKY_HUNT" | "RUN_AND_SHOOT"): Record<EnemyKind, SpritePair> {
+export function createWildlifeSprites(
+  themeId: "SKY_HUNT" | "RUN_AND_SHOOT"
+): Record<EnemyKind, SpritePair> {
   const fn = themeId === "SKY_HUNT" ? drawBirdFrame : drawAnimalFrame;
   return {
     SCOUT: [fn("SCOUT", 0), fn("SCOUT", 1)],

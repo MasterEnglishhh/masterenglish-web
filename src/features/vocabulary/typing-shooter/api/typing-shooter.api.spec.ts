@@ -1,6 +1,10 @@
 import { afterEach, test } from "vitest";
 import assert from "node:assert/strict";
-import { completeTypingSession, fetchTypingSessionSummary, startTypingSession } from "./typing-shooter.api";
+import {
+  completeTypingSession,
+  fetchTypingSessionSummary,
+  startTypingSession,
+} from "./typing-shooter.api";
 
 const originalFetch = globalThis.fetch;
 const VALID_UUID = "e5000000-0080-4000-8000-000000000001";
@@ -13,13 +17,19 @@ test("startTypingSession validates JSON response shape", async () => {
   globalThis.fetch = async (input) => {
     const url = typeof input === "string" ? input : input.toString();
     if (url.includes("/api/v1/auth/csrf")) {
-      return new Response(JSON.stringify({ headerName: "X-XSRF-TOKEN", token: "tok" }), {
-        status: 200,
-      });
+      return new Response(
+        JSON.stringify({ headerName: "X-XSRF-TOKEN", token: "tok" }),
+        {
+          status: 200,
+        }
+      );
     }
-    return new Response(JSON.stringify({ sessionId: "not-a-uuid", startedAt: "" }), {
-      status: 200,
-    });
+    return new Response(
+      JSON.stringify({ sessionId: "not-a-uuid", startedAt: "" }),
+      {
+        status: 200,
+      }
+    );
   };
   const outcome = await startTypingSession({
     deckId: VALID_UUID,
@@ -68,7 +78,7 @@ test("fetchTypingSessionSummary rejects invalid accuracyPct (>100)", async () =>
         avgAccuracy: 150,
         totalSessions: 2,
       }),
-      { status: 200 },
+      { status: 200 }
     );
   const outcome = await fetchTypingSessionSummary();
   assert.equal(outcome.ok, false);

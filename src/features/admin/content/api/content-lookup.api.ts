@@ -95,8 +95,10 @@ export function sourceDraftError(
   return null;
 }
 
-const edited = (draft: string | undefined, current: string | null | undefined) =>
-  draft === undefined ? (current ?? null) : draft.trim() || null;
+const edited = (
+  draft: string | undefined,
+  current: string | null | undefined
+) => (draft === undefined ? (current ?? null) : draft.trim() || null);
 
 /** Gửi lại mọi metadata đang có: API thay thế toàn bộ, trường thiếu sẽ thành null. */
 export function toUpdatePayload(

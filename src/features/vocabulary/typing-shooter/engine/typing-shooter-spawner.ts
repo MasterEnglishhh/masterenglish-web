@@ -22,14 +22,16 @@ export function formatWaveBanner(wave: number, mode: ShooterMode): string {
   if (wave === 1) return "Wave 1 — Khởi động";
   if (wave % 5 === 0) return `Wave ${wave} — Boss xuất hiện!`;
   if (wave === 3) return "Wave 3 — Xuất hiện mục tiêu tàng hình";
-  return mode === "RECALL_RAIN" ? `Wave ${wave} — Tốc độ ổn định • Luyện nhớ` : `Wave ${wave} — Tốc độ tăng`;
+  return mode === "RECALL_RAIN"
+    ? `Wave ${wave} — Tốc độ ổn định • Luyện nhớ`
+    : `Wave ${wave} — Tốc độ tăng`;
 }
 
 export function pickSafeLane(
   enemies: ShooterEnemy[],
   lanes: number,
   arenaWidth: number,
-  wordLen = 6,
+  wordLen = 6
 ): number {
   const laneMaxX = Array.from({ length: lanes }, (_, lane) => {
     const inLane = enemies.filter((e) => e.lane === lane);
@@ -39,8 +41,12 @@ export function pickSafeLane(
   const safeLanes = laneMaxX
     .map((maxX, lane) => ({ lane, maxX }))
     .filter((i) => i.maxX <= arenaWidth - clearance);
-  if (safeLanes.length > 0) return safeLanes[Math.floor(Math.random() * safeLanes.length)].lane;
-  return laneMaxX.reduce((best, x, idx) => (x < laneMaxX[best] ? idx : best), 0);
+  if (safeLanes.length > 0)
+    return safeLanes[Math.floor(Math.random() * safeLanes.length)].lane;
+  return laneMaxX.reduce(
+    (best, x, idx) => (x < laneMaxX[best] ? idx : best),
+    0
+  );
 }
 
 export function selectNextShooterWord(opts: {
@@ -52,14 +58,24 @@ export function selectNextShooterWord(opts: {
   mode: ShooterMode;
   pickMode: "NORMAL" | "LONG" | "SHORT";
 }): { word: ShooterWordItem | null; nextCursor: number } {
-  const { wordPool, enemies, weakQueue, usedBossIds, wordCursor, mode, pickMode } = opts;
+  const {
+    wordPool,
+    enemies,
+    weakQueue,
+    usedBossIds,
+    wordCursor,
+    mode,
+    pickMode,
+  } = opts;
   if (wordPool.length === 0) return { word: null, nextCursor: wordCursor };
 
   if (mode === "ENDLESS" && weakQueue.length > 0 && Math.random() < 0.45) {
     return { word: weakQueue.shift() ?? null, nextCursor: wordCursor };
   }
   if (pickMode === "LONG") {
-    const sortedByLen = [...wordPool].sort((a, b) => b.normalizedWord.length - a.normalizedWord.length);
+    const sortedByLen = [...wordPool].sort(
+      (a, b) => b.normalizedWord.length - a.normalizedWord.length
+    );
     let bossWord = sortedByLen.find((w) => !usedBossIds.has(w.wordSenseId));
     if (!bossWord) {
       usedBossIds.clear();
@@ -72,14 +88,18 @@ export function selectNextShooterWord(opts: {
   const activeInitials = new Set(enemies.map((e) => e.word.normalizedWord[0]));
   if (pickMode === "SHORT") {
     const shortWord = wordPool.find(
-      (w) => w.normalizedWord.length <= 5 && !activeInitials.has(w.normalizedWord[0]),
+      (w) =>
+        w.normalizedWord.length <= 5 && !activeInitials.has(w.normalizedWord[0])
     );
     if (shortWord) return { word: shortWord, nextCursor: wordCursor };
   }
   for (let i = 0; i < wordPool.length; i++) {
     const candidate = wordPool[(wordCursor + i) % wordPool.length];
     if (!activeInitials.has(candidate.normalizedWord[0])) {
-      return { word: candidate, nextCursor: (wordCursor + i + 1) % wordPool.length };
+      return {
+        word: candidate,
+        nextCursor: (wordCursor + i + 1) % wordPool.length,
+      };
     }
   }
   const fallback = wordPool[wordCursor % wordPool.length];
@@ -145,7 +165,8 @@ export function createMinionEnemy(opts: {
     mistakes: 0,
     spawnedAtMs: opts.elapsedMs,
     firstTypedAtMs: null,
-    revealedCount: opts.mode === "RECALL_RAIN" ? 0 : opts.word.normalizedWord.length,
+    revealedCount:
+      opts.mode === "RECALL_RAIN" ? 0 : opts.word.normalizedWord.length,
     shakeRemainingMs: 0,
     flashRemainingMs: 0,
     knockbackOffset: 0,
@@ -165,7 +186,12 @@ export function createSpawnedEnemy(opts: {
   elapsedMs: number;
   laneYFor: (lane: number) => number;
 }): ShooterEnemy {
-  const lane = pickSafeLane(opts.enemies, LANES, opts.arenaWidth, opts.word.normalizedWord.length);
+  const lane = pickSafeLane(
+    opts.enemies,
+    LANES,
+    opts.arenaWidth,
+    opts.word.normalizedWord.length
+  );
   const len = opts.word.normalizedWord.length;
   let kind: EnemyKind = len <= 5 ? "SCOUT" : "CRUISER";
   let powerUp: PowerUpType | undefined;
@@ -177,20 +203,30 @@ export function createSpawnedEnemy(opts: {
   } else if (Math.random() < 0.12) {
     kind = "SUPPLY_DRONE";
     const roll = Math.random();
-    const canUseLens = opts.mode === "RECALL_RAIN" || opts.enemies.some((e) => e.kind === "CIPHER");
+    const canUseLens =
+      opts.mode === "RECALL_RAIN" ||
+      opts.enemies.some((e) => e.kind === "CIPHER");
     if (canUseLens) {
       powerUp = roll < 0.4 ? "FREEZE" : roll < 0.72 ? "SHIELD" : "FOCUS_LENS";
     } else {
-      powerUp = opts.shields < MAX_SHIELDS && roll >= 0.55 ? "SHIELD" : "FREEZE";
+      powerUp =
+        opts.shields < MAX_SHIELDS && roll >= 0.55 ? "SHIELD" : "FREEZE";
     }
   }
 
   const isSteadyRecall = opts.mode === "RECALL_RAIN";
   const targetCps =
-    (isSteadyRecall ? 0.95 : 1.0 + (opts.wave - 1) * 0.12) * DIFFICULTY_SPEED_FACTOR[opts.difficulty];
+    (isSteadyRecall ? 0.95 : 1.0 + (opts.wave - 1) * 0.12) *
+    DIFFICULTY_SPEED_FACTOR[opts.difficulty];
   const minTravelSec = isSteadyRecall
-    ? Math.max(opts.isBoss ? 25.0 : 18.0, (len / targetCps) * (opts.isBoss ? 2.7 : 2.35))
-    : Math.max(opts.isBoss ? 23.0 : 16.5, (len / targetCps) * (opts.isBoss ? 2.6 : 2.25));
+    ? Math.max(
+        opts.isBoss ? 25.0 : 18.0,
+        (len / targetCps) * (opts.isBoss ? 2.7 : 2.35)
+      )
+    : Math.max(
+        opts.isBoss ? 23.0 : 16.5,
+        (len / targetCps) * (opts.isBoss ? 2.6 : 2.25)
+      );
   const speed = Math.max(opts.arenaWidth - DEFENSE_LINE_X, 300) / minTravelSec;
 
   return {
@@ -206,7 +242,8 @@ export function createSpawnedEnemy(opts: {
     mistakes: 0,
     spawnedAtMs: opts.elapsedMs,
     firstTypedAtMs: null,
-    revealedCount: kind === "CIPHER" ? 2 : opts.mode === "RECALL_RAIN" ? 0 : len,
+    revealedCount:
+      kind === "CIPHER" ? 2 : opts.mode === "RECALL_RAIN" ? 0 : len,
     shakeRemainingMs: 0,
     flashRemainingMs: 0,
     knockbackOffset: 0,

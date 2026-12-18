@@ -52,6 +52,9 @@ test("mistakeRetryInput chỉ lấy đúng phân hệ, bỏ câu RESOLVED và c�
 });
 
 test("mistakeRetryInput trả null khi không còn câu nào để luyện lại", () => {
-  assert.equal(mistakeRetryInput([mistake(1, { status: "RESOLVED" })], "TOEIC"), null);
+  assert.equal(
+    mistakeRetryInput([mistake(1, { status: "RESOLVED" })], "TOEIC"),
+    null
+  );
   assert.equal(mistakeRetryInput([], "TOEIC"), null);
 });

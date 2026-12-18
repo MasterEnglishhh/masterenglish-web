@@ -77,7 +77,7 @@ export function PronunciationPlayer({
         setError(
           compact
             ? "Trình duyệt chặn phát tự động. Nhấn nút phát bên dưới để nghe."
-            : "Nhấn nút phát bên dưới để nghe; nếu chưa được, chọn Nghe phát âm để thử lại.",
+            : "Nhấn nút phát bên dưới để nghe; nếu chưa được, chọn Nghe phát âm để thử lại."
         );
       }
     }
@@ -90,14 +90,22 @@ export function PronunciationPlayer({
           variant="secondary"
           size={compact ? "icon" : "lg"}
           className={
-            compact ? "rounded-full border-[#e2ddf7] bg-[#f3f0ff] text-[#6251c7] shadow-none" : undefined
+            compact
+              ? "rounded-full border-[#e2ddf7] bg-[#f3f0ff] text-[#6251c7] shadow-none"
+              : undefined
           }
           disabled={loading || !audioUrl}
           aria-label={`Nghe phát âm từ ${lemma}`}
-          title={audioUrl ? `Nghe phát âm từ ${lemma}` : "Âm thanh chưa sẵn sàng"}
+          title={
+            audioUrl ? `Nghe phát âm từ ${lemma}` : "Âm thanh chưa sẵn sàng"
+          }
           onClick={() => void play(1)}
         >
-          {playing ? <Pause size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
+          {playing ? (
+            <Pause size={18} aria-hidden="true" />
+          ) : (
+            <Volume2 size={18} aria-hidden="true" />
+          )}
           {!compact && (loading ? "Đang tải..." : "Nghe phát âm")}
         </Button>
         {!compact && (
@@ -113,8 +121,10 @@ export function PronunciationPlayer({
         )}
       </div>
       {!compact && (
-        <small className="mt-2 block text-text-muted">
-          {audioUrl ? "Anh–Anh · Giọng tổng hợp" : "Âm thanh chưa sẵn sàng cho từ này."}
+        <small className="text-text-muted mt-2 block">
+          {audioUrl
+            ? "Anh–Anh · Giọng tổng hợp"
+            : "Âm thanh chưa sẵn sàng cho từ này."}
         </small>
       )}
       <audio
@@ -138,7 +148,7 @@ export function PronunciationPlayer({
         }}
       />
       {error && (
-        <p role="alert" className="mt-2 max-w-full text-[13px] text-danger-ink">
+        <p role="alert" className="text-danger-ink mt-2 max-w-full text-[13px]">
           {error}
         </p>
       )}

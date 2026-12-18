@@ -267,10 +267,10 @@ html:has(dialog.dialog[open]) {
 
 @layer components {
   .learning-content {
-    @apply [width:min(100%,_1120px)] [margin:0_auto] [padding:28px_clamp(16px,_3vw,_40px)_56px];
+    @apply [margin:0_auto] [width:min(100%,_1120px)] [padding:28px_clamp(16px,_3vw,_40px)_56px];
   }
   .study-form {
-    @apply flex flex-wrap gap-[16px] [align-items:end] [margin-block:20px] [&_label]:grid [&_label]:gap-[8px] [&_label]:min-w-0 [&_label]:[flex:1_1_160px] [&_label]:font-bold [&_input]:min-h-[44px] [&_input]:min-w-0 [&_input]:w-full [&_input]:[padding:10px_14px] [&_input]:[border:1px_solid_var(--border-subtle)] [&_input]:[border-radius:var(--radius-sm)] [&_input]:[background:var(--glass-bg-solid)] [&_input]:[color:var(--ink)] [&_input]:[font:inherit] [&_select]:min-h-[44px] [&_select]:min-w-0 [&_select]:w-full [&_select]:[padding:10px_14px] [&_select]:[border:1px_solid_var(--border-subtle)] [&_select]:[border-radius:var(--radius-sm)] [&_select]:[background:var(--glass-bg-solid)] [&_select]:[color:var(--ink)] [&_select]:[font:inherit] [@media(max-width:700px)]:[&_input]:text-[16px] [@media(max-width:700px)]:[&_select]:text-[16px];
+    @apply [margin-block:20px] flex flex-wrap [align-items:end] gap-[16px] [&_input]:min-h-[44px] [&_input]:w-full [&_input]:min-w-0 [&_input]:[border-radius:var(--radius-sm)] [&_input]:[padding:10px_14px] [&_input]:[color:var(--ink)] [&_input]:[background:var(--glass-bg-solid)] [&_input]:[border:1px_solid_var(--border-subtle)] [&_input]:[font:inherit] [&_label]:grid [&_label]:min-w-0 [&_label]:[flex:1_1_160px] [&_label]:gap-[8px] [&_label]:font-bold [&_select]:min-h-[44px] [&_select]:w-full [&_select]:min-w-0 [&_select]:[border-radius:var(--radius-sm)] [&_select]:[padding:10px_14px] [&_select]:[color:var(--ink)] [&_select]:[background:var(--glass-bg-solid)] [&_select]:[border:1px_solid_var(--border-subtle)] [&_select]:[font:inherit] [@media(max-width:700px)]:[&_input]:text-[16px] [@media(max-width:700px)]:[&_select]:text-[16px];
   }
   .study-grid {
     @apply grid [grid-template-columns:repeat(4,_minmax(0,_1fr))] gap-[20px];
@@ -282,10 +282,10 @@ html:has(dialog.dialog[open]) {
     @apply flex items-center gap-[10px];
   }
   .study-actions {
-    @apply flex gap-[12px] flex-wrap [margin-block:16px];
+    @apply [margin-block:16px] flex flex-wrap gap-[12px];
   }
   .study-list {
-    @apply [list-style:none] p-0 m-0 grid gap-[12px] [&_li]:[padding-block:10px] [&_li]:[border-bottom:1px_solid_var(--border-subtle)] [&_li:not(:has(>a))]:flex [&_li:not(:has(>a))]:items-center [&_li:not(:has(>a))]:justify-between [&_li:not(:has(>a))]:gap-[12px] [&_li:not(:has(>a))]:flex-wrap [&_li.study-card]:flex [&_li.study-card]:items-center [&_li.study-card]:justify-between [&_li.study-card]:gap-[12px] [&_li.study-card]:flex-wrap [&_li.study-card]:[padding:20px_24px] [&_li.study-card]:[border-bottom:1px_solid_var(--glass-line)] [&_a]:block [&_a]:min-h-[44px] [&_a_strong]:block [&_a_span]:block [&_a_span]:[color:var(--text-muted)] [&_a_span]:mt-[4px];
+    @apply m-0 grid gap-[12px] p-0 [list-style:none] [&_a]:block [&_a]:min-h-[44px] [&_a_span]:mt-[4px] [&_a_span]:block [&_a_span]:[color:var(--text-muted)] [&_a_strong]:block [&_li]:[padding-block:10px] [&_li]:[border-bottom:1px_solid_var(--border-subtle)] [&_li.study-card]:flex [&_li.study-card]:flex-wrap [&_li.study-card]:items-center [&_li.study-card]:justify-between [&_li.study-card]:gap-[12px] [&_li.study-card]:[padding:20px_24px] [&_li.study-card]:[border-bottom:1px_solid_var(--glass-line)] [&_li:not(:has(>a))]:flex [&_li:not(:has(>a))]:flex-wrap [&_li:not(:has(>a))]:items-center [&_li:not(:has(>a))]:justify-between [&_li:not(:has(>a))]:gap-[12px];
   }
   .study-number {
     @apply block [font-size:clamp(24px,_3vw,_34px)] [font-variant-numeric:tabular-nums];
@@ -294,9 +294,9 @@ html:has(dialog.dialog[open]) {
     @apply [margin-block:24px];
   }
   .study-heading-row {
-    @apply flex items-center justify-between gap-[16px] flex-wrap;
+    @apply flex flex-wrap items-center justify-between gap-[16px];
   }
   .study-facts {
-    @apply grid gap-[12px] [&_div]:flex [&_div]:justify-between [&_div]:gap-[12px] [&_dd]:font-extrabold [&_dd]:m-0 [&_dd]:[font-variant-numeric:tabular-nums];
+    @apply grid gap-[12px] [&_dd]:m-0 [&_dd]:font-extrabold [&_dd]:[font-variant-numeric:tabular-nums] [&_div]:flex [&_div]:justify-between [&_div]:gap-[12px];
   }
 }

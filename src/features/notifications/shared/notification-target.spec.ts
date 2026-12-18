@@ -8,13 +8,16 @@ describe("normalizeNotificationTarget", () => {
   it("notification targets map real backend legacy paths to existing learner routes", () => {
     assert.equal(
       normalizeNotificationTarget(`/grammar/topics/${id}`),
-      `/learn/grammar?topic=${id}`,
+      `/learn/grammar?topic=${id}`
     );
-    assert.equal(normalizeNotificationTarget("/vocabulary/review"), "/learn/review");
+    assert.equal(
+      normalizeNotificationTarget("/vocabulary/review"),
+      "/learn/review"
+    );
     assert.equal(normalizeNotificationTarget("/dashboard"), "/learn");
     assert.equal(
       normalizeNotificationTarget(`/learn/vocabulary?deck=${id}`),
-      `/learn/vocabulary?deck=${id}`,
+      `/learn/vocabulary?deck=${id}`
     );
     assert.equal(normalizeNotificationTarget("/learn/review"), "/learn/review");
   });

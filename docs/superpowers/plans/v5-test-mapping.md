@@ -1,27 +1,27 @@
 # Đối chiếu kiểm thử V5 từ PR 10 đến PR 12
 
-| Tệp cũ | Tệp mới | Tên ca giữ nguyên |
-|---|---|---|
-| tests/api-resource.test.mjs | tests/api-resource.spec.mjs | resource ignores stale responses and retries a failed load |
-| tests/principles-regressions.test.mjs | tests/principles-regressions.spec.mjs | content returns to the last valid page after an item leaves the filter |
-| tests/principles-regressions.test.mjs | tests/principles-regressions.spec.mjs | a failed unread count does not block the feed |
-| tests/principles-regressions.test.mjs | tests/principles-regressions.spec.mjs | reloading grammar progress never sends a write |
-| tests/principles-regressions.test.mjs | tests/principles-regressions.spec.mjs | opening a new grammar lesson starts once; reload and completion do not restart it |
-| tests/principles-regressions.test.mjs | tests/principles-regressions.spec.mjs | a stopped heartbeat releases the study lock for another tab |
-| tests/principles-regressions.test.mjs | tests/principles-regressions.spec.mjs | soak returns at the deadline even if a flow ignores abort |
-| tests/vocabulary-practice.test.mjs | tests/vocabulary-practice.spec.mjs | selecting a deck after an initially empty list must display its fetched card |
-| tests/vocabulary-practice.test.mjs | tests/vocabulary-practice.spec.mjs | restarting must not submit the original null progress after a confirmed review |
-| tests/vocabulary-practice.test.mjs | tests/vocabulary-practice.spec.mjs | an uncertain network result must not reuse the key with a different rating |
-| tests/vocabulary-practice.test.mjs | tests/vocabulary-practice.spec.mjs | restarting is a preview and cannot create another review before due |
-| tests/vocabulary-practice.test.mjs | tests/vocabulary-practice.spec.mjs | definitive conflict requires reloading rather than retrying a stale card |
-| tests/vocabulary-practice.test.mjs | tests/vocabulary-practice.spec.mjs | two rapid submissions are serialized and count one confirmed result |
-| tests/vocabulary-practice.test.mjs | tests/vocabulary-practice.spec.mjs | retry preserves the confirmed rating even after the user flips back to the front |
-| tests/vocabulary-practice.test.mjs | tests/vocabulary-practice.spec.mjs | a rate-limited review can be rated again without reloading the queue |
-| tests/word-list.test.mjs | tests/word-list.spec.mjs | a slow response for an old filter never overwrites the newer one |
-| tests/word-list.test.mjs | tests/word-list.spec.mjs | a page past the end steps back to the last page instead of showing an empty list |
-| tests/word-list.test.mjs | tests/word-list.spec.mjs | saved mode reads the notebook and maps items to `saved` |
-| tests/word-list.test.mjs | tests/word-list.spec.mjs | a failed request exposes the message and no data |
-| tests/ui-motion-css.test.mjs | tests/sliding-indicator.spec.mjs | useSlidingIndicator bọc scrollIntoView trong requestAnimationFrame và hủy khi unmount |
+| Tệp cũ                                | Tệp mới                               | Tên ca giữ nguyên                                                                     |
+| ------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------- |
+| tests/api-resource.test.mjs           | tests/api-resource.spec.mjs           | resource ignores stale responses and retries a failed load                            |
+| tests/principles-regressions.test.mjs | tests/principles-regressions.spec.mjs | content returns to the last valid page after an item leaves the filter                |
+| tests/principles-regressions.test.mjs | tests/principles-regressions.spec.mjs | a failed unread count does not block the feed                                         |
+| tests/principles-regressions.test.mjs | tests/principles-regressions.spec.mjs | reloading grammar progress never sends a write                                        |
+| tests/principles-regressions.test.mjs | tests/principles-regressions.spec.mjs | opening a new grammar lesson starts once; reload and completion do not restart it     |
+| tests/principles-regressions.test.mjs | tests/principles-regressions.spec.mjs | a stopped heartbeat releases the study lock for another tab                           |
+| tests/principles-regressions.test.mjs | tests/principles-regressions.spec.mjs | soak returns at the deadline even if a flow ignores abort                             |
+| tests/vocabulary-practice.test.mjs    | tests/vocabulary-practice.spec.mjs    | selecting a deck after an initially empty list must display its fetched card          |
+| tests/vocabulary-practice.test.mjs    | tests/vocabulary-practice.spec.mjs    | restarting must not submit the original null progress after a confirmed review        |
+| tests/vocabulary-practice.test.mjs    | tests/vocabulary-practice.spec.mjs    | an uncertain network result must not reuse the key with a different rating            |
+| tests/vocabulary-practice.test.mjs    | tests/vocabulary-practice.spec.mjs    | restarting is a preview and cannot create another review before due                   |
+| tests/vocabulary-practice.test.mjs    | tests/vocabulary-practice.spec.mjs    | definitive conflict requires reloading rather than retrying a stale card              |
+| tests/vocabulary-practice.test.mjs    | tests/vocabulary-practice.spec.mjs    | two rapid submissions are serialized and count one confirmed result                   |
+| tests/vocabulary-practice.test.mjs    | tests/vocabulary-practice.spec.mjs    | retry preserves the confirmed rating even after the user flips back to the front      |
+| tests/vocabulary-practice.test.mjs    | tests/vocabulary-practice.spec.mjs    | a rate-limited review can be rated again without reloading the queue                  |
+| tests/word-list.test.mjs              | tests/word-list.spec.mjs              | a slow response for an old filter never overwrites the newer one                      |
+| tests/word-list.test.mjs              | tests/word-list.spec.mjs              | a page past the end steps back to the last page instead of showing an empty list      |
+| tests/word-list.test.mjs              | tests/word-list.spec.mjs              | saved mode reads the notebook and maps items to `saved`                               |
+| tests/word-list.test.mjs              | tests/word-list.spec.mjs              | a failed request exposes the message and no data                                      |
+| tests/ui-motion-css.test.mjs          | tests/sliding-indicator.spec.mjs      | useSlidingIndicator bọc scrollIntoView trong requestAnimationFrame và hủy khi unmount |
 
 ## Kết quả kiểm tra ngày 12/12/2026
 
@@ -50,20 +50,19 @@ E2E thật cũng bắt lỗi các nút chuyển Part nằm ngoài khung nhìn �
 - Vòng `check bootJar` đầy đủ của API chưa đạt, với 7 kiểm thử thất bại được phân loại bên dưới.
 - Yêu cầu ảnh khớp hoàn toàn PR 0 vẫn chưa đạt. Chưa được coi toàn bộ V5 đã nghiệm thu.
 
-
 ### Kết quả vòng API đầy đủ
 
 `gradlew.bat check bootJar --no-daemon --console=plain` kết thúc sau 31 phút 28 giây. Tổng cộng 1.369 kiểm thử, 7 thất bại và 8 bỏ qua. Task `test` thất bại nên vòng `check` chưa đạt. Các kiểm thử `JwtAuthenticationFilter` đều đạt trong lần chạy đầy đủ này.
 
-| Kiểm thử thất bại | Bằng chứng đã đọc |
-|---|---|
-| ProductionReadinessValidatorTests | Fixture tạo RegistrationProperties với MAIL_FROM rỗng bị constructor từ chối trước khi gọi validator. |
-| SnapshotImmutabilityTests | JSON trước và sau chỉ khác trường thời gian serverNow. |
-| AdminApiIntegrationTests | Assertion yêu cầu không có phần tử thứ tư, API trả thêm KPI storage-r2. |
-| AdminQuestionBankImportIntegrationTests | Import mong đợi 201, thực nhận 400. |
-| ToeicImportPublishIntegrationTests | Import Excel trả 400 với thông báo không đọc được tệp Excel. |
-| MediaVerificationDualJvmIntegrationTests | Quá thời gian chờ IPC worker-1. |
-| MediaVerificationMinioIntegrationTests | Thao tác được kỳ vọng ném ngoại lệ đã không ném ngoại lệ. |
+| Kiểm thử thất bại                        | Bằng chứng đã đọc                                                                                     |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| ProductionReadinessValidatorTests        | Fixture tạo RegistrationProperties với MAIL_FROM rỗng bị constructor từ chối trước khi gọi validator. |
+| SnapshotImmutabilityTests                | JSON trước và sau chỉ khác trường thời gian serverNow.                                                |
+| AdminApiIntegrationTests                 | Assertion yêu cầu không có phần tử thứ tư, API trả thêm KPI storage-r2.                               |
+| AdminQuestionBankImportIntegrationTests  | Import mong đợi 201, thực nhận 400.                                                                   |
+| ToeicImportPublishIntegrationTests       | Import Excel trả 400 với thông báo không đọc được tệp Excel.                                          |
+| MediaVerificationDualJvmIntegrationTests | Quá thời gian chờ IPC worker-1.                                                                       |
+| MediaVerificationMinioIntegrationTests   | Thao tác được kỳ vọng ném ngoại lệ đã không ném ngoại lệ.                                             |
 
 Chưa sửa 7 ca này và chưa chạy đối chứng toàn bộ API trên bản không có thay đổi bảo vệ phiên. Không kết luận tất cả lỗi đã tồn tại từ trước. Báo cáo chi tiết tại `masterenglish-api/build/reports/tests/test/index.html` và log cục bộ `.audit/v5-api-check.log`.
 

@@ -34,7 +34,7 @@ const validateStudySession = (value: unknown): value is StudySession =>
 
 export async function startStudySession(
   sourceType: StudySource,
-  id: string,
+  id: string
 ): Promise<ApiResult<StudySession>> {
   const outcome = await requestJson<StudySession>("/api/v1/study-sessions", {
     method: "POST",
@@ -50,22 +50,22 @@ export async function startStudySession(
 
 export async function heartbeatStudySession(
   id: string,
-  body: { creditToken: string; version: number; active: boolean },
+  body: { creditToken: string; version: number; active: boolean }
 ): Promise<ApiResult<StudySession>> {
   const outcome = await requestJson<StudySession>(
     `/api/v1/study-sessions/${encodeURIComponent(id)}/heartbeat`,
-    { method: "POST", body, validate: validateStudySession },
+    { method: "POST", body, validate: validateStudySession }
   );
   return toApiResult(outcome);
 }
 
 export async function closeStudySession(
   id: string,
-  creditToken: string,
+  creditToken: string
 ): Promise<ApiResult<StudySession>> {
   const outcome = await requestJson<StudySession>(
     `/api/v1/study-sessions/${encodeURIComponent(id)}/close`,
-    { method: "POST", body: { creditToken }, validate: validateStudySession },
+    { method: "POST", body: { creditToken }, validate: validateStudySession }
   );
   return toApiResult(outcome);
 }

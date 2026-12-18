@@ -81,11 +81,11 @@ export function VoiceReviewCard({
     <Card className="space-y-3 p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="text-lg font-bold text-ink" lang="en">
+          <h2 className="text-ink text-lg font-bold" lang="en">
             {lemmaLabel}
           </h2>
-          {item.ipa && <p className="text-sm text-ink-soft">{item.ipa}</p>}
-          <p className="text-xs text-ink-soft">
+          {item.ipa && <p className="text-ink-soft text-sm">{item.ipa}</p>}
+          <p className="text-ink-soft text-xs">
             {item.learnerDisplayName ?? item.learnerEmail ?? "Học viên"} ·{" "}
             {formatVoiceTimestamp(item.createdAt)} ·{" "}
             {formatVoiceDuration(item.durationMs)}
@@ -127,7 +127,7 @@ export function VoiceReviewCard({
           ))}
       </div>
 
-      <div className="space-y-2 border-t border-ink/10 pt-3">
+      <div className="border-ink/10 space-y-2 border-t pt-3">
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"
@@ -149,7 +149,7 @@ export function VoiceReviewCard({
           </Button>
         </div>
 
-        <label htmlFor={noteId} className="block text-sm font-medium text-ink">
+        <label htmlFor={noteId} className="text-ink block text-sm font-medium">
           Ghi chú cho học viên
         </label>
         <textarea
@@ -159,7 +159,7 @@ export function VoiceReviewCard({
           placeholder="Nhận xét trọng âm, âm cuối hoặc ngữ điệu..."
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          className="w-full rounded-xl border border-ink/15 bg-white/90 px-3 py-2 text-sm text-ink placeholder:text-ink-soft/70 focus:border-indigo focus:outline-none"
+          className="border-ink/15 text-ink placeholder:text-ink-soft/70 focus:border-indigo w-full rounded-xl border bg-white/90 px-3 py-2 text-sm focus:outline-none"
         />
 
         <div className="flex flex-wrap items-center gap-3">

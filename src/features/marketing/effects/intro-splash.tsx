@@ -25,7 +25,8 @@ export function IntroSplash() {
     } catch {
       seen = true;
     }
-    if (seen || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (seen || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
     el.hidden = false;
     const timer = setTimeout(() => {
       el.hidden = true;
@@ -35,14 +36,18 @@ export function IntroSplash() {
 
   return (
     <div ref={ref} className="lp-splash" hidden>
-      <Mascot expression="celebrating" idSuffix="-splash" className="lp-splash-mascot" />
+      <Mascot
+        expression="celebrating"
+        idSuffix="-splash"
+        className="lp-splash-mascot"
+      />
       <p className="lp-splash-word">
         master<span>english</span>
       </p>
       <Button
         variant="link"
         type="button"
-        className="absolute right-5 bottom-6 rounded-[999px_999px_999px_6px] border-[1.5px] border-border-subtle bg-white text-ink font-black tracking-[0.06em] shadow-[var(--glass-shadow)]"
+        className="border-border-subtle text-ink absolute right-5 bottom-6 rounded-[999px_999px_999px_6px] border-[1.5px] bg-white font-black tracking-[0.06em] shadow-[var(--glass-shadow)]"
         onClick={() => {
           if (ref.current) ref.current.hidden = true;
         }}

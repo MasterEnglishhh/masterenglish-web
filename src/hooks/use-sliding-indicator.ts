@@ -58,9 +58,15 @@ export function useSlidingIndicator(
     }
 
     if (scrollIntoView && active) {
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const reduce = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
       const frame = requestAnimationFrame(() => {
-        active.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduce ? "auto" : "smooth" });
+        active.scrollIntoView({
+          block: "nearest",
+          inline: "nearest",
+          behavior: reduce ? "auto" : "smooth",
+        });
       });
       return () => cancelAnimationFrame(frame);
     }
@@ -71,7 +77,8 @@ export function useSlidingIndicator(
   useLayoutEffect(() => {
     const container = containerRef.current;
     const indicator = indicatorRef.current;
-    if (!container || !indicator || typeof ResizeObserver === "undefined") return;
+    if (!container || !indicator || typeof ResizeObserver === "undefined")
+      return;
 
     const observer = new ResizeObserver(() => {
       const active = container.querySelector<HTMLElement>(ACTIVE);

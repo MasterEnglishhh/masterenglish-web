@@ -28,7 +28,12 @@ function topic(title: string) {
   if (value.includes("academic")) return { Icon: GraduationCap, tone: "peach" };
   return { Icon: BriefcaseBusiness, tone: "purple" };
 }
-export function DeckSelector({ decks, totalDue = 0, onSelectDeck, onOpenReview }: DeckSelectorProps) {
+export function DeckSelector({
+  decks,
+  totalDue = 0,
+  onSelectDeck,
+  onOpenReview,
+}: DeckSelectorProps) {
   return (
     <>
       {totalDue > 0 && (
@@ -38,7 +43,11 @@ export function DeckSelector({ decks, totalDue = 0, onSelectDeck, onOpenReview }
             <h2>{totalDue} nghĩa từ đang chờ bạn</h2>
             <p>Dành vài phút ôn lại những từ đã học.</p>
           </div>
-          <Button variant="primary" className="voc-primary" onClick={onOpenReview}>
+          <Button
+            variant="primary"
+            className="voc-primary"
+            onClick={onOpenReview}
+          >
             Ôn tập ngay
             <ArrowRight size={17} />
           </Button>
@@ -51,14 +60,21 @@ export function DeckSelector({ decks, totalDue = 0, onSelectDeck, onOpenReview }
             <article key={deck.id} className={styles.deckCard}>
               <div className={styles.deckCover} data-tone={tone}>
                 <Icon aria-hidden="true" />
-                <span className={cn(styles.badge, styles.level)} data-level={deck.level || ""}>
+                <span
+                  className={cn(styles.badge, styles.level)}
+                  data-level={deck.level || ""}
+                >
                   {deck.level || "Tổng hợp"}
                 </span>
               </div>
               <div className={styles.deckBody}>
-                <span className={styles.muted}>{deck.cardCount} thẻ từ vựng</span>
+                <span className={styles.muted}>
+                  {deck.cardCount} thẻ từ vựng
+                </span>
                 <h3>{deck.title}</h3>
-                <p>{deck.description || "Học nghĩa của từ qua ví dụ và phát âm."}</p>
+                <p>
+                  {deck.description || "Học nghĩa của từ qua ví dụ và phát âm."}
+                </p>
                 <Button
                   type="button"
                   variant="secondary"

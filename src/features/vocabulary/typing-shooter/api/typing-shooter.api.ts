@@ -2,7 +2,11 @@ import { z } from "zod";
 import { isUuid } from "@/lib/http/api-validation";
 import { requestJson } from "@/lib/http/http";
 import { toApiResult, type ApiResult } from "@/lib/http/result";
-import type { ShooterDifficulty, ShooterMode, ShooterSessionSummary } from "../model/typing-shooter";
+import type {
+  ShooterDifficulty,
+  ShooterMode,
+  ShooterSessionSummary,
+} from "../model/typing-shooter";
 
 export interface StartTypingSessionRequest {
   deckId: string;
@@ -45,16 +49,33 @@ export interface TypingSessionSummaryDto {
 
 const count = z.number().int().nonnegative();
 const percentage = count.max(100);
-const startResponse = z.object({ sessionId: z.string().refine(isUuid), startedAt: z.string().min(1) });
-const completeResponse = z.object({ score: count, wpm: count, accuracyPct: percentage });
-const sessionSummary = z.object({ bestScore: count, bestWpm: count, avgAccuracy: percentage, totalSessions: count });
+const startResponse = z.object({
+  sessionId: z.string().refine(isUuid),
+  startedAt: z.string().min(1),
+});
+const completeResponse = z.object({
+  score: count,
+  wpm: count,
+  accuracyPct: percentage,
+});
+const sessionSummary = z.object({
+  bestScore: count,
+  bestWpm: count,
+  avgAccuracy: percentage,
+  totalSessions: count,
+});
 
-export function startTypingSession(body: StartTypingSessionRequest): Promise<ApiResult<StartTypingSessionResponse>> {
-  return requestJson<StartTypingSessionResponse>("/api/v1/vocabulary/typing-sessions", {
-    method: "POST",
-    body,
-    validate: (value) => startResponse.safeParse(value).success,
-  }).then((outcome) => toApiResult(outcome));
+export function startTypingSession(
+  body: StartTypingSessionRequest
+): Promise<ApiResult<StartTypingSessionResponse>> {
+  return requestJson<StartTypingSessionResponse>(
+    "/api/v1/vocabulary/typing-sessions",
+    {
+      method: "POST",
+      body,
+      validate: (value) => startResponse.safeParse(value).success,
+    }
+  ).then((outcome) => toApiResult(outcome));
 }
 
 export function completeTypingSession(
@@ -96,8 +117,13 @@ export function completeTypingSession(
   ).then((outcome) => toApiResult(outcome));
 }
 
-export function fetchTypingSessionSummary(): Promise<ApiResult<TypingSessionSummaryDto>> {
-  return requestJson<TypingSessionSummaryDto>("/api/v1/vocabulary/typing-sessions/summary", {
-    validate: (value) => sessionSummary.safeParse(value).success,
-  }).then((outcome) => toApiResult(outcome));
+export function fetchTypingSessionSummary(): Promise<
+  ApiResult<TypingSessionSummaryDto>
+> {
+  return requestJson<TypingSessionSummaryDto>(
+    "/api/v1/vocabulary/typing-sessions/summary",
+    {
+      validate: (value) => sessionSummary.safeParse(value).success,
+    }
+  ).then((outcome) => toApiResult(outcome));
 }

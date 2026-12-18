@@ -20,7 +20,9 @@ const ANSWER = {
   learningTip: "Đọc lại quy tắc thì hiện tại.",
   limitations: [],
   optionAnalysis: [{ label: "A", reason: "Sai thì." }],
-  keyConcepts: [{ name: "Thì hiện tại", explanation: "Diễn tả thói quen.", example: null }],
+  keyConcepts: [
+    { name: "Thì hiện tại", explanation: "Diễn tả thói quen.", example: null },
+  ],
   evidenceReferences: [{ materialKey: "m1", anchor: null }],
   verifiedCorrectOptionLabel: "B",
 };
@@ -32,25 +34,40 @@ const body = {
 };
 
 function json(payload: unknown, status = 200) {
-  return new Response(payload === null ? null : JSON.stringify(payload), { status });
+  return new Response(payload === null ? null : JSON.stringify(payload), {
+    status,
+  });
 }
-const csrf = () =>
-  json({ headerName: "X-XSRF-TOKEN", token: "csrf-ok" }, 200);
+const csrf = () => json({ headerName: "X-XSRF-TOKEN", token: "csrf-ok" }, 200);
 
 test("explainQuestion gửi đúng bốn field và header Idempotency-Key", async () => {
   const original = globalThis.fetch;
-  const seen: { url: string; method: string; body: unknown; key: string | null }[] = [];
-  globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-    const url = String(input);
-    if (url.includes("/auth/csrf")) return csrf();
-    seen.push({
-      url,
-      method: init?.method ?? "GET",
-      body: JSON.parse(String(init?.body)),
-      key: new Headers(init?.headers).get("Idempotency-Key"),
-    });
-    return json({ id: REQ, status: "SUCCEEDED", answer: ANSWER, errorCode: null, relatedLessons: [], relatedDecks: [] });
-  });
+  const seen: {
+    url: string;
+    method: string;
+    body: unknown;
+    key: string | null;
+  }[] = [];
+  globalThis.fetch = vi.fn(
+    async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes("/auth/csrf")) return csrf();
+      seen.push({
+        url,
+        method: init?.method ?? "GET",
+        body: JSON.parse(String(init?.body)),
+        key: new Headers(init?.headers).get("Idempotency-Key"),
+      });
+      return json({
+        id: REQ,
+        status: "SUCCEEDED",
+        answer: ANSWER,
+        errorCode: null,
+        relatedLessons: [],
+        relatedDecks: [],
+      });
+    }
+  );
   try {
     const key = idempotencyKeyFor(body);
     assert.equal((await explainQuestion(body, key)).ok, true);
@@ -65,7 +82,10 @@ test("explainQuestion gửi đúng bốn field và header Idempotency-Key", asyn
 test("idempotencyKeyFor giữ nguyên khi thử lại cùng câu và cùng intent, đổi khi đổi intent", () => {
   const first = idempotencyKeyFor(body);
   assert.equal(idempotencyKeyFor({ ...body }), first);
-  assert.notEqual(idempotencyKeyFor({ ...body, intent: "EXPLAIN_OPTIONS" }), first);
+  assert.notEqual(
+    idempotencyKeyFor({ ...body, intent: "EXPLAIN_OPTIONS" }),
+    first
+  );
 });
 
 test("TC-051: idempotencyKeyFor should rotate key after a failed/429 AI request instead of pinning failed key", async () => {
@@ -97,19 +117,47 @@ test("TC-051: idempotencyKeyFor should rotate key after a failed/429 AI request 
 
 test("isTutorResult từ chối SUCCEEDED không có answer và chấp nhận khi đủ answer", () => {
   assert.equal(
-    isTutorResult({ id: REQ, status: "SUCCEEDED", answer: null, errorCode: null, relatedLessons: [], relatedDecks: [] }),
+    isTutorResult({
+      id: REQ,
+      status: "SUCCEEDED",
+      answer: null,
+      errorCode: null,
+      relatedLessons: [],
+      relatedDecks: [],
+    }),
     false
   );
   assert.equal(
-    isTutorResult({ id: REQ, status: "SUCCEEDED", answer: ANSWER, errorCode: null, relatedLessons: [], relatedDecks: [] }),
+    isTutorResult({
+      id: REQ,
+      status: "SUCCEEDED",
+      answer: ANSWER,
+      errorCode: null,
+      relatedLessons: [],
+      relatedDecks: [],
+    }),
     true
   );
   assert.equal(
-    isTutorResult({ id: REQ, status: "FAILED", answer: null, errorCode: "AI_PROVIDER_TIMEOUT", relatedLessons: [], relatedDecks: [] }),
+    isTutorResult({
+      id: REQ,
+      status: "FAILED",
+      answer: null,
+      errorCode: "AI_PROVIDER_TIMEOUT",
+      relatedLessons: [],
+      relatedDecks: [],
+    }),
     true
   );
   assert.equal(
-    isTutorResult({ id: REQ, status: "FAILED", answer: null, errorCode: "AI_PROVIDER_RATE_LIMITED", relatedLessons: [], relatedDecks: [] }),
+    isTutorResult({
+      id: REQ,
+      status: "FAILED",
+      answer: null,
+      errorCode: "AI_PROVIDER_RATE_LIMITED",
+      relatedLessons: [],
+      relatedDecks: [],
+    }),
     true
   );
 });
@@ -125,11 +173,32 @@ test("pollAiRequest trả kết quả khi 200 đến sau các lần 202", async 
     if (String(input).includes("/auth/csrf")) return csrf();
     calls++;
     return calls < 2
-      ? json({ id: REQ, status: "PROCESSING", answer: null, errorCode: null, relatedLessons: [], relatedDecks: [] }, 202)
-      : json({ id: REQ, status: "SUCCEEDED", answer: ANSWER, errorCode: null, relatedLessons: [], relatedDecks: [] });
+      ? json(
+          {
+            id: REQ,
+            status: "PROCESSING",
+            answer: null,
+            errorCode: null,
+            relatedLessons: [],
+            relatedDecks: [],
+          },
+          202
+        )
+      : json({
+          id: REQ,
+          status: "SUCCEEDED",
+          answer: ANSWER,
+          errorCode: null,
+          relatedLessons: [],
+          relatedDecks: [],
+        });
   });
   try {
-    const outcome = await pollAiRequest(REQ, new AbortController().signal, [0, 0, 0]);
+    const outcome = await pollAiRequest(
+      REQ,
+      new AbortController().signal,
+      [0, 0, 0]
+    );
     assert.ok(outcome?.ok);
     if (outcome?.ok) assert.equal(outcome.data.status, "SUCCEEDED");
     assert.equal(calls, 2);
@@ -144,10 +213,23 @@ test("pollAiRequest trả null khi hết lượt chờ mà vẫn 202", async () 
   globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
     if (String(input).includes("/auth/csrf")) return csrf();
     calls++;
-    return json({ id: REQ, status: "PROCESSING", answer: null, errorCode: null, relatedLessons: [], relatedDecks: [] }, 202);
+    return json(
+      {
+        id: REQ,
+        status: "PROCESSING",
+        answer: null,
+        errorCode: null,
+        relatedLessons: [],
+        relatedDecks: [],
+      },
+      202
+    );
   });
   try {
-    assert.equal(await pollAiRequest(REQ, new AbortController().signal, [0, 0, 0]), null);
+    assert.equal(
+      await pollAiRequest(REQ, new AbortController().signal, [0, 0, 0]),
+      null
+    );
     assert.equal(calls, 3);
   } finally {
     globalThis.fetch = original;
@@ -157,15 +239,28 @@ test("pollAiRequest trả null khi hết lượt chờ mà vẫn 202", async () 
 test("sendAiFeedback gửi requestId và helpful, nhận 204", async () => {
   const original = globalThis.fetch;
   const seen: { url: string; method: string; body: unknown }[] = [];
-  globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-    if (String(input).includes("/auth/csrf")) return csrf();
-    seen.push({ url: String(input), method: init?.method ?? "GET", body: JSON.parse(String(init?.body)) });
-    return json(null, 204);
-  });
+  globalThis.fetch = vi.fn(
+    async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).includes("/auth/csrf")) return csrf();
+      seen.push({
+        url: String(input),
+        method: init?.method ?? "GET",
+        body: JSON.parse(String(init?.body)),
+      });
+      return json(null, 204);
+    }
+  );
   try {
-    assert.equal((await sendAiFeedback({ requestId: REQ, helpful: true })).ok, true);
+    assert.equal(
+      (await sendAiFeedback({ requestId: REQ, helpful: true })).ok,
+      true
+    );
     assert.deepEqual(seen, [
-      { url: "/api/v1/ai/feedback", method: "POST", body: { requestId: REQ, helpful: true } },
+      {
+        url: "/api/v1/ai/feedback",
+        method: "POST",
+        body: { requestId: REQ, helpful: true },
+      },
     ]);
   } finally {
     globalThis.fetch = original;

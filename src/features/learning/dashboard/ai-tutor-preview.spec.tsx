@@ -24,9 +24,13 @@ describe("AiTutorPreview", () => {
     render(<AiTutorPreview />);
     const cta = await screen.findByRole("link", { name: /Mở khu luyện TOEIC/ });
     expect(cta).toHaveAttribute("href", "/learn/toeic");
-    expect(document.body).toHaveTextContent(/Chưa có câu đã nộp để hỏi AI Tutor/);
+    expect(document.body).toHaveTextContent(
+      /Chưa có câu đã nộp để hỏi AI Tutor/
+    );
     expect(document.body).toHaveTextContent(/Sắp ra mắt/);
-    expect(document.body).toHaveTextContent(/luyện các bộ đề TOEIC theo từng Part/);
+    expect(document.body).toHaveTextContent(
+      /luyện các bộ đề TOEIC theo từng Part/
+    );
     expect(document.body).not.toHaveTextContent(/AI Tutor đã sẵn sàng/);
     expect(document.body).not.toHaveTextContent(/Xem bài TOEIC mẫu/);
   });
@@ -34,7 +38,9 @@ describe("AiTutorPreview", () => {
   it("AiTutorPreview khi AI đã bật dẫn sang kết quả luyện tập", async () => {
     aiEnabled = true;
     render(<AiTutorPreview />);
-    const cta = await screen.findByRole("link", { name: /Mở kết quả luyện tập/ });
+    const cta = await screen.findByRole("link", {
+      name: /Mở kết quả luyện tập/,
+    });
     expect(cta).toHaveAttribute("href", "/learn/results");
     expect(document.body).toHaveTextContent(/AI Tutor đã sẵn sàng/);
     expect(document.body).not.toHaveTextContent(/Chưa có câu đã nộp/);

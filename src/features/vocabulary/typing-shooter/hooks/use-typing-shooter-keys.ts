@@ -1,13 +1,24 @@
 import type { MutableRefObject } from "react";
 import { completeTypingSession } from "../api/typing-shooter.api";
-import type { EngineCallbacks, TypingShooterEngine } from "../engine/typing-shooter-engine";
+import type {
+  EngineCallbacks,
+  TypingShooterEngine,
+} from "../engine/typing-shooter-engine";
 import type { TypingShooterAudio } from "../audio/typing-shooter-audio";
 import { MAX_SHIELDS } from "../engine/typing-shooter-utils";
-import type { ShooterHudSnapshot, ShooterSessionSummary } from "../model/typing-shooter";
+import type {
+  ShooterHudSnapshot,
+  ShooterSessionSummary,
+} from "../model/typing-shooter";
 
 export interface VisualEffectsBridge {
   onShot?: (targetX: number, targetY: number, isOverdrive: boolean) => void;
-  onExplosion?: (x: number, y: number, points: number, isPowerUp: boolean) => void;
+  onExplosion?: (
+    x: number,
+    y: number,
+    points: number,
+    isPowerUp: boolean
+  ) => void;
   onEmpWave?: () => void;
   onShieldLost?: () => void;
 }
@@ -37,7 +48,7 @@ export const INITIAL_SHOOTER_HUD: ShooterHudSnapshot = {
 
 export function createShooterCallbacks(
   audioRef: MutableRefObject<TypingShooterAudio | null>,
-  vfxRef: MutableRefObject<VisualEffectsBridge | undefined>,
+  vfxRef: MutableRefObject<VisualEffectsBridge | undefined>
 ): EngineCallbacks {
   return {
     onKeyHit: (enemy, _charIndex, combo) => {
@@ -50,7 +61,12 @@ export function createShooterCallbacks(
     onEnemyCleared: (enemy, points) => {
       audioRef.current?.playClear();
       audioRef.current?.playPronunciation(enemy.word.audioUrl);
-      vfxRef.current?.onExplosion?.(enemy.x, enemy.y, points, Boolean(enemy.powerUp));
+      vfxRef.current?.onExplosion?.(
+        enemy.x,
+        enemy.y,
+        points,
+        Boolean(enemy.powerUp)
+      );
     },
     onEnemyMissed: (enemy) => {
       audioRef.current?.playShieldLost();
@@ -70,12 +86,15 @@ export function createShooterCallbacks(
   };
 }
 
-export const VIETNAMESE_CHAR_RE = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+export const VIETNAMESE_CHAR_RE =
+  /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
 
 export async function submitShooterSummary(
   sessionId: string,
-  finalSummary: ShooterSessionSummary,
-): Promise<{ kind: "saved"; score: number | null } | { kind: "error"; message: string }> {
+  finalSummary: ShooterSessionSummary
+): Promise<
+  { kind: "saved"; score: number | null } | { kind: "error"; message: string }
+> {
   const res = await completeTypingSession(sessionId, finalSummary);
   if (res.ok) return { kind: "saved", score: res.data.score };
   if (res.error.status === 409) return { kind: "saved", score: null };
@@ -90,9 +109,16 @@ export function processShooterKeyDown(
   engine: TypingShooterEngine,
   audio: TypingShooterAudio | null,
   onPause: () => void,
-  onSyncHud: (hud: ShooterHudSnapshot) => void,
+  onSyncHud: (hud: ShooterHudSnapshot) => void
 ): void {
-  if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.key === "Unidentified" || e.key === "Process")
+  if (
+    e.ctrlKey ||
+    e.metaKey ||
+    e.altKey ||
+    e.isComposing ||
+    e.key === "Unidentified" ||
+    e.key === "Process"
+  )
     return;
 
   if (VIETNAMESE_CHAR_RE.test(e.key)) {
@@ -120,7 +146,11 @@ export function processShooterKeyDown(
     return;
   }
 
-  if (e.key === "Escape" && engine.lockedEnemyId === null && engine.countdownRemainingMs <= 0) {
+  if (
+    e.key === "Escape" &&
+    engine.lockedEnemyId === null &&
+    engine.countdownRemainingMs <= 0
+  ) {
     onPause();
     return;
   }

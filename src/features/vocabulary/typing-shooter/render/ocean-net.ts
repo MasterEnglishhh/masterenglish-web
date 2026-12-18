@@ -12,7 +12,12 @@ const FISH_PALETTES: [string, string][] = [
   ["#fb7185", "#e11d48"], // Đỏ ruby
 ];
 
-function drawCartoonFish(light: string, dark: string, large: boolean, frame: 0 | 1): HTMLCanvasElement {
+function drawCartoonFish(
+  light: string,
+  dark: string,
+  large: boolean,
+  frame: 0 | 1
+): HTMLCanvasElement {
   const size = 96;
   const [canvas, ctx] = makeRetinaCanvas(size);
   if (!ctx) return canvas;
@@ -68,16 +73,37 @@ function drawCartoonFish(light: string, dark: string, large: boolean, frame: 0 |
   return canvas;
 }
 
-export function createColorfulFishVariants(): { scout: SpritePair[]; cruiser: SpritePair[] } {
+export function createColorfulFishVariants(): {
+  scout: SpritePair[];
+  cruiser: SpritePair[];
+} {
   return {
-    scout: FISH_PALETTES.map(([l, d]) => [drawCartoonFish(l, d, false, 0), drawCartoonFish(l, d, false, 1)]),
-    cruiser: FISH_PALETTES.map(([l, d]) => [drawCartoonFish(l, d, true, 0), drawCartoonFish(l, d, true, 1)]),
+    scout: FISH_PALETTES.map(([l, d]) => [
+      drawCartoonFish(l, d, false, 0),
+      drawCartoonFish(l, d, false, 1),
+    ]),
+    cruiser: FISH_PALETTES.map(([l, d]) => [
+      drawCartoonFish(l, d, true, 0),
+      drawCartoonFish(l, d, true, 1),
+    ]),
   };
 }
 
 function drawFishFrame(kind: EnemyKind, frame: 0 | 1): HTMLCanvasElement {
-  if (kind === "SCOUT") return drawCartoonFish(FISH_PALETTES[0][0], FISH_PALETTES[0][1], false, frame);
-  if (kind === "CRUISER") return drawCartoonFish(FISH_PALETTES[3][0], FISH_PALETTES[3][1], true, frame);
+  if (kind === "SCOUT")
+    return drawCartoonFish(
+      FISH_PALETTES[0][0],
+      FISH_PALETTES[0][1],
+      false,
+      frame
+    );
+  if (kind === "CRUISER")
+    return drawCartoonFish(
+      FISH_PALETTES[3][0],
+      FISH_PALETTES[3][1],
+      true,
+      frame
+    );
 
   const size = 96;
   const [canvas, ctx] = makeRetinaCanvas(size);
@@ -94,7 +120,12 @@ function drawFishFrame(kind: EnemyKind, frame: 0 | 1): HTMLCanvasElement {
     for (let i = -2; i <= 2; i++) {
       ctx.beginPath();
       ctx.moveTo(cx + i * 5, cy + 6);
-      ctx.quadraticCurveTo(cx + i * 7 + swing * 0.5, cy + 20, cx + i * 6 - swing * 0.4, cy + 26);
+      ctx.quadraticCurveTo(
+        cx + i * 7 + swing * 0.5,
+        cy + 20,
+        cx + i * 6 - swing * 0.4,
+        cy + 26
+      );
       ctx.lineWidth = 4;
       ctx.strokeStyle = "#ec4899";
       ctx.stroke();
@@ -185,7 +216,10 @@ export function createOceanSprites(): Record<EnemyKind, SpritePair> {
     CRUISER: [drawFishFrame("CRUISER", 0), drawFishFrame("CRUISER", 1)],
     CIPHER: [drawFishFrame("CIPHER", 0), drawFishFrame("CIPHER", 1)],
     CARRIER: [drawFishFrame("CARRIER", 0), drawFishFrame("CARRIER", 1)],
-    SUPPLY_DRONE: [drawFishFrame("SUPPLY_DRONE", 0), drawFishFrame("SUPPLY_DRONE", 1)],
+    SUPPLY_DRONE: [
+      drawFishFrame("SUPPLY_DRONE", 0),
+      drawFishFrame("SUPPLY_DRONE", 1),
+    ],
   };
 }
 

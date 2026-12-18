@@ -10,7 +10,7 @@ export function applyCorrectKeystroke(
   target: ShooterEnemy,
   arenaWidth: number,
   elapsedMs: number,
-  onBossHalfway: (boss: ShooterEnemy) => void,
+  onBossHalfway: (boss: ShooterEnemy) => void
 ): void {
   if (target.firstTypedAtMs === null) target.firstTypedAtMs = elapsedMs;
   target.typedIndex += 1;
@@ -33,7 +33,7 @@ export function applyCorrectKeystroke(
 export function findKeyCandidate(
   enemies: ShooterEnemy[],
   lockedEnemyId: number | null,
-  key: string,
+  key: string
 ): { target: ShooterEnemy | null; newlyLocked: boolean } {
   const locked = enemies.find((e) => e.id === lockedEnemyId) ?? null;
   if (locked) return { target: locked, newlyLocked: false };
@@ -45,7 +45,10 @@ export function findKeyCandidate(
     : { target: null, newlyLocked: false };
 }
 
-export function cycleNextTargetId(enemies: ShooterEnemy[], lockedEnemyId: number | null): number | null {
+export function cycleNextTargetId(
+  enemies: ShooterEnemy[],
+  lockedEnemyId: number | null
+): number | null {
   if (enemies.length === 0) return null;
   const sorted = [...enemies].sort((a, b) => a.x - b.x);
   if (lockedEnemyId === null) return sorted[0].id;
@@ -74,7 +77,7 @@ export function resetEngineCounters(
     lastMissedWord: ShooterWordItem | null;
     lastMissedBannerMs: number;
   },
-  countdownMs: number,
+  countdownMs: number
 ): void {
   state.phase = "PLAYING";
   state.enemies = [];
@@ -102,15 +105,18 @@ export function computeClearReward(
   elapsedMs: number,
   mode: ShooterMode,
   weakQueue: ShooterWordItem[],
-  outcomes: ShooterWordOutcome[],
+  outcomes: ShooterWordOutcome[]
 ): number {
-  const multiplier = getComboMultiplier(combo) * (enemy.kind === "CARRIER" ? 1.5 : 1);
+  const multiplier =
+    getComboMultiplier(combo) * (enemy.kind === "CARRIER" ? 1.5 : 1);
   const points = Math.round(enemy.word.normalizedWord.length * 10 * multiplier);
   if (mode === "ENDLESS" && enemy.mistakes > 0) weakQueue.push(enemy.word);
   outcomes.push({
     word: enemy.word,
     outcome: "CLEARED",
-    typedMs: Math.round(elapsedMs - (enemy.firstTypedAtMs ?? enemy.spawnedAtMs)),
+    typedMs: Math.round(
+      elapsedMs - (enemy.firstTypedAtMs ?? enemy.spawnedAtMs)
+    ),
     mistakes: enemy.mistakes,
   });
   return points;
@@ -121,7 +127,7 @@ export function recordEscapedEnemy(
   elapsedMs: number,
   mode: ShooterMode,
   weakQueue: ShooterWordItem[],
-  outcomes: ShooterWordOutcome[],
+  outcomes: ShooterWordOutcome[]
 ): void {
   if (mode === "ENDLESS") weakQueue.push(enemy.word);
   outcomes.push({

@@ -15,7 +15,12 @@ export function NotebookMock() {
               <small className="ipa-text">{w.ipa}</small>
             </span>
             <span className="lp-nb-tags">
-              <Badge variant="lime" className="block rounded-[6px] border-0 px-2 py-0 text-[13px] leading-[1.6] font-bold tracking-normal">{w.cefr}</Badge>
+              <Badge
+                variant="lime"
+                className="block rounded-[6px] border-0 px-2 py-0 text-[13px] leading-[1.6] font-bold tracking-normal"
+              >
+                {w.cefr}
+              </Badge>
               <i>{w.pos}</i>
             </span>
             <span className="lp-nb-meaning">{w.meaning}</span>

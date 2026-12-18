@@ -49,7 +49,8 @@ export const CONTENT_TYPE_LABELS: Record<string, string> = {
   PRACTICE_SET: "Bộ đề luyện tập",
 };
 
-export type AdminBadgeVariant = "neutral" | "indigo" | "success" | "warning" | "danger" | "lime";
+export type AdminBadgeVariant =
+  "neutral" | "indigo" | "success" | "warning" | "danger" | "lime";
 
 export const CONTENT_STATUS_META: Record<
   string,

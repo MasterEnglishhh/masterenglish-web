@@ -4,17 +4,27 @@ import { beforeEach, describe, it, vi } from "vitest";
 import type { ContentItem } from "../model/content.model";
 import { useContentReview } from "./use-content-review";
 
-type ApiCallResult = { ok: boolean; data?: unknown; error?: { message: string } };
+type ApiCallResult = {
+  ok: boolean;
+  data?: unknown;
+  error?: { message: string };
+};
 
 const calls: [string, ...unknown[]][] = [];
 let mockActionResult: ApiCallResult = { ok: true, data: {} };
-let mockDetailResult: ApiCallResult = { ok: true, data: { revisionId: "rev-1", version: 1, sourceIds: [], data: {} } };
+let mockDetailResult: ApiCallResult = {
+  ok: true,
+  data: { revisionId: "rev-1", version: 1, sourceIds: [], data: {} },
+};
 let mockUpdateDraftResult: ApiCallResult | null = null;
 
 vi.mock("../api/content.api", () => ({
   fetchContentItemDetail: async () => mockDetailResult,
   fetchContentRevisions: async () => ({ ok: true, data: { items: [] } }),
-  validateContentRevision: async () => ({ ok: true, data: { valid: true, errors: [] } }),
+  validateContentRevision: async () => ({
+    ok: true,
+    data: { valid: true, errors: [] },
+  }),
   updateDraftRevision: async (...args: unknown[]) => {
     calls.push(["update", ...args]);
     return mockUpdateDraftResult ?? mockActionResult;
@@ -77,7 +87,11 @@ describe("useContentReview", () => {
   function mount(item: ContentItem = baseItem) {
     const events: string[] = [];
     const mounted = renderHook(() =>
-      useContentReview(item, () => events.push("reload"), () => events.push("close")),
+      useContentReview(
+        item,
+        () => events.push("reload"),
+        () => events.push("close")
+      )
     );
     return { ...mounted, events };
   }
@@ -86,7 +100,10 @@ describe("useContentReview", () => {
     const { result } = mount();
     await act(async () => result.current.reject());
     assert.equal(calls.length, 0);
-    assert.match(result.current.error ?? "", /Bắt buộc nhập ghi chú lý do từ chối/);
+    assert.match(
+      result.current.error ?? "",
+      /Bắt buộc nhập ghi chú lý do từ chối/
+    );
   });
 
   it("từ chối kèm lý do: gửi lý do đã cắt khoảng trắng, rồi tải lại và đóng hộp thoại", async () => {
@@ -165,13 +182,20 @@ describe("useContentReview", () => {
     assert.deepEqual(calls[0], [
       "update",
       "rev-1",
-      { expectedVersion: 3, data: { lemma: "kept" }, sourceIds: ["src-1"], changeSummary: undefined },
+      {
+        expectedVersion: 3,
+        data: { lemma: "kept" },
+        sourceIds: ["src-1"],
+        changeSummary: undefined,
+      },
     ]);
     assert.equal(result.current.error, "Sai phiên bản");
     assert.equal(result.current.editingDraft, true);
 
     accept = true;
-    mockUpdateDraftResult = accept ? { ok: true, data: {} } : mockUpdateDraftResult;
+    mockUpdateDraftResult = accept
+      ? { ok: true, data: {} }
+      : mockUpdateDraftResult;
     await act(async () => result.current.saveDraft({ lemma: "kept" }));
     assert.equal(result.current.editingDraft, false);
   });

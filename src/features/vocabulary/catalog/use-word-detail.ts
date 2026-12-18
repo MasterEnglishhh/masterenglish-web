@@ -15,7 +15,10 @@ export function useWordDetail(wordId: string) {
   const [warning, setWarning] = useState<string | null>(null);
   useEffect(() => {
     let active = true;
-    void Promise.all([fetchWordDetail(wordId), fetchSavedSenseIds(wordId)]).then(([detail, membership]) => {
+    void Promise.all([
+      fetchWordDetail(wordId),
+      fetchSavedSenseIds(wordId),
+    ]).then(([detail, membership]) => {
       if (!active) return;
       if (!detail.ok) {
         setError(detail.error.message);

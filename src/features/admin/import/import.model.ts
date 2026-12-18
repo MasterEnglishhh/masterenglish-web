@@ -16,12 +16,7 @@ export const importJobStatusSchema = z.enum(JOB_STATUSES);
 export type ImportJobStatus = z.infer<typeof importJobStatusSchema>;
 
 export type ImportRowStatus =
-  | "VALID"
-  | "INVALID"
-  | "PENDING"
-  | "SUCCESS"
-  | "FAILED"
-  | "SKIPPED";
+  "VALID" | "INVALID" | "PENDING" | "SUCCESS" | "FAILED" | "SKIPPED";
 
 export interface ImportJobView {
   id: string;
@@ -119,8 +114,19 @@ export const importJobPageSchema: z.ZodType<PageResponse<ImportJobView>> =
 
 export const importJobRowSchema: z.ZodType<ImportJobRowView> = z.object({
   rowNumber: z.number(),
-  externalKey: z.string().nullable().optional().transform((v) => v ?? null),
-  status: z.enum(["VALID", "INVALID", "PENDING", "SUCCESS", "FAILED", "SKIPPED"]),
+  externalKey: z
+    .string()
+    .nullable()
+    .optional()
+    .transform((v) => v ?? null),
+  status: z.enum([
+    "VALID",
+    "INVALID",
+    "PENDING",
+    "SUCCESS",
+    "FAILED",
+    "SKIPPED",
+  ]),
   resultContentItemId: z.string().nullish(),
   errors: z.string().nullable(),
   preview: z.record(z.string(), z.unknown()).nullish(),
@@ -166,18 +172,20 @@ export const confirmImportJobResultSchema: z.ZodType<ConfirmImportJobResult> =
     skippedRows: z.number(),
   });
 
-export const importBundleResultSchema: z.ZodType<ImportBundleResult> = z.object({
-  success: z.boolean(),
-  processed: z.number(),
-  issues: z.array(
-    z.object({
-      itemId: z.string().optional(),
-      contentType: z.string().optional(),
-      code: z.string(),
-      message: z.string(),
-    })
-  ),
-});
+export const importBundleResultSchema: z.ZodType<ImportBundleResult> = z.object(
+  {
+    success: z.boolean(),
+    processed: z.number(),
+    issues: z.array(
+      z.object({
+        itemId: z.string().optional(),
+        contentType: z.string().optional(),
+        code: z.string(),
+        message: z.string(),
+      })
+    ),
+  }
+);
 
 const rowErrorSchema = z.object({
   field: z.string(),
@@ -190,7 +198,9 @@ export function rowErrors(errors: string | null): RowError[] {
   try {
     const parsed: unknown = JSON.parse(errors);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter((item): item is RowError => rowErrorSchema.safeParse(item).success);
+    return parsed.filter(
+      (item): item is RowError => rowErrorSchema.safeParse(item).success
+    );
   } catch {
     return [];
   }

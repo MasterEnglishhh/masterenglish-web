@@ -65,8 +65,8 @@ export function VoiceRecorder({
       aria-label={`Thu âm phát âm từ ${lemma}`}
       className={
         compact
-          ? "mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-ink/10 bg-white/75 px-3 py-2"
-          : "mt-3 flex flex-col gap-2.5 rounded-2xl border border-ink/10 bg-white/80 p-3.5"
+          ? "border-ink/10 mt-3 flex flex-wrap items-center gap-2 rounded-2xl border bg-white/75 px-3 py-2"
+          : "border-ink/10 mt-3 flex flex-col gap-2.5 rounded-2xl border bg-white/80 p-3.5"
       }
     >
       <div className="flex flex-wrap items-center gap-2">
@@ -94,7 +94,9 @@ export function VoiceRecorder({
         ) : null}
 
         {latest && (
-          <Badge variant={statusTone}>{VOICE_STATUS_LABELS[latest.status]}</Badge>
+          <Badge variant={statusTone}>
+            {VOICE_STATUS_LABELS[latest.status]}
+          </Badge>
         )}
       </div>
 

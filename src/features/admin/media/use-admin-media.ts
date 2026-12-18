@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import type { PageResponse } from "@/lib/http/http";
 import {
   archiveMediaAsset,
@@ -24,12 +30,16 @@ export function useAdminMedia(isContentAdmin: boolean) {
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [uploadStatus, setUploadStatus] = useState<UploadStatusView | null>(null);
+  const [uploadStatus, setUploadStatus] = useState<UploadStatusView | null>(
+    null
+  );
   const [lookupId, setLookupId] = useState("");
   const [asset, setAsset] = useState<MediaAssetView | null>(null);
   const [confirmArchiveId, setConfirmArchiveId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
-  const [library, setLibrary] = useState<PageResponse<MediaAssetView> | null>(null);
+  const [library, setLibrary] = useState<PageResponse<MediaAssetView> | null>(
+    null
+  );
   const [libraryError, setLibraryError] = useState<string | null>(null);
   const busyRef = useRef(false);
 
@@ -102,16 +112,20 @@ export function useAdminMedia(isContentAdmin: boolean) {
     e.preventDefault();
     if (busyRef.current) return;
     setError(null);
-    if (files.length === 0) return setError("Vui lòng chọn tệp ảnh hoặc âm thanh.");
+    if (files.length === 0)
+      return setError("Vui lòng chọn tệp ảnh hoặc âm thanh.");
     busyRef.current = true;
     setBusy(true);
     const failures: string[] = [];
     try {
       for (const [index, file] of files.entries()) {
-        const prefix = files.length > 1 ? `Tệp ${index + 1}/${files.length} · ` : "";
+        const prefix =
+          files.length > 1 ? `Tệp ${index + 1}/${files.length} · ` : "";
         const failure = await uploadOne(file, prefix);
         if (failure) {
-          failures.push(files.length > 1 ? `${file.name}: ${failure}` : failure);
+          failures.push(
+            files.length > 1 ? `${file.name}: ${failure}` : failure
+          );
         }
       }
       if (failures.length) {

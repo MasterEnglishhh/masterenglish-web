@@ -18,11 +18,21 @@ interface RouteTransitionProps {
  * Không giữ hai bản DOM song song: nội dung cũ được thay ngay, nên không trùng id/label và không giật chiều cao.
  * Lần hiển thị đầu không có hiệu ứng.
  */
-export function RouteTransition({ transitionKey, order, axis = "x", className = "", children }: RouteTransitionProps) {
+export function RouteTransition({
+  transitionKey,
+  order,
+  axis = "x",
+  className = "",
+  children,
+}: RouteTransitionProps) {
   // Ghi nhớ mục trước đó bằng state (so sánh ngay lúc render) để suy ra chiều, không đọc ref khi render.
   const [last, setLast] = useState({ key: transitionKey, order, direction: 0 });
   if (last.key !== transitionKey) {
-    setLast({ key: transitionKey, order, direction: Math.sign(order - last.order) });
+    setLast({
+      key: transitionKey,
+      order,
+      direction: Math.sign(order - last.order),
+    });
   }
   const direction = last.key === transitionKey ? last.direction : 0;
 
@@ -32,7 +42,9 @@ export function RouteTransition({ transitionKey, order, axis = "x", className = 
       className={`route-transition ${className}`}
       data-slot="route-transition"
       data-axis={axis}
-      data-direction={direction > 0 ? "forward" : direction < 0 ? "back" : "none"}
+      data-direction={
+        direction > 0 ? "forward" : direction < 0 ? "back" : "none"
+      }
     >
       {children}
     </div>

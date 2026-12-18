@@ -14,7 +14,8 @@ export function useContentRefs(ids: string[]): Map<string, ContentRef> {
     if (!key) return;
     let active = true;
     void fetchContentRefs(key.split(",")).then((res) => {
-      if (active && res.ok) setRefs(new Map(res.data.map((ref) => [ref.id, ref])));
+      if (active && res.ok)
+        setRefs(new Map(res.data.map((ref) => [ref.id, ref])));
     });
     return () => {
       active = false;

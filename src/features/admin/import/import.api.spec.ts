@@ -42,7 +42,12 @@ describe("import.api", () => {
           return new Response(
             JSON.stringify({
               items: [
-                { rowNumber: 1, status: "VALID", externalKey: "hello", errors: null },
+                {
+                  rowNumber: 1,
+                  status: "VALID",
+                  externalKey: "hello",
+                  errors: null,
+                },
               ],
               page: 0,
               size: 20,
@@ -121,10 +126,9 @@ describe("import.api", () => {
   });
 
   it("rowErrors đọc chuỗi lỗi JSON của dòng và trả [] khi dữ liệu không hợp lệ", () => {
-    assert.deepEqual(
-      rowErrors('[{"field":"lemma","message":"Bắt buộc"}]'),
-      [{ field: "lemma", message: "Bắt buộc" }]
-    );
+    assert.deepEqual(rowErrors('[{"field":"lemma","message":"Bắt buộc"}]'), [
+      { field: "lemma", message: "Bắt buộc" },
+    ]);
     assert.deepEqual(rowErrors(null), []);
     assert.deepEqual(rowErrors("không phải JSON"), []);
     assert.deepEqual(rowErrors('{"field":"lemma","message":"Bắt buộc"}'), []);
@@ -184,7 +188,10 @@ describe("import.api", () => {
       async (input: RequestInfo | URL, init?: RequestInit) => {
         const url = String(input);
         if (url.includes("/auth/csrf")) {
-          return Response.json({ headerName: "X-XSRF-TOKEN", token: "csrf-ok" });
+          return Response.json({
+            headerName: "X-XSRF-TOKEN",
+            token: "csrf-ok",
+          });
         }
         if (url.includes("/rows?")) {
           return Response.json({

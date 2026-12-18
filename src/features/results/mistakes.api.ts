@@ -6,7 +6,12 @@ export type { MistakeItem };
 export { mistakeRetryInput } from "./mistakes.model";
 
 export async function fetchMistakes(
-  query: { category?: string; status?: string; page?: number; size?: number } = {},
+  query: {
+    category?: string;
+    status?: string;
+    page?: number;
+    size?: number;
+  } = {},
   signal?: AbortSignal
 ): Promise<ApiResult<PageResponse<MistakeItem>>> {
   const params = new URLSearchParams({

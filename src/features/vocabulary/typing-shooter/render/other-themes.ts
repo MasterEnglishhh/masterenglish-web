@@ -5,7 +5,7 @@ import { createWildlifeSprites } from "./wildlife-sprites";
 const OUTLINE = "#1e293b";
 
 export function createOtherThemeSprites(
-  themeId: Exclude<ShooterThemeId, "FISH_CATCH">,
+  themeId: Exclude<ShooterThemeId, "FISH_CATCH">
 ): Record<EnemyKind, SpritePair> {
   return createWildlifeSprites(themeId);
 }
@@ -21,14 +21,15 @@ export function drawOtherBackground(
   timeSec: number,
   isOverdrive: boolean,
   reducedMotion: boolean,
-  bgImg?: HTMLImageElement | null,
+  bgImg?: HTMLImageElement | null
 ): void {
   if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
     ctx.drawImage(bgImg, 0, 0, w, h);
     return;
   }
 
-  const [topColor, bottomColor] = theme.palettes[(wave - 1) % theme.palettes.length];
+  const [topColor, bottomColor] =
+    theme.palettes[(wave - 1) % theme.palettes.length];
   const grad = ctx.createLinearGradient(0, 0, 0, h);
   grad.addColorStop(0, topColor);
   grad.addColorStop(1, bottomColor);
@@ -38,7 +39,9 @@ export function drawOtherBackground(
   const speedScale = reducedMotion ? 0 : isOverdrive ? 2.2 : 1;
   for (const s of stars) {
     s.x = (s.x - (s.speed * speedScale * dt) / Math.max(w, 1) + 1) % 1;
-    ctx.globalAlpha = s.alpha * (reducedMotion ? 1 : 0.75 + Math.sin(timeSec * 2 + s.phase) * 0.25);
+    ctx.globalAlpha =
+      s.alpha *
+      (reducedMotion ? 1 : 0.75 + Math.sin(timeSec * 2 + s.phase) * 0.25);
     ctx.fillStyle = "#fef9c3";
     ctx.beginPath();
     ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
@@ -52,7 +55,7 @@ function drawMascotArcher(
   angle: number,
   recoilPx: number,
   muzzleFlash: number,
-  timeSec: number,
+  timeSec: number
 ) {
   const breathe = Math.sin(timeSec * 4) * 1.8;
   const lookX = Math.cos(angle) * 2;
@@ -179,7 +182,7 @@ export function drawOtherTurret(
   recoilPx: number,
   muzzleFlash: number,
   movePhase: number,
-  timeSec: number,
+  timeSec: number
 ): void {
   ctx.save();
   ctx.translate(x, y);
@@ -213,7 +216,10 @@ export function drawOtherTurret(
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(wx, 15);
-    ctx.lineTo(wx + Math.cos(movePhase + i) * 3.5, 15 + Math.sin(movePhase + i) * 3.5);
+    ctx.lineTo(
+      wx + Math.cos(movePhase + i) * 3.5,
+      15 + Math.sin(movePhase + i) * 3.5
+    );
     ctx.stroke();
   }
 

@@ -48,7 +48,11 @@ export function formatExplanation(raw: string | null | undefined): string[] {
       continue;
     }
 
-    if (blocks.length === 0 || blocks[blocks.length - 1] === "" || STRUCTURAL_LINE_START.test(line)) {
+    if (
+      blocks.length === 0 ||
+      blocks[blocks.length - 1] === "" ||
+      STRUCTURAL_LINE_START.test(line)
+    ) {
       if (blocks[blocks.length - 1] === "") blocks.pop();
       blocks.push(line);
     } else {

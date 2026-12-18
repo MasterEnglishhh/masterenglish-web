@@ -48,7 +48,10 @@ export function WordFilterBar({
       )}
       <label className={styles.field}>
         Trình độ
-        <select value={draft.cefrLevel} onChange={(e) => setDraft({ ...draft, cefrLevel: e.target.value })}>
+        <select
+          value={draft.cefrLevel}
+          onChange={(e) => setDraft({ ...draft, cefrLevel: e.target.value })}
+        >
           <option value="">Tất cả trình độ</option>
           {["A1", "A2", "B1", "B2", "C1", "C2"].map((level) => (
             <option key={level}>{level}</option>
@@ -60,7 +63,9 @@ export function WordFilterBar({
           Loại từ
           <select
             value={draft.partOfSpeech}
-            onChange={(e) => setDraft({ ...draft, partOfSpeech: e.target.value })}
+            onChange={(e) =>
+              setDraft({ ...draft, partOfSpeech: e.target.value })
+            }
           >
             <option value="">Tất cả loại từ</option>
             {Object.entries(partOfSpeechLabels).map(([value, label]) => (

@@ -31,7 +31,11 @@ export function HeroStage() {
           <span className="lp-blob lp-blob-c" />
           <SparkleCanvas />
           {STARS.map(([left, top], i) => (
-            <StarIcon key={i} className={`lp-star lp-star-${i % 3}`} style={{ left, top }} />
+            <StarIcon
+              key={i}
+              className={`lp-star lp-star-${i % 3}`}
+              style={{ left, top }}
+            />
           ))}
         </div>
         <div className="lp-layer lp-layer-mid">

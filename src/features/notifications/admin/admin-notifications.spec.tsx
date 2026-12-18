@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, it, vi } from "vitest";
 import type { ApiResult } from "@/lib/http/result";
@@ -23,7 +29,7 @@ let rulesHandler: () => Promise<ApiResult<ReminderRule[]>>;
 let ruleHandler: (id: string) => Promise<ApiResult<ReminderRule>>;
 let updateRuleHandler: (
   id: string,
-  body: Pick<ReminderRule, "enabled" | "minimumGapMinutes">,
+  body: Pick<ReminderRule, "enabled" | "minimumGapMinutes">
 ) => Promise<ApiResult<ReminderRule>>;
 
 vi.mock("@/features/auth", () => ({
@@ -47,15 +53,29 @@ vi.mock("next/link", () => ({
 
 vi.mock("../shared/notifications.api", () => ({
   fetchAdminDeliveries: () => deliveriesHandler(),
-  fetchAdminReminderHistory: async () => ok({ items: [], page: 0, size: 20, totalItems: 0, totalPages: 0, hasNext: false }),
+  fetchAdminReminderHistory: async () =>
+    ok({
+      items: [],
+      page: 0,
+      size: 20,
+      totalItems: 0,
+      totalPages: 0,
+      hasNext: false,
+    }),
   fetchReminderRules: () => rulesHandler(),
   fetchReminderRule: (id: string) => ruleHandler(id),
   updateReminderRule: (
     id: string,
-    body: Pick<ReminderRule, "enabled" | "minimumGapMinutes">,
+    body: Pick<ReminderRule, "enabled" | "minimumGapMinutes">
   ) => updateRuleHandler(id, body),
-  fetchQuotaPolicy: async () => ok({ userDailyEmailLimit: 5, userDailyInAppLimit: 20, globalDailyEmailLimit: 1000 }),
-  fetchQuotaUsage: async () => ok({ utcDay: "2026-11-28", inAppCreated: 0, emailDispatches: 0 }),
+  fetchQuotaPolicy: async () =>
+    ok({
+      userDailyEmailLimit: 5,
+      userDailyInAppLimit: 20,
+      globalDailyEmailLimit: 1000,
+    }),
+  fetchQuotaUsage: async () =>
+    ok({ utcDay: "2026-11-28", inAppCreated: 0, emailDispatches: 0 }),
   updateQuotaPolicy: async (policy: unknown) => ok(policy),
   findUserIdByEmail: async () => ok(null),
   fetchUserEmail: async () => ok({ id: "u1", email: "user@example.test" }),
@@ -65,7 +85,14 @@ describe("Admin notifications", () => {
   beforeEach(() => {
     authRoles = ["SYSTEM_ADMIN"];
     deliveriesHandler = async () =>
-      ok({ items: [], page: 0, size: 20, totalItems: 0, totalPages: 0, hasNext: false });
+      ok({
+        items: [],
+        page: 0,
+        size: 20,
+        totalItems: 0,
+        totalPages: 0,
+        hasNext: false,
+      });
     rulesHandler = async () => ok([rule]);
     ruleHandler = async () => ok(rule);
     updateRuleHandler = async (_id, body) => ok({ ...rule, ...body });
@@ -80,12 +107,17 @@ describe("Admin notifications", () => {
     };
 
     const { container } = render(<AdminNotifications />);
-    await waitFor(() => assert.match(container.textContent ?? "", /SYSTEM_ADMIN/));
+    await waitFor(() =>
+      assert.match(container.textContent ?? "", /SYSTEM_ADMIN/)
+    );
     assert.equal(calls, 0);
   });
 
   it("reminder rule rejects gaps outside backend bounds and only applies confirmed updates", async () => {
-    const sent: Array<{ id: string; body: Pick<ReminderRule, "enabled" | "minimumGapMinutes"> }> = [];
+    const sent: Array<{
+      id: string;
+      body: Pick<ReminderRule, "enabled" | "minimumGapMinutes">;
+    }> = [];
     const opened: string[] = [];
 
     ruleHandler = async (id) => {
@@ -99,19 +131,19 @@ describe("Admin notifications", () => {
 
     const { container } = render(<ReminderRules />);
     const editButton = await waitFor(() =>
-      screen.getByRole("button", { name: /^Chỉnh sửa/ }),
+      screen.getByRole("button", { name: /^Chỉnh sửa/ })
     );
     await act(async () => {
       fireEvent.click(editButton);
     });
 
     await waitFor(() =>
-      assert.ok(container.querySelector('input[name="minimumGapMinutes"]')),
+      assert.ok(container.querySelector('input[name="minimumGapMinutes"]'))
     );
     assert.deepEqual(opened, [rule.id]);
 
     const gapInput = container.querySelector(
-      'input[name="minimumGapMinutes"]',
+      'input[name="minimumGapMinutes"]'
     ) as HTMLInputElement;
     assert.equal(gapInput.value, "45");
 

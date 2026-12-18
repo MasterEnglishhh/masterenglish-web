@@ -179,7 +179,10 @@ export async function onRequest({
   const ipSecret = env.PROXY_CLIENT_IP_SECRET?.trim();
   if (clientIp && ipSecret) {
     headers.set("X-Proxy-Client-Ip", clientIp);
-    headers.set("X-Proxy-Client-Ip-Sig", await signClientIp(clientIp, ipSecret));
+    headers.set(
+      "X-Proxy-Client-Ip-Sig",
+      await signClientIp(clientIp, ipSecret)
+    );
   }
   // Preserve Origin: Spring still checks its exact CORS allowlist and CSRF token.
   const limit = maxBodyBytes(request.method, incoming.pathname);

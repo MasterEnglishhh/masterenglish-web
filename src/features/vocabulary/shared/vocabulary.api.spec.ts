@@ -88,7 +88,8 @@ test("pronunciation ticket refreshes an expired session before issuing a playbac
 
 test("pronunciation ticket preserves the backend's senseId in the query string", async () => {
   const originalFetch = globalThis.fetch;
-  const revision = "/api/v1/vocabulary/pronunciations/10000000-0000-0000-0000-000000000001";
+  const revision =
+    "/api/v1/vocabulary/pronunciations/10000000-0000-0000-0000-000000000001";
   const senseId = "10000000-0000-0000-0000-000000000002";
   const fetcher = vi.fn(async (input: RequestInfo | URL) => {
     assert.equal(String(input), `${revision}/ticket?senseId=${senseId}`);
@@ -96,8 +97,18 @@ test("pronunciation ticket preserves the backend's senseId in the query string",
   });
   globalThis.fetch = fetcher;
   try {
-    assert.equal((await fetchPronunciationTicket(`${revision}?senseId=${senseId}`)).ok, true);
-    assert.equal((await fetchPronunciationTicket(`${revision}?senseId=${senseId}&other=value`)).ok, false);
+    assert.equal(
+      (await fetchPronunciationTicket(`${revision}?senseId=${senseId}`)).ok,
+      true
+    );
+    assert.equal(
+      (
+        await fetchPronunciationTicket(
+          `${revision}?senseId=${senseId}&other=value`
+        )
+      ).ok,
+      false
+    );
     assert.equal(fetcher.mock.calls.length, 1);
   } finally {
     globalThis.fetch = originalFetch;

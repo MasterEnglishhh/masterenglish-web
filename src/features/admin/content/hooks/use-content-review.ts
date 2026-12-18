@@ -52,14 +52,20 @@ export function useContentReview(
       fetchContentItemDetail(item.id),
       typeof fetchContentRevisions === "function"
         ? fetchContentRevisions(item.id, 0, 10)
-        : Promise.resolve({ ok: false as const, error: { code: "", message: "", status: 0, retryable: false } }),
+        : Promise.resolve({
+            ok: false as const,
+            error: { code: "", message: "", status: 0, retryable: false },
+          }),
     ]);
     if (detailSeq.current !== reqId) return;
     if (dRes.ok) {
       setDetail(dRes.data);
       setChangeSummary(dRes.data.changeSummary ?? "");
       setDraftSourceIds(dRes.data.sourceIds ?? []);
-      if (dRes.data.status === "APPROVED" && typeof validateContentRevision === "function") {
+      if (
+        dRes.data.status === "APPROVED" &&
+        typeof validateContentRevision === "function"
+      ) {
         const vRes = await validateContentRevision(dRes.data.revisionId);
         if (detailSeq.current !== reqId) return;
         if (vRes.ok) setValidation(vRes.data);
@@ -108,9 +114,7 @@ export function useContentReview(
   }
 
   function onRevision(
-    call: (
-      id: string
-    ) => Promise<{ ok: boolean; error?: { message: string } }>,
+    call: (id: string) => Promise<{ ok: boolean; error?: { message: string } }>,
     onFailure?: (message: string) => void
   ) {
     if (!revisionId) {
@@ -144,19 +148,16 @@ export function useContentReview(
   async function saveDraft(data: Record<string, unknown>) {
     if (!detail || !revisionId) return;
     let saved = false;
-    await run(
-      async () => {
-        const res = await updateDraftRevision(revisionId, {
-          expectedVersion: detail.version,
-          data,
-          sourceIds: draftSourceIds,
-          changeSummary: changeSummary.trim() || undefined,
-        });
-        saved = res.ok;
-        return res;
-      },
-      false
-    );
+    await run(async () => {
+      const res = await updateDraftRevision(revisionId, {
+        expectedVersion: detail.version,
+        data,
+        sourceIds: draftSourceIds,
+        changeSummary: changeSummary.trim() || undefined,
+      });
+      saved = res.ok;
+      return res;
+    }, false);
     if (saved) setEditingDraft(false);
   }
 

@@ -36,7 +36,21 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
 
   const [phase, setPhase] = useState<ShooterPhase>("LOBBY");
   const [hud, setHud] = useState<ShooterHudSnapshot>(INITIAL_SHOOTER_HUD);
-  const { record, previousRecord, saveState, saveError, canRetrySave, retrySaveSummary, persistSummary, beginRun, resetRun, runIdRef, pendingSummaryRef, summary, setSummary } = useShooterSession();
+  const {
+    record,
+    previousRecord,
+    saveState,
+    saveError,
+    canRetrySave,
+    retrySaveSummary,
+    persistSummary,
+    beginRun,
+    resetRun,
+    runIdRef,
+    pendingSummaryRef,
+    summary,
+    setSummary,
+  } = useShooterSession();
   const [sfxEnabled, setSfxEnabled] = useState(true);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   useEffect(() => {
@@ -63,9 +77,9 @@ export function useTypingShooter(vfxBridge?: VisualEffectsBridge) {
       difficulty: ShooterDifficulty,
       deckId?: string,
       arenaWidth = 860,
-      arenaHeight = 520,
+      arenaHeight = 520
     ) => {
-beginRun(mode,difficulty,deckId);
+      beginRun(mode, difficulty, deckId);
       const shuffledWords = shuffleArray(words);
       const engine = new TypingShooterEngine({
         mode,
@@ -84,7 +98,7 @@ beginRun(mode,difficulty,deckId);
       setPhase("PLAYING");
       setHud(engine.getHudSnapshot());
     },
-[beginRun,setSummary],
+    [beginRun, setSummary]
   );
 
   const pauseSession = useCallback(() => {
@@ -104,12 +118,12 @@ beginRun(mode,difficulty,deckId);
   }, []);
 
   const returnToLobby = useCallback(() => {
-resetRun();
+    resetRun();
     engineRef.current = null;
     setPhase("LOBBY");
     setSummary(null);
     setHud(INITIAL_SHOOTER_HUD);
-},[resetRun,setSummary]);
+  }, [resetRun, setSummary]);
   // Vòng lặp 60FPS tách biệt khỏi React state; chỉ sync HUD mỗi 120ms hoặc khi kết thúc
   useEffect(() => {
     if (phase !== "PLAYING") return;
@@ -250,7 +264,9 @@ resetRun();
     returnToLobby,
     retrySaveSummary,
     handleTextInput,
-    setAudioTheme: (themeId: ShooterThemeId) => audioRef.current?.setTheme(themeId),
-    playPronunciation: (url: string | null) => audioRef.current?.playPronunciation(url),
+    setAudioTheme: (themeId: ShooterThemeId) =>
+      audioRef.current?.setTheme(themeId),
+    playPronunciation: (url: string | null) =>
+      audioRef.current?.playPronunciation(url),
   };
 }

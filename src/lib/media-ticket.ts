@@ -35,6 +35,8 @@ export function fetchMediaTicket(
   return requestJson<MediaTicket>(mediaTicketPath(mediaUrl), {
     signal,
     validate: (data) =>
-      isRecord(data) && typeof data.url === "string" && isSafeMediaUrl(data.url),
+      isRecord(data) &&
+      typeof data.url === "string" &&
+      isSafeMediaUrl(data.url),
   });
 }

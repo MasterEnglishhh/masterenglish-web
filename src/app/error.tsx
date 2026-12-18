@@ -46,7 +46,10 @@ export default function AppError({
           <Button variant="primary" size="lg" onClick={reset}>
             Thử lại
           </Button>
-          <Link href="/" className={buttonVariants({ variant: "secondary", size: "lg" })}>
+          <Link
+            href="/"
+            className={buttonVariants({ variant: "secondary", size: "lg" })}
+          >
             Về trang chủ
           </Link>
         </div>

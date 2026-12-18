@@ -49,7 +49,7 @@ function badId<T>(): Promise<ApiResult<T>> {
 export async function fetchTopics(
   page = 0,
   signal?: AbortSignal,
-  filters: TopicFilters = {},
+  filters: TopicFilters = {}
 ): Promise<ApiResult<PageResponse<GrammarTopic>>> {
   const params = new URLSearchParams({ page: String(page), size: "12" });
   const q = filters.q?.trim();
@@ -60,17 +60,19 @@ export async function fetchTopics(
     {
       signal,
       validate: (value): value is PageResponse<GrammarTopic> =>
-        isPageResponse(value, (item): item is GrammarTopic =>
-          grammarTopicSchema.safeParse(item).success,
+        isPageResponse(
+          value,
+          (item): item is GrammarTopic =>
+            grammarTopicSchema.safeParse(item).success
         ),
-    },
+    }
   );
   return toApiResult(outcome, GRAMMAR_RESULT_OPTIONS);
 }
 
 export async function fetchLessons(
   topicId: string,
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<ApiResult<LessonSummary[]>> {
   if (!isUuid(topicId)) return badId<LessonSummary[]>();
   const outcome = await requestJson<LessonSummary[]>(
@@ -78,53 +80,63 @@ export async function fetchLessons(
     {
       signal,
       validate: (value): value is LessonSummary[] =>
-        Array.isArray(value) && value.every((item) => lessonSummarySchema.safeParse(item).success),
-    },
+        Array.isArray(value) &&
+        value.every((item) => lessonSummarySchema.safeParse(item).success),
+    }
   );
   return toApiResult(outcome, GRAMMAR_RESULT_OPTIONS);
 }
 
 export async function fetchLesson(
   lessonId: string,
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<ApiResult<GrammarLesson>> {
   if (!isUuid(lessonId)) return badId<GrammarLesson>();
   const outcome = await requestJson<GrammarLesson>(
     `/api/v1/grammar/lessons/${encodeURIComponent(lessonId)}`,
     {
       signal,
-      validate: (value): value is GrammarLesson => grammarLessonSchema.safeParse(value).success,
-    },
+      validate: (value): value is GrammarLesson =>
+        grammarLessonSchema.safeParse(value).success,
+    }
   );
   return toApiResult(outcome, GRAMMAR_RESULT_OPTIONS);
 }
 
 export async function fetchLessonProgress(
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<ApiResult<LessonProgress[]>> {
-  const outcome = await requestJson<LessonProgress[]>("/api/v1/grammar/progress", {
-    signal,
-    validate: (value): value is LessonProgress[] =>
-      Array.isArray(value) && value.every((item) => lessonProgressSchema.safeParse(item).success),
-  });
+  const outcome = await requestJson<LessonProgress[]>(
+    "/api/v1/grammar/progress",
+    {
+      signal,
+      validate: (value): value is LessonProgress[] =>
+        Array.isArray(value) &&
+        value.every((item) => lessonProgressSchema.safeParse(item).success),
+    }
+  );
   return toApiResult(outcome, GRAMMAR_RESULT_OPTIONS);
 }
 
 export async function fetchTopicProgress(
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<ApiResult<TopicProgress[]>> {
-  const outcome = await requestJson<TopicProgress[]>("/api/v1/grammar/progress/topics", {
-    signal,
-    validate: (value): value is TopicProgress[] =>
-      Array.isArray(value) && value.every((item) => topicProgressSchema.safeParse(item).success),
-  });
+  const outcome = await requestJson<TopicProgress[]>(
+    "/api/v1/grammar/progress/topics",
+    {
+      signal,
+      validate: (value): value is TopicProgress[] =>
+        Array.isArray(value) &&
+        value.every((item) => topicProgressSchema.safeParse(item).success),
+    }
+  );
   return toApiResult(outcome, GRAMMAR_RESULT_OPTIONS);
 }
 
 export async function updateLessonProgress(
   lessonId: string,
   state: LessonProgress["state"],
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<ApiResult<LessonProgress>> {
   if (!isUuid(lessonId)) return badId<LessonProgress>();
   const outcome = await requestJson<LessonProgress>(
@@ -133,15 +145,16 @@ export async function updateLessonProgress(
       method: "PUT",
       body: { state },
       signal,
-      validate: (value): value is LessonProgress => lessonProgressSchema.safeParse(value).success,
-    },
+      validate: (value): value is LessonProgress =>
+        lessonProgressSchema.safeParse(value).success,
+    }
   );
   return toApiResult(outcome, GRAMMAR_RESULT_OPTIONS);
 }
 
 export async function fetchExercises(
   topicId: string,
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<ApiResult<TopicExercisesSummary>> {
   if (!isUuid(topicId)) return badId<TopicExercisesSummary>();
   const outcome = await requestJson<TopicExercisesSummary>(
@@ -150,7 +163,7 @@ export async function fetchExercises(
       signal,
       validate: (value): value is TopicExercisesSummary =>
         topicExercisesSummarySchema.safeParse(value).success,
-    },
+    }
   );
   return toApiResult(outcome, GRAMMAR_RESULT_OPTIONS);
 }

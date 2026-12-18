@@ -22,9 +22,13 @@ export function useApiResource<T>(
         const result = await load(controller.signal);
         if (controller.signal.aborted) return;
         if (result.ok) setData(result.data);
-        else setError("error" in result ? result.error.message : apiErrorMessage(result));
+        else
+          setError(
+            "error" in result ? result.error.message : apiErrorMessage(result)
+          );
       } catch {
-        if (!controller.signal.aborted) setError("Chưa tải được dữ liệu. Vui lòng thử lại.");
+        if (!controller.signal.aborted)
+          setError("Chưa tải được dữ liệu. Vui lòng thử lại.");
       } finally {
         if (!controller.signal.aborted) setIsLoading(false);
       }

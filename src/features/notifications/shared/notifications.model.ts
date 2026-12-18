@@ -13,12 +13,17 @@ export type NotificationType = (typeof notificationTypes)[number];
 export const deliveryChannels = ["IN_APP", "EMAIL"] as const;
 export type DeliveryChannel = (typeof deliveryChannels)[number];
 
-export const deliveryStatuses = ["PENDING", "PROCESSING", "SENT", "FAILED"] as const;
+export const deliveryStatuses = [
+  "PENDING",
+  "PROCESSING",
+  "SENT",
+  "FAILED",
+] as const;
 export type DeliveryStatus = (typeof deliveryStatuses)[number];
 
 export const notificationTypeSchema = z.enum(notificationTypes);
 export const nonSecurityNotificationTypeSchema = notificationTypeSchema.refine(
-  (value) => value !== "SECURITY",
+  (value) => value !== "SECURITY"
 );
 export const deliveryChannelSchema = z.enum(deliveryChannels);
 export const deliveryStatusSchema = z.enum(deliveryStatuses);
@@ -28,7 +33,10 @@ const nullableUuidStringSchema = z.union([z.null(), uuidStringSchema]);
 const nonNegativeIntSchema = z.number().int().min(0);
 const instantSchema = z
   .string()
-  .refine((value) => /^\d{4}-\d{2}-\d{2}T/.test(value) && Number.isFinite(Date.parse(value)));
+  .refine(
+    (value) =>
+      /^\d{4}-\d{2}-\d{2}T/.test(value) && Number.isFinite(Date.parse(value))
+  );
 const nullableInstantSchema = z.union([z.null(), instantSchema]);
 const nullableStringSchema = z.union([z.null(), z.string()]);
 const hhmmSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
@@ -109,7 +117,9 @@ export const notificationPreferencesSchema = notificationPreferencesInputSchema
     }
   });
 
-export function validatePreferences(value: NotificationPreferencesInput): string | null {
+export function validatePreferences(
+  value: NotificationPreferencesInput
+): string | null {
   if (
     ![
       value.inAppEnabled,
@@ -119,16 +129,26 @@ export function validatePreferences(value: NotificationPreferencesInput): string
   ) {
     return "Vui lòng chọn đầy đủ các tùy chọn thông báo.";
   }
-  if (![value.dailyReminderTime, value.quietHoursStart, value.quietHoursEnd].every((v) => nullableHhmmSchema.safeParse(v).success)) {
+  if (
+    ![
+      value.dailyReminderTime,
+      value.quietHoursStart,
+      value.quietHoursEnd,
+    ].every((v) => nullableHhmmSchema.safeParse(v).success)
+  ) {
     return "Giờ nhắc cần theo định dạng HH:mm.";
   }
   if (
     (value.quietHoursStart === null) !== (value.quietHoursEnd === null) ||
-    (value.quietHoursStart !== null && value.quietHoursStart === value.quietHoursEnd)
+    (value.quietHoursStart !== null &&
+      value.quietHoursStart === value.quietHoursEnd)
   ) {
     return "Giờ yên lặng cần đủ giờ bắt đầu và kết thúc khác nhau.";
   }
-  if (typeof value.timezone !== "string" || !isValidIanaTimezone(value.timezone)) {
+  if (
+    typeof value.timezone !== "string" ||
+    !isValidIanaTimezone(value.timezone)
+  ) {
     return "Chọn múi giờ IANA hợp lệ, ví dụ Asia/Ho_Chi_Minh.";
   }
   return null;
@@ -239,7 +259,9 @@ export const reminderRuleSchema = z.object({
 export const reminderRuleUpdateSchema = z.object({
   enabled: z.boolean(),
   minimumGapMinutes: z
-    .number({ message: "Khoảng cách nhắc phải là số phút nguyên từ 0 đến 43200." })
+    .number({
+      message: "Khoảng cách nhắc phải là số phút nguyên từ 0 đến 43200.",
+    })
     .int("Khoảng cách nhắc phải là số phút nguyên từ 0 đến 43200.")
     .min(0, "Khoảng cách nhắc phải là số phút nguyên từ 0 đến 43200.")
     .max(43200, "Khoảng cách nhắc phải là số phút nguyên từ 0 đến 43200."),
@@ -272,13 +294,25 @@ export const quotaPolicySchema = z.object({
 });
 
 export function validateQuotaPolicy(policy: QuotaPolicy): string | null {
-  if (!Number.isSafeInteger(policy.userDailyEmailLimit) || policy.userDailyEmailLimit < 0 || policy.userDailyEmailLimit > 100) {
+  if (
+    !Number.isSafeInteger(policy.userDailyEmailLimit) ||
+    policy.userDailyEmailLimit < 0 ||
+    policy.userDailyEmailLimit > 100
+  ) {
     return "Email mỗi người mỗi ngày phải là số nguyên từ 0 đến 100.";
   }
-  if (!Number.isSafeInteger(policy.userDailyInAppLimit) || policy.userDailyInAppLimit < 0 || policy.userDailyInAppLimit > 1000) {
+  if (
+    !Number.isSafeInteger(policy.userDailyInAppLimit) ||
+    policy.userDailyInAppLimit < 0 ||
+    policy.userDailyInAppLimit > 1000
+  ) {
     return "Thông báo trong ứng dụng mỗi người mỗi ngày phải là số nguyên từ 0 đến 1000.";
   }
-  if (!Number.isSafeInteger(policy.globalDailyEmailLimit) || policy.globalDailyEmailLimit < 0 || policy.globalDailyEmailLimit > 1000000) {
+  if (
+    !Number.isSafeInteger(policy.globalDailyEmailLimit) ||
+    policy.globalDailyEmailLimit < 0 ||
+    policy.globalDailyEmailLimit > 1000000
+  ) {
     return "Email toàn hệ thống mỗi ngày phải là số nguyên từ 0 đến 1000000.";
   }
   return null;

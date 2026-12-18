@@ -156,7 +156,10 @@ export async function requestJson<T>(
       return failure("http", 400, { code: "INVALID_API_PATH" });
     // 401 làm mới phiên rồi thử lại đúng một lần; token CSRF được lấy lại vì cookie đã xoay.
     for (let attempt = 0; ; attempt++) {
-      const { options: defaults, cleanup } = createRequestOptions(signal, timeoutMs);
+      const { options: defaults, cleanup } = createRequestOptions(
+        signal,
+        timeoutMs
+      );
       const headers = new Headers(customHeaders);
       for (const [name, value] of Object.entries(defaults.headers))
         headers.set(name, value);

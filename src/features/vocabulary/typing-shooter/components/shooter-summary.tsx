@@ -5,7 +5,10 @@ import { useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import type { ShooterSaveState } from "../hooks/use-typing-shooter";
 import type { TypingSessionSummaryDto } from "../api/typing-shooter.api";
-import type { ShooterSessionSummary, ShooterWordItem } from "../model/typing-shooter";
+import type {
+  ShooterSessionSummary,
+  ShooterWordItem,
+} from "../model/typing-shooter";
 import styles from "./typing-shooter.module.css";
 
 interface ShooterSummaryProps {
@@ -55,18 +58,25 @@ export function ShooterSummary({
     const missedIds = new Set(summary.missedWords.map((w) => w.wordSenseId));
     const map = new Map<string, { word: ShooterWordItem; mistakes: number }>();
     for (const o of summary.outcomes) {
-      if (o.outcome === "CLEARED" && o.mistakes > 0 && !missedIds.has(o.word.wordSenseId)) {
+      if (
+        o.outcome === "CLEARED" &&
+        o.mistakes > 0 &&
+        !missedIds.has(o.word.wordSenseId)
+      ) {
         const prev = map.get(o.word.wordSenseId);
         if (prev) prev.mistakes += o.mistakes;
-        else map.set(o.word.wordSenseId, { word: o.word, mistakes: o.mistakes });
+        else
+          map.set(o.word.wordSenseId, { word: o.word, mistakes: o.mistakes });
       }
     }
-    return [...map.values()].sort((a, b) => b.mistakes - a.mistakes).slice(0, 6);
+    return [...map.values()]
+      .sort((a, b) => b.mistakes - a.mistakes)
+      .slice(0, 6);
   }, [summary.missedWords, summary.outcomes]);
 
   const maxWaveWpm = useMemo(
     () => Math.max(1, ...summary.waveHistory.map((w) => w.wpm)),
-    [summary.waveHistory],
+    [summary.waveHistory]
   );
 
   return (
@@ -75,7 +85,8 @@ export function ShooterSummary({
         <div>
           <div className={styles.sectionLabel}>Tổng kết ván đấu</div>
           <h2 style={{ margin: 0, fontSize: "1.4rem", color: "var(--ink)" }}>
-            Đạt Wave {summary.waveReached} • {summary.score.toLocaleString()} điểm
+            Đạt Wave {summary.waveReached} • {summary.score.toLocaleString()}{" "}
+            điểm
           </h2>
         </div>
         {(isNewScoreRecord || isNewWpmRecord) && (
@@ -136,7 +147,9 @@ export function ShooterSummary({
                 <div className={styles.waveBarTrack}>
                   <div
                     className={styles.waveBarFill}
-                    style={{ height: `${Math.max(12, Math.round((point.wpm / maxWaveWpm) * 100))}%` }}
+                    style={{
+                      height: `${Math.max(12, Math.round((point.wpm / maxWaveWpm) * 100))}%`,
+                    }}
                   />
                 </div>
                 <span className={styles.waveLabel}>W{point.wave}</span>
@@ -155,12 +168,29 @@ export function ShooterSummary({
               <div key={w.wordSenseId} className={styles.missedRow}>
                 <div>
                   <strong>{w.headword}</strong>{" "}
-                  {w.partOfSpeech && <span className={styles.posTag}>{w.partOfSpeech}</span>}{" "}
-                  {w.ipa && <span style={{ color: "var(--ink-muted, #55597a)" }}>{w.ipa}</span>}
-                  <div style={{ fontSize: "0.85rem", color: "var(--ink-muted, #55597a)" }}>{w.meaningVi}</div>
+                  {w.partOfSpeech && (
+                    <span className={styles.posTag}>{w.partOfSpeech}</span>
+                  )}{" "}
+                  {w.ipa && (
+                    <span style={{ color: "var(--ink-muted, #55597a)" }}>
+                      {w.ipa}
+                    </span>
+                  )}
+                  <div
+                    style={{
+                      fontSize: "0.85rem",
+                      color: "var(--ink-muted, #55597a)",
+                    }}
+                  >
+                    {w.meaningVi}
+                  </div>
                 </div>
                 {w.audioUrl && (
-                  <Button variant="secondary" size="sm" onClick={() => onPlayPronunciation(w.audioUrl)}>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => onPlayPronunciation(w.audioUrl)}
+                  >
                     Nghe lại
                   </Button>
                 )}
@@ -179,12 +209,21 @@ export function ShooterSummary({
                 <div>
                   <strong>{word.headword}</strong>{" "}
                   <span className={styles.mistakePill}>{mistakes} lỗi gõ</span>
-                  <div style={{ fontSize: "0.85rem", color: "var(--ink-muted, #55597a)" }}>
+                  <div
+                    style={{
+                      fontSize: "0.85rem",
+                      color: "var(--ink-muted, #55597a)",
+                    }}
+                  >
                     {word.meaningVi}
                   </div>
                 </div>
                 {word.audioUrl && (
-                  <Button variant="secondary" size="sm" onClick={() => onPlayPronunciation(word.audioUrl)}>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => onPlayPronunciation(word.audioUrl)}
+                  >
                     Nghe lại
                   </Button>
                 )}
@@ -199,7 +238,11 @@ export function ShooterSummary({
           Chơi lại ngay
         </Button>
         {summary.missedWords.length >= 2 && (
-          <Button variant="lime" size="lg" onClick={() => onPracticeMissed(summary.missedWords)}>
+          <Button
+            variant="lime"
+            size="lg"
+            onClick={() => onPracticeMissed(summary.missedWords)}
+          >
             Bắn lại riêng {summary.missedWords.length} từ vừa trượt
           </Button>
         )}

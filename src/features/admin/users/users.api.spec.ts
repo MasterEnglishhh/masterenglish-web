@@ -68,7 +68,10 @@ describe("users.api", () => {
     });
     expect(ok.ok).toBe(true);
     const params = new URL(calls[0].url, "http://x").searchParams;
-    assert.equal(new URL(calls[0].url, "http://x").pathname, "/api/v1/admin/users");
+    assert.equal(
+      new URL(calls[0].url, "http://x").pathname,
+      "/api/v1/admin/users"
+    );
     assert.equal(params.get("search"), "an");
     assert.equal(params.get("role"), null);
     assert.equal(params.get("status"), "LOCKED");
@@ -84,11 +87,16 @@ describe("users.api", () => {
       page: 1,
       pageSize: 10,
     });
-    assert.equal(new URL(calls[1].url, "http://x").searchParams.has("sortBy"), false);
+    assert.equal(
+      new URL(calls[1].url, "http://x").searchParams.has("sortBy"),
+      false
+    );
   });
 
   it("sends CSRF header and exact body shapes on role update and lock mutations", async () => {
-    const calls = mockFetch(() => new Response(JSON.stringify({}), { status: 200 }));
+    const calls = mockFetch(
+      () => new Response(JSON.stringify({}), { status: 200 })
+    );
 
     await updateAdminUserRoles("u1", ["LEARNER", "CONTENT_ADMIN"]);
     await lockAdminUser("u1", "Vi phạm điều khoản");

@@ -39,7 +39,12 @@ export function GoalMock() {
         onChange={(e) => setMinutes(Number(e.target.value))}
       />
       <label htmlFor={`${id}-date`}>Ngày thi dự kiến</label>
-      <input id={`${id}-date`} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+      <input
+        id={`${id}-date`}
+        type="date"
+        value={date}
+        onChange={(e) => setDate(e.target.value)}
+      />
     </div>
   );
 }

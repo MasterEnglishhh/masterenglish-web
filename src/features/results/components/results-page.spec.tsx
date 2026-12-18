@@ -27,15 +27,30 @@ vi.mock("@/features/practice", () => ({
   fetchResults: async () => ({ ok: true, data: {} }),
   fetchStatisticsOverview: async () => ({
     ok: false,
-    error: { code: "NOT_FOUND", message: "Chưa có thống kê.", status: 404, retryable: false },
+    error: {
+      code: "NOT_FOUND",
+      message: "Chưa có thống kê.",
+      status: 404,
+      retryable: false,
+    },
   }),
   fetchPartStatistics: async () => ({
     ok: false,
-    error: { code: "NOT_FOUND", message: "Chưa có thống kê.", status: 404, retryable: false },
+    error: {
+      code: "NOT_FOUND",
+      message: "Chưa có thống kê.",
+      status: 404,
+      retryable: false,
+    },
   }),
   fetchStatisticsTrends: async () => ({
     ok: false,
-    error: { code: "NOT_FOUND", message: "Chưa có thống kê.", status: 404, retryable: false },
+    error: {
+      code: "NOT_FOUND",
+      message: "Chưa có thống kê.",
+      status: 404,
+      retryable: false,
+    },
   }),
   fetchTopicStatistics: async () => ({
     ok: true,

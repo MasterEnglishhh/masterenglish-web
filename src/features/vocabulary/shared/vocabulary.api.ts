@@ -17,7 +17,12 @@ import type {
   WordSenseCardDto,
 } from "./vocabulary.model";
 
-function fail<T>(code: string, message: string, status: number, retryable = false): ApiResult<T> {
+function fail<T>(
+  code: string,
+  message: string,
+  status: number,
+  retryable = false
+): ApiResult<T> {
   return {
     ok: false,
     error: { code, message, status, retryable },
@@ -30,19 +35,32 @@ function toResult<T>(outcome: HttpOutcome<T>): ApiResult<T> {
   const { reason, status, problem } = outcome;
 
   if (reason === "csrf")
-    return fail("CSRF_UNAVAILABLE", "Không thể xác nhận phiên bảo mật. Vui lòng thử lại.", 403, true);
+    return fail(
+      "CSRF_UNAVAILABLE",
+      "Không thể xác nhận phiên bảo mật. Vui lòng thử lại.",
+      403,
+      true
+    );
   if (reason === "session")
-    return fail("UNAUTHENTICATED", "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.", 401);
+    return fail(
+      "UNAUTHENTICATED",
+      "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+      401
+    );
   if (reason === "network")
     return fail(
       "NETWORK_ERROR",
       "Không thể kết nối đến máy chủ. Vui lòng kiểm tra mạng và thử lại.",
       0,
-      true,
+      true
     );
 
   if (status === 403)
-    return fail(problem?.code ?? "ACCESS_DENIED", "Bạn không có quyền truy cập tính năng học tập này.", 403);
+    return fail(
+      problem?.code ?? "ACCESS_DENIED",
+      "Bạn không có quyền truy cập tính năng học tập này.",
+      403
+    );
 
   // RATE_LIMITED: máy chủ từ chối trước khi xử lý, nên chờ rồi thử lại là an toàn.
   if (status === 429) {
@@ -53,7 +71,7 @@ function toResult<T>(outcome: HttpOutcome<T>): ApiResult<T> {
         ? `Bạn thao tác quá nhanh. Vui lòng chờ ${seconds} giây rồi thử lại.`
         : "Bạn thao tác quá nhanh. Vui lòng chờ một lát rồi thử lại.",
       429,
-      true,
+      true
     );
   }
 
@@ -62,14 +80,14 @@ function toResult<T>(outcome: HttpOutcome<T>): ApiResult<T> {
       problem?.code ?? "CONFLICT",
       "Tiến độ đã thay đổi hoặc thẻ chưa đến hạn. Tải lại dữ liệu để tiếp tục.",
       409,
-      true,
+      true
     );
 
   if (status === 404)
     return fail(
       problem?.code ?? "RESOURCE_NOT_FOUND",
       "Nội dung này không còn khả dụng. Hãy tải lại danh sách.",
-      404,
+      404
     );
 
   return fail(
@@ -78,16 +96,19 @@ function toResult<T>(outcome: HttpOutcome<T>): ApiResult<T> {
       ? "Yêu cầu chưa hợp lệ. Hãy tải lại dữ liệu và thử lại."
       : "Dịch vụ học tập đang gián đoạn. Vui lòng thử lại sau.",
     status,
-    status >= 500,
+    status >= 500
   );
 }
 
 async function requestWithAuth<T>(
   path: string,
-  options?: Parameters<typeof requestJson>[1],
+  options?: Parameters<typeof requestJson>[1]
 ): Promise<ApiResult<T>> {
   return toResult(
-    await requestJson<T>(path, { ...options, validate: (value) => isVocabularyResponse(path, value) }),
+    await requestJson<T>(path, {
+      ...options,
+      validate: (value) => isVocabularyResponse(path, value),
+    })
   );
 }
 
@@ -110,15 +131,25 @@ export function fetchWords(params?: {
   if (params?.sortDirection) query.set("sortDirection", params.sortDirection);
 
   const qs = query.toString();
-  return requestWithAuth<PageResponse<WordListDto>>(`/api/v1/vocabulary/words${qs ? `?${qs}` : ""}`);
+  return requestWithAuth<PageResponse<WordListDto>>(
+    `/api/v1/vocabulary/words${qs ? `?${qs}` : ""}`
+  );
 }
 
-export function fetchWordDetail(wordId: string): Promise<ApiResult<WordDetailDto>> {
-  return requestWithAuth<WordDetailDto>(`/api/v1/vocabulary/words/${encodeURIComponent(wordId)}`);
+export function fetchWordDetail(
+  wordId: string
+): Promise<ApiResult<WordDetailDto>> {
+  return requestWithAuth<WordDetailDto>(
+    `/api/v1/vocabulary/words/${encodeURIComponent(wordId)}`
+  );
 }
 
-export function fetchSavedSenseIds(wordId: string): Promise<ApiResult<string[]>> {
-  return requestWithAuth<string[]>(`/api/v1/vocabulary/words/${encodeURIComponent(wordId)}/saved-senses`);
+export function fetchSavedSenseIds(
+  wordId: string
+): Promise<ApiResult<string[]>> {
+  return requestWithAuth<string[]>(
+    `/api/v1/vocabulary/words/${encodeURIComponent(wordId)}/saved-senses`
+  );
 }
 
 export function fetchDecks(params?: {
@@ -134,11 +165,17 @@ export function fetchDecks(params?: {
   if (params?.size != null) query.set("size", String(params.size));
 
   const qs = query.toString();
-  return requestWithAuth<PageResponse<DeckDto>>(`/api/v1/vocabulary/decks${qs ? `?${qs}` : ""}`);
+  return requestWithAuth<PageResponse<DeckDto>>(
+    `/api/v1/vocabulary/decks${qs ? `?${qs}` : ""}`
+  );
 }
 
-export function fetchDeckDetail(deckId: string): Promise<ApiResult<DeckDetailDto>> {
-  return requestWithAuth<DeckDetailDto>(`/api/v1/vocabulary/decks/${encodeURIComponent(deckId)}`);
+export function fetchDeckDetail(
+  deckId: string
+): Promise<ApiResult<DeckDetailDto>> {
+  return requestWithAuth<DeckDetailDto>(
+    `/api/v1/vocabulary/decks/${encodeURIComponent(deckId)}`
+  );
 }
 
 export function fetchDeckCards(
@@ -148,7 +185,7 @@ export function fetchDeckCards(
     partOfSpeech?: string;
     page?: number;
     size?: number;
-  },
+  }
 ): Promise<ApiResult<PageResponse<WordSenseCardDto>>> {
   const query = new URLSearchParams();
   if (params?.cefrLevel) query.set("cefrLevel", params.cefrLevel);
@@ -158,7 +195,7 @@ export function fetchDeckCards(
 
   const qs = query.toString();
   return requestWithAuth<PageResponse<WordSenseCardDto>>(
-    `/api/v1/vocabulary/decks/${encodeURIComponent(deckId)}/words${qs ? `?${qs}` : ""}`,
+    `/api/v1/vocabulary/decks/${encodeURIComponent(deckId)}/words${qs ? `?${qs}` : ""}`
   );
 }
 
@@ -173,21 +210,35 @@ export function fetchSavedWords(params?: {
   if (params?.size != null) query.set("size", String(params.size));
 
   const qs = query.toString();
-  return requestWithAuth<PageResponse<SavedWordDto>>(`/api/v1/vocabulary/saved-words${qs ? `?${qs}` : ""}`);
+  return requestWithAuth<PageResponse<SavedWordDto>>(
+    `/api/v1/vocabulary/saved-words${qs ? `?${qs}` : ""}`
+  );
 }
 
-export function saveWordSense(senseId: string, signal?: AbortSignal): Promise<ApiResult<void>> {
-  return requestWithAuth<void>(`/api/v1/vocabulary/saved-words/${encodeURIComponent(senseId)}`, {
-    method: "PUT",
-    signal,
-  });
+export function saveWordSense(
+  senseId: string,
+  signal?: AbortSignal
+): Promise<ApiResult<void>> {
+  return requestWithAuth<void>(
+    `/api/v1/vocabulary/saved-words/${encodeURIComponent(senseId)}`,
+    {
+      method: "PUT",
+      signal,
+    }
+  );
 }
 
-export function unsaveWordSense(senseId: string, signal?: AbortSignal): Promise<ApiResult<void>> {
-  return requestWithAuth<void>(`/api/v1/vocabulary/saved-words/${encodeURIComponent(senseId)}`, {
-    method: "DELETE",
-    signal,
-  });
+export function unsaveWordSense(
+  senseId: string,
+  signal?: AbortSignal
+): Promise<ApiResult<void>> {
+  return requestWithAuth<void>(
+    `/api/v1/vocabulary/saved-words/${encodeURIComponent(senseId)}`,
+    {
+      method: "DELETE",
+      signal,
+    }
+  );
 }
 
 export function fetchDueQueue(params?: {
@@ -199,12 +250,14 @@ export function fetchDueQueue(params?: {
   if (params?.limit != null) query.set("limit", String(params.limit));
 
   const qs = query.toString();
-  return requestWithAuth<DueQueueResponse>(`/api/v1/vocabulary/reviews/due${qs ? `?${qs}` : ""}`);
+  return requestWithAuth<DueQueueResponse>(
+    `/api/v1/vocabulary/reviews/due${qs ? `?${qs}` : ""}`
+  );
 }
 
 export function submitReview(
   payload: ReviewRequest,
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<ApiResult<ReviewResponse>> {
   return requestWithAuth<ReviewResponse>("/api/v1/vocabulary/reviews", {
     method: "POST",
@@ -215,10 +268,17 @@ export function submitReview(
 
 export function fetchPronunciationTicket(
   audioUrl: string,
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<ApiResult<{ url: string }>> {
-  const match = /^\/api\/v1\/vocabulary\/pronunciations\/([^/?#]+)(?:\?senseId=([^&?#]+))?$/.exec(audioUrl);
-  if (!match || !isUuid(match[1]) || (match[2] !== undefined && !isUuid(match[2]))) {
+  const match =
+    /^\/api\/v1\/vocabulary\/pronunciations\/([^/?#]+)(?:\?senseId=([^&?#]+))?$/.exec(
+      audioUrl
+    );
+  if (
+    !match ||
+    !isUuid(match[1]) ||
+    (match[2] !== undefined && !isUuid(match[2]))
+  ) {
     return Promise.resolve({
       ok: false,
       error: {
@@ -231,9 +291,12 @@ export function fetchPronunciationTicket(
   }
   const [, revisionId, senseId] = match;
   const query = senseId ? `?senseId=${senseId}` : "";
-  return requestWithAuth<{ url: string }>(`/api/v1/vocabulary/pronunciations/${revisionId}/ticket${query}`, {
-    signal,
-  });
+  return requestWithAuth<{ url: string }>(
+    `/api/v1/vocabulary/pronunciations/${revisionId}/ticket${query}`,
+    {
+      signal,
+    }
+  );
 }
 
 export function fetchReviewHistory(params?: {
@@ -245,10 +308,14 @@ export function fetchReviewHistory(params?: {
   if (params?.size != null) query.set("size", String(params.size));
   const qs = query.toString();
   return requestWithAuth<PageResponse<ReviewHistoryItemDto>>(
-    `/api/v1/vocabulary/reviews/history${qs ? `?${qs}` : ""}`,
+    `/api/v1/vocabulary/reviews/history${qs ? `?${qs}` : ""}`
   );
 }
 
-export function fetchLearningProgress(): Promise<ApiResult<LearningProgressResponse>> {
-  return requestWithAuth<LearningProgressResponse>("/api/v1/vocabulary/progress");
+export function fetchLearningProgress(): Promise<
+  ApiResult<LearningProgressResponse>
+> {
+  return requestWithAuth<LearningProgressResponse>(
+    "/api/v1/vocabulary/progress"
+  );
 }

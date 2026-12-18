@@ -19,7 +19,8 @@ const SHA = "a".repeat(64);
 
 test("media client calls all 6 AdminMediaController endpoints", async () => {
   const original = globalThis.fetch;
-  const calls: { method: string; url: string; contentType: string | null }[] = [];
+  const calls: { method: string; url: string; contentType: string | null }[] =
+    [];
   globalThis.fetch = vi.fn(
     async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
@@ -35,10 +36,9 @@ test("media client calls all 6 AdminMediaController endpoints", async () => {
         contentType: headers.get("Content-Type"),
       });
       if (url.includes("/assets/"))
-        return new Response(
-          JSON.stringify({ id: ASSET, status: "READY" }),
-          { status: 200 }
-        );
+        return new Response(JSON.stringify({ id: ASSET, status: "READY" }), {
+          status: 200,
+        });
       if (url.endsWith("/bytes"))
         return new Response(
           JSON.stringify({
@@ -113,15 +113,18 @@ test("stageMediaBytes từ chối response theo tên field cũ (stagedSizeBytes)
         { status: 200 }
       );
     return new Response(
-      JSON.stringify({ uploadRequestId: UP, stagedSizeBytes: 3, status: "STAGED" }),
+      JSON.stringify({
+        uploadRequestId: UP,
+        stagedSizeBytes: 3,
+        status: "STAGED",
+      }),
       { status: 200 }
     );
   });
   try {
     assert.equal(
-      (
-        await stageMediaBytes(UP, new Blob([new Uint8Array([1])]), "image/png")
-      ).ok,
+      (await stageMediaBytes(UP, new Blob([new Uint8Array([1])]), "image/png"))
+        .ok,
       false
     );
   } finally {
@@ -138,10 +141,19 @@ test("mediaSizeLimit: ảnh 5 MiB, âm thanh 20 MiB, loại khác không có gi�
 
 test("mediaFileProblem chặn tệp sai loại hoặc quá cỡ trước khi đặt chỗ upload", () => {
   assert.equal(mediaFileProblem({ type: "image/png", size: 5242880 }), null);
-  assert.match(mediaFileProblem({ type: "image/png", size: 5242881 }) ?? "", /5 MiB/);
+  assert.match(
+    mediaFileProblem({ type: "image/png", size: 5242881 }) ?? "",
+    /5 MiB/
+  );
   assert.equal(mediaFileProblem({ type: "audio/mpeg", size: 20971520 }), null);
-  assert.match(mediaFileProblem({ type: "audio/mpeg", size: 20971521 }) ?? "", /20 MiB/);
-  assert.match(mediaFileProblem({ type: "text/plain", size: 10 }) ?? "", /ảnh hoặc âm thanh/);
+  assert.match(
+    mediaFileProblem({ type: "audio/mpeg", size: 20971521 }) ?? "",
+    /20 MiB/
+  );
+  assert.match(
+    mediaFileProblem({ type: "text/plain", size: 10 }) ?? "",
+    /ảnh hoặc âm thanh/
+  );
 });
 
 test("thư viện media gọi đúng trang và từ chối phần tử sai hợp đồng", async () => {
@@ -149,7 +161,14 @@ test("thư viện media gọi đúng trang và từ chối phần tử sai hợp
   let url = "";
   globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
     url = String(input);
-    return Response.json({ items: [{ id: ASSET }], page: 0, size: 12, totalItems: 1, totalPages: 1, hasNext: false });
+    return Response.json({
+      items: [{ id: ASSET }],
+      page: 0,
+      size: 12,
+      totalItems: 1,
+      totalPages: 1,
+      hasNext: false,
+    });
   });
   try {
     const result = await fetchMediaAssets();
@@ -216,8 +235,14 @@ test("uploadMediaAsset polls when backend returns VERIFYING until READY", async 
   let completeUrl = "";
   const original = globalThis.fetch;
   globalThis.fetch = vi.fn(async (input: string | URL | Request) => {
-    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-    if (url.endsWith("/csrf")) return Response.json({ headerName: "X-XSRF-TOKEN", token: "csrf" });
+    const url =
+      typeof input === "string"
+        ? input
+        : input instanceof URL
+          ? input.href
+          : input.url;
+    if (url.endsWith("/csrf"))
+      return Response.json({ headerName: "X-XSRF-TOKEN", token: "csrf" });
     if (url.endsWith("/upload-requests"))
       return Response.json({
         uploadRequestId: UP,

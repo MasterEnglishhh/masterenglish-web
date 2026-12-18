@@ -24,7 +24,10 @@ import styles from "./typing-shooter.module.css";
 const EMPTY_FILTER = { q: "", level: "" };
 
 export function TypingShooterPage() {
-  const { data: libraryData, error: libraryError } = useDeckLibrary(EMPTY_FILTER, 0);
+  const { data: libraryData, error: libraryError } = useDeckLibrary(
+    EMPTY_FILTER,
+    0
+  );
   const decks = useMemo(() => libraryData?.decks?.items ?? [], [libraryData]);
 
   const [selectedDeckId, setSelectedDeckId] = useState("");
@@ -36,7 +39,11 @@ export function TypingShooterPage() {
   const [activeTheme, setActiveTheme] = useState<ShooterThemeId>("FISH_CATCH");
 
   const activeDeckId = selectedDeckId || decks[0]?.id || "";
-  const { words, isLoading: isLoadingWords, error: wordsError } = useShooterDeckSource(activeDeckId || null);
+  const {
+    words,
+    isLoading: isLoadingWords,
+    error: wordsError,
+  } = useShooterDeckSource(activeDeckId || null);
 
   const canvasHandleRef = useRef<ShooterCanvasHandle | null>(null);
   const mobileInputRef = useRef<HTMLInputElement | null>(null);
@@ -64,7 +71,8 @@ export function TypingShooterPage() {
     setAudioTheme,
     playPronunciation,
   } = useTypingShooter({
-    onShot: (x, y, isOverdrive) => canvasHandleRef.current?.spawnShot(x, y, isOverdrive),
+    onShot: (x, y, isOverdrive) =>
+      canvasHandleRef.current?.spawnShot(x, y, isOverdrive),
     onExplosion: (x, y, points, isPowerUp) =>
       canvasHandleRef.current?.spawnExplosion(x, y, points, isPowerUp),
     onEmpWave: () => canvasHandleRef.current?.spawnEmpWave(),
@@ -73,7 +81,9 @@ export function TypingShooterPage() {
 
   const pickRotatingTheme = (prev: ShooterThemeId): ShooterThemeId => {
     if (themeQueueRef.current.length === 0) {
-      themeQueueRef.current = createThemeQueue(hasPlayedRef.current ? prev : undefined);
+      themeQueueRef.current = createThemeQueue(
+        hasPlayedRef.current ? prev : undefined
+      );
     }
     hasPlayedRef.current = true;
     return themeQueueRef.current.shift() ?? "FISH_CATCH";
@@ -82,7 +92,8 @@ export function TypingShooterPage() {
   const handleStart = (customWords?: ShooterWordItem[]) => {
     const pool = customWords && customWords.length > 0 ? customWords : words;
     if (pool.length === 0) return;
-    const nextTheme = themeChoice === "AUTO" ? pickRotatingTheme(activeTheme) : themeChoice;
+    const nextTheme =
+      themeChoice === "AUTO" ? pickRotatingTheme(activeTheme) : themeChoice;
     setActiveTheme(nextTheme);
     setAudioTheme(nextTheme);
     startSession(pool, mode, difficulty, activeDeckId || undefined);
@@ -90,7 +101,11 @@ export function TypingShooterPage() {
 
   const focusMobileInput = (e?: MouseEvent<HTMLElement>) => {
     if (phase !== "PLAYING") return;
-    if (e && e.target instanceof Element && e.target.closest("button, a, input")) {
+    if (
+      e &&
+      e.target instanceof Element &&
+      e.target.closest("button, a, input")
+    ) {
       return;
     }
     mobileInputRef.current?.focus({ preventScroll: true });
@@ -99,7 +114,9 @@ export function TypingShooterPage() {
   const isInArena = phase === "PLAYING" || phase === "PAUSED";
 
   return (
-    <main className={`${styles.wrapper} ${isInArena ? styles.wrapperPlaying : ""}`}>
+    <main
+      className={`${styles.wrapper} ${isInArena ? styles.wrapperPlaying : ""}`}
+    >
       <header className={styles.header}>
         <div className={styles.headerBrand}>
           <span className={styles.headerIconBadge} aria-hidden="true">
@@ -108,11 +125,15 @@ export function TypingShooterPage() {
           <div>
             <h1 className={styles.title}>Word Strike — Xạ thủ Từ vựng</h1>
             <p className={styles.subtitle}>
-              Luyện phản xạ gõ và ghi nhớ chủ động trên chính bộ thẻ MasterEnglish của bạn.
+              Luyện phản xạ gõ và ghi nhớ chủ động trên chính bộ thẻ
+              MasterEnglish của bạn.
             </p>
           </div>
         </div>
-        <Link href="/learn/vocabulary" className={buttonVariants({ variant: "secondary", size: "md" })}>
+        <Link
+          href="/learn/vocabulary"
+          className={buttonVariants({ variant: "secondary", size: "md" })}
+        >
           ← Quay lại Từ vựng
         </Link>
       </header>
@@ -175,25 +196,36 @@ export function TypingShooterPage() {
 
           {hud.countdownRemainingMs > 0 && (
             <div className={styles.countdownOverlay} aria-live="assertive">
-              <span className={styles.countdownNumber}>{Math.ceil(hud.countdownRemainingMs / 800)}</span>
-              <span className={styles.countdownSub}>Đặt tay lên bàn phím...</span>
+              <span className={styles.countdownNumber}>
+                {Math.ceil(hud.countdownRemainingMs / 800)}
+              </span>
+              <span className={styles.countdownSub}>
+                Đặt tay lên bàn phím...
+              </span>
             </div>
           )}
 
-          {hud.waveBannerText && <div className={styles.bannerOverlay}>{hud.waveBannerText}</div>}
+          {hud.waveBannerText && (
+            <div className={styles.bannerOverlay}>{hud.waveBannerText}</div>
+          )}
 
-          {hud.powerUpBannerText && <div className={styles.powerUpToast}>{hud.powerUpBannerText}</div>}
+          {hud.powerUpBannerText && (
+            <div className={styles.powerUpToast}>{hud.powerUpBannerText}</div>
+          )}
 
           {hud.lockedWord && (
             <div className={styles.focusMeaningBar}>
-              <span className={styles.focusMeaningPos}>{hud.lockedWord.partOfSpeech}</span>
+              <span className={styles.focusMeaningPos}>
+                {hud.lockedWord.partOfSpeech}
+              </span>
               <span>{hud.lockedWord.meaningVi}</span>
             </div>
           )}
 
           {hud.lastMissedWord && (
             <div className={styles.missedToast}>
-              Trượt: {hud.lastMissedWord.headword} — {hud.lastMissedWord.meaningVi}
+              Trượt: {hud.lastMissedWord.headword} —{" "}
+              {hud.lastMissedWord.meaningVi}
             </div>
           )}
 
@@ -207,7 +239,9 @@ export function TypingShooterPage() {
             <button
               type="button"
               className={styles.mobileKeyboardBtn}
-              onClick={() => mobileInputRef.current?.focus({ preventScroll: true })}
+              onClick={() =>
+                mobileInputRef.current?.focus({ preventScroll: true })
+              }
             >
               <Keyboard size={15} aria-hidden="true" />
               <span>Mở bàn phím</span>
@@ -217,7 +251,9 @@ export function TypingShooterPage() {
           {phase === "PAUSED" && (
             <div className={styles.pauseOverlay}>
               <h2 style={{ margin: 0 }}>Đang tạm dừng</h2>
-              <p className={styles.pauseHint}>Nhấn Esc hoặc Enter để tiếp tục</p>
+              <p className={styles.pauseHint}>
+                Nhấn Esc hoặc Enter để tiếp tục
+              </p>
               <div className={styles.actionsRow}>
                 <Button variant="primary" size="lg" onClick={resumeSession}>
                   Tiếp tục bắn

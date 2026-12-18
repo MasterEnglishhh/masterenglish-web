@@ -78,8 +78,12 @@ async function submit(page: Page) {
     .getByRole("button", { name: "Xác nhận nộp bài", exact: true })
     .click();
   await expect(page).toHaveURL(/\/learn\/results\?.*attempt=/);
-  await page.getByRole("button", { name: "Xem điểm & đáp án chi tiết", exact: true }).click();
-  await expect(page.getByRole("group", { name: "Lọc câu trả lời", exact: true })).toBeVisible();
+  await page
+    .getByRole("button", { name: "Xem điểm & đáp án chi tiết", exact: true })
+    .click();
+  await expect(
+    page.getByRole("group", { name: "Lọc câu trả lời", exact: true })
+  ).toBeVisible();
   await expect(page.getByText(/Đáp án đúng:/).first()).toBeVisible();
 }
 
@@ -99,10 +103,15 @@ test("grammar thật: lesson, save bị mất phản hồi, replay đúng key, r
   const complete = page.getByRole("button", {
     name: /Hoàn thành bài học|Đã hoàn thành bài học/,
   });
-  await expect.poll(async () =>
-    await complete.isEnabled() ||
-    await page.getByRole("button", { name: "Đã hoàn thành bài học", exact: true }).count() > 0
-  ).toBeTruthy();
+  await expect
+    .poll(
+      async () =>
+        (await complete.isEnabled()) ||
+        (await page
+          .getByRole("button", { name: "Đã hoàn thành bài học", exact: true })
+          .count()) > 0
+    )
+    .toBeTruthy();
   if (await complete.isEnabled()) await complete.click();
   await expect(
     page.getByRole("button", { name: "Đã hoàn thành bài học", exact: true })
@@ -182,9 +191,7 @@ test("TOEIC thật: catalog, tiếp tục lượt đã lưu và kết quả khô
     page.getByRole("link", { name: "Chi tiết" }).first()
   ).toBeVisible();
   await page.goto(`/learn/toeic?set=${fixture.toeicSetId}`);
-  await page
-    .getByRole("button", { name: "LUYỆN TẬP", exact: true })
-    .click();
+  await page.getByRole("button", { name: "LUYỆN TẬP", exact: true }).click();
   await expect(page).toHaveURL(/\/learn\/practice\?attempt=/);
   await page.getByRole("radio").first().check();
   await expect(
@@ -250,7 +257,10 @@ test("admin thật: xem deliveries/rules/history và lưu quy tắc bằng API",
     page.getByRole("heading", { name: "Quản trị thông báo", exact: true })
   ).toBeVisible();
   await page.getByRole("button", { name: "Quy tắc", exact: true }).click();
-  await page.getByRole("button", { name: /^Chỉnh sửa / }).first().click();
+  await page
+    .getByRole("button", { name: /^Chỉnh sửa / })
+    .first()
+    .click();
   const save = page
     .getByRole("button", { name: "Lưu quy tắc", exact: true })
     .first();
@@ -332,9 +342,15 @@ test("bài luyện thật: chặn rời khi chưa lưu, đồng bộ rồi tiế
     ).toBeVisible();
     await page.goBack({ timeout: 1500 }).catch(() => {});
     await expect(page).toHaveURL(/\/learn\/grammar/);
-    await page.getByRole("link", { name: "Kết quả", exact: true }).first().click();
+    await page
+      .getByRole("link", { name: "Kết quả", exact: true })
+      .first()
+      .click();
     await expect(page).toHaveURL(/\/learn\/results/);
-    await page.getByRole("link", { name: "Tiếp tục làm bài", exact: true }).first().click();
+    await page
+      .getByRole("link", { name: "Tiếp tục làm bài", exact: true })
+      .first()
+      .click();
     await page.getByRole("button", { name: "Tiếp →", exact: true }).click();
     await expect(
       page

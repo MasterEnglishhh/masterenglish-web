@@ -2,7 +2,8 @@ export type ShooterMode = "SPEED_STRIKE" | "RECALL_RAIN" | "ENDLESS";
 
 export type ShooterDifficulty = "RELAXED" | "STANDARD" | "HARD";
 
-export type EnemyKind = "SCOUT" | "CRUISER" | "CIPHER" | "CARRIER" | "SUPPLY_DRONE";
+export type EnemyKind =
+  "SCOUT" | "CRUISER" | "CIPHER" | "CARRIER" | "SUPPLY_DRONE";
 
 export type PowerUpType = "FREEZE" | "SHIELD" | "FOCUS_LENS";
 

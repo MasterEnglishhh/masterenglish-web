@@ -52,7 +52,11 @@ export function WordSaveButton({
         aria-pressed={saved}
         onClick={() => void toggle()}
       >
-        {saved ? <Check size={15} aria-hidden="true" /> : <Bookmark size={15} aria-hidden="true" />}
+        {saved ? (
+          <Check size={15} aria-hidden="true" />
+        ) : (
+          <Bookmark size={15} aria-hidden="true" />
+        )}
         {busy
           ? "Đang cập nhật..."
           : initialSaved === undefined

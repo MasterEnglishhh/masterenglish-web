@@ -41,7 +41,9 @@ export interface UserFilterState {
   sort?: "createdAt,desc" | "createdAt,asc" | "email,asc" | "email,desc";
 }
 
-const isoDateString = z.string().refine((value) => Number.isFinite(Date.parse(value)));
+const isoDateString = z
+  .string()
+  .refine((value) => Number.isFinite(Date.parse(value)));
 const nonNegativeInt = z.number().int().min(0);
 
 export const adminUserSchema: z.ZodType<AdminUser> = z.object({
@@ -61,20 +63,25 @@ export const adminUserSchema: z.ZodType<AdminUser> = z.object({
   lockedUntil: isoDateString.nullish(),
 });
 
-export const adminUserPageSchema: z.ZodType<PageResponse<AdminUser>> = z.object({
-  items: z.array(adminUserSchema),
-  page: nonNegativeInt,
-  size: nonNegativeInt,
-  totalItems: nonNegativeInt,
-  totalPages: nonNegativeInt,
-  hasNext: z.boolean(),
-});
+export const adminUserPageSchema: z.ZodType<PageResponse<AdminUser>> = z.object(
+  {
+    items: z.array(adminUserSchema),
+    page: nonNegativeInt,
+    size: nonNegativeInt,
+    totalItems: nonNegativeInt,
+    totalPages: nonNegativeInt,
+    hasNext: z.boolean(),
+  }
+);
 
 export const adminMessageSchema = z.object({
   message: z.string(),
 });
 
-export const ROLE_BADGE_VARIANT: Record<UserRole, "indigo" | "warning" | "neutral"> = {
+export const ROLE_BADGE_VARIANT: Record<
+  UserRole,
+  "indigo" | "warning" | "neutral"
+> = {
   SYSTEM_ADMIN: "indigo",
   CONTENT_ADMIN: "warning",
   LEARNER: "neutral",

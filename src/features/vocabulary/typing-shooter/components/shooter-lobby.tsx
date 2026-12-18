@@ -1,9 +1,20 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { BookOpen, Check, Gamepad2, Gauge, Map as MapIcon, Rocket } from "lucide-react";
+import {
+  BookOpen,
+  Check,
+  Gamepad2,
+  Gauge,
+  Map as MapIcon,
+  Rocket,
+} from "lucide-react";
 import type { TypingSessionSummaryDto } from "../api/typing-shooter.api";
-import type { ShooterDifficulty, ShooterMode, ShooterThemeChoice } from "../model/typing-shooter";
+import type {
+  ShooterDifficulty,
+  ShooterMode,
+  ShooterThemeChoice,
+} from "../model/typing-shooter";
 import type { DeckDto } from "../../shared/vocabulary.model";
 import styles from "./typing-shooter.module.css";
 
@@ -60,7 +71,9 @@ export function ShooterLobby({
           >
             {decks.map((deck) => {
               const countTag = `(${deck.cardCount} từ)`;
-              const label = deck.title.includes(countTag) ? deck.title : `${deck.title} ${countTag}`;
+              const label = deck.title.includes(countTag)
+                ? deck.title
+                : `${deck.title} ${countTag}`;
               return (
                 <option key={deck.id} value={deck.id}>
                   {label}
@@ -117,7 +130,10 @@ export function ShooterLobby({
                 className={`${styles.optionCard} ${m.toneClass} ${isActive ? m.activeClass : ""}`}
               >
                 {isActive && (
-                  <span className={styles.selectedCornerBadge} aria-hidden="true">
+                  <span
+                    className={styles.selectedCornerBadge}
+                    aria-hidden="true"
+                  >
                     <Check size={12} strokeWidth={3} />
                   </span>
                 )}
@@ -153,12 +169,19 @@ export function ShooterLobby({
               >
                 <div
                   className={`${styles.mapCardBg} ${t.bgImage ? "" : styles.mapCardAutoBg}`}
-                  style={t.bgImage ? { backgroundImage: `url(${t.bgImage})` } : undefined}
+                  style={
+                    t.bgImage
+                      ? { backgroundImage: `url(${t.bgImage})` }
+                      : undefined
+                  }
                   aria-hidden="true"
                 />
                 <div className={styles.mapCardScrim} aria-hidden="true" />
                 {isActive && (
-                  <span className={styles.selectedCornerBadge} aria-hidden="true">
+                  <span
+                    className={styles.selectedCornerBadge}
+                    aria-hidden="true"
+                  >
                     <Check size={12} strokeWidth={3} />
                   </span>
                 )}
@@ -182,7 +205,11 @@ export function ShooterLobby({
           onClick={onStart}
         >
           <Rocket size={18} />
-          <span>{isLoadingWords ? "Đang nạp từ vựng..." : `Bắt đầu bắn (${wordCount} từ sẵn sàng)`}</span>
+          <span>
+            {isLoadingWords
+              ? "Đang nạp từ vựng..."
+              : `Bắt đầu bắn (${wordCount} từ sẵn sàng)`}
+          </span>
         </Button>
         <div className={styles.shortcutRow}>
           <span>

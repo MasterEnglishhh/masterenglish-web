@@ -12,12 +12,13 @@ export function drawOceanBackground(
   timeSec: number,
   isOverdrive: boolean,
   reducedMotion: boolean,
-  bgImg?: HTMLImageElement | null,
+  bgImg?: HTMLImageElement | null
 ): void {
   if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
     ctx.drawImage(bgImg, 0, 0, w, h);
   } else {
-    const [topColor, bottomColor] = theme.palettes[(wave - 1) % theme.palettes.length];
+    const [topColor, bottomColor] =
+      theme.palettes[(wave - 1) % theme.palettes.length];
     const grad = ctx.createLinearGradient(0, 0, 0, h);
     grad.addColorStop(0, topColor);
     grad.addColorStop(1, bottomColor);
@@ -47,7 +48,7 @@ export function drawMascotSubmarine(
   angle: number,
   recoilPx: number,
   muzzleFlash: number,
-  movePhase: number,
+  movePhase: number
 ): void {
   ctx.save();
   ctx.translate(x, y);
@@ -113,7 +114,10 @@ export function drawMascotSubmarine(
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(wx, 18.5);
-    ctx.lineTo(wx + Math.cos(movePhase + i) * 3.5, 18.5 + Math.sin(movePhase + i) * 3.5);
+    ctx.lineTo(
+      wx + Math.cos(movePhase + i) * 3.5,
+      18.5 + Math.sin(movePhase + i) * 3.5
+    );
     ctx.stroke();
   }
 

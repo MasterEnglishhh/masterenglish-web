@@ -11,14 +11,27 @@ import { VoiceRecorder } from "../voice/voice-recorder";
 import { WordSaveButton } from "./word-save-button";
 import { styles } from "../shared/vocabulary-styles";
 
-export function WordDetail({ wordId, back, retry }: { wordId: string; back: () => void; retry: () => void }) {
+export function WordDetail({
+  wordId,
+  back,
+  retry,
+}: {
+  wordId: string;
+  back: () => void;
+  retry: () => void;
+}) {
   const { data, saved, error, warning } = useWordDetail(wordId);
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [wordId]);
   return (
     <div className={styles.detail}>
-      <Button type="button" variant="link" className="voc-textButton" onClick={back}>
+      <Button
+        type="button"
+        variant="link"
+        className="voc-textButton"
+        onClick={back}
+      >
         <ArrowLeft size={17} />
         Quay lại danh sách
       </Button>
@@ -45,7 +58,11 @@ export function WordDetail({ wordId, back, retry }: { wordId: string; back: () =
           {warning && (
             <div role="alert" className={styles.error}>
               {warning}
-              <Button variant="secondary" className="voc-secondary" onClick={retry}>
+              <Button
+                variant="secondary"
+                className="voc-secondary"
+                onClick={retry}
+              >
                 Tải lại
               </Button>
             </div>
@@ -53,7 +70,10 @@ export function WordDetail({ wordId, back, retry }: { wordId: string; back: () =
           {data.senses.map((sense, index) => (
             <article key={sense.id} className={styles.senseCard}>
               <div className={styles.badges}>
-                <span className={cn(styles.badge, styles.level)} data-level={sense.cefrLevel}>
+                <span
+                  className={cn(styles.badge, styles.level)}
+                  data-level={sense.cefrLevel}
+                >
                   {sense.cefrLevel}
                 </span>
                 <span className={styles.badge}>

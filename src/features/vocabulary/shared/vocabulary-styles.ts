@@ -20,7 +20,8 @@ export const styles = {
     "voc-inputWrap relative [&_svg]:absolute [&_svg]:[left:15px] [&_svg]:[top:14px] [&_svg]:[color:#8a8ba0] [&_svg]:pointer-events-none [&_input]:[padding-left:42px]",
   resultBar:
     "voc-resultBar flex items-center justify-between gap-[16px] [margin:24px_0_16px] [&_h2]:m-0 [&_h2]:[font-size:1.25rem] [&_h2]:font-black [&_p]:m-0 [&_p]:[color:var(--text-muted)] [&_p]:text-[14px] [&_p]:font-semibold [&_p]:[line-height:1.6] [@media(max-width:680px)]:items-start",
-  muted: "voc-muted m-0 [color:var(--text-muted)] text-[14px] font-semibold [line-height:1.6]",
+  muted:
+    "voc-muted m-0 [color:var(--text-muted)] text-[14px] font-semibold [line-height:1.6]",
   wordGrid:
     "voc-wordGrid grid [grid-template-columns:repeat(3,_minmax(0,_1fr))] gap-[18px] [@media(max-width:1250px)]:[grid-template-columns:repeat(2,_minmax(0,_1fr))] [@media(max-width:680px)]:[grid-template-columns:1fr]",
   wordCard:
@@ -35,7 +36,8 @@ export const styles = {
     "voc-badge [padding:2px_10px] [border-radius:var(--radius-pill)] [background:var(--lavender)] [color:var(--indigo-deep)] text-[12px] font-extrabold [line-height:1.6]",
   level:
     "voc-level [background:var(--lime)] [color:var(--ink)] [&[data-level=B2]]:[background:var(--peach)] [&[data-level=C1]]:[background:var(--peach)] [&[data-level=C2]]:[background:var(--peach)]",
-  cardFooter: "voc-cardFooter flex flex-wrap items-center justify-between gap-[8px] [margin-top:auto]",
+  cardFooter:
+    "voc-cardFooter flex flex-wrap items-center justify-between gap-[8px] [margin-top:auto]",
   notice:
     "voc-notice flex flex-wrap items-center gap-[12px] [margin:18px_0] [padding:14px_18px] [border-radius:var(--radius-md)] text-[14px] font-semibold [line-height:1.6] [border:1px_solid_rgba(90,_84,_232,_0.18)] [background:rgba(222,_219,_253,_0.55)] [color:var(--text-muted)]",
   error:
@@ -64,7 +66,8 @@ export const styles = {
   study: "voc-study max-w-[850px] [margin:20px_auto]",
   studyHeading:
     "voc-studyHeading flex items-center justify-between gap-[16px] [margin:20px_0_14px] [&_h2]:m-0 [&_h2]:[font-size:1.25rem] [&_h2]:font-black [&_h2]:[line-height:1.45]",
-  counter: "voc-counter [color:var(--text-muted)] text-[13px] font-extrabold whitespace-nowrap",
+  counter:
+    "voc-counter [color:var(--text-muted)] text-[13px] font-extrabold whitespace-nowrap",
   progress:
     "voc-progress h-[10px] mb-[20px] overflow-hidden rounded-[99px] [background:rgba(32,_34,_59,_0.08)] [&>span]:block [&>span]:[height:100%] [&>span]:[border-radius:inherit] [&>span]:[background:linear-gradient(90deg,_var(--indigo),_var(--indigo-soft))] [&>span]:[transition:width_0.4s_var(--ease)]",
   studyTools:
@@ -103,5 +106,6 @@ export const styles = {
   finishedMascot: "voc-finishedMascot w-[130px] mb-[6px]",
   summary:
     "voc-summary flex flex-wrap justify-center [gap:18px_36px] [margin:24px_0] [&_strong]:block [&_strong]:[font-size:1.875rem] [&_strong]:font-black [&_span]:[color:var(--text-muted)] [&_span]:text-[13px] [&_span]:font-bold",
-  finishedActions: "voc-finishedActions flex flex-wrap justify-center gap-[10px]",
+  finishedActions:
+    "voc-finishedActions flex flex-wrap justify-center gap-[10px]",
 } as const;

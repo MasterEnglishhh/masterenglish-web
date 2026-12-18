@@ -3,14 +3,13 @@ import type {
   ImportJobView,
   ImportReviewItem,
 } from "./import.model";
-import type { ContentItem, ContentModule } from "../content/model/content.model";
+import type {
+  ContentItem,
+  ContentModule,
+} from "../content/model/content.model";
 
 export type ImportTrack =
-  | "GRAMMAR"
-  | "TOEIC_P5"
-  | "TOEIC_P7"
-  | "TOEIC_ALL"
-  | "VOCABULARY";
+  "GRAMMAR" | "TOEIC_P5" | "TOEIC_P7" | "TOEIC_ALL" | "VOCABULARY";
 
 export interface TrackConfig {
   label: string;
@@ -95,7 +94,7 @@ export const IMPORT_TRACKS: Record<ImportTrack, TrackConfig> = {
 };
 
 export function summarizeRevisionStatuses(
-  rows: ImportJobRowView[],
+  rows: ImportJobRowView[]
 ): Record<string, number> {
   const counts: Record<string, number> = {};
   for (const row of rows) {
@@ -120,7 +119,7 @@ export function toImportModalItem(
   item: ImportReviewItem,
   row: ImportJobRowView,
   job: ImportJobView,
-  authorName: string,
+  authorName: string
 ): ContentItem {
   const rawType =
     item.contentType ??

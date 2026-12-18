@@ -54,7 +54,9 @@ export function FlipCardDemo({ compact = false }: { compact?: boolean }) {
           type="button"
           className={`lp-flipcard ${flipped ? "is-flipped" : ""} ${flying !== null ? FLY_CLASS[flying] : ""}`}
           aria-pressed={flipped}
-          aria-label={flipped ? "Xem lại mặt trước thẻ" : "Lật thẻ xem nghĩa tiếng Việt"}
+          aria-label={
+            flipped ? "Xem lại mặt trước thẻ" : "Lật thẻ xem nghĩa tiếng Việt"
+          }
           onClick={() => setFlipped((f) => !f)}
         >
           <span className="lp-flipface lp-flipfront">
@@ -70,7 +72,9 @@ export function FlipCardDemo({ compact = false }: { compact?: boolean }) {
           </span>
         </button>
       </div>
-      <p className="lp-flip-hint">{flipped ? "Bạn nhớ từ này đến đâu?" : "Bấm vào thẻ để lật."}</p>
+      <p className="lp-flip-hint">
+        {flipped ? "Bạn nhớ từ này đến đâu?" : "Bấm vào thẻ để lật."}
+      </p>
       <div className="lp-rates">
         {RATINGS.map((r, i) => (
           <button

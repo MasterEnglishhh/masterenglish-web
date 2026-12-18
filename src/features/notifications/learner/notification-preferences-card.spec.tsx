@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { beforeEach, describe, it, vi } from "vitest";
 import type { ApiResult } from "@/lib/http/result";
 import type {
@@ -32,7 +38,7 @@ const preferences: NotificationPreferences = {
 
 let fetchPreferencesHandler: () => Promise<ApiResult<NotificationPreferences>>;
 let updatePreferencesHandler: (
-  body: NotificationPreferencesInput,
+  body: NotificationPreferencesInput
 ) => Promise<ApiResult<NotificationPreferences>>;
 
 vi.mock("@/features/auth", () => ({
@@ -58,7 +64,7 @@ describe("NotificationPreferencesCard", () => {
   async function renderLoaded() {
     const view = render(<NotificationPreferencesCard />);
     await waitFor(() =>
-      assert.ok(view.container.querySelector('input[name="quietHoursStart"]')),
+      assert.ok(view.container.querySelector('input[name="quietHoursStart"]'))
     );
     return view;
   }
@@ -74,7 +80,9 @@ describe("NotificationPreferencesCard", () => {
     };
 
     const { container } = await renderLoaded();
-    fireEvent.change(inputByName(container, "quietHoursEnd"), { target: { value: "" } });
+    fireEvent.change(inputByName(container, "quietHoursEnd"), {
+      target: { value: "" },
+    });
     fireEvent.submit(container.querySelector("form")!);
 
     assert.equal(saves, 0);

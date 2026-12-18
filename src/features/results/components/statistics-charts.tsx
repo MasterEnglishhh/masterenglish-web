@@ -16,7 +16,7 @@ export function AccuracyGauge({
   const dashOffset = arcLength - (arcLength * safePercent) / 100;
 
   return (
-    <div className="flex flex-col items-center justify-center gap-2 rounded-card-md border border-border-subtle bg-[var(--glass-bg-solid)] p-4">
+    <div className="rounded-card-md border-border-subtle flex flex-col items-center justify-center gap-2 border bg-[var(--glass-bg-solid)] p-4">
       <svg
         viewBox="0 0 160 95"
         className="h-[110px] w-[170px] overflow-visible"
@@ -62,7 +62,7 @@ export function AccuracyGauge({
           {insufficientData || percent === null ? "—" : `${safePercent}%`}
         </text>
       </svg>
-      <span className="m-0 text-[0.9rem] text-text-muted">
+      <span className="text-text-muted m-0 text-[0.9rem]">
         {insufficientData || percent === null
           ? "Làm thêm bài để tính tỷ lệ chính xác"
           : safePercent >= 70
@@ -123,7 +123,7 @@ export function TrendLineChart({
     <div className="w-full overflow-x-auto">
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="block h-auto w-full min-w-[480px] rounded-card-md border border-border-subtle bg-[var(--glass-bg-solid)] px-2 pt-3 pb-1"
+        className="rounded-card-md border-border-subtle block h-auto w-full min-w-[480px] border bg-[var(--glass-bg-solid)] px-2 pt-3 pb-1"
         role="img"
         aria-label="Biểu đồ đường xu hướng độ chính xác theo thời gian"
       >

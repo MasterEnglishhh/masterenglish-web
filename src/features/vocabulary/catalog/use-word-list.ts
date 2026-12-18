@@ -44,7 +44,11 @@ export function useWordList({ mode, page, filter, changePage }: Options) {
         setError(result.error.message);
         return;
       }
-      if (page > 0 && result.data.items.length === 0 && page >= result.data.totalPages) {
+      if (
+        page > 0 &&
+        result.data.items.length === 0 &&
+        page >= result.data.totalPages
+      ) {
         changePage(Math.max(0, result.data.totalPages - 1));
         return;
       }

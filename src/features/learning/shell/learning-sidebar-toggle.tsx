@@ -44,13 +44,15 @@ export function LearningSidebarToggle() {
     window.dispatchEvent(new Event(CHANGE_EVENT));
   }
 
-  const label = collapsed ? "Mở rộng thanh điều hướng" : "Thu gọn thanh điều hướng";
+  const label = collapsed
+    ? "Mở rộng thanh điều hướng"
+    : "Thu gọn thanh điều hướng";
 
   return (
     <button
       ref={btnRef}
       type="button"
-      className="grid size-9 flex-none cursor-pointer place-items-center rounded-xl border border-border-subtle bg-[var(--glass-bg)] p-0 text-text-muted transition-colors hover:border-indigo hover:bg-white hover:text-indigo"
+      className="border-border-subtle text-text-muted hover:border-indigo hover:text-indigo grid size-9 flex-none cursor-pointer place-items-center rounded-xl border bg-[var(--glass-bg)] p-0 transition-colors hover:bg-white"
       onClick={toggle}
       aria-expanded={!collapsed}
       aria-label={label}

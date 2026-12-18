@@ -5,20 +5,28 @@ import type { ApiResult } from "@/lib/http/result";
 import type { StudySession, StudySource } from "./study-session.api";
 import { useStudySession } from "./use-study-session";
 
-let startHandler: (sourceType: StudySource, id: string) => Promise<ApiResult<StudySession>>;
+let startHandler: (
+  sourceType: StudySource,
+  id: string
+) => Promise<ApiResult<StudySession>>;
 let heartbeatHandler: (
   id: string,
-  body: { creditToken: string; version: number; active: boolean },
+  body: { creditToken: string; version: number; active: boolean }
 ) => Promise<ApiResult<StudySession>>;
-let closeHandler: (id: string, creditToken: string) => Promise<ApiResult<StudySession>>;
+let closeHandler: (
+  id: string,
+  creditToken: string
+) => Promise<ApiResult<StudySession>>;
 
 vi.mock("./study-session.api", () => ({
-  startStudySession: (sourceType: StudySource, id: string) => startHandler(sourceType, id),
+  startStudySession: (sourceType: StudySource, id: string) =>
+    startHandler(sourceType, id),
   heartbeatStudySession: (
     id: string,
-    body: { creditToken: string; version: number; active: boolean },
+    body: { creditToken: string; version: number; active: boolean }
   ) => heartbeatHandler(id, body),
-  closeStudySession: (id: string, creditToken: string) => closeHandler(id, creditToken),
+  closeStudySession: (id: string, creditToken: string) =>
+    closeHandler(id, creditToken),
 }));
 
 const sessionData: StudySession = {
@@ -35,7 +43,12 @@ describe("useStudySession & study-session.api", () => {
     startHandler = async () => ({ ok: true, data: sessionData });
     heartbeatHandler = async () => ({
       ok: false,
-      error: { code: "CONFLICT", message: "conflict", status: 409, retryable: false },
+      error: {
+        code: "CONFLICT",
+        message: "conflict",
+        status: 409,
+        retryable: false,
+      },
     });
     closeHandler = async () => ({ ok: true, data: sessionData });
   });
@@ -53,7 +66,11 @@ describe("useStudySession & study-session.api", () => {
       value: "visible",
     });
 
-    const calls: Array<{ creditToken: string; version: number; active: boolean }> = [];
+    const calls: Array<{
+      creditToken: string;
+      version: number;
+      active: boolean;
+    }> = [];
     let release!: (value: ApiResult<StudySession>) => void;
     heartbeatHandler = async (_id, input) => {
       calls.push(input);
@@ -63,7 +80,7 @@ describe("useStudySession & study-session.api", () => {
     };
 
     const { result, unmount } = renderHook(() =>
-      useStudySession("LESSON", "10000000-0000-0000-0000-000000000001"),
+      useStudySession("LESSON", "10000000-0000-0000-0000-000000000001")
     );
 
     await act(async () => {
@@ -81,7 +98,12 @@ describe("useStudySession & study-session.api", () => {
     await act(async () => {
       release({
         ok: false,
-        error: { code: "CONFLICT", message: "conflict", status: 409, retryable: false },
+        error: {
+          code: "CONFLICT",
+          message: "conflict",
+          status: 409,
+          retryable: false,
+        },
       });
     });
 
@@ -115,7 +137,7 @@ describe("useStudySession & study-session.api", () => {
     };
 
     const { unmount } = renderHook(() =>
-      useStudySession("LESSON", "10000000-0000-0000-0000-000000000001"),
+      useStudySession("LESSON", "10000000-0000-0000-0000-000000000001")
     );
 
     await act(async () => {
@@ -139,7 +161,9 @@ describe("useStudySession & study-session.api", () => {
   });
 
   it("phiên học flashcard gửi wordSenseId để tính vào phút học", async () => {
-    const actual = await vi.importActual<typeof import("./study-session.api")>("./study-session.api");
+    const actual = await vi.importActual<typeof import("./study-session.api")>(
+      "./study-session.api"
+    );
     const originalFetch = globalThis.fetch;
     const sent: Array<[string, Record<string, unknown>]> = [];
     globalThis.fetch = async (path, init) => {
@@ -150,10 +174,16 @@ describe("useStudySession & study-session.api", () => {
       return Response.json(sessionData);
     };
     try {
-      await actual.startStudySession("FLASHCARD", "10000000-0000-0000-0000-000000000002");
+      await actual.startStudySession(
+        "FLASHCARD",
+        "10000000-0000-0000-0000-000000000002"
+      );
       assert.equal(sent[0][0], "/api/v1/study-sessions");
       assert.equal(sent[0][1].sourceType, "FLASHCARD");
-      assert.equal(sent[0][1].wordSenseId, "10000000-0000-0000-0000-000000000002");
+      assert.equal(
+        sent[0][1].wordSenseId,
+        "10000000-0000-0000-0000-000000000002"
+      );
       assert.equal("attemptId" in sent[0][1], false);
     } finally {
       globalThis.fetch = originalFetch;

@@ -58,7 +58,10 @@ export const emptyQuestionGroup = (): QuestionGroupDraft => ({
   children: [emptyChoice(), emptyChoice()],
 });
 
-export const childRange: Record<QuestionGroupDraft["partNumber"], [number, number]> = {
+export const childRange: Record<
+  QuestionGroupDraft["partNumber"],
+  [number, number]
+> = {
   3: [3, 3],
   4: [3, 3],
   6: [4, 4],
@@ -72,15 +75,22 @@ export function segments(text: string) {
     .filter(Boolean)
     .map((line) => {
       const match = /^(N|[MW]-(?:Am|Br|Cn|Au))\s*:\s*(.+)$/.exec(line);
-      return match ? { type: "speech", speaker: match[1], text: match[2] } : null;
+      return match
+        ? { type: "speech", speaker: match[1], text: match[2] }
+        : null;
     });
 }
 
 export const documents = (text: string) =>
-  text.split(/^\s*---\s*$/m).map((part) => part.trim()).filter(Boolean);
+  text
+    .split(/^\s*---\s*$/m)
+    .map((part) => part.trim())
+    .filter(Boolean);
 
 export const blankKeys = (text: string) =>
-  [...text.matchAll(/\{\{blank:([A-Za-z0-9_-]+)\}\}/g)].map((match) => match[1]);
+  [...text.matchAll(/\{\{blank:([A-Za-z0-9_-]+)\}\}/g)].map(
+    (match) => match[1]
+  );
 
 export function paragraphs(text: string) {
   return text
@@ -97,7 +107,7 @@ export function paragraphs(text: string) {
             ? [{ type: "blank", blank_key: piece }]
             : piece
               ? [{ type: "text", text: piece }]
-              : [],
+              : []
         ),
     }));
 }
@@ -107,14 +117,17 @@ export function groupError(draft: QuestionGroupDraft): string | null {
   const [min, max] = childRange[part];
   if (!draft.title.trim()) return "Vui lòng nhập tiêu đề nhóm.";
   if (draft.children.length < min || draft.children.length > max)
-    return min === max ? `Part ${part} cần đúng ${min} câu hỏi.` : `Part ${part} cần ${min}–${max} câu hỏi.`;
+    return min === max
+      ? `Part ${part} cần đúng ${min} câu hỏi.`
+      : `Part ${part} cần ${min}–${max} câu hỏi.`;
   const incomplete = draft.children.findIndex(
     (child) =>
       (part !== 6 && !child.prompt.trim()) ||
       child.options.some((option) => !option.trim()) ||
-      !child.explanation.trim(),
+      !child.explanation.trim()
   );
-  if (incomplete >= 0) return `Câu ${incomplete + 1} còn thiếu nội dung, đáp án hoặc giải thích.`;
+  if (incomplete >= 0)
+    return `Câu ${incomplete + 1} còn thiếu nội dung, đáp án hoặc giải thích.`;
   if (part <= 4) {
     if (!draft.audio) return "Part nghe cần một file âm thanh.";
     const lines = segments(draft.transcriptText);
@@ -128,10 +141,14 @@ export function groupError(draft: QuestionGroupDraft): string | null {
       return "Cần 1–3 tài liệu đọc hiểu.";
     for (let i = 0; i < draft.documents.length; i += 1) {
       const doc = draft.documents[i];
-      if ((doc.mode === "TEXT" || doc.mode === "IMAGE_TEXT") && !doc.text.trim())
+      if (
+        (doc.mode === "TEXT" || doc.mode === "IMAGE_TEXT") &&
+        !doc.text.trim()
+      )
         return `Tài liệu ${i + 1} cần nội dung văn bản.`;
       if (doc.mode === "IMAGE" || doc.mode === "IMAGE_TEXT") {
-        if (!doc.image) return `Tài liệu ${i + 1} cần chọn hoặc tải lên tệp ảnh.`;
+        if (!doc.image)
+          return `Tài liệu ${i + 1} cần chọn hoặc tải lên tệp ảnh.`;
         if (!doc.imageAlt.trim()) return `Tài liệu ${i + 1} cần mô tả ảnh.`;
       }
     }
@@ -139,14 +156,21 @@ export function groupError(draft: QuestionGroupDraft): string | null {
     return null;
   }
   const docs = documents(draft.passageText);
-  if (docs.length < 1 || docs.length > 3) return "Cần 1–3 văn bản, cách nhau bằng dòng ---.";
-  if (part === 6 && new Set(blankKeys(draft.passageText)).size !== draft.children.length)
+  if (docs.length < 1 || docs.length > 3)
+    return "Cần 1–3 văn bản, cách nhau bằng dòng ---.";
+  if (
+    part === 6 &&
+    new Set(blankKeys(draft.passageText)).size !== draft.children.length
+  )
     return "Part 6 cần đúng 4 ô trống khác nhau, ví dụ {{blank:b1}} đến {{blank:b4}}.";
   if (draft.image && !draft.imageAlt.trim()) return "Vui lòng mô tả ảnh.";
   return null;
 }
 
-function pushPart7Docs(materials: Record<string, unknown>[], docs: Part7DocumentDraft[]) {
+function pushPart7Docs(
+  materials: Record<string, unknown>[],
+  docs: Part7DocumentDraft[]
+) {
   docs.forEach((doc, index) => {
     const baseKey = `doc${index + 1}`;
     const hasText = doc.mode === "TEXT" || doc.mode === "IMAGE_TEXT";
@@ -159,7 +183,7 @@ function pushPart7Docs(materials: Record<string, unknown>[], docs: Part7Document
           document_kind: kind,
           ...titleField,
           blocks: paragraphs(doc.text),
-        }),
+        })
       );
     }
     if (hasImage && doc.image) {
@@ -174,33 +198,59 @@ function pushPart7Docs(materials: Record<string, unknown>[], docs: Part7Document
             document_kind: kind,
             ...titleField,
           },
-          doc.image.id,
-        ),
+          doc.image.id
+        )
       );
     }
   });
 }
 
-export function buildGroupData(draft: QuestionGroupDraft): Record<string, unknown> {
+export function buildGroupData(
+  draft: QuestionGroupDraft
+): Record<string, unknown> {
   const part = draft.partNumber;
   const materials: Record<string, unknown>[] = [];
   if (part <= 4) {
     if (draft.audio)
       materials.push(
-        material("audio", "AUDIO", 1, { duration_seconds: seconds(draft.audio) }, draft.audio.id),
+        material(
+          "audio",
+          "AUDIO",
+          1,
+          { duration_seconds: seconds(draft.audio) },
+          draft.audio.id
+        )
       );
     if (draft.image)
       materials.push(
-        material("graphic", "IMAGE", materials.length + 1, { alt_text: draft.imageAlt.trim() }, draft.image.id),
+        material(
+          "graphic",
+          "IMAGE",
+          materials.length + 1,
+          { alt_text: draft.imageAlt.trim() },
+          draft.image.id
+        )
       );
     materials.push(
-      material("transcript", "TRANSCRIPT", materials.length + 1, { segments: segments(draft.transcriptText) }),
+      material("transcript", "TRANSCRIPT", materials.length + 1, {
+        segments: segments(draft.transcriptText),
+      })
     );
-  } else if (part === 7 && Array.isArray(draft.documents) && draft.documents.length > 0) {
+  } else if (
+    part === 7 &&
+    Array.isArray(draft.documents) &&
+    draft.documents.length > 0
+  ) {
     pushPart7Docs(materials, draft.documents);
     if (draft.image)
       materials.push(
-        material("graphic", "IMAGE", materials.length + 1, { alt_text: draft.imageAlt.trim() }, draft.image.id),
+        material(
+          "graphic",
+          "IMAGE",
+          materials.length + 1,
+          { alt_text: draft.imageAlt.trim() },
+          draft.image.id
+        )
       );
   } else {
     documents(draft.passageText).forEach((text, index) => {
@@ -208,7 +258,7 @@ export function buildGroupData(draft: QuestionGroupDraft): Record<string, unknow
         material(`doc${index + 1}`, "RICH_TEXT", index + 1, {
           document_kind: part === 6 ? "MEMO" : "NOTICE",
           blocks: paragraphs(text),
-        }),
+        })
       );
     });
     if (draft.image)
@@ -221,15 +271,20 @@ export function buildGroupData(draft: QuestionGroupDraft): Record<string, unknow
             alt_text: draft.imageAlt.trim(),
             ...(part === 6 ? { document_role: "ILLUSTRATION" } : {}),
           },
-          draft.image.id,
-        ),
+          draft.image.id
+        )
       );
   }
   const keys = blankKeys(draft.passageText);
   return {
     category: "TOEIC",
     part_number: part,
-    group_type: { 3: "CONVERSATION", 4: "TALK", 6: "TEXT_COMPLETION", 7: "PASSAGE" }[part],
+    group_type: {
+      3: "CONVERSATION",
+      4: "TALK",
+      6: "TEXT_COMPLETION",
+      7: "PASSAGE",
+    }[part],
     title: draft.title.trim(),
     materials,
     children: draft.children.map((child, index) => ({
@@ -240,8 +295,12 @@ export function buildGroupData(draft: QuestionGroupDraft): Record<string, unknow
       difficulty: draft.difficulty,
       question_kind: "STANDARD",
       option_order: "FIXED",
-      ...(part === 6 && !child.prompt.trim() ? {} : { prompt: child.prompt.trim() }),
-      ...(part === 6 ? { blank_key: keys[index], refs: [{ material_key: "doc1" }] } : {}),
+      ...(part === 6 && !child.prompt.trim()
+        ? {}
+        : { prompt: child.prompt.trim() }),
+      ...(part === 6
+        ? { blank_key: keys[index], refs: [{ material_key: "doc1" }] }
+        : {}),
       ...(part <= 4 ? { evidence: [{ material_key: "transcript" }] } : {}),
       ...choice(child, 4),
       materials: [],

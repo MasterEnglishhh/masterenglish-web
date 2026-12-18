@@ -28,7 +28,8 @@ export function CustomCursor() {
       x += (tx - x) * 0.22;
       y += (ty - y) * 0.22;
       el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      if (Math.abs(tx - x) > 0.3 || Math.abs(ty - y) > 0.3) raf = requestAnimationFrame(tick);
+      if (Math.abs(tx - x) > 0.3 || Math.abs(ty - y) > 0.3)
+        raf = requestAnimationFrame(tick);
     };
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
@@ -39,7 +40,10 @@ export function CustomCursor() {
         y = ty;
         el.classList.add("is-on");
       }
-      el.classList.toggle("is-active", !!(e.target as Element | null)?.closest?.(INTERACTIVE));
+      el.classList.toggle(
+        "is-active",
+        !!(e.target as Element | null)?.closest?.(INTERACTIVE)
+      );
       if (!raf && !document.hidden) raf = requestAnimationFrame(tick);
     };
     const onLeave = () => el.classList.remove("is-on");

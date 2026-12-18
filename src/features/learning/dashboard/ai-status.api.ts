@@ -15,10 +15,13 @@ const aiTutorStatusSchema = z.object({
 });
 
 /** Bản sao có chủ đích của `fetchAiStatus` bên practice: learning không import practice để tránh vòng phụ thuộc. */
-export async function fetchAiTutorStatus(signal?: AbortSignal): Promise<ApiResult<AiTutorStatus>> {
+export async function fetchAiTutorStatus(
+  signal?: AbortSignal
+): Promise<ApiResult<AiTutorStatus>> {
   const outcome = await requestJson<AiTutorStatus>("/api/v1/ai/status", {
     signal,
-    validate: (value): value is AiTutorStatus => aiTutorStatusSchema.safeParse(value).success,
+    validate: (value): value is AiTutorStatus =>
+      aiTutorStatusSchema.safeParse(value).success,
   });
   return toApiResult(outcome);
 }

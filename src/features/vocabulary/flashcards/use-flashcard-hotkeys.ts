@@ -3,9 +3,14 @@
 import { useEffect } from "react";
 import type { RatingType } from "../shared/vocabulary.model";
 
-const RATING_KEYS: Record<string, RatingType> = { "1": "AGAIN", "2": "HARD", "3": "GOOD" };
+const RATING_KEYS: Record<string, RatingType> = {
+  "1": "AGAIN",
+  "2": "HARD",
+  "3": "GOOD",
+};
 /** Phím tắt không được chạy khi người dùng đang thao tác trong các phần tử này. */
-const INTERACTIVE = "button,a,input,textarea,select,audio,video,[contenteditable]";
+const INTERACTIVE =
+  "button,a,input,textarea,select,audio,video,[contenteditable]";
 
 interface FlashcardHotkeys {
   /** Tắt toàn bộ phím tắt (hết thẻ hoặc đã xong lượt). */
@@ -35,7 +40,11 @@ export function useFlashcardHotkeys({
   useEffect(() => {
     function keydown(event: KeyboardEvent) {
       if (!enabled || event.repeat) return;
-      if (event.target instanceof HTMLElement && event.target.closest(INTERACTIVE)) return;
+      if (
+        event.target instanceof HTMLElement &&
+        event.target.closest(INTERACTIVE)
+      )
+        return;
       if (event.code === "Space") {
         event.preventDefault();
         flip();
@@ -47,5 +56,15 @@ export function useFlashcardHotkeys({
     }
     window.addEventListener("keydown", keydown);
     return () => window.removeEventListener("keydown", keydown);
-  }, [enabled, flip, flipped, isPending, isSaving, rate, canRate, uncertain, nextPreview]);
+  }, [
+    enabled,
+    flip,
+    flipped,
+    isPending,
+    isSaving,
+    rate,
+    canRate,
+    uncertain,
+    nextPreview,
+  ]);
 }

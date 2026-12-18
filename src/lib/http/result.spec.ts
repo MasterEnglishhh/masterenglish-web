@@ -10,7 +10,13 @@ describe("toApiResult", () => {
   });
 
   it("maps csrf, session, and network outcomes with accurate retryable flags", () => {
-    const csrf = toApiResult({ ok: false, reason: "csrf", status: 403, problem: null, retryAfterSeconds: null });
+    const csrf = toApiResult({
+      ok: false,
+      reason: "csrf",
+      status: 403,
+      problem: null,
+      retryAfterSeconds: null,
+    });
     assert.equal(csrf.ok, false);
     if (!csrf.ok) {
       assert.equal(csrf.error.code, "CSRF_ERROR");
@@ -18,7 +24,13 @@ describe("toApiResult", () => {
       assert.equal(csrf.error.retryable, true);
     }
 
-    const session = toApiResult({ ok: false, reason: "session", status: 401, problem: null, retryAfterSeconds: null });
+    const session = toApiResult({
+      ok: false,
+      reason: "session",
+      status: 401,
+      problem: null,
+      retryAfterSeconds: null,
+    });
     assert.equal(session.ok, false);
     if (!session.ok) {
       assert.equal(session.error.code, "UNAUTHENTICATED");
@@ -26,7 +38,13 @@ describe("toApiResult", () => {
       assert.equal(session.error.retryable, false);
     }
 
-    const net = toApiResult({ ok: false, reason: "network", status: 0, problem: null, retryAfterSeconds: null });
+    const net = toApiResult({
+      ok: false,
+      reason: "network",
+      status: 0,
+      problem: null,
+      retryAfterSeconds: null,
+    });
     assert.equal(net.ok, false);
     if (!net.ok) {
       assert.equal(net.error.code, "NETWORK_ERROR");
@@ -43,7 +61,9 @@ describe("toApiResult", () => {
       problem: { detail: "jdbc:postgresql://internal-secret-host:5432" },
       retryAfterSeconds: null,
     };
-    const res = toApiResult(fiveHundred, { fallback5xxMessage: "Hệ thống đang bận." });
+    const res = toApiResult(fiveHundred, {
+      fallback5xxMessage: "Hệ thống đang bận.",
+    });
     assert.equal(res.ok, false);
     if (!res.ok) {
       assert.equal(res.error.message, "Hệ thống đang bận.");
@@ -53,7 +73,13 @@ describe("toApiResult", () => {
     }
 
     const custom404 = toApiResult(
-      { ok: false, reason: "http", status: 404, problem: null, retryAfterSeconds: null },
+      {
+        ok: false,
+        reason: "http",
+        status: 404,
+        problem: null,
+        retryAfterSeconds: null,
+      },
       { statusMessages: { 404: "Không tìm thấy bài học." } }
     );
     assert.equal(custom404.ok, false);

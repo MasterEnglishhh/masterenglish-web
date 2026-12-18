@@ -1,9 +1,15 @@
 import type { ShooterThemeId } from "../model/typing-shooter";
-import { playBandpassNoise, playFrequencySweep, playToneNotes } from "./typing-shooter-synth";
+import {
+  playBandpassNoise,
+  playFrequencySweep,
+  playToneNotes,
+} from "./typing-shooter-synth";
 import { fetchPronunciationTicket } from "../../shared/vocabulary.api";
 import { ShooterClips } from "./shooter-clips";
 
-const PENTATONIC_FREQS = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
+const PENTATONIC_FREQS = [
+  523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51,
+];
 /**
  * Âm thanh 2 lớp không trễ cho Word Strike:
  * - Lớp 1: Web Audio API synth đặc trưng theo Map + AudioBuffer "Chít nè!" preload 0ms cho RUN_AND_SHOOT.
@@ -46,7 +52,7 @@ export class TypingShooterAudio extends ShooterClips {
     freq: number,
     q: number,
     duration: number,
-    gainVal: number,
+    gainVal: number
   ): void {
     if (!this.noiseBuffer) {
       const len = Math.floor(ctx.sampleRate * 0.25);
@@ -168,7 +174,15 @@ export class TypingShooterAudio extends ShooterClips {
   public playPowerUp(): void {
     if (!this.sfxEnabled) return;
     const ctx = this.ensureContext();
-    if (ctx) playToneNotes(ctx, [523.25, 659.25, 783.99], "triangle", 0.055, 0.11, 0.08);
+    if (ctx)
+      playToneNotes(
+        ctx,
+        [523.25, 659.25, 783.99],
+        "triangle",
+        0.055,
+        0.11,
+        0.08
+      );
   }
 
   public playWaveUp(): void {
@@ -180,13 +194,22 @@ export class TypingShooterAudio extends ShooterClips {
   public playGameOver(): void {
     if (!this.sfxEnabled) return;
     const ctx = this.ensureContext();
-    if (ctx) playToneNotes(ctx, [392, 329.63, 246.94], "triangle", 0.12, 0.22, 0.09);
+    if (ctx)
+      playToneNotes(ctx, [392, 329.63, 246.94], "triangle", 0.12, 0.22, 0.09);
   }
 
   public playCountdownTick(isGo: boolean): void {
     if (!this.sfxEnabled) return;
     const ctx = this.ensureContext();
-    if (ctx) playToneNotes(ctx, [isGo ? 880 : 523.25], "sine", 0, isGo ? 0.16 : 0.08, 0.075);
+    if (ctx)
+      playToneNotes(
+        ctx,
+        [isGo ? 880 : 523.25],
+        "sine",
+        0,
+        isGo ? 0.16 : 0.08,
+        0.075
+      );
   }
 
   public playPronunciation(audioUrl: string | null): void {

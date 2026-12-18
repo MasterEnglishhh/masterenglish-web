@@ -1,7 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Clock, FileText, Layers, PlayCircle } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  FileText,
+  Layers,
+  PlayCircle,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -31,8 +38,8 @@ export function ToeicSetCard({
               size="sm"
               className={cn(
                 isFull
-                  ? "border-transparent bg-indigo text-white"
-                  : "border-transparent bg-lavender-wash text-indigo-deep"
+                  ? "bg-indigo border-transparent text-white"
+                  : "bg-lavender-wash text-indigo-deep border-transparent"
               )}
             >
               {isFull ? "Full Test" : `Part ${item.partNumber}`}
@@ -55,11 +62,11 @@ export function ToeicSetCard({
             ) : null}
           </div>
 
-          <h2 className="m-0 text-[1.2rem] font-black leading-snug text-ink">
+          <h2 className="text-ink m-0 text-[1.2rem] leading-snug font-black">
             {item.title}
           </h2>
 
-          <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-2 p-0 text-[13.5px] font-semibold text-text-muted">
+          <ul className="text-text-muted m-0 flex list-none flex-wrap gap-x-4 gap-y-2 p-0 text-[13.5px] font-semibold">
             <li className="inline-flex items-center gap-1.5">
               <Clock size={14} aria-hidden />
               <span>
@@ -85,7 +92,7 @@ export function ToeicSetCard({
           </ul>
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-border-subtle pt-3">
+        <div className="border-border-subtle flex items-center justify-between gap-3 border-t pt-3">
           <span className="section-kicker">
             {isFull ? "NHIỀU PART" : `PART ${item.partNumber}`}
           </span>

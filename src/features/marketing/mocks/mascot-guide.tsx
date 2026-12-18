@@ -21,14 +21,18 @@ export function MascotGuide() {
           setMood(value === "none" ? null : (value as MascotExpression));
         }
       },
-      { rootMargin: "-45% 0px -45% 0px" },
+      { rootMargin: "-45% 0px -45% 0px" }
     );
     sections.forEach((s) => observer.observe(s));
     return () => observer.disconnect();
   }, []);
 
   return (
-    <div className={`lp-guide ${mood ? "is-visible" : ""}`} data-motion="pointer" aria-hidden="true">
+    <div
+      className={`lp-guide ${mood ? "is-visible" : ""}`}
+      data-motion="pointer"
+      aria-hidden="true"
+    >
       {/* key đổi theo biểu cảm để chạy lại hoạt ảnh "bật" mỗi lần đổi */}
       <Mascot
         key={mood ?? "none"}

@@ -67,7 +67,9 @@ export const SHOOTER_THEMES: Record<ShooterThemeId, ThemeMeta> = {
   },
 };
 
-export function createThemeQueue(previousLast?: ShooterThemeId): ShooterThemeId[] {
+export function createThemeQueue(
+  previousLast?: ShooterThemeId
+): ShooterThemeId[] {
   const order: ShooterThemeId[] = ["FISH_CATCH", "SKY_HUNT", "RUN_AND_SHOOT"];
   for (let i = order.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -93,7 +95,9 @@ export function createBubbles(count = 48): WaterBubble[] {
   });
 }
 
-export function makeRetinaCanvas(size = 96): [HTMLCanvasElement, CanvasRenderingContext2D | null] {
+export function makeRetinaCanvas(
+  size = 96
+): [HTMLCanvasElement, CanvasRenderingContext2D | null] {
   const canvas = document.createElement("canvas");
   canvas.width = size * 2;
   canvas.height = size * 2;

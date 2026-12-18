@@ -50,13 +50,19 @@ export function shuffleArray<T>(items: readonly T[]): T[] {
   return result;
 }
 
-export function calculateWpm(correctKeystrokes: number, elapsedMs: number): number {
+export function calculateWpm(
+  correctKeystrokes: number,
+  elapsedMs: number
+): number {
   if (elapsedMs <= 0 || correctKeystrokes <= 0) return 0;
   const minutes = Math.max(elapsedMs / 60000, 1 / 60);
   return Math.round(correctKeystrokes / 5 / minutes);
 }
 
-export function calculateAccuracy(correctKeystrokes: number, totalKeystrokes: number): number {
+export function calculateAccuracy(
+  correctKeystrokes: number,
+  totalKeystrokes: number
+): number {
   if (totalKeystrokes <= 0) return 100;
   return Math.round((correctKeystrokes / totalKeystrokes) * 100);
 }

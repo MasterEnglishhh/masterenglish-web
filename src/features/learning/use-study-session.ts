@@ -52,11 +52,14 @@ export function useStudySession(
         } else {
           stop();
           if (!disposed) {
-            const status = "error" in result ? result.error.status : (result as { status?: number }).status;
+            const status =
+              "error" in result
+                ? result.error.status
+                : (result as { status?: number }).status;
             setWarning(
               status === 409
                 ? "Ghi nhận thời gian đã dừng vì phiên học thay đổi ở nơi khác."
-                : "Chưa ghi nhận được thời gian học. Bạn vẫn có thể tiếp tục bài học.",
+                : "Chưa ghi nhận được thời gian học. Bạn vẫn có thể tiếp tục bài học."
             );
           }
         }
@@ -75,7 +78,10 @@ export function useStudySession(
       setWarning(null);
       const result = await startStudySession(sourceType, id);
       if (!result.ok) {
-        const status = "error" in result ? result.error.status : (result as { status?: number }).status;
+        const status =
+          "error" in result
+            ? result.error.status
+            : (result as { status?: number }).status;
         if (status === 409) stopped = true;
         if (!disposed)
           setWarning(

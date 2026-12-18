@@ -1,17 +1,24 @@
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
-import { resolve } from 'node:path';
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { resolve } from "node:path";
 
-const runtime = resolve('.audit/runtime/backend');
-const credentials = JSON.parse(readFileSync(resolve(runtime, 'acceptance-credentials.json'), 'utf8'));
-assert.equal(credentials.baseUrl, 'http://127.0.0.1:28081');
+const runtime = resolve(".audit/runtime/backend");
+const credentials = JSON.parse(
+  readFileSync(resolve(runtime, "acceptance-credentials.json"), "utf8")
+);
+assert.equal(credentials.baseUrl, "http://127.0.0.1:28081");
 assert.match(credentials.password, /^[A-Za-z0-9!]+$/);
-const inspect = spawnSync('docker', ['inspect', 'masterenglish-audit-9975'], { encoding: 'utf8' });
-assert.equal(inspect.status, 0, 'Dedicated audit database must exist');
+const inspect = spawnSync("docker", ["inspect", "masterenglish-audit-9975"], {
+  encoding: "utf8",
+});
+assert.equal(inspect.status, 0, "Dedicated audit database must exist");
 const container = JSON.parse(inspect.stdout)[0];
-assert.equal(container.Config.Labels['masterenglish.audit'], '9975');
-assert.equal(container.HostConfig.PortBindings['5432/tcp'][0].HostPort, '25433');
+assert.equal(container.Config.Labels["masterenglish.audit"], "9975");
+assert.equal(
+  container.HostConfig.PortBindings["5432/tcp"][0].HostPort,
+  "25433"
+);
 const sql = `
 \\set audit_password '${credentials.password}'
 BEGIN;
@@ -56,6 +63,25 @@ ON CONFLICT DO NOTHING;
 COMMIT;
 SELECT 'fixture_ready',count(*) FROM users WHERE email LIKE 'audit-%@acceptance.invalid';
 `;
-const seeded = spawnSync('docker', ['exec', '-i', 'masterenglish-audit-9975', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'audit', '-d', 'masterenglish_audit'], { input: sql, encoding: 'utf8' });
-assert.equal(seeded.status, 0, seeded.stderr.replaceAll(credentials.password, '<redacted>'));
+const seeded = spawnSync(
+  "docker",
+  [
+    "exec",
+    "-i",
+    "masterenglish-audit-9975",
+    "psql",
+    "-v",
+    "ON_ERROR_STOP=1",
+    "-U",
+    "audit",
+    "-d",
+    "masterenglish_audit",
+  ],
+  { input: sql, encoding: "utf8" }
+);
+assert.equal(
+  seeded.status,
+  0,
+  seeded.stderr.replaceAll(credentials.password, "<redacted>")
+);
 console.log(seeded.stdout);

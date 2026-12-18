@@ -8,10 +8,22 @@ const LETTER_M =
 const STAR = "M52 2l3.4 8.6L64 14l-8.6 3.4L52 26l-3.4-8.6L40 14l8.6-3.4z";
 
 /** Dấu hiệu: chữ m trong bong bóng thoại, kèm ngôi sao bốn cánh. */
-export function BrandMark({ monochrome = false, size = 40 }: { monochrome?: boolean; size?: number }) {
+export function BrandMark({
+  monochrome = false,
+  size = 40,
+}: {
+  monochrome?: boolean;
+  size?: number;
+}) {
   const maskId = useId();
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      aria-hidden="true"
+      focusable="false"
+    >
       {monochrome ? (
         <>
           <mask id={maskId}>
@@ -25,7 +37,13 @@ export function BrandMark({ monochrome = false, size = 40 }: { monochrome?: bool
         <>
           <path d={BUBBLE} fill="#5a54e8" />
           <path d={LETTER_M} transform="translate(-2 -9)" fill="#fff" />
-          <path d={STAR} fill="#d9f586" stroke="#20223b" strokeWidth="1.5" strokeLinejoin="round" />
+          <path
+            d={STAR}
+            fill="#d9f586"
+            stroke="#20223b"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
         </>
       )}
     </svg>
@@ -33,7 +51,13 @@ export function BrandMark({ monochrome = false, size = 40 }: { monochrome?: bool
 }
 
 /** Logo đầy đủ: dấu hiệu + "masterenglish" viết thường liền nhau. */
-export function BrandLogo({ monochrome = false, className = "" }: { monochrome?: boolean; className?: string }) {
+export function BrandLogo({
+  monochrome = false,
+  className = "",
+}: {
+  monochrome?: boolean;
+  className?: string;
+}) {
   return (
     <span className={`brand-logo ${monochrome ? "is-mono" : ""} ${className}`}>
       <BrandMark monochrome={monochrome} />
@@ -45,9 +69,19 @@ export function BrandLogo({ monochrome = false, className = "" }: { monochrome?:
 }
 
 /** Logo dẫn về trang chủ, dùng ở mọi thanh đầu và thanh bên. */
-export function Brand({ monochrome = false, className = "" }: { monochrome?: boolean; className?: string }) {
+export function Brand({
+  monochrome = false,
+  className = "",
+}: {
+  monochrome?: boolean;
+  className?: string;
+}) {
   return (
-    <Link href="/" className={`brand ${className}`} aria-label="masterenglish, về trang chủ">
+    <Link
+      href="/"
+      className={`brand ${className}`}
+      aria-label="masterenglish, về trang chủ"
+    >
       <BrandLogo monochrome={monochrome} />
     </Link>
   );

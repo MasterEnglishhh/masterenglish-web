@@ -85,7 +85,9 @@ export const AI_QUOTA_KEYS = [
 
 export const AI_QUOTA_MAX = 1_000_000_000_000;
 
-const isoDateString = z.string().refine((value) => Number.isFinite(Date.parse(value)));
+const isoDateString = z
+  .string()
+  .refine((value) => Number.isFinite(Date.parse(value)));
 const nonNegativeInt = z.number().int().min(0);
 const aiQuotaLimitSchema = z.number().int().min(0).max(AI_QUOTA_MAX);
 
@@ -99,7 +101,8 @@ export const featureFlagSchema: z.ZodType<FeatureFlag> = z.object({
   controllable: z.boolean().optional(),
 });
 
-export const featureFlagListSchema: z.ZodType<FeatureFlag[]> = z.array(featureFlagSchema);
+export const featureFlagListSchema: z.ZodType<FeatureFlag[]> =
+  z.array(featureFlagSchema);
 
 export const storageQuotaSchema: z.ZodType<StorageQuota> = z.object({
   bucket: z.string(),
@@ -120,7 +123,8 @@ export const aiQuotaMetricSchema: z.ZodType<AiQuotaMetric> = z.object({
   resetHours: nonNegativeInt,
 });
 
-export const aiQuotaMetricListSchema: z.ZodType<AiQuotaMetric[]> = z.array(aiQuotaMetricSchema);
+export const aiQuotaMetricListSchema: z.ZodType<AiQuotaMetric[]> =
+  z.array(aiQuotaMetricSchema);
 
 export const auditLogEntrySchema: z.ZodType<AuditLogEntry> = z.object({
   id: z.string().uuid(),
@@ -134,14 +138,15 @@ export const auditLogEntrySchema: z.ZodType<AuditLogEntry> = z.object({
   severity: z.enum(["INFO", "WARNING", "CRITICAL"]),
 });
 
-export const auditLogPageSchema: z.ZodType<PageResponse<AuditLogEntry>> = z.object({
-  items: z.array(auditLogEntrySchema),
-  page: nonNegativeInt,
-  size: nonNegativeInt,
-  totalItems: nonNegativeInt,
-  totalPages: nonNegativeInt,
-  hasNext: z.boolean(),
-});
+export const auditLogPageSchema: z.ZodType<PageResponse<AuditLogEntry>> =
+  z.object({
+    items: z.array(auditLogEntrySchema),
+    page: nonNegativeInt,
+    size: nonNegativeInt,
+    totalItems: nonNegativeInt,
+    totalPages: nonNegativeInt,
+    hasNext: z.boolean(),
+  });
 
 export const aiQuotaConfigSchema: z.ZodType<AiQuotaConfig> = z.object({
   masterEnabled: z.boolean(),

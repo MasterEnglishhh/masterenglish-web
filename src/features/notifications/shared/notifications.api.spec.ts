@@ -353,7 +353,10 @@ test("quota email above 100 per user is refused before any request", async () =>
       return Response.json(quota);
     },
     async () => {
-      const out = await updateQuotaPolicy({ ...quota, userDailyEmailLimit: 101 });
+      const out = await updateQuotaPolicy({
+        ...quota,
+        userDailyEmailLimit: 101,
+      });
       assert.equal(out.ok, false);
       assert.equal(calls, 0);
     }
@@ -364,19 +367,32 @@ test("quota usage reads the UTC day and both counters", () =>
   withFetch(
     (path) => {
       assert.equal(path, "/api/v1/admin/notifications/usage");
-      return Response.json({ utcDay: "2026-12-04", inAppCreated: 2, emailDispatches: 1 });
+      return Response.json({
+        utcDay: "2026-12-04",
+        inAppCreated: 2,
+        emailDispatches: 1,
+      });
     },
     async () => {
       const out = await fetchQuotaUsage();
       assert.equal(out.ok, true);
       if (out.ok)
-        assert.deepEqual(out.data, { utcDay: "2026-12-04", inAppCreated: 2, emailDispatches: 1 });
+        assert.deepEqual(out.data, {
+          utcDay: "2026-12-04",
+          inAppCreated: 2,
+          emailDispatches: 1,
+        });
     }
   ));
 
 test("quota usage validator rejects a malformed UTC day", () =>
   withFetch(
-    () => Response.json({ utcDay: "04/12/2026", inAppCreated: 2, emailDispatches: 1 }),
+    () =>
+      Response.json({
+        utcDay: "04/12/2026",
+        inAppCreated: 2,
+        emailDispatches: 1,
+      }),
     async () => {
       assert.equal((await fetchQuotaUsage()).ok, false);
     }
@@ -462,7 +478,10 @@ test("admin deliveries and history accept optional userEmail alongside userId", 
       const deliveries = await fetchAdminDeliveries();
       assert.equal(deliveries.ok, true);
       if (deliveries.ok) {
-        assert.equal(deliveries.data.items[0].userEmail, "learner@example.test");
+        assert.equal(
+          deliveries.data.items[0].userEmail,
+          "learner@example.test"
+        );
       }
       const history = await fetchAdminReminderHistory();
       assert.equal(history.ok, true);

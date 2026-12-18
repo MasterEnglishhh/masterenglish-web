@@ -19,18 +19,19 @@ export function useDeckLibrary(filter: DeckFilter, page: number) {
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     let active = true;
-    void Promise.all([fetchDecks({ ...filter, page, size: 20 }), fetchDueQueue({ limit: 1 })]).then(
-      ([decks, due]) => {
-        if (!active) return;
-        if (!decks.ok) setError(decks.error.message);
-        else
-          setData({
-            decks: decks.data,
-            due: due.ok ? due.data.totalDue : 0,
-            warning: due.ok ? undefined : due.error.message,
-          });
-      },
-    );
+    void Promise.all([
+      fetchDecks({ ...filter, page, size: 20 }),
+      fetchDueQueue({ limit: 1 }),
+    ]).then(([decks, due]) => {
+      if (!active) return;
+      if (!decks.ok) setError(decks.error.message);
+      else
+        setData({
+          decks: decks.data,
+          due: due.ok ? due.data.totalDue : 0,
+          warning: due.ok ? undefined : due.error.message,
+        });
+    });
     return () => {
       active = false;
     };

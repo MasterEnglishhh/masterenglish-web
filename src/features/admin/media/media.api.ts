@@ -186,7 +186,8 @@ export async function uploadMediaAsset(
     let attempt = 0;
     attempt < maxPolls &&
     statusRes.ok &&
-    (statusRes.data.status === "VERIFYING" || statusRes.data.status === "PENDING");
+    (statusRes.data.status === "VERIFYING" ||
+      statusRes.data.status === "PENDING");
     attempt += 1
   ) {
     if (pollDelayMs > 0) {

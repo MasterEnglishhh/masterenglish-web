@@ -11,7 +11,12 @@ import {
 } from "../render/shooter-effects";
 export interface ShooterCanvasHandle {
   spawnShot: (targetX: number, targetY: number, isOverdrive: boolean) => void;
-  spawnExplosion: (x: number, y: number, points: number, isPowerUp: boolean) => void;
+  spawnExplosion: (
+    x: number,
+    y: number,
+    points: number,
+    isPowerUp: boolean
+  ) => void;
   spawnEmpWave: () => void;
   triggerShieldLost: () => void;
 }
@@ -22,7 +27,10 @@ interface ShooterCanvasProps {
   themeId: ShooterThemeId;
   canvasHandleRef: MutableRefObject<ShooterCanvasHandle | null>;
 }
-export function useCanvasEffects({ themeId, canvasHandleRef }: ShooterCanvasProps) {
+export function useCanvasEffects({
+  themeId,
+  canvasHandleRef,
+}: ShooterCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const turretXRef = useRef(220);
   const turretAngleRef = useRef(-Math.PI / 4);
@@ -44,7 +52,7 @@ export function useCanvasEffects({ themeId, canvasHandleRef }: ShooterCanvasProp
       maxLife: 0.42,
       color: "#7dd3fc",
       size: 3,
-    })),
+    }))
   );
   const lasersRef = useRef<LaserBeam[]>(
     Array.from({ length: 24 }, () => ({
@@ -57,7 +65,7 @@ export function useCanvasEffects({ themeId, canvasHandleRef }: ShooterCanvasProp
       maxLife: 0.1,
       color: "#2dd4bf",
       kind: "SHELL",
-    })),
+    }))
   );
   const capturesRef = useRef<CaptureEffect[]>(
     Array.from({ length: 12 }, () => ({
@@ -68,15 +76,22 @@ export function useCanvasEffects({ themeId, canvasHandleRef }: ShooterCanvasProp
       maxLife: 0.42,
       color: "#fde047",
       isNet: true,
-    })),
+    }))
   );
   const scoresRef = useRef<FloatingScore[]>(
-    Array.from({ length: 16 }, () => ({ active: false, x: 0, y: 0, text: "", life: 0 })),
+    Array.from({ length: 16 }, () => ({
+      active: false,
+      x: 0,
+      y: 0,
+      text: "",
+      life: 0,
+    }))
   );
 
   useEffect(() => {
     const reducedMotion =
-      typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const theme = SHOOTER_THEMES[themeId];
 
     canvasHandleRef.current = {
@@ -96,10 +111,18 @@ export function useCanvasEffects({ themeId, canvasHandleRef }: ShooterCanvasProp
           beam.y1 = ty - 10 + Math.sin(angle) * 30;
           beam.x2 = targetX;
           beam.y2 = targetY - 10;
-          beam.life = theme.useCaptureNet ? 0.14 : themeId === "SKY_HUNT" ? 0.12 : 0.09;
+          beam.life = theme.useCaptureNet
+            ? 0.14
+            : themeId === "SKY_HUNT"
+              ? 0.12
+              : 0.09;
           beam.maxLife = beam.life;
           beam.color = isOverdrive ? theme.overdriveBeamColor : theme.beamColor;
-          beam.kind = theme.useCaptureNet ? "NET" : themeId === "SKY_HUNT" ? "ARROW" : "SHELL";
+          beam.kind = theme.useCaptureNet
+            ? "NET"
+            : themeId === "SKY_HUNT"
+              ? "ARROW"
+              : "SHELL";
         }
       },
       spawnExplosion: (x, y, points, isPowerUp) => {
@@ -116,7 +139,11 @@ export function useCanvasEffects({ themeId, canvasHandleRef }: ShooterCanvasProp
           p.vy = Math.sin(angle) * speed;
           p.life = 0.44;
           p.maxLife = 0.44;
-          p.color = isPowerUp ? "#fbbf24" : theme.useCaptureNet ? "#bae6fd" : "#fef08a";
+          p.color = isPowerUp
+            ? "#fbbf24"
+            : theme.useCaptureNet
+              ? "#bae6fd"
+              : "#fef08a";
           p.size = isPowerUp ? 4 : 3;
           spawned += 1;
           if (spawned >= count) break;

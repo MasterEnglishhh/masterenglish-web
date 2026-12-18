@@ -34,9 +34,16 @@ export function Field({
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={fieldId} className="block text-sm font-extrabold text-ink">
+      <label
+        htmlFor={fieldId}
+        className="text-ink block text-sm font-extrabold"
+      >
         {label}
-        {required ? <span className="ml-1 text-danger" aria-hidden="true">*</span> : null}
+        {required ? (
+          <span className="text-danger ml-1" aria-hidden="true">
+            *
+          </span>
+        ) : null}
       </label>
       {typeof children === "function"
         ? children({
@@ -46,12 +53,16 @@ export function Field({
           })
         : children}
       {hint && (
-        <p id={hintId} className="m-0 text-xs font-semibold text-text-muted">
+        <p id={hintId} className="text-text-muted m-0 text-xs font-semibold">
           {hint}
         </p>
       )}
       {error && (
-        <small id={errorId} role="alert" className="block text-[13px] font-bold text-danger">
+        <small
+          id={errorId}
+          role="alert"
+          className="text-danger block text-[13px] font-bold"
+        >
           {error}
         </small>
       )}

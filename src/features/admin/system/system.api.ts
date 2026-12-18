@@ -22,9 +22,12 @@ const ADMIN_RESULT_OPTIONS = {
 };
 
 export async function fetchFeatureFlags(): Promise<ApiResult<FeatureFlag[]>> {
-  const outcome = await requestJson<FeatureFlag[]>("/api/v1/admin/system/feature-flags", {
-    validate: (data) => featureFlagListSchema.safeParse(data).success,
-  });
+  const outcome = await requestJson<FeatureFlag[]>(
+    "/api/v1/admin/system/feature-flags",
+    {
+      validate: (data) => featureFlagListSchema.safeParse(data).success,
+    }
+  );
   return toApiResult(outcome, ADMIN_RESULT_OPTIONS);
 }
 
@@ -47,16 +50,24 @@ export async function updateFeatureFlag(
 }
 
 export async function fetchStorageQuota(): Promise<ApiResult<StorageQuota>> {
-  const outcome = await requestJson<StorageQuota>("/api/v1/admin/system/quotas/storage", {
-    validate: (data) => storageQuotaSchema.safeParse(data).success,
-  });
+  const outcome = await requestJson<StorageQuota>(
+    "/api/v1/admin/system/quotas/storage",
+    {
+      validate: (data) => storageQuotaSchema.safeParse(data).success,
+    }
+  );
   return toApiResult(outcome, ADMIN_RESULT_OPTIONS);
 }
 
-export async function fetchAiQuotaMetrics(): Promise<ApiResult<AiQuotaMetric[]>> {
-  const outcome = await requestJson<AiQuotaMetric[]>("/api/v1/admin/system/quotas/ai", {
-    validate: (data) => aiQuotaMetricListSchema.safeParse(data).success,
-  });
+export async function fetchAiQuotaMetrics(): Promise<
+  ApiResult<AiQuotaMetric[]>
+> {
+  const outcome = await requestJson<AiQuotaMetric[]>(
+    "/api/v1/admin/system/quotas/ai",
+    {
+      validate: (data) => aiQuotaMetricListSchema.safeParse(data).success,
+    }
+  );
   return toApiResult(outcome, ADMIN_RESULT_OPTIONS);
 }
 
@@ -79,16 +90,22 @@ export async function fetchAuditLogs(
 }
 
 export async function fetchAiQuotaConfig(): Promise<ApiResult<AiQuotaConfig>> {
-  const outcome = await requestJson<AiQuotaConfig>("/api/v1/admin/system/quotas/ai/config", {
-    validate: (data) => aiQuotaConfigSchema.safeParse(data).success,
-  });
+  const outcome = await requestJson<AiQuotaConfig>(
+    "/api/v1/admin/system/quotas/ai/config",
+    {
+      validate: (data) => aiQuotaConfigSchema.safeParse(data).success,
+    }
+  );
   return toApiResult(outcome, ADMIN_RESULT_OPTIONS);
 }
 
 export async function fetchAiQuotaPolicy(): Promise<ApiResult<AiQuotaPolicy>> {
-  const outcome = await requestJson<AiQuotaPolicy>("/api/v1/admin/system/quotas/ai/policy", {
-    validate: (data) => aiQuotaPolicySchema.safeParse(data).success,
-  });
+  const outcome = await requestJson<AiQuotaPolicy>(
+    "/api/v1/admin/system/quotas/ai/policy",
+    {
+      validate: (data) => aiQuotaPolicySchema.safeParse(data).success,
+    }
+  );
   return toApiResult(outcome, ADMIN_RESULT_OPTIONS);
 }
 
@@ -110,10 +127,13 @@ export async function updateAiQuotaPolicy(
   const body = Object.fromEntries(
     AI_QUOTA_KEYS.map((key) => [key, parsed.data[key]])
   );
-  const outcome = await requestJson<AiQuotaPolicy>("/api/v1/admin/system/quotas/ai/policy", {
-    method: "PUT",
-    body,
-    validate: (data) => aiQuotaPolicySchema.safeParse(data).success,
-  });
+  const outcome = await requestJson<AiQuotaPolicy>(
+    "/api/v1/admin/system/quotas/ai/policy",
+    {
+      method: "PUT",
+      body,
+      validate: (data) => aiQuotaPolicySchema.safeParse(data).success,
+    }
+  );
   return toApiResult(outcome, ADMIN_RESULT_OPTIONS);
 }

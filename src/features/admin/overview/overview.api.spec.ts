@@ -38,8 +38,12 @@ describe("overview.api", () => {
         inProgressAttempts: 1,
         abandonedAttempts: 1,
         averageAccuracyPercent: 75,
-        categoryBreakdown: [{ category: "TOEIC", submittedCount: 8, accuracyPercent: 75 }],
-        dailyAttempts: [{ date: "2026-12-07", submittedCount: 3, accuracyPercent: 80 }],
+        categoryBreakdown: [
+          { category: "TOEIC", submittedCount: 8, accuracyPercent: 75 },
+        ],
+        dailyAttempts: [
+          { date: "2026-12-07", submittedCount: 3, accuracyPercent: 80 },
+        ],
       },
     };
 

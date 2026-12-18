@@ -11,6 +11,7 @@
 **Tech stack:** Next.js App Router (React, TypeScript strict), CSS module hiện có, `node --test` cho test client và logic thuần, Playwright cho e2e (sau này).
 
 **Spec (hợp đồng đối chiếu):**
+
 - Học viên: `docs/m02/01-dashboard-api-contract.md`, `docs/m10/03-api-contract.md`, `docs/notifications/CONTRACT.md`, `docs/m07/CONTRACT.md`, `docs/practice/CONTRACT.md` (mục 3 và 4), `docs/m06/01-api-contract.md`, `docs/grammar/CONTRACT.md` (mục 4 và 5).
 - Quản trị: `docs/admin/CONTRACT.md` (mục 2) của backend, và `docs/ADMIN_API_CONTRACTS.md` của web. Hai tài liệu này cần đối chiếu với nhau trước khi làm Giai đoạn 8–12.
 
@@ -44,20 +45,20 @@ Năm tình huống dễ gây lỗi với người dùng thật mà các task kh�
 
 Thứ tự dựa trên tần suất người học dùng và việc phụ thuộc giữa các API. Màn học viên đi trước; quản trị đi sau.
 
-| Giai đoạn | Màn hình | Route | API chính | Chi tiết |
-|---|---|---|---|---|
-| 1 | Tổng quan học tập (Dashboard) | `/learn` | `GET /api/v1/dashboard` | **Chi tiết đầy đủ bên dưới** |
-| 2 | Thông báo và nhắc học | chuông trên `learning-shell`, `/learn/notifications` | `/api/v1/notifications/*` | Dàn ý |
-| 3 | Luyện TOEIC và làm bài | `/learn/toeic`, `/learn/practice?attempt=` | `/api/v1/practice-sets/*`, `/api/v1/attempts/*` | Dàn ý |
-| 4 | Kết quả, lịch sử, sổ lỗi | `/learn/results`, `/learn/mistakes` | `/api/v1/attempts*`, `/api/v1/learning/mistakes` | Dàn ý |
-| 5 | Ngữ pháp | `/learn/grammar` | `/api/v1/grammar/*` | Dàn ý |
-| 6 | Theo dõi phiên học | khung học viên | `/api/v1/study-sessions/*` | Dàn ý |
-| 7 | AI Tutor | `/learn/ai-tutor` (gọi từ kết quả) | `/api/v1/ai/*` | Dàn ý |
-| 8 | Quản trị: nội dung còn thiếu | `/admin/content` | `/api/v1/admin/content/*` | Dàn ý |
-| 9 | Quản trị: nhập liệu hàng loạt | `/admin/content` (tab Nhập) | `/api/v1/admin/import/jobs/*` | Dàn ý |
-| 10 | Quản trị: media | `/admin/content` (tab Media) | `/api/v1/admin/media/*` | Dàn ý |
-| 11 | Quản trị: thông báo và chính sách | `/admin/system` | `/api/v1/admin/notifications/*` | Dàn ý |
-| 12 | Quản trị: quota AI | `/admin/system` | `/api/v1/admin/system/quotas/ai*`, `feature-flags` | Dàn ý |
+| Giai đoạn | Màn hình                          | Route                                                | API chính                                          | Chi tiết                     |
+| --------- | --------------------------------- | ---------------------------------------------------- | -------------------------------------------------- | ---------------------------- |
+| 1         | Tổng quan học tập (Dashboard)     | `/learn`                                             | `GET /api/v1/dashboard`                            | **Chi tiết đầy đủ bên dưới** |
+| 2         | Thông báo và nhắc học             | chuông trên `learning-shell`, `/learn/notifications` | `/api/v1/notifications/*`                          | Dàn ý                        |
+| 3         | Luyện TOEIC và làm bài            | `/learn/toeic`, `/learn/practice?attempt=`           | `/api/v1/practice-sets/*`, `/api/v1/attempts/*`    | Dàn ý                        |
+| 4         | Kết quả, lịch sử, sổ lỗi          | `/learn/results`, `/learn/mistakes`                  | `/api/v1/attempts*`, `/api/v1/learning/mistakes`   | Dàn ý                        |
+| 5         | Ngữ pháp                          | `/learn/grammar`                                     | `/api/v1/grammar/*`                                | Dàn ý                        |
+| 6         | Theo dõi phiên học                | khung học viên                                       | `/api/v1/study-sessions/*`                         | Dàn ý                        |
+| 7         | AI Tutor                          | `/learn/ai-tutor` (gọi từ kết quả)                   | `/api/v1/ai/*`                                     | Dàn ý                        |
+| 8         | Quản trị: nội dung còn thiếu      | `/admin/content`                                     | `/api/v1/admin/content/*`                          | Dàn ý                        |
+| 9         | Quản trị: nhập liệu hàng loạt     | `/admin/content` (tab Nhập)                          | `/api/v1/admin/import/jobs/*`                      | Dàn ý                        |
+| 10        | Quản trị: media                   | `/admin/content` (tab Media)                         | `/api/v1/admin/media/*`                            | Dàn ý                        |
+| 11        | Quản trị: thông báo và chính sách | `/admin/system`                                      | `/api/v1/admin/notifications/*`                    | Dàn ý                        |
+| 12        | Quản trị: quota AI                | `/admin/system`                                      | `/api/v1/admin/system/quotas/ai*`, `feature-flags` | Dàn ý                        |
 
 ### Câu hỏi cần bạn xác nhận trước khi tới giai đoạn tương ứng
 

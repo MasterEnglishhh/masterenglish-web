@@ -1,5 +1,8 @@
 import { playDuckQuackSynth } from "./typing-shooter-synth";
-const CHIT_CLIP_URLS = ["/games/word-strike/chit-ne-1.mp3", "/games/word-strike/chit-ne-2.mp3"];
+const CHIT_CLIP_URLS = [
+  "/games/word-strike/chit-ne-1.mp3",
+  "/games/word-strike/chit-ne-2.mp3",
+];
 const CROW_CLIP_URL = "/games/word-strike/crow-caw.ogg";
 export class ShooterClips {
   protected ctx: AudioContext | null = null;
@@ -18,7 +21,8 @@ export class ShooterClips {
     if (!this.ctx) {
       const AudioCtx =
         window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        (window as unknown as { webkitAudioContext: typeof AudioContext })
+          .webkitAudioContext;
       if (AudioCtx) this.ctx = new AudioCtx();
     }
     if (this.ctx && this.ctx.state === "suspended") {
@@ -39,7 +43,7 @@ export class ShooterClips {
           if (!res.ok) return null;
           const arr = await res.arrayBuffer();
           return ctx.decodeAudioData(arr);
-        }),
+        })
       );
       this.chitBuffers = loaded.filter((b): b is AudioBuffer => b !== null);
     } catch {

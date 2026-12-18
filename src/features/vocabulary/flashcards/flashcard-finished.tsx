@@ -27,8 +27,14 @@ export function FlashcardFinished({
   return (
     <section className={styles.study}>
       <div className={styles.finished}>
-        <Mascot expression="celebrating" idSuffix="-done" className={styles.finishedMascot} />
-        <h2>{reviewed ? "Hoàn thành lượt học!" : "Bạn đã xem hết lượt thẻ."}</h2>
+        <Mascot
+          expression="celebrating"
+          idSuffix="-done"
+          className={styles.finishedMascot}
+        />
+        <h2>
+          {reviewed ? "Hoàn thành lượt học!" : "Bạn đã xem hết lượt thẻ."}
+        </h2>
         <p className={styles.muted}>
           {reviewed
             ? `Đã lưu kết quả của ${summary.totalReviewed} nghĩa từ. Hẹn gặp bạn ở lượt ôn tiếp theo.`
@@ -56,16 +62,27 @@ export function FlashcardFinished({
             Xem lại thẻ
           </Button>
           {onReloadQueue && (
-            <Button variant="secondary" className="voc-secondary" onClick={onReloadQueue}>
+            <Button
+              variant="secondary"
+              className="voc-secondary"
+              onClick={onReloadQueue}
+            >
               Cập nhật tiến độ
             </Button>
           )}
           {onBackToDecks ? (
-            <Button variant="secondary" className="voc-secondary" onClick={onBackToDecks}>
+            <Button
+              variant="secondary"
+              className="voc-secondary"
+              onClick={onBackToDecks}
+            >
               Danh sách bộ từ
             </Button>
           ) : (
-            <Link className={buttonVariants({ variant: "secondary" })} href="/learn/vocabulary">
+            <Link
+              className={buttonVariants({ variant: "secondary" })}
+              href="/learn/vocabulary"
+            >
               Danh sách bộ từ
             </Link>
           )}

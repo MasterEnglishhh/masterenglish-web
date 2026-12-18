@@ -4,7 +4,7 @@ export function playToneNotes(
   type: OscillatorType,
   stepSec: number,
   durSec: number,
-  peakGain: number,
+  peakGain: number
 ): void {
   const now = ctx.currentTime;
   notes.forEach((freq, idx) => {
@@ -28,7 +28,7 @@ export function playFrequencySweep(
   startFreq: number,
   endFreq: number,
   durSec: number,
-  peakGain: number,
+  peakGain: number
 ): void {
   const now = ctx.currentTime;
   const osc = ctx.createOscillator();
@@ -85,7 +85,7 @@ export function playBandpassNoise(
   freq: number,
   q: number,
   duration: number,
-  gainVal: number,
+  gainVal: number
 ): void {
   const now = ctx.currentTime;
   const src = ctx.createBufferSource();

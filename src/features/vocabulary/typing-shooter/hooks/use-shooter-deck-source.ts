@@ -18,25 +18,26 @@ export function useShooterDeckSource(deckId: string | null) {
   useEffect(() => {
     if (!deckId) return;
     let active = true;
-    void Promise.all([fetchDeckDetail(deckId), fetchDeckCards(deckId, { page: 0, size: 50 })]).then(
-      ([detail, cards]) => {
-        if (!active) return;
-        if (!detail.ok) {
-          setTitle("");
-          setRawCards([]);
-          setError(detail.error.message);
-        } else if (!cards.ok) {
-          setTitle("");
-          setRawCards([]);
-          setError(cards.error.message);
-        } else {
-          setError(null);
-          setTitle(detail.data.title);
-          setRawCards(cards.data.items);
-        }
-        setLoadedDeckId(deckId);
-      },
-    );
+    void Promise.all([
+      fetchDeckDetail(deckId),
+      fetchDeckCards(deckId, { page: 0, size: 50 }),
+    ]).then(([detail, cards]) => {
+      if (!active) return;
+      if (!detail.ok) {
+        setTitle("");
+        setRawCards([]);
+        setError(detail.error.message);
+      } else if (!cards.ok) {
+        setTitle("");
+        setRawCards([]);
+        setError(cards.error.message);
+      } else {
+        setError(null);
+        setTitle(detail.data.title);
+        setRawCards(cards.data.items);
+      }
+      setLoadedDeckId(deckId);
+    });
     return () => {
       active = false;
     };

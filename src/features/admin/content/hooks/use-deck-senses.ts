@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { searchPublishedSenses, type PublishedSense } from "../api/content-lookup.api";
+import {
+  searchPublishedSenses,
+  type PublishedSense,
+} from "../api/content-lookup.api";
 
 /** Tìm nghĩa trong các từ đã xuất bản để đưa vào bộ thẻ (danh sách đã chọn do `useCreateContent` giữ). */
 export function useDeckSenseSearch() {

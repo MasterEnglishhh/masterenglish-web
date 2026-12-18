@@ -57,5 +57,13 @@ export function useContentSources() {
     return { ok: true, error: null };
   }
 
-  return { sources, isLoading, error, reload: load, addSource, editSource, archiveSource };
+  return {
+    sources,
+    isLoading,
+    error,
+    reload: load,
+    addSource,
+    editSource,
+    archiveSource,
+  };
 }

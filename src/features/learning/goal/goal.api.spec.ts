@@ -2,11 +2,13 @@ import { test, vi } from "vitest";
 import assert from "node:assert/strict";
 import { fetchLearningGoal, updateLearningGoal } from "./goal.api";
 
-test("goal response with missing or mistyped fields is not an empty goal", () => withFetch(
-  () => Response.json({ targetScore: "750", dailyMinutes: 30 }), async () => {
-    assert.equal((await fetchLearningGoal()).ok, false);
-  }
-));
+test("goal response with missing or mistyped fields is not an empty goal", () =>
+  withFetch(
+    () => Response.json({ targetScore: "750", dailyMinutes: 30 }),
+    async () => {
+      assert.equal((await fetchLearningGoal()).ok, false);
+    }
+  ));
 
 function withFetch(
   handler: (url: string, init?: RequestInit) => Response,
@@ -74,10 +76,7 @@ test("saving sends CSRF, maps an empty date to null and labels field violations"
         dailyMinutes: 30,
         targetDate: "",
       });
-      assert.equal(
-        new Headers(sent.headers).get("X-XSRF-TOKEN"),
-        "test-csrf"
-      );
+      assert.equal(new Headers(sent.headers).get("X-XSRF-TOKEN"), "test-csrf");
       assert.deepEqual(JSON.parse(String(sent.body)), {
         targetScore: 5,
         dailyMinutes: 30,

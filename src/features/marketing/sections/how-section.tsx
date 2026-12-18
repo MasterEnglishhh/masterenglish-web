@@ -4,7 +4,12 @@ import { FlipCardDemo } from "../mocks/flip-card-demo";
 
 export function HowSection() {
   return (
-    <section id="cach-hoc" className="lp-section" data-mood="happy" aria-labelledby="lp-how-title">
+    <section
+      id="cach-hoc"
+      className="lp-section"
+      data-mood="happy"
+      aria-labelledby="lp-how-title"
+    >
       <div className="lp-wrap lp-how">
         <Reveal className="lp-how-copy">
           <span className="lp-kicker">{HOW.kicker}</span>

@@ -19,10 +19,16 @@ export function useAdminOverview(options?: { enabled?: boolean }) {
   const enabled = options?.enabled ?? true;
   const [kpis, setKpis] = useState<AdminKPI[]>([]);
   const [activities, setActivities] = useState<RecentActivity[]>([]);
-  const [analytics, setAnalytics] = useState<AdminOverviewAnalytics | null>(null);
+  const [analytics, setAnalytics] = useState<AdminOverviewAnalytics | null>(
+    null
+  );
   const [days, setDaysState] = useState<OverviewAnalyticsDays>(14);
-  const [resolvedCoreToken, setResolvedCoreToken] = useState<number | null>(null);
-  const [resolvedAnalyticsKey, setResolvedAnalyticsKey] = useState<string | null>(null);
+  const [resolvedCoreToken, setResolvedCoreToken] = useState<number | null>(
+    null
+  );
+  const [resolvedAnalyticsKey, setResolvedAnalyticsKey] = useState<
+    string | null
+  >(null);
   const [error, setError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
   const coreTracker = useRef(createLatestRequestTracker());

@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-export const GRAMMAR_DIFFICULTIES = ["BASIC", "INTERMEDIATE", "ADVANCED"] as const;
+export const GRAMMAR_DIFFICULTIES = [
+  "BASIC",
+  "INTERMEDIATE",
+  "ADVANCED",
+] as const;
 
 export interface TopicFilters {
   q?: string;

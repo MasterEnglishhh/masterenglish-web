@@ -43,13 +43,17 @@ export async function fetchAdminUsers(
   return toApiResult(outcome, ADMIN_RESULT_OPTIONS);
 }
 
-export async function fetchAdminUser(id: string): Promise<ApiResult<AdminUser>> {
+export async function fetchAdminUser(
+  id: string
+): Promise<ApiResult<AdminUser>> {
   const outcome = await requestJson<AdminUser>(
     `/api/v1/admin/users/${encodeURIComponent(id)}`,
     {
       validate: (data) => {
         const parsed = adminUserSchema.safeParse(data);
-        return parsed.success && parsed.data.id.toLowerCase() === id.toLowerCase();
+        return (
+          parsed.success && parsed.data.id.toLowerCase() === id.toLowerCase()
+        );
       },
     }
   );
@@ -87,7 +91,9 @@ export async function lockAdminUser(
   return toApiResult(outcome, ADMIN_RESULT_OPTIONS);
 }
 
-export async function unlockAdminUser(id: string): Promise<ApiResult<AdminUser>> {
+export async function unlockAdminUser(
+  id: string
+): Promise<ApiResult<AdminUser>> {
   const outcome = await requestJson<AdminUser>(
     `/api/v1/admin/users/${encodeURIComponent(id)}/unlock`,
     {

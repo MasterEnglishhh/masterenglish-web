@@ -26,7 +26,10 @@ if (result.status !== 0) process.exit(result.status ?? 1);
 if (process.platform === "win32") {
   for (const file of readdirSync("out", { recursive: true })) {
     if (!/(?:^|\\)__next\.[^\\]+\\.+\.txt$/.test(file)) continue;
-    const target = join("out", file.replace(/__next\..+$/, (name) => name.replaceAll("\\", ".")));
+    const target = join(
+      "out",
+      file.replace(/__next\..+$/, (name) => name.replaceAll("\\", "."))
+    );
     assert(!existsSync(target), "Duplicate Pages segment: " + target);
     renameSync(join("out", file), target);
   }

@@ -1,8 +1,17 @@
 "use client";
 
 import { useState, useCallback, useRef, useEffect } from "react";
-import type { RatingType, ReviewRequest, SessionSummary, WordSenseCardDto } from "../shared/vocabulary.model";
-import { saveWordSense, unsaveWordSense, submitReview } from "../shared/vocabulary.api";
+import type {
+  RatingType,
+  ReviewRequest,
+  SessionSummary,
+  WordSenseCardDto,
+} from "../shared/vocabulary.model";
+import {
+  saveWordSense,
+  unsaveWordSense,
+  submitReview,
+} from "../shared/vocabulary.api";
 
 export interface UseVocabularyPracticeOptions {
   cards: WordSenseCardDto[];
@@ -17,7 +26,10 @@ const emptySummary = (): SessionSummary => ({
 const cardKey = (card: WordSenseCardDto) =>
   [card.deckRevisionId, card.wordRevisionId, card.wordSenseId].join(":");
 
-export function useVocabularyPractice({ cards, onCardReviewed }: UseVocabularyPracticeOptions) {
+export function useVocabularyPractice({
+  cards,
+  onCardReviewed,
+}: UseVocabularyPracticeOptions) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [isPending, setIsPending] = useState(false);
@@ -46,12 +58,20 @@ export function useVocabularyPractice({ cards, onCardReviewed }: UseVocabularyPr
   const localCards = cards.map((card) => updates[cardKey(card)] ?? card);
   const currentCard = localCards[currentIndex] ?? null;
   const isFinished = localCards.length > 0 && currentIndex >= localCards.length;
-  const dueAt = currentCard?.progress ? Date.parse(currentCard.progress.dueAt) : null;
+  const dueAt = currentCard?.progress
+    ? Date.parse(currentCard.progress.dueAt)
+    : null;
   const due = dueAt === null || dueAt <= now;
   const canRate = !!currentCard && !previewOnly && due && !requiresReload;
 
   useEffect(() => {
-    if (due || previewOnly || isFinished || dueAt === null || !Number.isFinite(dueAt)) {
+    if (
+      due ||
+      previewOnly ||
+      isFinished ||
+      dueAt === null ||
+      !Number.isFinite(dueAt)
+    ) {
       return;
     }
     const delay = Math.max(0, dueAt - Date.now()) + 50;
@@ -71,7 +91,10 @@ export function useVocabularyPractice({ cards, onCardReviewed }: UseVocabularyPr
     controller.current = new AbortController();
     const result = updated.isSaved
       ? await saveWordSense(currentCard.wordSenseId, controller.current.signal)
-      : await unsaveWordSense(currentCard.wordSenseId, controller.current.signal);
+      : await unsaveWordSense(
+          currentCard.wordSenseId,
+          controller.current.signal
+        );
     if (alive.current) {
       if (result.ok)
         setUpdates((previous) => ({
@@ -131,7 +154,8 @@ export function useVocabularyPractice({ cards, onCardReviewed }: UseVocabularyPr
           onCardReviewed?.(updated);
           setSummary((previous) => ({
             totalReviewed: previous.totalReviewed + 1,
-            againCount: previous.againCount + (payload.rating === "AGAIN" ? 1 : 0),
+            againCount:
+              previous.againCount + (payload.rating === "AGAIN" ? 1 : 0),
             hardCount: previous.hardCount + (payload.rating === "HARD" ? 1 : 0),
             goodCount: previous.goodCount + (payload.rating === "GOOD" ? 1 : 0),
           }));
@@ -141,7 +165,8 @@ export function useVocabularyPractice({ cards, onCardReviewed }: UseVocabularyPr
           setCurrentIndex((index) => index + 1);
         } else {
           setError(result.error.message);
-          const unknownOutcome = result.error.status === 0 || result.error.status >= 500;
+          const unknownOutcome =
+            result.error.status === 0 || result.error.status >= 500;
           // 429 bị từ chối trước khi xử lý: kết quả đã rõ, người học chỉ cần chờ rồi chấm lại,
           // không phải tải lại hàng đợi.
           const rateLimited = result.error.status === 429;
@@ -155,7 +180,7 @@ export function useVocabularyPractice({ cards, onCardReviewed }: UseVocabularyPr
       }
       busy.current = false;
     },
-    [currentCard, flipped, canRate, requiresReload, onCardReviewed],
+    [currentCard, flipped, canRate, requiresReload, onCardReviewed]
   );
 
   const retry = useCallback(() => {
@@ -170,7 +195,8 @@ export function useVocabularyPractice({ cards, onCardReviewed }: UseVocabularyPr
     setPreviewOnly(true); // Browsing confirmed cards never advances SRS again.
   }, []);
   const nextPreview = useCallback(() => {
-    if (busy.current || pendingRequest.current || canRate || requiresReload) return;
+    if (busy.current || pendingRequest.current || canRate || requiresReload)
+      return;
     setCurrentIndex((index) => index + 1);
     setFlipped(false);
     setError(null);

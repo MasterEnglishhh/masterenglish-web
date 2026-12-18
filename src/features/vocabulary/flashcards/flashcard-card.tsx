@@ -37,7 +37,9 @@ export function FlashcardCard({
         data-fly={flying ?? undefined}
         onClick={onFlip}
         disabled={disabled}
-        aria-label={flipped ? "Xem lại mặt trước thẻ" : "Lật thẻ xem nghĩa tiếng Việt"}
+        aria-label={
+          flipped ? "Xem lại mặt trước thẻ" : "Lật thẻ xem nghĩa tiếng Việt"
+        }
         aria-pressed={flipped}
       >
         <span className={styles.flipCardInner}>
@@ -58,7 +60,10 @@ export function FlashcardCard({
               Chạm hoặc nhấn Space để lật thẻ
             </span>
           </span>
-          <span className={cn(styles.cardFace, styles.cardBack)} aria-hidden={!flipped}>
+          <span
+            className={cn(styles.cardFace, styles.cardBack)}
+            aria-hidden={!flipped}
+          >
             <span className={styles.cardEyebrow}>NGHĨA & VÍ DỤ</span>
             <span className={styles.meaning}>{card.meaningVi}</span>
             {card.definitionEn && (

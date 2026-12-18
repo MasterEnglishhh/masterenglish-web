@@ -1,8 +1,7 @@
 import { refreshSession, requestOptions, sessionIdentity } from "./session";
 
 export type AuthAudioOutcome =
-  | { ok: true; blob: Blob }
-  | { ok: false; message: string };
+  { ok: true; blob: Blob } | { ok: false; message: string };
 
 /**
  * Tải audio qua API có xác thực cookie/session (tự làm mới phiên 1 lần khi gặp 401).

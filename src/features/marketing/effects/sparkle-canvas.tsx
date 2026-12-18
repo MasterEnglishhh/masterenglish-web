@@ -78,7 +78,8 @@ export function SparkleCanvas() {
       draw(0);
     };
     const start = () => {
-      if (!raf && visible && !document.hidden && !reduce.matches) raf = requestAnimationFrame(loop);
+      if (!raf && visible && !document.hidden && !reduce.matches)
+        raf = requestAnimationFrame(loop);
     };
     const stop = () => {
       if (raf) cancelAnimationFrame(raf);

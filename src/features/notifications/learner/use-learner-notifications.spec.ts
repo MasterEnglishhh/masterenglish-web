@@ -3,11 +3,14 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, it, vi } from "vitest";
 import type { PageResponse } from "@/lib/http/http";
 import type { ApiResult } from "@/lib/http/result";
-import type { NotificationFilters, NotificationItem } from "../shared/notifications.model";
+import type {
+  NotificationFilters,
+  NotificationItem,
+} from "../shared/notifications.model";
 import { useLearnerNotifications } from "./use-learner-notifications";
 
-const ok = <T,>(data: T): ApiResult<T> => ({ ok: true, data });
-const failed = <T,>(): ApiResult<T> => ({
+const ok = <T>(data: T): ApiResult<T> => ({ ok: true, data });
+const failed = <T>(): ApiResult<T> => ({
   ok: false,
   error: {
     code: "SERVER_ERROR",
@@ -28,18 +31,25 @@ const page: PageResponse<NotificationItem> = {
 
 let fetchNotificationsHandler: (
   filters: NotificationFilters,
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ) => Promise<ApiResult<PageResponse<NotificationItem>>>;
-let fetchUnreadCountHandler: (signal?: AbortSignal) => Promise<ApiResult<{ count: number }>>;
-let markReadHandler: (id: string, signal?: AbortSignal) => Promise<ApiResult<void>>;
+let fetchUnreadCountHandler: (
+  signal?: AbortSignal
+) => Promise<ApiResult<{ count: number }>>;
+let markReadHandler: (
+  id: string,
+  signal?: AbortSignal
+) => Promise<ApiResult<void>>;
 let markAllReadHandler: (signal?: AbortSignal) => Promise<ApiResult<void>>;
 
 vi.mock("../shared/notifications.api", () => ({
   fetchNotifications: (filters: NotificationFilters, signal?: AbortSignal) =>
     fetchNotificationsHandler(filters, signal),
   fetchUnreadCount: (signal?: AbortSignal) => fetchUnreadCountHandler(signal),
-  markNotificationRead: (id: string, signal?: AbortSignal) => markReadHandler(id, signal),
-  markAllNotificationsRead: (signal?: AbortSignal) => markAllReadHandler(signal),
+  markNotificationRead: (id: string, signal?: AbortSignal) =>
+    markReadHandler(id, signal),
+  markAllNotificationsRead: (signal?: AbortSignal) =>
+    markAllReadHandler(signal),
 }));
 
 describe("useLearnerNotifications", () => {
@@ -52,7 +62,8 @@ describe("useLearnerNotifications", () => {
 
   it("feed shows a load failure and retries both feed and unread count", async () => {
     let calls = 0;
-    fetchNotificationsHandler = async () => (++calls === 1 ? failed() : ok(page));
+    fetchNotificationsHandler = async () =>
+      ++calls === 1 ? failed() : ok(page);
     const { result } = renderHook(() => useLearnerNotifications({}));
 
     await waitFor(() => assert.equal(result.current.isLoading, false));
@@ -122,8 +133,9 @@ describe("useLearnerNotifications", () => {
     fetchUnreadCountHandler = async () => ok({ count: 2 });
 
     const { result, rerender } = renderHook(
-      ({ filters }: { filters: NotificationFilters }) => useLearnerNotifications(filters),
-      { initialProps: { filters: { page: 0 } } },
+      ({ filters }: { filters: NotificationFilters }) =>
+        useLearnerNotifications(filters),
+      { initialProps: { filters: { page: 0 } } }
     );
     await waitFor(() => assert.equal(typeof finish, "function"));
 

@@ -57,22 +57,28 @@ export async function fetchContentItems(
 export async function createWordDraft(
   payload: CreateWordDraftPayload
 ): Promise<ApiResult<ContentItem>> {
-  const outcome = await requestJson<ContentItem>("/api/v1/admin/content/words", {
-    method: "POST",
-    body: payload,
-    validate: (data) => contentItemSchema.safeParse(data).success,
-  });
+  const outcome = await requestJson<ContentItem>(
+    "/api/v1/admin/content/words",
+    {
+      method: "POST",
+      body: payload,
+      validate: (data) => contentItemSchema.safeParse(data).success,
+    }
+  );
   return toApiResult(outcome, ADMIN_RESULT_OPTIONS);
 }
 
 export async function createDeckDraft(
   payload: CreateDeckDraftPayload
 ): Promise<ApiResult<ContentItem>> {
-  const outcome = await requestJson<ContentItem>("/api/v1/admin/content/decks", {
-    method: "POST",
-    body: payload,
-    validate: (data) => contentItemSchema.safeParse(data).success,
-  });
+  const outcome = await requestJson<ContentItem>(
+    "/api/v1/admin/content/decks",
+    {
+      method: "POST",
+      body: payload,
+      validate: (data) => contentItemSchema.safeParse(data).success,
+    }
+  );
   return toApiResult(outcome, ADMIN_RESULT_OPTIONS);
 }
 
@@ -169,7 +175,8 @@ export async function fetchContentRevisions(
   const outcome = await requestJson<PageResponse<AdminRevisionHistory>>(
     `/api/v1/admin/content/items/${encodeURIComponent(itemId)}/revisions?${params}`,
     {
-      validate: (data) => adminRevisionHistoryPageSchema.safeParse(data).success,
+      validate: (data) =>
+        adminRevisionHistoryPageSchema.safeParse(data).success,
     }
   );
   return toApiResult(outcome, ADMIN_RESULT_OPTIONS);

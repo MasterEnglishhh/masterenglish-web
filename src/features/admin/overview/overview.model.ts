@@ -8,7 +8,8 @@ export interface AdminKPI {
   changePercent?: number | null;
   trendText?: string | null;
   trendDirection?: "up" | "down" | "neutral" | null;
-  iconName: "users" | "book-open" | "database" | "shield-check" | "cpu" | "sparkles";
+  iconName:
+    "users" | "book-open" | "database" | "shield-check" | "cpu" | "sparkles";
 }
 
 export interface RecentActivity {
@@ -85,7 +86,14 @@ export const adminKpiListSchema: z.ZodType<AdminKPI[]> = z.array(
     changePercent: z.number().finite().nullable().optional(),
     trendText: z.string().nullable().optional(),
     trendDirection: z.enum(["up", "down", "neutral"]).nullable().optional(),
-    iconName: z.enum(["users", "book-open", "database", "shield-check", "cpu", "sparkles"]),
+    iconName: z.enum([
+      "users",
+      "book-open",
+      "database",
+      "shield-check",
+      "cpu",
+      "sparkles",
+    ]),
   })
 );
 
@@ -105,43 +113,44 @@ export const recentActivityListSchema: z.ZodType<RecentActivity[]> = z.array(
 const labelCountSchema = z.object({ key: z.string(), count: nonNegativeInt });
 const dailyCountSchema = z.object({ date: z.string(), count: nonNegativeInt });
 
-export const adminOverviewAnalyticsSchema: z.ZodType<AdminOverviewAnalytics> = z.object({
-  periodDays: nonNegativeInt,
-  timezone: z.string(),
-  users: z.object({
-    newUsersInPeriod: nonNegativeInt,
-    statusBreakdown: z.array(labelCountSchema),
-    roleBreakdown: z.array(labelCountSchema),
-    dailyRegistrations: z.array(dailyCountSchema),
-  }),
-  content: z.object({
-    totalActiveItems: nonNegativeInt,
-    publishedItems: nonNegativeInt,
-    inReviewItems: nonNegativeInt,
-    draftItems: nonNegativeInt,
-    archivedItems: nonNegativeInt,
-    typeBreakdown: z.array(labelCountSchema),
-    statusBreakdown: z.array(labelCountSchema),
-  }),
-  practice: z.object({
-    totalAttempts: nonNegativeInt,
-    submittedAttempts: nonNegativeInt,
-    inProgressAttempts: nonNegativeInt,
-    abandonedAttempts: nonNegativeInt,
-    averageAccuracyPercent: nonNegativeInt.nullable(),
-    categoryBreakdown: z.array(
-      z.object({
-        category: z.string(),
-        submittedCount: nonNegativeInt,
-        accuracyPercent: nonNegativeInt.nullable(),
-      })
-    ),
-    dailyAttempts: z.array(
-      z.object({
-        date: z.string(),
-        submittedCount: nonNegativeInt,
-        accuracyPercent: nonNegativeInt.nullable(),
-      })
-    ),
-  }),
-});
+export const adminOverviewAnalyticsSchema: z.ZodType<AdminOverviewAnalytics> =
+  z.object({
+    periodDays: nonNegativeInt,
+    timezone: z.string(),
+    users: z.object({
+      newUsersInPeriod: nonNegativeInt,
+      statusBreakdown: z.array(labelCountSchema),
+      roleBreakdown: z.array(labelCountSchema),
+      dailyRegistrations: z.array(dailyCountSchema),
+    }),
+    content: z.object({
+      totalActiveItems: nonNegativeInt,
+      publishedItems: nonNegativeInt,
+      inReviewItems: nonNegativeInt,
+      draftItems: nonNegativeInt,
+      archivedItems: nonNegativeInt,
+      typeBreakdown: z.array(labelCountSchema),
+      statusBreakdown: z.array(labelCountSchema),
+    }),
+    practice: z.object({
+      totalAttempts: nonNegativeInt,
+      submittedAttempts: nonNegativeInt,
+      inProgressAttempts: nonNegativeInt,
+      abandonedAttempts: nonNegativeInt,
+      averageAccuracyPercent: nonNegativeInt.nullable(),
+      categoryBreakdown: z.array(
+        z.object({
+          category: z.string(),
+          submittedCount: nonNegativeInt,
+          accuracyPercent: nonNegativeInt.nullable(),
+        })
+      ),
+      dailyAttempts: z.array(
+        z.object({
+          date: z.string(),
+          submittedCount: nonNegativeInt,
+          accuracyPercent: nonNegativeInt.nullable(),
+        })
+      ),
+    }),
+  });

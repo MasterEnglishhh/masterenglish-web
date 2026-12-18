@@ -25,7 +25,9 @@ export const partFilterChips = [
   { value: "7", label: "Part 7" },
 ] as const;
 
-export const practiceTimeOptions = [5, 10, 15, 20, 30, 45, 60, 90, 120] as const;
+export const practiceTimeOptions = [
+  5, 10, 15, 20, 30, 45, 60, 90, 120,
+] as const;
 
 const toeicQuerySchema = z.object({
   q: z.string().max(100).catch(""),
@@ -40,7 +42,9 @@ const toeicQuerySchema = z.object({
 
 export type ToeicCatalogQuery = z.infer<typeof toeicQuerySchema>;
 
-export function parseToeicCatalogQuery(params: URLSearchParams): ToeicCatalogQuery {
+export function parseToeicCatalogQuery(
+  params: URLSearchParams
+): ToeicCatalogQuery {
   return toeicQuerySchema.parse({
     q: params.get("q") ?? "",
     part: params.get("part") ?? "",

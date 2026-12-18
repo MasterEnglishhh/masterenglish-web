@@ -27,12 +27,17 @@ export const cardVariants = cva(
 );
 
 export interface CardProps
-  extends HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof cardVariants> {
+  extends HTMLAttributes<HTMLDivElement>, VariantProps<typeof cardVariants> {
   ref?: Ref<HTMLDivElement>;
 }
 
-export function Card({ className, variant, padding, ref, ...props }: CardProps) {
+export function Card({
+  className,
+  variant,
+  padding,
+  ref,
+  ...props
+}: CardProps) {
   return (
     <div
       ref={ref}
@@ -42,14 +47,20 @@ export function Card({ className, variant, padding, ref, ...props }: CardProps) 
   );
 }
 
-export function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
+export function CardHeader({
+  className,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
   return <div className={cn("flex flex-col gap-1.5", className)} {...props} />;
 }
 
-export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
+export function CardTitle({
+  className,
+  ...props
+}: HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h2
-      className={cn("m-0 text-xl font-black leading-snug text-ink", className)}
+      className={cn("text-ink m-0 text-xl leading-snug font-black", className)}
       {...props}
     />
   );
@@ -60,18 +71,30 @@ export function CardDescription({
   ...props
 }: HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={cn("m-0 text-sm font-semibold text-text-muted", className)} {...props} />
+    <p
+      className={cn("text-text-muted m-0 text-sm font-semibold", className)}
+      {...props}
+    />
   );
 }
 
-export function CardContent({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
+export function CardContent({
+  className,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
   return <div className={cn("mt-4", className)} {...props} />;
 }
 
-export function CardFooter({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
+export function CardFooter({
+  className,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("mt-5 flex flex-wrap items-center justify-end gap-2.5", className)}
+      className={cn(
+        "mt-5 flex flex-wrap items-center justify-end gap-2.5",
+        className
+      )}
       {...props}
     />
   );

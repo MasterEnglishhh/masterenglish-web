@@ -49,12 +49,15 @@ export async function createImportJob(input: {
   if (input.defaultTopicId?.trim()) {
     form.append("defaultTopicId", input.defaultTopicId.trim());
   }
-  const outcome = await requestJson<ImportJobView>("/api/v1/admin/import/jobs", {
-    method: "POST",
-    body: form,
-    timeoutMs: 120_000,
-    validate: (data) => importJobSchema.safeParse(data).success,
-  });
+  const outcome = await requestJson<ImportJobView>(
+    "/api/v1/admin/import/jobs",
+    {
+      method: "POST",
+      body: form,
+      timeoutMs: 120_000,
+      validate: (data) => importJobSchema.safeParse(data).success,
+    }
+  );
   return toApiResult(outcome, ADMIN_RESULT_OPTIONS);
 }
 

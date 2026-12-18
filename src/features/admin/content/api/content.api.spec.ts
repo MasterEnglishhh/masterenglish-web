@@ -34,7 +34,12 @@ function withFetch(
   ) => Promise<void>
 ) {
   const original = globalThis.fetch;
-  const calls: { method: string; url: string; body: unknown; headers: Headers }[] = [];
+  const calls: {
+    method: string;
+    url: string;
+    body: unknown;
+    headers: Headers;
+  }[] = [];
   globalThis.fetch = vi.fn(
     async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
@@ -320,7 +325,8 @@ test("creates drafts for all 5 M08 structured types and updates/validates/unpubl
   withFetch(
     (url) => {
       if (url.endsWith("/validate")) return ok({ valid: true, errors: [] });
-      if (url.endsWith("/unpublish")) return ok({ message: "Đã ngừng xuất bản" });
+      if (url.endsWith("/unpublish"))
+        return ok({ message: "Đã ngừng xuất bản" });
       if (url.includes("/sources/")) {
         return ok({
           id: ID,

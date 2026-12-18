@@ -30,9 +30,18 @@ import {
 import { ShooterState } from "./shooter-state";
 
 export type { EngineConfig, EngineCallbacks } from "./shooter-state";
-export { calculateAccuracy, calculateWpm, DEFENSE_LINE_X, EMP_CHARGE_MAX,
-  getComboMultiplier, getNextComboMilestone, LANES, MAX_SHIELDS,
-  OVERDRIVE_STREAK, sanitizeTargetWord } from "./typing-shooter-utils";
+export {
+  calculateAccuracy,
+  calculateWpm,
+  DEFENSE_LINE_X,
+  EMP_CHARGE_MAX,
+  getComboMultiplier,
+  getNextComboMilestone,
+  LANES,
+  MAX_SHIELDS,
+  OVERDRIVE_STREAK,
+  sanitizeTargetWord,
+} from "./typing-shooter-utils";
 
 export class TypingShooterEngine extends ShooterState {
   public activateEmp(): number {
@@ -87,7 +96,8 @@ export class TypingShooterEngine extends ShooterState {
       if (this.empCharge < EMP_CHARGE_MAX) this.empCharge += 1;
 
       this.callbacks.onKeyHit?.(target, target.typedIndex - 1, this.combo);
-      if (target.typedIndex >= target.word.normalizedWord.length) this.clearEnemy(target);
+      if (target.typedIndex >= target.word.normalizedWord.length)
+        this.clearEnemy(target);
       return true;
     }
 
@@ -102,7 +112,10 @@ export class TypingShooterEngine extends ShooterState {
     if (this.phase !== "PLAYING") return;
     const clampedDt = Math.min(Math.max(dtMs, 0), 50);
     if (this.countdownRemainingMs > 0) {
-      this.countdownRemainingMs = Math.max(0, this.countdownRemainingMs - clampedDt);
+      this.countdownRemainingMs = Math.max(
+        0,
+        this.countdownRemainingMs - clampedDt
+      );
       return;
     }
     const dtSec = clampedDt / 1000;
@@ -110,12 +123,15 @@ export class TypingShooterEngine extends ShooterState {
     this.waveElapsedMs += clampedDt;
     decayEngineTimers(clampedDt, this);
 
-    const speedScale = (this.freezeRemainingMs > 0 ? 0.4 : 1) * this.getTimeRamp();
+    const speedScale =
+      (this.freezeRemainingMs > 0 ? 0.4 : 1) * this.getTimeRamp();
     const span = Math.max(this.arenaWidth - DEFENSE_LINE_X, 1);
     const remaining: ShooterEnemy[] = [];
 
     for (const enemy of this.enemies) {
-      if (stepEnemyMovement(enemy, speedScale, dtSec, clampedDt, span, this.mode)) {
+      if (
+        stepEnemyMovement(enemy, speedScale, dtSec, clampedDt, span, this.mode)
+      ) {
         this.handleEnemyEscaped(enemy);
       } else {
         remaining.push(enemy);
@@ -124,10 +140,14 @@ export class TypingShooterEngine extends ShooterState {
     this.enemies = remaining;
     if (this.phase !== "PLAYING") return;
 
-    if (this.waveElapsedMs >= 40000 || this.waveClearedCount >= 12) this.advanceWave();
+    if (this.waveElapsedMs >= 40000 || this.waveClearedCount >= 12)
+      this.advanceWave();
 
     this.spawnTimerMs -= clampedDt;
-    const maxConcurrent = this.mode === "RECALL_RAIN" ? 6 : Math.min(5 + Math.floor(this.wave / 2), 8);
+    const maxConcurrent =
+      this.mode === "RECALL_RAIN"
+        ? 6
+        : Math.min(5 + Math.floor(this.wave / 2), 8);
     if (this.spawnTimerMs <= 0 && this.enemies.length < maxConcurrent) {
       const wasEmptyEarly = this.enemies.length === 0 && this.elapsedMs < 600;
       this.spawnEnemy();
@@ -162,7 +182,12 @@ export class TypingShooterEngine extends ShooterState {
     this.enemies = this.enemies.filter((e) => e.id !== enemy.id);
     if (this.lockedEnemyId === enemy.id) this.lockedEnemyId = null;
     const points = computeClearReward(
-      enemy, this.combo, this.elapsedMs, this.mode, this.weakQueue, this.outcomes
+      enemy,
+      this.combo,
+      this.elapsedMs,
+      this.mode,
+      this.weakQueue,
+      this.outcomes
     );
     this.score += points;
     this.waveClearedCount += 1;
@@ -176,11 +201,22 @@ export class TypingShooterEngine extends ShooterState {
     this.combo = 0;
     this.lastMissedWord = enemy.word;
     this.lastMissedBannerMs = 2000;
-    recordEscapedEnemy(enemy, this.elapsedMs, this.mode, this.weakQueue, this.outcomes);
+    recordEscapedEnemy(
+      enemy,
+      this.elapsedMs,
+      this.mode,
+      this.weakQueue,
+      this.outcomes
+    );
     this.callbacks.onEnemyMissed?.(enemy);
     if (this.shields <= 0) {
       this.waveHistory.push(
-        createWaveSnapshot(this.wave, this.correctKeystrokes, this.elapsedMs, this.totalKeystrokes)
+        createWaveSnapshot(
+          this.wave,
+          this.correctKeystrokes,
+          this.elapsedMs,
+          this.totalKeystrokes
+        )
       );
       this.phase = "SUMMARY";
     }
@@ -197,7 +233,12 @@ export class TypingShooterEngine extends ShooterState {
 
   private advanceWave(): void {
     this.waveHistory.push(
-      createWaveSnapshot(this.wave, this.correctKeystrokes, this.elapsedMs, this.totalKeystrokes)
+      createWaveSnapshot(
+        this.wave,
+        this.correctKeystrokes,
+        this.elapsedMs,
+        this.totalKeystrokes
+      )
     );
     this.wave += 1;
     this.waveElapsedMs = 0;
@@ -207,7 +248,9 @@ export class TypingShooterEngine extends ShooterState {
     this.callbacks.onWaveChanged?.(this.wave);
   }
 
-  private pickNextWord(mode: "NORMAL" | "LONG" | "SHORT" = "NORMAL"): ShooterWordItem | null {
+  private pickNextWord(
+    mode: "NORMAL" | "LONG" | "SHORT" = "NORMAL"
+  ): ShooterWordItem | null {
     const picked = selectNextShooterWord({
       wordPool: this.wordPool,
       enemies: this.enemies,
@@ -243,10 +286,20 @@ export class TypingShooterEngine extends ShooterState {
     const word = this.pickNextWord(isBoss ? "LONG" : "NORMAL");
     if (!word) return;
     if (isBoss) this.bossSpawnedInWave = true;
-    this.enemies.push(createSpawnedEnemy({
-      id: this.nextEnemyId++, word, isBoss, wave: this.wave, mode: this.mode,
-      difficulty: this.difficulty, shields: this.shields, enemies: this.enemies,
-      arenaWidth: this.arenaWidth, elapsedMs: this.elapsedMs, laneYFor: (lane) => this.laneY(lane),
-    }));
+    this.enemies.push(
+      createSpawnedEnemy({
+        id: this.nextEnemyId++,
+        word,
+        isBoss,
+        wave: this.wave,
+        mode: this.mode,
+        difficulty: this.difficulty,
+        shields: this.shields,
+        enemies: this.enemies,
+        arenaWidth: this.arenaWidth,
+        elapsedMs: this.elapsedMs,
+        laneYFor: (lane) => this.laneY(lane),
+      })
+    );
   }
 }

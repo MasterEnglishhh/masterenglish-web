@@ -17,7 +17,7 @@ interface LessonData {
   warning: string | null;
 }
 
-const errorText = <T,>(outcome: ApiResult<T> | HttpOutcome<T>): string =>
+const errorText = <T>(outcome: ApiResult<T> | HttpOutcome<T>): string =>
   outcome.ok
     ? ""
     : "error" in outcome
@@ -26,12 +26,15 @@ const errorText = <T,>(outcome: ApiResult<T> | HttpOutcome<T>): string =>
 
 export function useGrammarLesson(id: string) {
   const load = useCallback(
-    async (signal: AbortSignal): Promise<ApiResult<LessonData> | HttpOutcome<LessonData>> => {
+    async (
+      signal: AbortSignal
+    ): Promise<ApiResult<LessonData> | HttpOutcome<LessonData>> => {
       const [lesson, progress] = await Promise.all([
         fetchLesson(id, signal),
         fetchLessonProgress(signal),
       ]);
-      if (!lesson.ok) return lesson as ApiResult<LessonData> | HttpOutcome<LessonData>;
+      if (!lesson.ok)
+        return lesson as ApiResult<LessonData> | HttpOutcome<LessonData>;
       const current = progress.ok
         ? (progress.data.find((item) => item.lessonId === id) ?? null)
         : null;

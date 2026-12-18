@@ -10,7 +10,11 @@ export function VocabularyPage() {
       <Suspense
         fallback={
           <div className="page-loading" role="status">
-            <Mascot expression="thinking" idSuffix="-loading" className="page-loading-mascot" />
+            <Mascot
+              expression="thinking"
+              idSuffix="-loading"
+              className="page-loading-mascot"
+            />
             <p>Đang mở không gian từ vựng...</p>
           </div>
         }

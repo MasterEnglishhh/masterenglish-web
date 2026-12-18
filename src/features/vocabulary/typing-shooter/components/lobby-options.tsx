@@ -17,7 +17,11 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import type { TypingSessionSummaryDto } from "../api/typing-shooter.api";
-import type { ShooterDifficulty, ShooterMode, ShooterThemeChoice } from "../model/typing-shooter";
+import type {
+  ShooterDifficulty,
+  ShooterMode,
+  ShooterThemeChoice,
+} from "../model/typing-shooter";
 import styles from "./typing-shooter.module.css";
 export const MODES: {
   id: ShooterMode;
@@ -67,14 +71,24 @@ export const DIFFICULTIES: {
   icon: ReactNode;
   activeClass: string;
 }[] = [
-  { id: "RELAXED", title: "Thư giãn", icon: <Wind size={15} />, activeClass: styles.diffRelaxedActive },
+  {
+    id: "RELAXED",
+    title: "Thư giãn",
+    icon: <Wind size={15} />,
+    activeClass: styles.diffRelaxedActive,
+  },
   {
     id: "STANDARD",
     title: "Tiêu chuẩn",
     icon: <Crosshair size={15} />,
     activeClass: styles.diffStandardActive,
   },
-  { id: "HARD", title: "Áp lực", icon: <Flame size={15} />, activeClass: styles.diffHardActive },
+  {
+    id: "HARD",
+    title: "Áp lực",
+    icon: <Flame size={15} />,
+    activeClass: styles.diffHardActive,
+  },
 ];
 
 export const THEMES: {
@@ -84,7 +98,12 @@ export const THEMES: {
   icon: ReactNode;
   bgImage?: string;
 }[] = [
-  { id: "AUTO", title: "Ngẫu nhiên", sub: "Đổi map mỗi ván", icon: <Shuffle size={16} /> },
+  {
+    id: "AUTO",
+    title: "Ngẫu nhiên",
+    sub: "Đổi map mỗi ván",
+    icon: <Shuffle size={16} />,
+  },
   {
     id: "FISH_CATCH",
     title: "Đại dương Bắt cá",
@@ -108,30 +127,55 @@ export const THEMES: {
   },
 ];
 
-export function LobbyBanner({ mode, record }: { mode: ShooterMode; record: TypingSessionSummaryDto | null }) {
+export function LobbyBanner({
+  mode,
+  record,
+}: {
+  mode: ShooterMode;
+  record: TypingSessionSummaryDto | null;
+}) {
   const activeMode = MODES.find((m) => m.id === mode) ?? MODES[0];
 
   return (
     <div className={styles.heroBanner}>
-      <span className={`${styles.heroSticker} ${styles.heroSticker1}`} aria-hidden="true">
+      <span
+        className={`${styles.heroSticker} ${styles.heroSticker1}`}
+        aria-hidden="true"
+      >
         <Sparkles size={18} />
       </span>
-      <span className={`${styles.heroSticker} ${styles.heroSticker2}`} aria-hidden="true">
+      <span
+        className={`${styles.heroSticker} ${styles.heroSticker2}`}
+        aria-hidden="true"
+      >
         <Crosshair size={20} />
       </span>
-      <span className={`${styles.floatingWord} ${styles.floatingWord1}`} aria-hidden="true">
+      <span
+        className={`${styles.floatingWord} ${styles.floatingWord1}`}
+        aria-hidden="true"
+      >
         rocket
       </span>
-      <span className={`${styles.floatingWord} ${styles.floatingWord2}`} aria-hidden="true">
+      <span
+        className={`${styles.floatingWord} ${styles.floatingWord2}`}
+        aria-hidden="true"
+      >
         velocity
       </span>
-      <span className={`${styles.floatingWord} ${styles.floatingWord3}`} aria-hidden="true">
+      <span
+        className={`${styles.floatingWord} ${styles.floatingWord3}`}
+        aria-hidden="true"
+      >
         horizon
       </span>
 
       <div className={styles.heroMascotGlow}>
         <div className={styles.heroMascotWrap}>
-          <Mascot expression={activeMode.expression} idSuffix="-lobby" className={styles.heroMascot} />
+          <Mascot
+            expression={activeMode.expression}
+            idSuffix="-lobby"
+            className={styles.heroMascot}
+          />
         </div>
       </div>
 

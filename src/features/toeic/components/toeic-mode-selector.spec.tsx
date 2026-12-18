@@ -30,8 +30,22 @@ const sampleSet: PracticeSetDetail = {
   timeLimitSeconds: 7200,
   groupCount: 10,
   partBreakdown: [
-    { partNumber: 5, section: "READING", title: "Incomplete Sentences", description: "", questionCount: 30, groupCount: 0 },
-    { partNumber: 1, section: "LISTENING", title: "Photographs", description: "", questionCount: 6, groupCount: 0 },
+    {
+      partNumber: 5,
+      section: "READING",
+      title: "Incomplete Sentences",
+      description: "",
+      questionCount: 30,
+      groupCount: 0,
+    },
+    {
+      partNumber: 1,
+      section: "LISTENING",
+      title: "Photographs",
+      description: "",
+      questionCount: 6,
+      groupCount: 0,
+    },
   ],
 };
 

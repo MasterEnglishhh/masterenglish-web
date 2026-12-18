@@ -2,10 +2,17 @@ import assert from "node:assert/strict";
 import { act, renderHook } from "@testing-library/react";
 import type { FormEvent } from "react";
 import { beforeEach, describe, it, vi } from "vitest";
-import type { CreateDeckDraftPayload, CreateWordDraftPayload } from "../model/content.model";
+import type {
+  CreateDeckDraftPayload,
+  CreateWordDraftPayload,
+} from "../model/content.model";
 import { useCreateContent } from "./use-create-content";
 
-type ApiMockResult = { ok: boolean; data?: unknown; error?: { message: string } };
+type ApiMockResult = {
+  ok: boolean;
+  data?: unknown;
+  error?: { message: string };
+};
 
 let wordHandler: (payload: CreateWordDraftPayload) => Promise<ApiMockResult>;
 let deckHandler: (payload: CreateDeckDraftPayload) => Promise<ApiMockResult>;
@@ -46,7 +53,7 @@ describe("useCreateContent", () => {
         onClose: () => {
           calls.closed += 1;
         },
-      }),
+      })
     );
     return { ...hook, calls };
   }
@@ -60,7 +67,10 @@ describe("useCreateContent", () => {
     const { result, calls } = setup();
     await act(async () => result.current.patchWord({ lemma: "keep" }));
     await act(async () => result.current.submit(submitEvent));
-    assert.match(result.current.error ?? "", /Nghĩa 1 chưa có nghĩa tiếng Việt/);
+    assert.match(
+      result.current.error ?? "",
+      /Nghĩa 1 chưa có nghĩa tiếng Việt/
+    );
     assert.equal(sent, 0);
     assert.equal(calls.closed, 0);
   });
@@ -76,10 +86,13 @@ describe("useCreateContent", () => {
       result.current.patchWord({
         lemma: " keep ",
         senses: [
-          makeSense({ meaningVi: " giữ ", examples: [{ en: " Keep it. ", vi: "" }] }),
+          makeSense({
+            meaningVi: " giữ ",
+            examples: [{ en: " Keep it. ", vi: "" }],
+          }),
           makeSense({ partOfSpeech: "VERB", meaningVi: " giữ lại " }),
         ],
-      }),
+      })
     );
     await act(async () => result.current.setSourceId("src-1"));
     await act(async () => result.current.submit(submitEvent));
@@ -120,7 +133,9 @@ describe("useCreateContent", () => {
     await act(async () => result.current.submit(submitEvent));
     assert.match(result.current.error ?? "", /Tiêu đề bộ thẻ/);
 
-    await act(async () => result.current.patchDeck({ title: " TOEIC 600 ", level: "B2" }));
+    await act(async () =>
+      result.current.patchDeck({ title: " TOEIC 600 ", level: "B2" })
+    );
     await act(async () => result.current.submit(submitEvent));
     assert.match(result.current.error ?? "", /nguồn trích dẫn/);
 
@@ -155,10 +170,16 @@ describe("useCreateContent", () => {
   });
 
   it("a server rejection keeps the dialog open and shows the reason", async () => {
-    wordHandler = async () => ({ ok: false, error: { message: "Trùng từ vựng" } });
+    wordHandler = async () => ({
+      ok: false,
+      error: { message: "Trùng từ vựng" },
+    });
     const { result, calls } = setup();
     await act(async () =>
-      result.current.patchWord({ lemma: "keep", senses: [makeSense({ meaningVi: "giữ" })] }),
+      result.current.patchWord({
+        lemma: "keep",
+        senses: [makeSense({ meaningVi: "giữ" })],
+      })
     );
     await act(async () => result.current.setSourceId("src-1"));
     await act(async () => result.current.submit(submitEvent));
@@ -175,7 +196,10 @@ describe("useCreateContent", () => {
     };
     const { result } = setup();
     await act(async () =>
-      result.current.patchWord({ lemma: "keep", senses: [makeSense({ meaningVi: "giữ" })] }),
+      result.current.patchWord({
+        lemma: "keep",
+        senses: [makeSense({ meaningVi: "giữ" })],
+      })
     );
     await act(async () => result.current.submit(submitEvent));
     assert.match(result.current.error ?? "", /nguồn trích dẫn/);

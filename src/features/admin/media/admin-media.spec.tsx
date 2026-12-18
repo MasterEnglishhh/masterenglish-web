@@ -67,6 +67,10 @@ describe("AdminMedia", () => {
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Xác nhận lưu trữ" }));
     });
-    assert.deepEqual(calls, [["list", 0], ["archive", "a1"], ["list", 0]]);
+    assert.deepEqual(calls, [
+      ["list", 0],
+      ["archive", "a1"],
+      ["list", 0],
+    ]);
   });
 });

@@ -30,8 +30,7 @@ export type ContentRevisionStatus = (typeof CONTENT_REVISION_STATUSES)[number];
 
 /** Giá trị `status` mà `GET /admin/content/items` chấp nhận (không có REJECTED). */
 export type ContentStatusFilter =
-  | Exclude<ContentRevisionStatus, "REJECTED">
-  | "ALL";
+  Exclude<ContentRevisionStatus, "REJECTED"> | "ALL";
 
 export interface ContentItem {
   id: string;
@@ -215,9 +214,13 @@ export interface ContentRef {
 }
 
 const nonNegativeInt = z.number().int().min(0);
-const isoDateString = z.string().refine((value) => Number.isFinite(Date.parse(value)));
+const isoDateString = z
+  .string()
+  .refine((value) => Number.isFinite(Date.parse(value)));
 
-function makePageSchema<T>(itemSchema: z.ZodType<T>): z.ZodType<PageResponse<T>> {
+function makePageSchema<T>(
+  itemSchema: z.ZodType<T>
+): z.ZodType<PageResponse<T>> {
   return z.object({
     items: z.array(itemSchema),
     page: nonNegativeInt,
@@ -256,42 +259,45 @@ export const adminRevisionSchema: z.ZodType<AdminRevisionDto> = z.object({
   updatedAt: isoDateString,
 });
 
-export const adminContentDetailSchema: z.ZodType<AdminContentDetail> = z.object({
-  id: z.string().uuid(),
-  revisionId: z.string().uuid(),
-  contentType: z.enum(CONTENT_TYPES),
-  status: z.enum(CONTENT_REVISION_STATUSES),
-  versionNo: nonNegativeInt,
-  version: nonNegativeInt,
-  itemVersion: nonNegativeInt,
-  data: z.record(z.string(), z.unknown()),
-  sourceIds: z.array(z.string().uuid()),
-  changeSummary: z.string().nullish(),
-  createdBy: z.string().uuid(),
-  reviewedBy: z.string().uuid().nullish(),
-  reviewedAt: isoDateString.nullish(),
-  reviewNote: z.string().nullish(),
-  publishedAt: isoDateString.nullish(),
-  createdAt: isoDateString,
-  updatedAt: isoDateString,
-});
+export const adminContentDetailSchema: z.ZodType<AdminContentDetail> = z.object(
+  {
+    id: z.string().uuid(),
+    revisionId: z.string().uuid(),
+    contentType: z.enum(CONTENT_TYPES),
+    status: z.enum(CONTENT_REVISION_STATUSES),
+    versionNo: nonNegativeInt,
+    version: nonNegativeInt,
+    itemVersion: nonNegativeInt,
+    data: z.record(z.string(), z.unknown()),
+    sourceIds: z.array(z.string().uuid()),
+    changeSummary: z.string().nullish(),
+    createdBy: z.string().uuid(),
+    reviewedBy: z.string().uuid().nullish(),
+    reviewedAt: isoDateString.nullish(),
+    reviewNote: z.string().nullish(),
+    publishedAt: isoDateString.nullish(),
+    createdAt: isoDateString,
+    updatedAt: isoDateString,
+  }
+);
 
-export const adminRevisionHistorySchema: z.ZodType<AdminRevisionHistory> = z.object({
-  revisionId: z.string().uuid(),
-  contentItemId: z.string().uuid(),
-  versionNo: nonNegativeInt,
-  status: z.enum(CONTENT_REVISION_STATUSES),
-  version: nonNegativeInt,
-  changeSummary: z.string().nullish(),
-  sourceIds: z.array(z.string().uuid()),
-  createdBy: z.string().uuid(),
-  reviewedBy: z.string().uuid().nullish(),
-  reviewedAt: isoDateString.nullish(),
-  reviewNote: z.string().nullish(),
-  publishedAt: isoDateString.nullish(),
-  createdAt: isoDateString,
-  updatedAt: isoDateString,
-});
+export const adminRevisionHistorySchema: z.ZodType<AdminRevisionHistory> =
+  z.object({
+    revisionId: z.string().uuid(),
+    contentItemId: z.string().uuid(),
+    versionNo: nonNegativeInt,
+    status: z.enum(CONTENT_REVISION_STATUSES),
+    version: nonNegativeInt,
+    changeSummary: z.string().nullish(),
+    sourceIds: z.array(z.string().uuid()),
+    createdBy: z.string().uuid(),
+    reviewedBy: z.string().uuid().nullish(),
+    reviewedAt: isoDateString.nullish(),
+    reviewNote: z.string().nullish(),
+    publishedAt: isoDateString.nullish(),
+    createdAt: isoDateString,
+    updatedAt: isoDateString,
+  });
 
 export const adminRevisionHistoryPageSchema = makePageSchema(
   adminRevisionHistorySchema
@@ -349,11 +355,13 @@ export const publishedSenseSchema: z.ZodType<PublishedSense> = z.object({
   meaningVi: z.string(),
 });
 
-export const grammarTopicOptionSchema: z.ZodType<GrammarTopicOption> = z.object({
-  id: z.string().uuid(),
-  name: z.string(),
-  slug: z.string(),
-});
+export const grammarTopicOptionSchema: z.ZodType<GrammarTopicOption> = z.object(
+  {
+    id: z.string().uuid(),
+    name: z.string(),
+    slug: z.string(),
+  }
+);
 
 export const contentRefSchema: z.ZodType<ContentRef> = z.object({
   id: z.string().uuid(),

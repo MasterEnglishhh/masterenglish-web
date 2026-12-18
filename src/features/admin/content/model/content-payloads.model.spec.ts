@@ -44,12 +44,16 @@ describe("content-payloads.model", () => {
     assert.equal((data.options as { speaker?: string }[])[0].speaker, "W-Br");
     assert.equal(
       (data.answer_key as { correctOptionId: string }).correctOptionId,
-      (data.options as { id: string }[])[1].id,
+      (data.options as { id: string }[])[1].id
     );
-    assert.deepEqual(data.prompt_transcript, { speaker: "W-Br", text: "When is it?" });
+    assert.deepEqual(data.prompt_transcript, {
+      speaker: "W-Br",
+      text: "When is it?",
+    });
     assert.equal(
-      ((data.materials as { body: { duration_seconds: number } }[])[0]).body.duration_seconds,
-      3,
+      (data.materials as { body: { duration_seconds: number } }[])[0].body
+        .duration_seconds,
+      3
     );
     assert.match(questionError({ ...question, partNumber: "1" }) ?? "", /ảnh/);
     assert.match(questionError({ ...question, partNumber: "7" }) ?? "", /nhóm/);
@@ -64,23 +68,33 @@ describe("content-payloads.model", () => {
       image: null,
       imageAlt: "",
       transcriptText: "",
-      passageText: "A {{blank:b1}} B {{blank:b2}}\n\n{{blank:b3}} C {{blank:b4}}",
+      passageText:
+        "A {{blank:b1}} B {{blank:b2}}\n\n{{blank:b3}} C {{blank:b4}}",
       children: Array.from({ length: 4 }, () => ({ ...choice, prompt: "" })),
     };
     assert.equal(groupError(group), null);
     const data = buildGroupData(group);
-    const firstBlock = ((data.materials as { body: { blocks: { inlines: { type: string }[] }[] } }[])[0])
-      .body.blocks[0];
+    const firstBlock = (
+      data.materials as {
+        body: { blocks: { inlines: { type: string }[] }[] };
+      }[]
+    )[0].body.blocks[0];
     assert.deepEqual(
       firstBlock.inlines.map((i) => i.type),
-      ["text", "blank", "text", "blank"],
+      ["text", "blank", "text", "blank"]
     );
     assert.deepEqual(
       (data.children as { blank_key?: string }[]).map((c) => c.blank_key),
-      ["b1", "b2", "b3", "b4"],
+      ["b1", "b2", "b3", "b4"]
     );
-    assert.equal("prompt" in (data.children as Record<string, unknown>[])[0], false);
-    assert.match(groupError({ ...group, passageText: "không có ô trống" }) ?? "", /ô trống/);
+    assert.equal(
+      "prompt" in (data.children as Record<string, unknown>[])[0],
+      false
+    );
+    assert.match(
+      groupError({ ...group, passageText: "không có ô trống" }) ?? "",
+      /ô trống/
+    );
   });
 
   it("nhóm Part 3 cần transcript đúng dạng người nói", () => {
@@ -104,9 +118,12 @@ describe("content-payloads.model", () => {
       [
         ["W-Am", "Hello."],
         ["M-Cn", "Hi: there."],
-      ],
+      ]
     );
-    assert.match(groupError({ ...group, transcriptText: "Hello" }) ?? "", /transcript/);
+    assert.match(
+      groupError({ ...group, transcriptText: "Hello" }) ?? "",
+      /transcript/
+    );
   });
 
   it("bộ đề gửi đúng question_id hoặc group_id, đếm theo Part và đổi thứ tự", () => {
@@ -124,7 +141,7 @@ describe("content-payloads.model", () => {
     ]);
     assert.deepEqual(
       moveItem(items, 1, -1).map((i) => i.id),
-      ["g", "q"],
+      ["g", "q"]
     );
     assert.equal(moveItem(items, 0, -1), items);
   });
@@ -168,7 +185,8 @@ describe("content-payloads.model", () => {
       image,
       imageAlt: "Sơ đồ tầng",
       transcriptText: "",
-      passageText: "A {{blank:b1}} B {{blank:b2}}\n\n{{blank:b3}} C {{blank:b4}}",
+      passageText:
+        "A {{blank:b1}} B {{blank:b2}}\n\n{{blank:b3}} C {{blank:b4}}",
       children: Array.from({ length: 4 }, () => ({ ...choice, prompt: "" })),
     };
     assert.equal(groupError(p6WithImg), null);
@@ -178,7 +196,7 @@ describe("content-payloads.model", () => {
     assert.equal(p6Mats[1].body.document_role, "ILLUSTRATION");
     assert.deepEqual(
       (builtP6.children as { blank_key?: string }[]).map((c) => c.blank_key),
-      ["b1", "b2", "b3", "b4"],
+      ["b1", "b2", "b3", "b4"]
     );
 
     const p7Docs: QuestionGroupDraft = {
@@ -219,19 +237,25 @@ describe("content-payloads.model", () => {
       body: { document_role?: string };
     }[];
     assert.deepEqual(
-      p7Mats.map((m) => [m.material_key, m.material_type, m.body.document_role ?? null]),
+      p7Mats.map((m) => [
+        m.material_key,
+        m.material_type,
+        m.body.document_role ?? null,
+      ]),
       [
         ["doc1", "IMAGE", "READING_DOCUMENT"],
         ["doc2", "RICH_TEXT", null],
         ["doc2_img", "IMAGE", "READING_DOCUMENT"],
-      ],
+      ]
     );
     assert.match(
       groupError({
         ...p7Docs,
-        documents: [{ ...emptyPart7Doc(), mode: "IMAGE", image, imageAlt: " " }],
+        documents: [
+          { ...emptyPart7Doc(), mode: "IMAGE", image, imageAlt: " " },
+        ],
       }) ?? "",
-      /mô tả ảnh/,
+      /mô tả ảnh/
     );
   });
 });

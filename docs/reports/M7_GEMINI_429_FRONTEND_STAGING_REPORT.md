@@ -19,11 +19,11 @@
 
 ## 2. Danh sách file đã sửa
 
-| Trạng thái | Đường dẫn | Mục đích |
-|---|---|---|
-| Sửa | `src/features/practice/components/ai-explain.tsx` | Bổ sung entry `AI_PROVIDER_RATE_LIMITED` vào bảng `ERROR_TEXT`: `"Chưa thể tạo giải thích AI. Dịch vụ AI đang nhận quá nhiều yêu cầu. Vui lòng thử lại sau ít phút."`. |
-| Sửa | `src/features/practice/lib/ai-client.test.ts` | Bổ sung kiểm tra `isTutorResult` chấp nhận payload `FAILED` với `errorCode: "AI_PROVIDER_RATE_LIMITED"`. |
-| Sửa | `tests/ai-tutor-ui.test.mjs` | Bổ sung 2 ca kiểm thử: (1) mount `AttemptReview` và bấm hỏi AI khi API trả `FAILED` + `AI_PROVIDER_RATE_LIMITED`, xác minh thông báo tiếng Việt, chỉ gọi `/ai/explain-question` đúng 1 lần (không auto-retry) và vẫn giữ nguyên nội dung câu hỏi, đáp án, lời giải chuẩn; (2) xác minh 7 mã lỗi hiện có vẫn giữ nguyên thông báo tiếng Việt. |
+| Trạng thái | Đường dẫn                                         | Mục đích                                                                                                                                                                                                                                                                                                                                     |
+| ---------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sửa        | `src/features/practice/components/ai-explain.tsx` | Bổ sung entry `AI_PROVIDER_RATE_LIMITED` vào bảng `ERROR_TEXT`: `"Chưa thể tạo giải thích AI. Dịch vụ AI đang nhận quá nhiều yêu cầu. Vui lòng thử lại sau ít phút."`.                                                                                                                                                                       |
+| Sửa        | `src/features/practice/lib/ai-client.test.ts`     | Bổ sung kiểm tra `isTutorResult` chấp nhận payload `FAILED` với `errorCode: "AI_PROVIDER_RATE_LIMITED"`.                                                                                                                                                                                                                                     |
+| Sửa        | `tests/ai-tutor-ui.test.mjs`                      | Bổ sung 2 ca kiểm thử: (1) mount `AttemptReview` và bấm hỏi AI khi API trả `FAILED` + `AI_PROVIDER_RATE_LIMITED`, xác minh thông báo tiếng Việt, chỉ gọi `/ai/explain-question` đúng 1 lần (không auto-retry) và vẫn giữ nguyên nội dung câu hỏi, đáp án, lời giải chuẩn; (2) xác minh 7 mã lỗi hiện có vẫn giữ nguyên thông báo tiếng Việt. |
 
 Thống kê `git diff --stat`: `3 files changed, 182 insertions(+)`.
 
@@ -32,10 +32,12 @@ Thống kê `git diff --stat`: `3 files changed, 182 insertions(+)`.
 ## 3. Hành vi trước và sau thay đổi
 
 ### Trước thay đổi
+
 - `ERROR_TEXT` trong `src/features/practice/components/ai-explain.tsx` chỉ ánh xạ 7 mã: `AI_QUOTA_EXCEEDED`, `AI_DISABLED`, `AI_PROVIDER_UNAVAILABLE`, `AI_PROVIDER_TIMEOUT`, `AI_CONTENT_NOT_ALLOWED`, `AI_CONTEXT_UNAVAILABLE`, `AI_INVALID_OUTPUT`.
 - Khi backend trả `FAILED` với `errorCode: "AI_PROVIDER_RATE_LIMITED"`, hàm `describeFailure(code)` rơi về nhánh mặc định (`"Chưa thể tạo giải thích AI."`), không giải thích rõ cho người học là dịch vụ AI đang nhận quá nhiều yêu cầu và nên thử lại sau ít phút.
 
 ### Sau thay đổi
+
 - `ERROR_TEXT["AI_PROVIDER_RATE_LIMITED"]` trả về:
   `"Chưa thể tạo giải thích AI. Dịch vụ AI đang nhận quá nhiều yêu cầu. Vui lòng thử lại sau ít phút."`
   (Kết hợp tiêu đề và nội dung vào một chuỗi trong `ERROR_TEXT` để hiển thị trực tiếp trong `<p role="alert">{phase.message}</p>` theo đúng cấu trúc UI sẵn có, ngay phía trên dòng nhắc `"Lời giải chuẩn vẫn hiển thị trong phần đánh giá bên dưới."`, không thay đổi JSX hay CSS).

@@ -21,7 +21,7 @@ export function Skeleton({
     <div
       aria-hidden="true"
       className={cn(
-        "skeleton animate-pulse motion-reduce:animate-none bg-ink/10",
+        "skeleton bg-ink/10 animate-pulse motion-reduce:animate-none",
         variantClass[variant],
         className
       )}

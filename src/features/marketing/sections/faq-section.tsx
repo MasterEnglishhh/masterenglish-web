@@ -3,7 +3,12 @@ import { FAQ } from "../content.data";
 
 export function FaqSection() {
   return (
-    <section id="hoi-dap" className="lp-section" data-mood="thinking" aria-labelledby="lp-faq-title">
+    <section
+      id="hoi-dap"
+      className="lp-section"
+      data-mood="thinking"
+      aria-labelledby="lp-faq-title"
+    >
       <div className="lp-wrap lp-faq">
         <Reveal>
           <span className="lp-kicker">{FAQ.kicker}</span>

@@ -42,7 +42,9 @@ export function buildHudSnapshot(state: {
   imeWarning: boolean;
 }): ShooterHudSnapshot {
   const lockedEnemy =
-    state.lockedEnemyId === null ? null : (state.enemies.find((e) => e.id === state.lockedEnemyId) ?? null);
+    state.lockedEnemyId === null
+      ? null
+      : (state.enemies.find((e) => e.id === state.lockedEnemyId) ?? null);
   return {
     phase: state.phase,
     score: state.score,
@@ -73,17 +75,22 @@ export function stepEnemyMovement(
   dtSec: number,
   clampedDt: number,
   span: number,
-  mode: ShooterMode,
+  mode: ShooterMode
 ): boolean {
   enemy.x -= enemy.speed * speedScale * dtSec;
-  if (enemy.shakeRemainingMs > 0) enemy.shakeRemainingMs = Math.max(0, enemy.shakeRemainingMs - clampedDt);
-  if (enemy.flashRemainingMs > 0) enemy.flashRemainingMs = Math.max(0, enemy.flashRemainingMs - clampedDt);
-  if (enemy.knockbackOffset > 0) enemy.knockbackOffset = Math.max(0, enemy.knockbackOffset - 45 * dtSec);
+  if (enemy.shakeRemainingMs > 0)
+    enemy.shakeRemainingMs = Math.max(0, enemy.shakeRemainingMs - clampedDt);
+  if (enemy.flashRemainingMs > 0)
+    enemy.flashRemainingMs = Math.max(0, enemy.flashRemainingMs - clampedDt);
+  if (enemy.knockbackOffset > 0)
+    enemy.knockbackOffset = Math.max(0, enemy.knockbackOffset - 45 * dtSec);
 
   if (mode === "RECALL_RAIN") {
     const progress = 1 - (enemy.x - DEFENSE_LINE_X) / span;
-    if (progress >= 0.75) enemy.revealedCount = Math.max(enemy.revealedCount, 2);
-    else if (progress >= 0.45) enemy.revealedCount = Math.max(enemy.revealedCount, 1);
+    if (progress >= 0.75)
+      enemy.revealedCount = Math.max(enemy.revealedCount, 2);
+    else if (progress >= 0.45)
+      enemy.revealedCount = Math.max(enemy.revealedCount, 1);
   }
   return enemy.x <= DEFENSE_LINE_X;
 }
@@ -93,10 +100,13 @@ export function nextSpawnIntervalMs(
   mode: ShooterMode,
   wave: number,
   timeRamp: number,
-  difficulty: ShooterDifficulty,
+  difficulty: ShooterDifficulty
 ): number {
   if (wasEmptyEarly) return 450;
-  const baseInterval = mode === "RECALL_RAIN" ? 1050 : Math.max(650, 1150 - (wave - 1) * 80) / timeRamp;
+  const baseInterval =
+    mode === "RECALL_RAIN"
+      ? 1050
+      : Math.max(650, 1150 - (wave - 1) * 80) / timeRamp;
   return baseInterval / DIFFICULTY_SPEED_FACTOR[difficulty];
 }
 
@@ -104,7 +114,7 @@ export function createWaveSnapshot(
   wave: number,
   correctKeystrokes: number,
   elapsedMs: number,
-  totalKeystrokes: number,
+  totalKeystrokes: number
 ): ShooterWavePoint {
   return {
     wave,
@@ -116,15 +126,19 @@ export function createWaveSnapshot(
 export function resolvePowerUpEffect(
   type: PowerUpType,
   enemies: ShooterEnemy[],
-  shields: number,
+  shields: number
 ): { freezeMs?: number; nextShields?: number; bannerText: string } {
   if (type === "FREEZE") {
     return { freezeMs: 5000, bannerText: "Đóng băng 5 giây!" };
   }
   if (type === "SHIELD") {
-    return { nextShields: Math.min(MAX_SHIELDS, shields + 1), bannerText: "+1 Khiên bảo vệ!" };
+    return {
+      nextShields: Math.min(MAX_SHIELDS, shields + 1),
+      bannerText: "+1 Khiên bảo vệ!",
+    };
   }
-  for (const enemy of enemies) enemy.revealedCount = Math.max(enemy.revealedCount, 3);
+  for (const enemy of enemies)
+    enemy.revealedCount = Math.max(enemy.revealedCount, 3);
   return { bannerText: "Gợi ý ký tự!" };
 }
 
@@ -133,8 +147,13 @@ export function executeEmpWave(
   arenaWidth: number,
   lockedEnemyId: number | null,
   elapsedMs: number,
-  outcomes: ShooterWordOutcome[],
-): { remaining: ShooterEnemy[]; clearedCount: number; scoreGain: number; clearLocked: boolean } {
+  outcomes: ShooterWordOutcome[]
+): {
+  remaining: ShooterEnemy[];
+  clearedCount: number;
+  scoreGain: number;
+  clearLocked: boolean;
+} {
   const dangerX = arenaWidth * 0.58;
   const targets = enemies.filter((e) => e.x <= dangerX);
   const remaining = enemies.filter((e) => e.x > dangerX);
@@ -163,21 +182,30 @@ export function decayEngineTimers(
     powerUpBannerText: string | null;
     lastMissedBannerMs: number;
     lastMissedWord: ShooterWordItem | null;
-  },
+  }
 ): void {
   if (state.freezeRemainingMs > 0) {
     state.freezeRemainingMs = Math.max(0, state.freezeRemainingMs - clampedDt);
   }
   if (state.waveBannerRemainingMs > 0) {
-    state.waveBannerRemainingMs = Math.max(0, state.waveBannerRemainingMs - clampedDt);
+    state.waveBannerRemainingMs = Math.max(
+      0,
+      state.waveBannerRemainingMs - clampedDt
+    );
     if (state.waveBannerRemainingMs === 0) state.waveBannerText = null;
   }
   if (state.powerUpBannerRemainingMs > 0) {
-    state.powerUpBannerRemainingMs = Math.max(0, state.powerUpBannerRemainingMs - clampedDt);
+    state.powerUpBannerRemainingMs = Math.max(
+      0,
+      state.powerUpBannerRemainingMs - clampedDt
+    );
     if (state.powerUpBannerRemainingMs === 0) state.powerUpBannerText = null;
   }
   if (state.lastMissedBannerMs > 0) {
-    state.lastMissedBannerMs = Math.max(0, state.lastMissedBannerMs - clampedDt);
+    state.lastMissedBannerMs = Math.max(
+      0,
+      state.lastMissedBannerMs - clampedDt
+    );
     if (state.lastMissedBannerMs === 0) state.lastMissedWord = null;
   }
 }

@@ -4,10 +4,7 @@ import { requestJson } from "@/lib/http/http";
 import { toApiResult, type ApiResult } from "@/lib/http/result";
 
 export type AiIntent =
-  | "EXPLAIN_MISTAKE"
-  | "EXPLAIN_CORRECT"
-  | "EXPLAIN_OPTIONS"
-  | "EXPLAIN_CONCEPT";
+  "EXPLAIN_MISTAKE" | "EXPLAIN_CORRECT" | "EXPLAIN_OPTIONS" | "EXPLAIN_CONCEPT";
 export interface ExplainBody {
   attemptId: string;
   snapshotId: string;
@@ -33,7 +30,8 @@ export interface TutorAnswer {
   learningTip: string;
   limitations: string[];
 }
-export type TutorStatus = "RESERVED" | "PROCESSING" | "SUCCEEDED" | "FAILED" | "UNCERTAIN";
+export type TutorStatus =
+  "RESERVED" | "PROCESSING" | "SUCCEEDED" | "FAILED" | "UNCERTAIN";
 export interface TutorResult {
   id: string;
   status: TutorStatus;
@@ -59,10 +57,13 @@ const tutorAnswerSchema = z.object({
       name: z.string(),
       explanation: z.string(),
       example: z.string().nullable().optional(),
-    }),
+    })
   ),
   evidenceReferences: z.array(
-    z.object({ materialKey: z.string(), anchor: z.string().nullable().optional() }),
+    z.object({
+      materialKey: z.string(),
+      anchor: z.string().nullable().optional(),
+    })
   ),
   limitations: z.array(z.string()),
 });
@@ -70,7 +71,13 @@ const tutorAnswerSchema = z.object({
 const tutorResultSchema = z
   .object({
     id: uuidSchema,
-    status: z.enum(["RESERVED", "PROCESSING", "SUCCEEDED", "FAILED", "UNCERTAIN"]),
+    status: z.enum([
+      "RESERVED",
+      "PROCESSING",
+      "SUCCEEDED",
+      "FAILED",
+      "UNCERTAIN",
+    ]),
     answer: tutorAnswerSchema.nullable(),
     errorCode: z.string().nullable().optional(),
     relatedLessons: z.array(aiResourceSchema),
@@ -118,14 +125,17 @@ export async function fetchAiStatus(): Promise<ApiResult<AiStatus>> {
 
 export async function explainQuestion(
   body: ExplainBody,
-  idempotencyKey: string,
+  idempotencyKey: string
 ): Promise<ApiResult<TutorResult>> {
-  const outcome = await requestJson<TutorResult>("/api/v1/ai/explain-question", {
-    method: "POST",
-    body,
-    headers: { "Idempotency-Key": idempotencyKey },
-    validate: isTutorResult,
-  });
+  const outcome = await requestJson<TutorResult>(
+    "/api/v1/ai/explain-question",
+    {
+      method: "POST",
+      body,
+      headers: { "Idempotency-Key": idempotencyKey },
+      validate: isTutorResult,
+    }
+  );
   if (!outcome.ok || outcome.data.status === "FAILED") {
     clearIdempotencyKey(body);
   }
@@ -134,11 +144,11 @@ export async function explainQuestion(
 
 export async function fetchAiRequest(
   id: string,
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<ApiResult<TutorResult>> {
   const outcome = await requestJson<TutorResult>(
     `/api/v1/ai/requests/${encodeURIComponent(id)}`,
-    { signal, validate: isTutorResult },
+    { signal, validate: isTutorResult }
   );
   return toApiResult(outcome);
 }
@@ -164,7 +174,7 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
         clearTimeout(timer);
         reject(new DOMException("aborted", "AbortError"));
       },
-      { once: true },
+      { once: true }
     );
   });
 }
@@ -176,13 +186,13 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
 export async function pollAiRequest(
   id: string,
   signal: AbortSignal,
-  delays: number[] = AI_POLL_DELAYS_MS,
+  delays: number[] = AI_POLL_DELAYS_MS
 ): Promise<ApiResult<TutorResult> | null> {
   for (const delay of delays) {
     await sleep(delay, signal);
     const outcome = await requestJson<TutorResult>(
       `/api/v1/ai/requests/${encodeURIComponent(id)}`,
-      { signal, validate: isTutorResult },
+      { signal, validate: isTutorResult }
     );
     if (!outcome.ok || outcome.status !== 202) {
       return toApiResult(outcome);

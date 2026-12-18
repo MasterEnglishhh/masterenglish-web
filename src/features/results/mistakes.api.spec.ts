@@ -45,7 +45,11 @@ test("mistake client calls GET /api/v1/learning/mistakes with filters and return
       { status: 200 }
     );
   });
-  const res = await fetchMistakes({ category: "TOEIC", status: "OPEN", page: 0 });
+  const res = await fetchMistakes({
+    category: "TOEIC",
+    status: "OPEN",
+    page: 0,
+  });
   assert.equal(res.ok, true);
   assert.deepEqual(urls, [
     "/api/v1/learning/mistakes?page=0&size=12&category=TOEIC&status=OPEN",
@@ -54,7 +58,14 @@ test("mistake client calls GET /api/v1/learning/mistakes with filters and return
 
 test("mistake client rejects malformed payloads via Zod and hides 5xx internal details", async () => {
   globalThis.fetch = vi.fn(async () =>
-    Response.json({ items: [{ id: "not-a-uuid" }], page: 0, size: 12, totalItems: 1, totalPages: 1, hasNext: false })
+    Response.json({
+      items: [{ id: "not-a-uuid" }],
+      page: 0,
+      size: 12,
+      totalItems: 1,
+      totalPages: 1,
+      hasNext: false,
+    })
   );
   const invalid = await fetchMistakes();
   assert.equal(invalid.ok, false);
@@ -63,8 +74,11 @@ test("mistake client rejects malformed payloads via Zod and hides 5xx internal d
     assert.equal(invalid.error.retryable, true);
   }
 
-  globalThis.fetch = vi.fn(async () =>
-    new Response(JSON.stringify({ detail: "secret sql stack" }), { status: 500 })
+  globalThis.fetch = vi.fn(
+    async () =>
+      new Response(JSON.stringify({ detail: "secret sql stack" }), {
+        status: 500,
+      })
   );
   const serverErr = await fetchMistakes();
   assert.equal(serverErr.ok, false);

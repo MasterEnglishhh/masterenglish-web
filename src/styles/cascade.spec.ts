@@ -39,8 +39,18 @@ describe("CSS Cascade Firewall (@layer) & Token Bridge (@theme inline)", () => {
     });
 
     const idx = (layer: string) => topLayers.indexOf(layer);
-    for (const required of ["theme", "base", "legacy", "components", "utilities"]) {
-      assert.notEqual(idx(required), -1, `Expected @layer ${required} in compiled CSS`);
+    for (const required of [
+      "theme",
+      "base",
+      "legacy",
+      "components",
+      "utilities",
+    ]) {
+      assert.notEqual(
+        idx(required),
+        -1,
+        `Expected @layer ${required} in compiled CSS`
+      );
     }
     assert.ok(idx("theme") < idx("base"));
     assert.ok(idx("base") < idx("legacy"));
@@ -76,12 +86,21 @@ describe("CSS Cascade Firewall (@layer) & Token Bridge (@theme inline)", () => {
       });
     });
 
-    assert.ok(legacyGlassCount >= 1, ".glass-card must be wrapped inside @layer legacy");
-    assert.ok(legacyHeadingCount >= 1, ".page-heading must be wrapped inside @layer legacy");
+    assert.ok(
+      legacyGlassCount >= 1,
+      ".glass-card must be wrapped inside @layer legacy"
+    );
+    assert.ok(
+      legacyHeadingCount >= 1,
+      ".page-heading must be wrapped inside @layer legacy"
+    );
     assert.doesNotMatch(result.css, /\.btn-primary\b/);
     assert.equal(utilityBgPaperVar, "var(--paper)");
     assert.equal(utilityTextInkVar, "var(--ink)");
-    assert.ok(utilityPadCount >= 1, ".p-2 utility must live inside @layer utilities");
+    assert.ok(
+      utilityPadCount >= 1,
+      ".p-2 utility must live inside @layer utilities"
+    );
   });
 
   it("keeps every legacy stylesheet inside @layer legacy and isolates tokens/base resets cleanly", () => {
@@ -97,10 +116,17 @@ describe("CSS Cascade Firewall (@layer) & Token Bridge (@theme inline)", () => {
       const rel = path.relative(repoRoot, abs).replace(/\\/g, "/");
       if (excluded.has(rel)) continue;
       const content = readFileSync(abs, "utf8");
-      assert.match(content, /^\s*@layer\s+legacy\s*\{/, `${rel} must be wrapped in @layer legacy`);
+      assert.match(
+        content,
+        /^\s*@layer\s+legacy\s*\{/,
+        `${rel} must be wrapped in @layer legacy`
+      );
     }
 
-    const baseCss = readFileSync(path.join(repoRoot, "src/styles/base.css"), "utf8");
+    const baseCss = readFileSync(
+      path.join(repoRoot, "src/styles/base.css"),
+      "utf8"
+    );
     assert.match(baseCss, /^\s*@layer\s+base\s*\{/);
     assert.match(baseCss, /@layer\s+legacy\s*\{/);
     assert.ok(existsSync(path.join(repoRoot, "src/styles/tokens.css")));

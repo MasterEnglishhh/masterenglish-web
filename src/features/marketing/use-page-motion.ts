@@ -15,7 +15,9 @@ export function usePageMotion(ref: RefObject<HTMLElement | null>) {
     if (!root) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    const targets = Array.from(root.querySelectorAll<HTMLElement>("[data-motion]"));
+    const targets = Array.from(
+      root.querySelectorAll<HTMLElement>("[data-motion]")
+    );
     const each = (kind: "pointer" | "scroll", fn: (el: HTMLElement) => void) =>
       targets.forEach((el) => {
         const mode = el.dataset.motion;
@@ -42,10 +44,12 @@ export function usePageMotion(ref: RefObject<HTMLElement | null>) {
         el.style.setProperty("--mx", x.toFixed(3));
         el.style.setProperty("--my", y.toFixed(3));
       });
-      if (Math.abs(tx - x) > 0.002 || Math.abs(ty - y) > 0.002) raf = requestAnimationFrame(apply);
+      if (Math.abs(tx - x) > 0.002 || Math.abs(ty - y) > 0.002)
+        raf = requestAnimationFrame(apply);
     };
     const kick = () => {
-      if (!raf && !document.hidden && !reduce.matches) raf = requestAnimationFrame(apply);
+      if (!raf && !document.hidden && !reduce.matches)
+        raf = requestAnimationFrame(apply);
     };
     const onPointer = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
@@ -72,7 +76,8 @@ export function usePageMotion(ref: RefObject<HTMLElement | null>) {
 
     // Hoạt ảnh vô hạn của khối nằm ngoài màn hình chỉ tốn CPU: đánh dấu để CSS tạm dừng chúng.
     const pauser = new IntersectionObserver((entries) => {
-      for (const entry of entries) entry.target.classList.toggle("is-offscreen", !entry.isIntersecting);
+      for (const entry of entries)
+        entry.target.classList.toggle("is-offscreen", !entry.isIntersecting);
     });
     root.querySelectorAll("[data-pause]").forEach((el) => pauser.observe(el));
 

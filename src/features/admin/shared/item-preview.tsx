@@ -13,7 +13,8 @@ const STATUS_LABELS: Record<string, string> = {
   RETIRED: "Ngừng xuất bản",
 };
 
-const txt = (value: unknown): string => (typeof value === "string" ? value : "");
+const txt = (value: unknown): string =>
+  typeof value === "string" ? value : "";
 const recs = (value: unknown): Record<string, unknown>[] =>
   Array.isArray(value) ? value.filter(isRecord) : [];
 
@@ -22,20 +23,20 @@ function RichTextMaterial({ body }: { body: Record<string, unknown> }) {
   const kind = txt(body.document_kind);
   const blocks = recs(body.blocks);
   return (
-    <div className="space-y-1.5 rounded-card-sm border border-border-subtle bg-lavender/20 p-3 text-sm">
+    <div className="rounded-card-sm border-border-subtle bg-lavender/20 space-y-1.5 border p-3 text-sm">
       {(kind || title) && (
-        <p className="flex flex-wrap items-center gap-1.5 font-semibold text-ink">
+        <p className="text-ink flex flex-wrap items-center gap-1.5 font-semibold">
           {kind ? <Badge variant="neutral">{kind}</Badge> : null}
           {title ? <strong>{title}</strong> : null}
         </p>
       )}
       {blocks.map((block, bIdx) => (
-        <p key={bIdx} className="leading-relaxed text-ink">
+        <p key={bIdx} className="text-ink leading-relaxed">
           {recs(block.inlines).map((inline, iIdx) =>
             inline.type === "blank" ? (
               <span
                 key={iIdx}
-                className="mx-0.5 inline-block rounded bg-lavender-wash px-1.5 py-0.5 font-mono text-xs font-bold text-indigo-deep"
+                className="bg-lavender-wash text-indigo-deep mx-0.5 inline-block rounded px-1.5 py-0.5 font-mono text-xs font-bold"
               >
                 [ô trống: {txt(inline.blank_key) || txt(inline.key) || "?"}]
               </span>
@@ -49,17 +50,22 @@ function RichTextMaterial({ body }: { body: Record<string, unknown> }) {
   );
 }
 
-export function MaterialBlock({ material }: { material: Record<string, unknown> }) {
+export function MaterialBlock({
+  material,
+}: {
+  material: Record<string, unknown>;
+}) {
   const matType = txt(material.material_type);
   const mediaId = txt(material.media_asset_id) || txt(material.media_id);
   const bodyObj = isRecord(material.body) ? material.body : null;
 
-  if (matType === "RICH_TEXT" && bodyObj) return <RichTextMaterial body={bodyObj} />;
+  if (matType === "RICH_TEXT" && bodyObj)
+    return <RichTextMaterial body={bodyObj} />;
 
   if (matType === "TEXT") {
     return (
-      <div className="rounded-card-sm border border-border-subtle bg-lavender/20 p-3 text-sm">
-        <p className="leading-relaxed text-ink">
+      <div className="rounded-card-sm border-border-subtle bg-lavender/20 border p-3 text-sm">
+        <p className="text-ink leading-relaxed">
           {txt(material.body) || txt(material.text)}
         </p>
       </div>
@@ -78,7 +84,7 @@ export function MaterialBlock({ material }: { material: Record<string, unknown> 
                 {headers.map((h, i) => (
                   <th
                     key={i}
-                    className="border-b border-ink/10 bg-lavender/35 px-2.5 py-1.5 font-extrabold text-ink"
+                    className="border-ink/10 bg-lavender/35 text-ink border-b px-2.5 py-1.5 font-extrabold"
                   >
                     {String(h)}
                   </th>
@@ -90,7 +96,10 @@ export function MaterialBlock({ material }: { material: Record<string, unknown> 
             {rows.map((r, rIdx) => (
               <tr key={rIdx}>
                 {(Array.isArray(r) ? r : []).map((cell, cIdx) => (
-                  <td key={cIdx} className="border-b border-ink/6 px-2.5 py-1.5">
+                  <td
+                    key={cIdx}
+                    className="border-ink/6 border-b px-2.5 py-1.5"
+                  >
                     {String(cell)}
                   </td>
                 ))}
@@ -107,7 +116,7 @@ export function MaterialBlock({ material }: { material: Record<string, unknown> 
     const title = bodyObj ? txt(bodyObj.title) : "";
     const kind = bodyObj ? txt(bodyObj.document_kind) : "";
     return (
-      <div className="space-y-1.5 rounded-card-sm border border-border-subtle bg-white/80 p-3">
+      <div className="rounded-card-sm border-border-subtle space-y-1.5 border bg-white/80 p-3">
         {(kind || title) && (
           <p className="flex flex-wrap items-center gap-1.5 text-xs">
             {kind ? <Badge variant="neutral">{kind}</Badge> : null}
@@ -115,7 +124,7 @@ export function MaterialBlock({ material }: { material: Record<string, unknown> 
           </p>
         )}
         <MediaPreview id={mediaId} mediaType={matType} alt={alt || undefined} />
-        {alt && <p className="text-xs text-text-muted">Mô tả ảnh: {alt}</p>}
+        {alt && <p className="text-text-muted text-xs">Mô tả ảnh: {alt}</p>}
       </div>
     );
   }
@@ -123,7 +132,7 @@ export function MaterialBlock({ material }: { material: Record<string, unknown> 
   if (matType === "TRANSCRIPT" && bodyObj) {
     const segments = recs(bodyObj.segments);
     return (
-      <div className="space-y-1 rounded-card-sm border border-border-subtle bg-lavender/20 p-3 text-xs">
+      <div className="rounded-card-sm border-border-subtle bg-lavender/20 space-y-1 border p-3 text-xs">
         <strong className="text-text-muted">Lời thoại</strong>
         {segments.map((seg, i) => (
           <p key={i} className="text-ink">
@@ -143,7 +152,9 @@ function QuestionOptionsList({ data }: { data: Record<string, unknown> }) {
     (a, b) => Number(a.position ?? 0) - Number(b.position ?? 0)
   );
   if (!options.length) return null;
-  const correct = isRecord(data.answer_key) ? data.answer_key.correctOptionId : null;
+  const correct = isRecord(data.answer_key)
+    ? data.answer_key.correctOptionId
+    : null;
   const letters = ["A", "B", "C", "D", "E", "F"];
   return (
     <ul className="space-y-1 text-xs">
@@ -154,8 +165,8 @@ function QuestionOptionsList({ data }: { data: Record<string, unknown> }) {
             key={txt(opt.id) || idx}
             className={
               isCorrect
-                ? "flex flex-wrap items-center gap-1.5 font-bold text-success-ink"
-                : "flex flex-wrap items-center gap-1.5 text-ink"
+                ? "text-success-ink flex flex-wrap items-center gap-1.5 font-bold"
+                : "text-ink flex flex-wrap items-center gap-1.5"
             }
           >
             <span className="font-extrabold">{letters[idx] ?? idx + 1}.</span>
@@ -178,13 +189,16 @@ export function ImportItemCard({
   status?: string;
 }) {
   const category = txt(data.category);
-  const part = typeof data.part_number === "number" ? `Part ${data.part_number}` : "";
+  const part =
+    typeof data.part_number === "number" ? `Part ${data.part_number}` : "";
   const diff = txt(data.difficulty);
   const blankKey = txt(data.blank_key);
   const prompt = txt(data.prompt) || txt(data.title) || txt(data.lemma);
   const explanation = txt(data.explanation);
   const materials = recs(data.materials);
-  const inlineChildren = recs(data.children).filter((child) => !child.question_id);
+  const inlineChildren = recs(data.children).filter(
+    (child) => !child.question_id
+  );
   const senses = recs(data.senses);
   const metaParts = [
     category,
@@ -209,8 +223,10 @@ export function ImportItemCard({
         </div>
       )}
 
-      {prompt && <p className="font-semibold text-ink">{prompt}</p>}
-      {txt(data.ipa) && <p className="text-xs text-text-muted">IPA: {txt(data.ipa)}</p>}
+      {prompt && <p className="text-ink font-semibold">{prompt}</p>}
+      {txt(data.ipa) && (
+        <p className="text-text-muted text-xs">IPA: {txt(data.ipa)}</p>
+      )}
 
       {materials.map((mat, idx) => (
         <MaterialBlock key={txt(mat.material_key) || idx} material={mat} />
@@ -219,7 +235,7 @@ export function ImportItemCard({
       <QuestionOptionsList data={data} />
 
       {explanation && (
-        <p className="rounded bg-mint/40 px-2.5 py-1.5 text-xs text-ink">
+        <p className="bg-mint/40 text-ink rounded px-2.5 py-1.5 text-xs">
           <strong>Giải thích:</strong> {explanation}
         </p>
       )}
@@ -227,9 +243,9 @@ export function ImportItemCard({
       {senses.map((sense, idx) => (
         <div
           key={txt(sense.id) || idx}
-          className="space-y-1 rounded border border-border-subtle bg-lavender/20 p-2 text-xs"
+          className="border-border-subtle bg-lavender/20 space-y-1 rounded border p-2 text-xs"
         >
-          <p className="font-semibold text-ink">
+          <p className="text-ink font-semibold">
             {[sense.part_of_speech, sense.cefr_level, sense.meaning_vi]
               .map(txt)
               .filter(Boolean)
@@ -245,7 +261,7 @@ export function ImportItemCard({
       ))}
 
       {inlineChildren.length > 0 && (
-        <div className="space-y-2 border-l-2 border-indigo/25 pl-3">
+        <div className="border-indigo/25 space-y-2 border-l-2 pl-3">
           {inlineChildren.map((child, idx) => (
             <ImportItemCard
               key={txt(child.external_key) || idx}

@@ -9,7 +9,9 @@ const grammarTopicProgressSchema = z.array(
   })
 );
 
-export type GrammarTopicProgress = z.infer<typeof grammarTopicProgressSchema>[number];
+export type GrammarTopicProgress = z.infer<
+  typeof grammarTopicProgressSchema
+>[number];
 
 export async function fetchGrammarTopicsProgress(
   signal?: AbortSignal

@@ -10,8 +10,7 @@ export interface ApiError {
 }
 
 export type ApiResult<T> =
-  | { ok: true; data: T }
-  | { ok: false; error: ApiError };
+  { ok: true; data: T } | { ok: false; error: ApiError };
 
 export interface ToApiResultOptions {
   fieldLabels?: Record<string, string>;
@@ -41,10 +40,13 @@ function resolveHttpMessage(
   }
   const custom = options?.statusMessages?.[status];
   if (custom) return custom;
-  if (status === 401) return "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
-  if (status === 403) return problem?.detail ?? "Bạn chưa có quyền thực hiện thao tác này.";
+  if (status === 401)
+    return "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
+  if (status === 403)
+    return problem?.detail ?? "Bạn chưa có quyền thực hiện thao tác này.";
   if (status === 404) return "Nội dung hoặc dịch vụ này chưa khả dụng.";
-  if (status === 409) return "Dữ liệu đã thay đổi. Hãy tải lại trước khi tiếp tục.";
+  if (status === 409)
+    return "Dữ liệu đã thay đổi. Hãy tải lại trước khi tiếp tục.";
   if (status === 429) {
     return retryAfterSeconds
       ? `Vui lòng chờ ${retryAfterSeconds} giây rồi thử lại.`
@@ -53,7 +55,10 @@ function resolveHttpMessage(
   if (status >= 400 && status < 500 && problem?.detail) {
     return problem.detail;
   }
-  return options?.fallback5xxMessage ?? "Dịch vụ đang gián đoạn. Vui lòng thử lại sau.";
+  return (
+    options?.fallback5xxMessage ??
+    "Dịch vụ đang gián đoạn. Vui lòng thử lại sau."
+  );
 }
 
 export function toApiResult<T>(
@@ -96,7 +101,8 @@ export function toApiResult<T>(
         code: problem?.code ?? "NETWORK_ERROR",
         status: 0,
         retryable: true,
-        message: "Không thể kết nối đến máy chủ. Vui lòng kiểm tra mạng và thử lại.",
+        message:
+          "Không thể kết nối đến máy chủ. Vui lòng kiểm tra mạng và thử lại.",
       },
     };
   }
@@ -115,7 +121,8 @@ export function toApiResult<T>(
     error: {
       code: problem?.code ?? defaultCodeForStatus(status),
       status,
-      retryable: status === 429 || status >= 500 || status === 0 || invalidResponse,
+      retryable:
+        status === 429 || status >= 500 || status === 0 || invalidResponse,
       message: resolveHttpMessage(status, problem, retryAfterSeconds, options),
       ...(Object.keys(fieldErrors).length ? { fieldErrors } : {}),
       ...(retryAfterSeconds != null ? { retryAfterSeconds } : {}),
