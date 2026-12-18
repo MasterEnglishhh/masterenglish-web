@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Mascot } from "@/components/mascot";
+import { Mascot } from "@/components/shared/mascot";
 import { ReviewView } from "@/features/vocabulary";
 import { RequireAuth } from "@/features/auth";
 

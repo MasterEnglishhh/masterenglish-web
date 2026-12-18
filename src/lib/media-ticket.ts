@@ -1,5 +1,5 @@
-import { requestJson, type HttpOutcome } from "./http.ts";
-import { isRecord } from "./api-validation.ts";
+import { requestJson, type HttpOutcome } from "./http/http";
+import { isRecord } from "./http/api-validation";
 
 export interface MediaTicket {
   url: string;
@@ -35,6 +35,8 @@ export function fetchMediaTicket(
   return requestJson<MediaTicket>(mediaTicketPath(mediaUrl), {
     signal,
     validate: (data) =>
-      isRecord(data) && typeof data.url === "string" && isSafeMediaUrl(data.url),
+      isRecord(data) &&
+      typeof data.url === "string" &&
+      isSafeMediaUrl(data.url),
   });
 }

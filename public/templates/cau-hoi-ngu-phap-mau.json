@@ -6,12 +6,7 @@
       "category": "GRAMMAR",
       "difficulty": "EASY",
       "prompt": "If it _______ tomorrow, we will cancel the outdoor picnic.",
-      "options": [
-        "rains",
-        "rained",
-        "will rain",
-        "is raining tomorrow"
-      ],
+      "options": ["rains", "rained", "will rain", "is raining tomorrow"],
       "correct": "A",
       "explanation": "Câu điều kiện loại 1 dùng thì hiện tại đơn ở mệnh đề if (If + S + V(s/es))."
     },

@@ -1,3 +1,3 @@
-export { LearnerNotifications } from "./components/learner-notifications";
-export { AdminNotifications } from "./components/admin-notifications";
-export { NotificationPreferencesCard } from "./components/notification-preferences-card";
+export { LearnerNotifications } from "./learner/learner-notifications";
+export { AdminNotifications } from "./admin/admin-notifications";
+export { NotificationPreferencesCard } from "./learner/notification-preferences-card";

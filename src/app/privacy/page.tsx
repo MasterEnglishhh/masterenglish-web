@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BrandLogo } from "@/components/brand";
+import { BrandLogo } from "@/components/shared/brand";
 
 export const metadata: Metadata = {
   title: "Chính sách bảo mật",
@@ -53,10 +53,10 @@ export default function PrivacyPage() {
               </h2>
               <p className="mt-2 text-[var(--text-muted)]">
                 Dữ liệu được dùng để xác thực tài khoản, gửi mã OTP đăng ký hoặc
-                khôi phục mật khẩu, xếp lịch ôn tập ngắt quãng (SRS), lưu sổ
-                lỗi sai và hiển thị tiến độ học tập của riêng bạn. Chúng tôi
-                không bán hay chia sẻ dữ liệu cá nhân cho bên thứ ba phục vụ
-                quảng cáo.
+                khôi phục mật khẩu, xếp lịch ôn tập ngắt quãng (SRS), lưu sổ lỗi
+                sai và hiển thị tiến độ học tập của riêng bạn. Chúng tôi không
+                bán hay chia sẻ dữ liệu cá nhân cho bên thứ ba phục vụ quảng
+                cáo.
               </p>
             </section>
 

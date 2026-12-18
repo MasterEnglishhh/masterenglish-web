@@ -1,8 +1,7 @@
-import { refreshSession, requestOptions, sessionIdentity } from "./session.ts";
+import { refreshSession, requestOptions, sessionIdentity } from "./session";
 
 export type AuthAudioOutcome =
-  | { ok: true; blob: Blob }
-  | { ok: false; message: string };
+  { ok: true; blob: Blob } | { ok: false; message: string };
 
 /**
  * Tải audio qua API có xác thực cookie/session (tự làm mới phiên 1 lần khi gặp 401).
@@ -47,7 +46,10 @@ export async function fetchAuthenticatedAudioBlob(
       if (res.status === 404) {
         return { ok: false, message: "Không tìm thấy tệp âm thanh." };
       }
-      return { ok: false, message: "Không tải được bản thu âm. Vui lòng thử lại." };
+      return {
+        ok: false,
+        message: "Không tải được bản thu âm. Vui lòng thử lại.",
+      };
     }
     const blob = await res.blob();
     if (!blob.size) {

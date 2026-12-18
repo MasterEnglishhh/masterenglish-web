@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
@@ -31,10 +32,16 @@ export default function NotFound() {
             flexWrap: "wrap",
           }}
         >
-          <Link href="/learn" className="button button-dark">
+          <Link
+            href="/learn"
+            className={buttonVariants({ variant: "primary", size: "lg" })}
+          >
             Vào khu học tập
           </Link>
-          <Link href="/" className="button button-light">
+          <Link
+            href="/"
+            className={buttonVariants({ variant: "secondary", size: "lg" })}
+          >
             Về trang chủ
           </Link>
         </div>

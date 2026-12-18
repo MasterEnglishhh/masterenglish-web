@@ -61,17 +61,17 @@ Phạm vi sở hữu: src/features/practice/** mới, src/features/toeic/**, src
 - Sửa selector E2E mục tiêu để kiểm tra đúng thẻ khi dashboard cũng hiển thị cùng điểm TOEIC.
 - Ruling: không thêm key lặp ở RequireAuth. AuthSessionProvider đã key toàn cây theo user.id; test auth-session xác nhận xóa draft khi A → B và giữ draft khi refresh cùng tài khoản. Finding review về dữ liệu A → B không áp dụng cho mã cuối.
 
-| Kiểm tra | Kết quả | Bằng chứng |
-| -------- | ------- | --------- |
-| Node.js | 24.22.1 | Runtime giống major của CI |
-| Toàn bộ test | 256/256 đạt | `.audit/current-tests.log` |
-| ESLint | Đạt, không cảnh báo | `.audit/current-lint.log` |
-| TypeScript | Đạt | `.audit/current-tsc.log` |
-| Pages build | Đạt, gồm các route mới | `.audit/current-pages.log` |
-| Standalone build | Đạt với `npm run build -- --webpack`, BACKEND_URL local | `.audit/current-standalone.log` |
-| E2E hiện có | 72/72 đạt, 4 viewport | `.audit/current-mock-e2e.log` |
-| E2E backend thật | 12/12 đạt, 360px và 1440px | `.audit/current-real-e2e.log` |
-| Đồ thị phụ thuộc feature | Không cycle | `.audit/current-architecture.json` |
-| Whitespace diff | Đạt | `git -c core.whitespace=cr-at-eol diff --check` |
+| Kiểm tra                 | Kết quả                                                 | Bằng chứng                                      |
+| ------------------------ | ------------------------------------------------------- | ----------------------------------------------- |
+| Node.js                  | 24.22.1                                                 | Runtime giống major của CI                      |
+| Toàn bộ test             | 256/256 đạt                                             | `.audit/current-tests.log`                      |
+| ESLint                   | Đạt, không cảnh báo                                     | `.audit/current-lint.log`                       |
+| TypeScript               | Đạt                                                     | `.audit/current-tsc.log`                        |
+| Pages build              | Đạt, gồm các route mới                                  | `.audit/current-pages.log`                      |
+| Standalone build         | Đạt với `npm run build -- --webpack`, BACKEND_URL local | `.audit/current-standalone.log`                 |
+| E2E hiện có              | 72/72 đạt, 4 viewport                                   | `.audit/current-mock-e2e.log`                   |
+| E2E backend thật         | 12/12 đạt, 360px và 1440px                              | `.audit/current-real-e2e.log`                   |
+| Đồ thị phụ thuộc feature | Không cycle                                             | `.audit/current-architecture.json`              |
+| Whitespace diff          | Đạt                                                     | `git -c core.whitespace=cr-at-eol diff --check` |
 
 E2E thật dùng PostgreSQL/backend audit cô lập có sẵn, export Pages và Function thật qua adapter local; bao gồm mất phản hồi lưu, đổi lựa chọn sau lỗi, replay key, resume/nộp/kết quả, feed/preferences/admin rules, kiểm tra CSRF/ownership/quyền và đổi cookie tài khoản. Đã xem ảnh màn hẹp/rộng và kiểm tra tràn/cắt điều khiển. Chưa xác minh staging, Cloudflare thực tế, media toàn bộ Part, benchmark hoặc soak; không suy rộng kết quả local thành nghiệm thu production. Không commit, push hoặc deploy.

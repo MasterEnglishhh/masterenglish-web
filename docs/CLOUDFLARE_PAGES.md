@@ -28,14 +28,14 @@ Không cần chuyển code hay cấu hình email trong repo API cho bước này
 Cloudflare dashboard → Workers & Pages → Create application → Continue to Pages → Import an
 existing Git repository. Cho phép Cloudflare truy cập repo `masterenglish-web`.
 
-| Thiết lập | Giá trị |
-| --- | --- |
-| Repository | `masterenglish-web` |
-| Production branch | `main` |
-| Root directory | Để trống nếu repo chỉ chứa frontend |
-| Framework preset | `Next.js (Static HTML Export)` |
-| Build command | `npm run lint && npm test && npm run build:pages` |
-| Build output directory | `out` |
+| Thiết lập              | Giá trị                                           |
+| ---------------------- | ------------------------------------------------- |
+| Repository             | `masterenglish-web`                               |
+| Production branch      | `main`                                            |
+| Root directory         | Để trống nếu repo chỉ chứa frontend               |
+| Framework preset       | `Next.js (Static HTML Export)`                    |
+| Build command          | `npm run lint && npm test && npm run build:pages` |
+| Build output directory | `out`                                             |
 
 Trong phần biến môi trường của **Production**, thêm:
 

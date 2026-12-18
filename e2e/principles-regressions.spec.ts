@@ -35,7 +35,7 @@ for (const width of [360, 1440]) {
       });
     });
     await page.goto("/learn");
-    await expect(page.locator(".goal-score strong")).toContainText("750");
+    await expect(page.getByTestId("goal-score")).toContainText("750");
     await expect.poll(() => reads).toBe(1);
     await page
       .getByRole("button", { name: "Chỉnh sửa mục tiêu học tập", exact: true })
@@ -46,18 +46,18 @@ for (const width of [360, 1440]) {
       .getByRole("button", { name: "Lưu mục tiêu", exact: true })
       .click();
     await expect(dialog).toBeHidden();
-    await expect(page.locator(".goal-score strong")).toContainText("800");
+    await expect(page.getByTestId("goal-score")).toContainText("800");
     await expect.poll(() => reads).toBe(2);
     await expect(
       page
-        .locator(".study-card")
+        .getByRole("article")
         .filter({
           has: page.getByRole("heading", {
             name: "Điểm TOEIC hướng tới",
             exact: true,
           }),
         })
-        .locator(".study-number")
+        .getByTestId("study-number")
     ).toHaveText("800");
     await expect.poll(() => overflow(page)).toBeLessThanOrEqual(1);
   });

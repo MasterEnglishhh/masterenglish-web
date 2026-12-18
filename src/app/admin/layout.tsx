@@ -4,7 +4,8 @@ import { AdminLayoutShell, RequireAdmin } from "@/features/admin";
 
 export const metadata: Metadata = {
   title: "Quản trị hệ thống",
-  description: "Cổng quản trị người dùng, nội dung học tập và hạ tầng MasterEnglish",
+  description:
+    "Cổng quản trị người dùng, nội dung học tập và hạ tầng MasterEnglish",
   robots: { index: false, follow: false },
 };
 

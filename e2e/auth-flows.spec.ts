@@ -18,17 +18,25 @@ async function mockAuthApi(page: Page) {
   );
 }
 
-test("đăng ký: form trống báo lỗi từng trường và đưa con trỏ về ô đầu tiên lỗi", async ({ page }) => {
+test("đăng ký: form trống báo lỗi từng trường và đưa con trỏ về ô đầu tiên lỗi", async ({
+  page,
+}) => {
   await mockAuthApi(page);
   await page.goto("/register");
-  await page.getByRole("button", { name: "Tiếp tục và nhận mã xác minh" }).click();
+  await page
+    .getByRole("button", { name: "Tiếp tục và nhận mã xác minh" })
+    .click();
   await expect(page.getByText("Vui lòng nhập họ và tên đệm.")).toBeVisible();
   await expect(page.getByText("Vui lòng nhập tên của bạn.")).toBeVisible();
-  await expect(page.getByText("Vui lòng nhập địa chỉ email hợp lệ.")).toBeVisible();
+  await expect(
+    page.getByText("Vui lòng nhập địa chỉ email hợp lệ.")
+  ).toBeVisible();
   await expect(page.getByLabel("Họ và tên đệm")).toBeFocused();
 });
 
-test("đăng ký: danh sách điều kiện mật khẩu chuyển sang đạt khi đủ 15 ký tự", async ({ page }) => {
+test("đăng ký: danh sách điều kiện mật khẩu chuyển sang đạt khi đủ 15 ký tự", async ({
+  page,
+}) => {
   await mockAuthApi(page);
   await page.goto("/register");
   const list = page.getByRole("list", { name: "Yêu cầu mật khẩu" });
@@ -38,7 +46,9 @@ test("đăng ký: danh sách điều kiện mật khẩu chuyển sang đạt kh
   await expect(list.getByText("đã đạt")).toHaveCount(2);
 });
 
-test("đăng ký: gửi thông tin, nhập OTP, rồi chuyển về đăng nhập kèm thông báo", async ({ page }) => {
+test("đăng ký: gửi thông tin, nhập OTP, rồi chuyển về đăng nhập kèm thông báo", async ({
+  page,
+}) => {
   await mockAuthApi(page);
   const requests: Record<string, unknown> = {};
   await mockRoute(page, "**/api/v1/auth/register", (route) => {
@@ -55,22 +65,41 @@ test("đăng ký: gửi thông tin, nhập OTP, rồi chuyển về đăng nhậ
   await page.getByLabel("Email của bạn").fill("an@example.com");
   await page.getByLabel("Mật khẩu", { exact: true }).fill(PASSWORD);
   await page.getByLabel("Nhập lại mật khẩu").fill(PASSWORD);
-  await page.getByRole("button", { name: "Tiếp tục và nhận mã xác minh" }).click();
+  await page
+    .getByRole("button", { name: "Tiếp tục và nhận mã xác minh" })
+    .click();
 
-  await expect(page.getByRole("heading", { name: "Kiểm tra hộp thư của bạn" })).toBeVisible();
-  expect(requests.register).toMatchObject({ email: "an@example.com", firstName: "An", lastName: "Nguyễn Hoàng" });
+  await expect(
+    page.getByRole("heading", { name: "Kiểm tra hộp thư của bạn" })
+  ).toBeVisible();
+  expect(requests.register).toMatchObject({
+    email: "an@example.com",
+    firstName: "An",
+    lastName: "Nguyễn Hoàng",
+  });
 
   await page.getByRole("textbox", { name: /mã/i }).fill("123456");
   await page.getByRole("button", { name: /Xác minh/ }).click();
   await expect(page).toHaveURL(/\/login\?registered=1/);
-  expect(requests.verify).toMatchObject({ otp: "123456", registrationId: UUID });
+  expect(requests.verify).toMatchObject({
+    otp: "123456",
+    registrationId: UUID,
+  });
 });
 
-test("đăng ký: OTP sai hiện lỗi ngay ở ô mã và xóa mã đã nhập", async ({ page }) => {
+test("đăng ký: OTP sai hiện lỗi ngay ở ô mã và xóa mã đã nhập", async ({
+  page,
+}) => {
   await mockAuthApi(page);
-  await mockRoute(page, "**/api/v1/auth/register", (route) => route.fulfill({ json: challenge("registrationId") }));
+  await mockRoute(page, "**/api/v1/auth/register", (route) =>
+    route.fulfill({ json: challenge("registrationId") })
+  );
   await mockRoute(page, "**/api/v1/auth/register/verify", (route) =>
-    route.fulfill({ status: 400, contentType: "application/problem+json", json: { code: "OTP_INVALID", title: "Mã chưa đúng.", status: 400 } })
+    route.fulfill({
+      status: 400,
+      contentType: "application/problem+json",
+      json: { code: "OTP_INVALID", title: "Mã chưa đúng.", status: 400 },
+    })
   );
   await page.goto("/register");
   await page.getByLabel("Họ và tên đệm").fill("Nguyễn Hoàng");
@@ -78,7 +107,9 @@ test("đăng ký: OTP sai hiện lỗi ngay ở ô mã và xóa mã đã nhập"
   await page.getByLabel("Email của bạn").fill("an@example.com");
   await page.getByLabel("Mật khẩu", { exact: true }).fill(PASSWORD);
   await page.getByLabel("Nhập lại mật khẩu").fill(PASSWORD);
-  await page.getByRole("button", { name: "Tiếp tục và nhận mã xác minh" }).click();
+  await page
+    .getByRole("button", { name: "Tiếp tục và nhận mã xác minh" })
+    .click();
   const otp = page.getByRole("textbox", { name: /mã/i });
   await otp.fill("000000");
   await page.getByRole("button", { name: /Xác minh/ }).click();
@@ -86,10 +117,14 @@ test("đăng ký: OTP sai hiện lỗi ngay ở ô mã và xóa mã đã nhập"
   await expect(otp).toBeFocused();
 });
 
-test("quên mật khẩu: email, OTP, mật khẩu mới rồi về đăng nhập", async ({ page }) => {
+test("quên mật khẩu: email, OTP, mật khẩu mới rồi về đăng nhập", async ({
+  page,
+}) => {
   await mockAuthApi(page);
   const requests: Record<string, unknown> = {};
-  await mockRoute(page, "**/api/v1/auth/password/forgot", (route) => route.fulfill({ json: challenge("challengeId") }));
+  await mockRoute(page, "**/api/v1/auth/password/forgot", (route) =>
+    route.fulfill({ json: challenge("challengeId") })
+  );
   await mockRoute(page, "**/api/v1/auth/password/verify", (route) =>
     route.fulfill({ json: { resetToken: "a".repeat(64), expiresAt: future() } })
   );
@@ -111,5 +146,7 @@ test("quên mật khẩu: email, OTP, mật khẩu mới rồi về đăng nhậ
   await page.getByLabel("Nhập lại mật khẩu mới").fill(PASSWORD);
   await expect(list.getByText("đã đạt")).toHaveCount(2);
   await page.getByRole("button", { name: /Đặt lại|Cập nhật|Lưu/ }).click();
-  await expect.poll(() => requests.reset).toMatchObject({ email: "an@example.com", resetToken: "a".repeat(64) });
+  await expect
+    .poll(() => requests.reset)
+    .toMatchObject({ email: "an@example.com", resetToken: "a".repeat(64) });
 });

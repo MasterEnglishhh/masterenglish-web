@@ -1,14 +1,16 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { ErrorState } from "@/components/shared/feedback/error-state";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import {
   fetchPartStatistics,
   fetchStatisticsOverview,
   fetchStatisticsTrends,
 } from "@/features/practice";
-import { useApiResource } from "@/lib/use-api-resource";
+import { useApiResource } from "@/hooks/use-api-resource";
 import { AccuracyGauge, TrendLineChart } from "./statistics-charts";
-import "../styles/results.css";
 
 export function StatisticsPanel({
   category,
@@ -20,6 +22,7 @@ export function StatisticsPanel({
   to?: string;
 }) {
   const [granularity, setGranularity] = useState<"DAY" | "WEEK">("WEEK");
+  const showParts = !category || category === "TOEIC";
   const loadOverview = useCallback(
     (signal: AbortSignal) =>
       fetchStatisticsOverview(
@@ -31,8 +34,13 @@ export function StatisticsPanel({
   );
   const loadParts = useCallback(
     (signal: AbortSignal) =>
-      fetchPartStatistics(signal, from && to ? { from, to } : undefined),
-    [from, to]
+      showParts
+        ? fetchPartStatistics(signal, from && to ? { from, to } : undefined)
+        : Promise.resolve({
+            ok: true as const,
+            data: { view: "PART" as const, items: [] },
+          }),
+    [showParts, from, to]
   );
   const loadTrends = useCallback(
     (signal: AbortSignal) =>
@@ -47,7 +55,9 @@ export function StatisticsPanel({
   const parts = useApiResource(loadParts);
   const trends = useApiResource(loadTrends);
 
-  if (!overview.data && !parts.data && !trends.data) return null;
+  const statsError =
+    overview.error ?? (showParts ? parts.error : null) ?? trends.error;
+  if (!overview.data && !parts.data && !trends.data && !statsError) return null;
 
   const totals = overview.data?.totals;
   const wrongCount = totals
@@ -55,53 +65,80 @@ export function StatisticsPanel({
     : 0;
 
   return (
-    <div className="results-stats-stack">
+    <div className="my-5 grid gap-5">
+      {statsError && (
+        <ErrorState
+          variant="inline"
+          message={`Không tải được thống kê: ${statsError}`}
+          onRetry={() => {
+            if (overview.error) overview.reload();
+            if (showParts && parts.error) parts.reload();
+            if (trends.error) trends.reload();
+          }}
+        />
+      )}
       {totals && (
-        <section className="glass-card results-stats-card">
-          <div className="results-stats-head">
-            <h2>Tổng quan kết quả luyện tập</h2>
-            <p className="results-stats-sub">
-              {from && to
-                ? `Từ ${from} đến ${to}`
-                : "30 ngày gần nhất"}
+        <Card variant="glass" padding="md" className="grid gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-ink m-0 text-[1.1rem] font-black">
+              Tổng quan kết quả luyện tập
+            </h2>
+            <p className="text-text-muted m-0 text-[0.9rem]">
+              {from && to ? `Từ ${from} đến ${to}` : "30 ngày gần nhất"}
             </p>
           </div>
-          <div className="results-overview-grid">
+          <div className="grid grid-cols-1 items-center gap-5 min-[721px]:grid-cols-[minmax(220px,1fr)_minmax(0,1.5fr)]">
             <AccuracyGauge
               percent={totals.accuracyPercent}
               insufficientData={totals.insufficientData}
             />
-            <div className="results-kpi-grid">
-              <div className="results-kpi-item ok">
-                <span>Số câu trả lời đúng</span>
-                <strong>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-card-md border-border-subtle grid gap-1.5 border bg-[var(--glass-bg-solid)] px-4 py-3.5">
+                <span className="text-text-muted text-[0.84rem] font-bold">
+                  Số câu trả lời đúng
+                </span>
+                <strong className="text-xl font-black text-[#15803d] tabular-nums">
                   {totals.correctCount}/{totals.questionCount}
                 </strong>
               </div>
-              <div className="results-kpi-item bad">
-                <span>Số câu trả lời sai</span>
-                <strong>{wrongCount}</strong>
+              <div className="rounded-card-md border-border-subtle grid gap-1.5 border bg-[var(--glass-bg-solid)] px-4 py-3.5">
+                <span className="text-text-muted text-[0.84rem] font-bold">
+                  Số câu trả lời sai
+                </span>
+                <strong className="text-xl font-black text-[#dc2626] tabular-nums">
+                  {wrongCount}
+                </strong>
               </div>
-              <div className="results-kpi-item">
-                <span>Tổng lượt đã nộp</span>
-                <strong>{totals.attemptCount}</strong>
+              <div className="rounded-card-md border-border-subtle grid gap-1.5 border bg-[var(--glass-bg-solid)] px-4 py-3.5">
+                <span className="text-text-muted text-[0.84rem] font-bold">
+                  Tổng lượt đã nộp
+                </span>
+                <strong className="text-ink text-xl font-black tabular-nums">
+                  {totals.attemptCount}
+                </strong>
               </div>
-              <div className="results-kpi-item">
-                <span>Tổng câu đã làm</span>
-                <strong>{totals.questionCount}</strong>
+              <div className="rounded-card-md border-border-subtle grid gap-1.5 border bg-[var(--glass-bg-solid)] px-4 py-3.5">
+                <span className="text-text-muted text-[0.84rem] font-bold">
+                  Tổng câu đã làm
+                </span>
+                <strong className="text-ink text-xl font-black tabular-nums">
+                  {totals.questionCount}
+                </strong>
               </div>
             </div>
           </div>
-        </section>
+        </Card>
       )}
 
-      {parts.data && parts.data.items.length > 0 && (
-        <section className="glass-card results-stats-card">
-          <div className="results-stats-head">
-            <h3>Thống kê tỷ lệ đúng sai theo từng Part TOEIC</h3>
+      {showParts && parts.data && parts.data.items.length > 0 && (
+        <Card variant="glass" padding="md" className="grid gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-ink m-0 text-[1.1rem] font-black">
+              Thống kê tỷ lệ đúng sai theo từng Part TOEIC
+            </h3>
           </div>
-          <div className="results-chart-wrap">
-            <div className="results-bar-chart">
+          <div className="w-full overflow-x-auto">
+            <div className="rounded-card-md border-border-subtle grid min-h-[240px] grid-cols-[repeat(auto-fit,minmax(64px,1fr))] items-end gap-3.5 border bg-[var(--glass-bg-solid)] px-3 pt-4 pb-2">
               {parts.data.items.map((p) => {
                 const hasData =
                   !p.insufficientData &&
@@ -112,16 +149,19 @@ export function StatisticsPanel({
                   : 0;
                 const wrongPct = hasData ? 100 - rightPct : 0;
                 return (
-                  <div key={p.partNumber} className="results-bar-col">
+                  <div
+                    key={p.partNumber}
+                    className="flex flex-col items-center gap-2"
+                  >
                     <div
-                      className="results-bar-track"
+                      className="border-border-subtle flex h-[180px] w-10 flex-col overflow-hidden rounded-lg border bg-[#f1f5f9]"
                       title={`Part ${p.partNumber}: ${p.correctCount}/${p.questionCount} câu đúng`}
                     >
                       {hasData ? (
                         <>
                           {wrongPct > 0 && (
                             <div
-                              className="results-bar-wrong"
+                              className="flex items-center justify-center bg-[#ef4444] text-[0.72rem] font-extrabold text-white transition-[height] duration-250"
                               style={{ height: `${wrongPct}%` }}
                             >
                               {wrongPct >= 14 ? `${wrongPct}%` : ""}
@@ -129,7 +169,7 @@ export function StatisticsPanel({
                           )}
                           {rightPct > 0 && (
                             <div
-                              className="results-bar-right"
+                              className="flex items-center justify-center bg-[#16a34a] text-[0.74rem] font-extrabold text-white transition-[height] duration-250"
                               style={{ height: `${rightPct}%` }}
                             >
                               {rightPct >= 14 ? `${rightPct}%` : ""}
@@ -137,13 +177,15 @@ export function StatisticsPanel({
                           )}
                         </>
                       ) : (
-                        <div className="results-bar-empty">Chưa đủ</div>
+                        <div className="text-text-muted flex flex-1 items-center justify-center p-1 text-center text-[0.72rem]">
+                          Chưa đủ
+                        </div>
                       )}
                     </div>
-                    <span className="results-bar-label">
+                    <span className="text-ink text-[0.85rem] font-extrabold">
                       Part {p.partNumber}
                     </span>
-                    <span className="results-bar-sub">
+                    <span className="text-text-muted text-xs tabular-nums">
                       {p.correctCount}/{p.questionCount}
                     </span>
                   </div>
@@ -151,60 +193,67 @@ export function StatisticsPanel({
               })}
             </div>
           </div>
-          <div className="results-legend">
-            <span className="results-legend-item">
-              <span className="results-dot green" aria-hidden="true" />
+          <div className="text-ink flex flex-wrap justify-center gap-4.5 text-[0.84rem] font-bold">
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className="inline-block h-2.5 w-2.5 rounded-full bg-[#16a34a]"
+                aria-hidden="true"
+              />
               Tỷ lệ trả lời đúng
             </span>
-            <span className="results-legend-item">
-              <span className="results-dot red" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className="inline-block h-2.5 w-2.5 rounded-full bg-[#ef4444]"
+                aria-hidden="true"
+              />
               Tỷ lệ trả lời sai
             </span>
           </div>
-        </section>
+        </Card>
       )}
 
       {trends.data && (
-        <section className="glass-card results-stats-card">
-          <div className="results-stats-head">
-            <h3>Xu hướng làm bài</h3>
-            <div className="study-actions">
-              <button
-                type="button"
-                className={
-                  granularity === "WEEK" ? "btn-primary btn-sm" : "btn-ghost btn-sm"
-                }
+        <Card variant="glass" padding="md" className="grid gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-ink m-0 text-[1.1rem] font-black">
+              Xu hướng làm bài
+            </h3>
+            <div className="flex flex-wrap gap-3">
+              <Button
+                variant={granularity === "WEEK" ? "primary" : "ghost"}
+                size="sm"
                 onClick={() => setGranularity("WEEK")}
               >
                 Theo tuần
-              </button>
-              <button
-                type="button"
-                className={
-                  granularity === "DAY" ? "btn-primary btn-sm" : "btn-ghost btn-sm"
-                }
+              </Button>
+              <Button
+                variant={granularity === "DAY" ? "primary" : "ghost"}
+                size="sm"
                 onClick={() => setGranularity("DAY")}
               >
                 Theo ngày
-              </button>
+              </Button>
             </div>
           </div>
           {trends.data.points.length > 0 ? (
             <>
               <TrendLineChart points={trends.data.points} />
-              <div className="results-legend">
-                <span className="results-legend-item">
-                  <span className="results-dot green" aria-hidden="true" />
+              <div className="text-ink flex flex-wrap justify-center gap-4.5 text-[0.84rem] font-bold">
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    className="inline-block h-2.5 w-2.5 rounded-full bg-[#16a34a]"
+                    aria-hidden="true"
+                  />
                   Độ chính xác trung bình theo mốc
                 </span>
               </div>
             </>
           ) : (
-            <p className="results-stats-sub">
+            <p className="text-text-muted m-0 text-[0.9rem]">
               Chưa có dữ liệu xu hướng trong giai đoạn này.
             </p>
           )}
-        </section>
+        </Card>
       )}
     </div>
   );

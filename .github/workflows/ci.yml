@@ -3,7 +3,7 @@ name: Frontend CI
 on:
   pull_request:
   push:
-    branches: [main, dev]
+    branches: [main, dev, staging]
   workflow_dispatch:
 
 permissions:
@@ -18,16 +18,95 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Set up Node.js 24
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '24'
+          node-version: "24"
           cache: npm
       - name: Install dependencies from lockfile
         run: npm ci
-      - name: Run lint
+      - name: PR Harness-Guard (warn on protected harness or E2E diffs)
+        if: github.event_name == 'pull_request'
+        run: |
+          mapfile -d '' -t protected < <(
+            git diff -z --name-only "${{ github.event.pull_request.base.sha }}" HEAD -- \
+              'AGENTS.md' \
+              'docs/UI_STYLE_GUIDE.md' \
+              'eslint.config.mjs' \
+              'tsconfig.json' \
+              'tsconfig.test.json' \
+              'next.config.ts' \
+              'scripts/check-*.mjs' \
+              '.github/workflows/ci.yml' \
+              '.github/CODEOWNERS' \
+              'e2e/'
+          )
+          if [ "${#protected[@]}" -gt 0 ]; then
+            echo "::warning title=Protected harness/E2E files modified::PR chạm ${#protected[@]} tệp bảo vệ harness hoặc E2E; yêu cầu CODEOWNERS rà soát kỹ."
+            {
+              echo "### Cảnh báo PR Harness-Guard"
+              echo ""
+              echo "PR này sửa các tệp bảo vệ harness/CI/E2E (không tự động fail, yêu cầu người duyệt đối chiếu với \`AGENTS.md\`):"
+              echo ""
+              for f in "${protected[@]}"; do
+                echo "- \`$f\`"
+              done
+              echo ""
+              echo '```text'
+              git diff --stat "${{ github.event.pull_request.base.sha }}" HEAD -- "${protected[@]}"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Không có tệp harness/E2E nào bị sửa."
+          fi
+      - name: Check formatting on PR changed files
+        if: github.event_name == 'pull_request'
+        run: |
+          mapfile -d '' -t files < <(
+            git diff -z --name-only --diff-filter=ACMR "${{ github.event.pull_request.base.sha }}" HEAD -- \
+              '*.ts' '*.tsx' '*.js' '*.mjs' '*.cjs' '*.json' '*.css' '*.md' '*.yml' '*.yaml'
+          )
+          if [ "${#files[@]}" -gt 0 ]; then
+            npx prettier --check --ignore-unknown "${files[@]}"
+          else
+            echo "No formattable files changed in this PR."
+          fi
+      - name: Run typecheck
+        run: npm exec -- tsc --noEmit
+      - name: Run test typecheck
+        run: npm exec -- tsc -p tsconfig.test.json --noEmit
+      - name: Run lint and architecture checks
         run: npm run lint
-      - name: Test auth and Pages API proxy
-        run: npm test
+      - name: Run unit and infra tests with ratchet
+        run: npm run check:tests
       - name: Build static frontend for Cloudflare Pages
         run: npm run build:pages
+      - name: Verify static routes and Landing JS budget
+        run: npm run check:build
+      - name: Build standalone frontend
+        env:
+          BACKEND_URL: http://127.0.0.1:8080
+        run: npm run build
+
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Get source code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Install dependencies from lockfile
+        run: npm ci
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run mocked E2E tests
+        env:
+          E2E_CHANNEL: chromium
+        run: npm run test:e2e

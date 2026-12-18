@@ -1,20 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { ErrorState } from "@/components/error-state";
+import { ErrorState } from "@/components/shared/feedback/error-state";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { useStudySession } from "@/features/learning";
 import { useGrammarLesson } from "../hooks/use-grammar-lesson";
-import type { LessonBlock } from "../lib/grammar-client";
+import type { LessonBlock } from "../grammar.model";
 
 function Block({ block, index }: { block: LessonBlock; index: number }) {
   if (block.type === "heading")
     return <h3 id={`lesson-block-${index}`}>{block.text}</h3>;
   if (block.type === "paragraph") return <p>{block.text}</p>;
   if (block.type === "note")
-    return <aside className="lesson-note">{block.text}</aside>;
+    return (
+      <aside className="lesson-note [border-radius:var(--radius-sm)] p-[16px] [background:var(--lavender-wash)]">
+        {block.text}
+      </aside>
+    );
   if (block.type === "example")
     return (
-      <blockquote className="lesson-example">
+      <blockquote className="lesson-example [margin-inline:0] p-[16px] [border-left:3px_solid_var(--indigo)]">
         <p lang="en">{block.example_en}</p>
         {block.example_vi && <p>{block.example_vi}</p>}
       </blockquote>
@@ -22,7 +27,7 @@ function Block({ block, index }: { block: LessonBlock; index: number }) {
   if (block.type === "table")
     return (
       <div
-        className="lesson-table"
+        className="lesson-table [max-width:100%] [overflow-x:auto] [&_table]:w-full [&_table]:[border-collapse:collapse] [&_td]:[min-width:100px] [&_td]:p-[12px] [&_td]:[border:1px_solid_var(--border-subtle)]"
         role="region"
         aria-label="Bảng nội dung bài học"
         tabIndex={0}
@@ -67,7 +72,7 @@ export function LessonView({ id }: { id: string }) {
     <>
       <div className="study-actions">
         <Link
-          className="btn-ghost btn-sm"
+          className={buttonVariants({ variant: "ghost", size: "sm" })}
           href={`/learn/grammar?topic=${encodeURIComponent(lesson.topicId)}`}
         >
           ← Danh sách bài học
@@ -80,8 +85,11 @@ export function LessonView({ id }: { id: string }) {
         <ErrorState message={warning} onRetry={reload} variant="inline" />
       )}
       {tracking.warning && <p role="status">{tracking.warning}</p>}
-      <div className="lesson-layout">
-        <details className="glass-card study-card lesson-toc" open>
+      <div className="lesson-layout grid [grid-template-columns:minmax(180px,_240px)_minmax(0,_1fr)] [align-items:start] gap-[24px] [@media(max-width:700px)]:[grid-template-columns:minmax(0,_1fr)]">
+        <details
+          className="glass-card study-card lesson-toc sticky [top:100px] min-w-0 p-[24px] wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[line-height:1.6] [&_p]:[color:var(--text-muted)] [@media(max-width:700px)]:[position:static] [@media(max-width:700px)]:p-[20px]"
+          open
+        >
           <summary>Mục lục bài học</summary>
           <ul className="study-list">
             {lesson.body.blocks.map((block, index) =>
@@ -93,7 +101,7 @@ export function LessonView({ id }: { id: string }) {
             )}
           </ul>
         </details>
-        <article className="glass-card study-card lesson-body">
+        <article className="glass-card study-card lesson-body min-w-0 p-[24px] [line-height:1.75] wrap-anywhere [&_h2]:[margin-top:0] [&_h2]:font-black [&_h3]:[margin-top:0] [&_h3]:font-black [&_p]:[line-height:1.6] [&_p]:[color:var(--text-muted)] [&>p]:[max-width:65ch] [@media(max-width:700px)]:p-[20px]">
           <h2>{lesson.title}</h2>
           <p>
             {lesson.estimatedMinutes === null
@@ -124,8 +132,8 @@ export function LessonView({ id }: { id: string }) {
             />
           )}
           <div className="study-actions">
-            <button
-              className="btn-primary"
+            <Button
+              variant="primary"
               disabled={
                 isSaving || isLoading || progress?.state === "COMPLETED"
               }
@@ -136,9 +144,9 @@ export function LessonView({ id }: { id: string }) {
                 : progress?.state === "COMPLETED"
                   ? "Đã hoàn thành bài học"
                   : "Hoàn thành bài học"}
-            </button>
+            </Button>
             <Link
-              className="btn-ghost"
+              className={buttonVariants({ variant: "ghost" })}
               href={`/learn/grammar?topic=${encodeURIComponent(lesson.topicId)}&mode=practice`}
             >
               Luyện chủ điểm này

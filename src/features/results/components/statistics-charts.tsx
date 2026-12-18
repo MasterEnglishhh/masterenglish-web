@@ -16,10 +16,10 @@ export function AccuracyGauge({
   const dashOffset = arcLength - (arcLength * safePercent) / 100;
 
   return (
-    <div className="results-gauge-box">
+    <div className="rounded-card-md border-border-subtle flex flex-col items-center justify-center gap-2 border bg-[var(--glass-bg-solid)] p-4">
       <svg
         viewBox="0 0 160 95"
-        className="results-gauge-svg"
+        className="h-[110px] w-[170px] overflow-visible"
         role="img"
         aria-label={
           insufficientData || percent === null
@@ -45,14 +45,24 @@ export function AccuracyGauge({
             strokeDashoffset={dashOffset}
           />
         )}
-        <text x="80" y="56" textAnchor="middle" className="results-gauge-label">
+        <text
+          x="80"
+          y="56"
+          textAnchor="middle"
+          className="fill-text-muted text-[0.78rem] font-bold"
+        >
           Độ chính xác
         </text>
-        <text x="80" y="82" textAnchor="middle" className="results-gauge-value">
+        <text
+          x="80"
+          y="82"
+          textAnchor="middle"
+          className="fill-ink text-[1.8rem] font-black"
+        >
           {insufficientData || percent === null ? "—" : `${safePercent}%`}
         </text>
       </svg>
-      <span className="results-stats-sub">
+      <span className="text-text-muted m-0 text-[0.9rem]">
         {insufficientData || percent === null
           ? "Làm thêm bài để tính tỷ lệ chính xác"
           : safePercent >= 70
@@ -110,10 +120,10 @@ export function TrendLineChart({
       : "";
 
   return (
-    <div className="results-chart-wrap">
+    <div className="w-full overflow-x-auto">
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="results-trend-svg"
+        className="rounded-card-md border-border-subtle block h-auto w-full min-w-[480px] border bg-[var(--glass-bg-solid)] px-2 pt-3 pb-1"
         role="img"
         aria-label="Biểu đồ đường xu hướng độ chính xác theo thời gian"
       >
@@ -140,7 +150,7 @@ export function TrendLineChart({
                 x={padLeft - 8}
                 y={y + 4}
                 textAnchor="end"
-                className="results-axis-text"
+                className="fill-text-muted text-[11px] font-semibold"
               >
                 {tick}%
               </text>
@@ -174,7 +184,7 @@ export function TrendLineChart({
               x={x}
               y={y - 10}
               textAnchor="middle"
-              className="results-point-val"
+              className="fill-ink text-[11.5px] font-extrabold"
             >
               {hasVal ? `${val}%` : "—"}
             </text>
@@ -182,7 +192,7 @@ export function TrendLineChart({
               x={x}
               y={padTop + plotH + 18}
               textAnchor="middle"
-              className="results-axis-label"
+              className="fill-ink text-[11.5px] font-extrabold"
             >
               {pt.from.slice(5)}
             </text>
@@ -190,7 +200,7 @@ export function TrendLineChart({
               x={x}
               y={padTop + plotH + 33}
               textAnchor="middle"
-              className="results-axis-sub"
+              className="fill-text-muted text-[10.5px]"
             >
               {pt.attemptCount} lượt
             </text>

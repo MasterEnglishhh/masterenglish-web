@@ -1,4 +1,4 @@
-export { VocabularyPage } from "./components/vocabulary-page";
-export { ReviewView } from "./components/review-view";
-export { ProgressView } from "./components/progress-view";
-export { TypingShooterPage } from "./components/typing-shooter/typing-shooter-page";
+export { VocabularyPage } from "./vocabulary-page";
+export { ReviewView } from "./review-view";
+export { ProgressView } from "./progress-view";
+export { TypingShooterPage } from "./typing-shooter/components/typing-shooter-page";
