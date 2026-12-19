@@ -1,31 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { ErrorState } from "@/components/error-state";
-import { Pagination } from "@/components/pagination";
+import { ErrorState } from "@/components/shared/feedback/error-state";
+import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Pagination } from "@/components/ui/data-display/pagination";
 import type { AttemptHistory } from "@/features/practice";
-
-export function formatDuration(seconds: number | null | undefined): string {
-  if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds < 0) {
-    return "—";
-  }
-  const rounded = Math.round(seconds);
-  if (rounded < 60) return `${rounded} giây`;
-  const mins = Math.floor(rounded / 60);
-  const secs = rounded % 60;
-  return secs > 0 ? `${mins} phút ${secs} giây` : `${mins} phút`;
-}
-
-export function formatAttemptModeAndParts(item: AttemptHistory): string {
-  if (item.attemptMode === "EXAM") return "Full test";
-  const parts = Array.isArray(item.partNumbers)
-    ? [...item.partNumbers].sort((a, b) => a - b)
-    : [];
-  if (parts.length > 0) {
-    return `Luyện tập · Part ${parts.join(", ")}`;
-  }
-  return "Luyện tập";
-}
+import { formatAttemptModeAndParts, formatDuration } from "../toeic.model";
 
 export function ToeicSetHistory({
   submittedAttempts,
@@ -51,29 +32,38 @@ export function ToeicSetHistory({
   onPageChange?: (page: number) => void;
 }) {
   return (
-    <section
-      className="glass-card toeic-results-card"
+    <Card
+      variant="glass"
+      padding="none"
+      className="grid gap-4 p-5 sm:p-7"
       aria-labelledby="toeic-history-heading"
     >
-      <h2 id="toeic-history-heading">Kết quả làm bài của bạn</h2>
+      <h2
+        id="toeic-history-heading"
+        className="text-ink m-0 text-xl font-black"
+      >
+        Kết quả làm bài của bạn
+      </h2>
       {error ? (
         <ErrorState variant="inline" message={error} onRetry={onRetry} />
       ) : isLoading && !hasData ? (
         <p role="status">Đang tải lịch sử làm bài...</p>
       ) : submittedAttempts.length === 0 ? (
-        <p className="toeic-empty-note">
+        <p className="text-text-muted m-0 text-sm">
           Bạn chưa hoàn thành lượt nào cho bộ đề này.
         </p>
       ) : (
-        <div className="toeic-table-wrap">
-          <table className="toeic-results-table">
+        <div className="max-w-full overflow-x-auto">
+          <table className="w-full border-collapse text-sm">
             <thead>
-              <tr>
-                <th>Ngày làm</th>
-                <th>Chế độ &amp; Phần thi</th>
-                <th>Kết quả</th>
-                <th>Thời gian làm</th>
-                <th></th>
+              <tr className="border-border-subtle text-text-muted border-b text-left text-xs font-extrabold tracking-wider uppercase">
+                <th className="px-3.5 py-3 whitespace-nowrap">Ngày làm</th>
+                <th className="px-3.5 py-3 whitespace-nowrap">
+                  Chế độ &amp; Phần thi
+                </th>
+                <th className="px-3.5 py-3 whitespace-nowrap">Kết quả</th>
+                <th className="px-3.5 py-3 whitespace-nowrap">Thời gian làm</th>
+                <th className="px-3.5 py-3 whitespace-nowrap" />
               </tr>
             </thead>
             <tbody>
@@ -84,27 +74,37 @@ export function ToeicSetHistory({
                   item.readingCorrect !== null &&
                   item.readingCorrect !== undefined;
                 return (
-                  <tr key={item.id}>
-                    <td>
+                  <tr
+                    key={item.id}
+                    className="border-border-subtle text-ink border-b font-semibold tabular-nums"
+                  >
+                    <td className="px-3.5 py-3 align-middle">
                       {new Date(
                         item.submittedAt ?? item.startedAt
                       ).toLocaleString("vi-VN")}
                     </td>
-                    <td>{formatAttemptModeAndParts(item)}</td>
-                    <td>
+                    <td className="px-3.5 py-3 align-middle">
+                      {formatAttemptModeAndParts(item)}
+                    </td>
+                    <td className="px-3.5 py-3 align-middle">
                       <strong>
                         {item.correctCount ?? 0}/{item.totalCount}
                       </strong>
                       {hasLR && (
-                        <span className="toeic-score-sub">
+                        <span className="text-text-muted mt-0.5 block text-[12.5px]">
                           L {item.listeningCorrect} · R {item.readingCorrect}
                         </span>
                       )}
                     </td>
-                    <td>{formatDuration(item.durationSeconds)}</td>
-                    <td>
+                    <td className="px-3.5 py-3 align-middle">
+                      {formatDuration(item.durationSeconds)}
+                    </td>
+                    <td className="px-3.5 py-3 align-middle">
                       <Link
-                        className="btn-ghost btn-sm"
+                        className={buttonVariants({
+                          variant: "ghost",
+                          size: "sm",
+                        })}
                         href={`/learn/results?attempt=${encodeURIComponent(item.id)}`}
                       >
                         Xem chi tiết
@@ -128,6 +128,6 @@ export function ToeicSetHistory({
           )}
         </div>
       )}
-    </section>
+    </Card>
   );
 }

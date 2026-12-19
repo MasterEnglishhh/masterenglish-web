@@ -1,36 +1,46 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { apiErrorMessage, type HttpOutcome } from "@/lib/http";
-import { useApiResource } from "@/lib/use-api-resource";
+import { apiErrorMessage, type HttpOutcome } from "@/lib/http/http";
+import type { ApiResult } from "@/lib/http/result";
+import { useApiResource } from "@/hooks/use-api-resource";
 import {
   fetchLesson,
   fetchLessonProgress,
   updateLessonProgress,
-  type GrammarLesson,
-  type LessonProgress,
-} from "../lib/grammar-client";
+} from "../grammar.api";
+import type { GrammarLesson, LessonProgress } from "../grammar.model";
 
 interface LessonData {
   lesson: GrammarLesson;
   progress: LessonProgress | null;
   warning: string | null;
 }
+
+const errorText = <T>(outcome: ApiResult<T> | HttpOutcome<T>): string =>
+  outcome.ok
+    ? ""
+    : "error" in outcome
+      ? outcome.error.message
+      : apiErrorMessage(outcome);
+
 export function useGrammarLesson(id: string) {
   const load = useCallback(
-    async (signal: AbortSignal): Promise<HttpOutcome<LessonData>> => {
+    async (
+      signal: AbortSignal
+    ): Promise<ApiResult<LessonData> | HttpOutcome<LessonData>> => {
       const [lesson, progress] = await Promise.all([
         fetchLesson(id, signal),
         fetchLessonProgress(signal),
       ]);
-      if (!lesson.ok) return lesson;
+      if (!lesson.ok)
+        return lesson as ApiResult<LessonData> | HttpOutcome<LessonData>;
       const current = progress.ok
         ? (progress.data.find((item) => item.lessonId === id) ?? null)
         : null;
-      const warning = progress.ok ? null : apiErrorMessage(progress);
+      const warning = progress.ok ? null : errorText(progress);
       return {
         ok: true,
-        status: 200,
         data: { lesson: lesson.data, progress: current, warning },
       };
     },
@@ -43,6 +53,13 @@ export function useGrammarLesson(id: string) {
   const [isSaving, setIsSaving] = useState(false);
   const busy = useRef(false);
   const begun = useRef<string | null>(null);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   const begin = useCallback(
     async (signal?: AbortSignal) => {
       if (busy.current) return;
@@ -53,10 +70,10 @@ export function useGrammarLesson(id: string) {
         const result = await updateLessonProgress(id, "IN_PROGRESS", signal);
         if (signal?.aborted) return;
         if (result.ok) reload();
-        else setStartError(apiErrorMessage(result));
+        else setStartError(errorText(result));
       } finally {
         busy.current = false;
-        if (!signal?.aborted) setIsSaving(false);
+        if (mounted.current) setIsSaving(false);
       }
     },
     [id, reload]
@@ -75,6 +92,7 @@ export function useGrammarLesson(id: string) {
     begun.current = id;
     void begin(controller.signal);
     return () => {
+      if (busy.current) begun.current = null;
       controller.abort();
     };
   }, [id, resource.data, begin]);
@@ -83,11 +101,15 @@ export function useGrammarLesson(id: string) {
     busy.current = true;
     setIsSaving(true);
     setSaveError(null);
-    const result = await updateLessonProgress(id, "COMPLETED");
-    busy.current = false;
-    setIsSaving(false);
-    if (result.ok) resource.reload();
-    else setSaveError(apiErrorMessage(result));
+    try {
+      const result = await updateLessonProgress(id, "COMPLETED");
+      if (!mounted.current) return;
+      if (result.ok) resource.reload();
+      else setSaveError(errorText(result));
+    } finally {
+      busy.current = false;
+      if (mounted.current) setIsSaving(false);
+    }
   }
   return { ...resource, begin, complete, isSaving, saveError, startError };
 }

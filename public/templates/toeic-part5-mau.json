@@ -6,12 +6,7 @@
       "part": 5,
       "difficulty": "EASY",
       "prompt": "Ms. Sato will review the updated travel policy _______ returning from Singapore.",
-      "options": [
-        "upon",
-        "since",
-        "despite",
-        "between"
-      ],
+      "options": ["upon", "since", "despite", "between"],
       "correct": "A",
       "explanation": "Giới từ 'upon + V-ing' mang nghĩa 'ngay khi làm gì'."
     },
@@ -20,12 +15,7 @@
       "part": 5,
       "difficulty": "MEDIUM",
       "prompt": "All workshop participants are requested to submit their feedback forms _______.",
-      "options": [
-        "prompt",
-        "promptly",
-        "promptness",
-        "more prompt"
-      ],
+      "options": ["prompt", "promptly", "promptness", "more prompt"],
       "correct": "B",
       "explanation": "Cần trạng từ 'promptly' để bổ nghĩa cho động từ 'submit'."
     },
@@ -34,12 +24,7 @@
       "part": 5,
       "difficulty": "MEDIUM",
       "prompt": "_______ the renovation work was delayed by rain, the flagship store opened on schedule.",
-      "options": [
-        "Because",
-        "Although",
-        "Unless",
-        "Provided that"
-      ],
+      "options": ["Because", "Although", "Unless", "Provided that"],
       "correct": "B",
       "explanation": "Hai vế mang nghĩa tương phản (trì hoãn do mưa / vẫn mở đúng hạn) nên dùng liên từ 'Although'."
     }

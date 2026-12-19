@@ -56,12 +56,7 @@
       "children": [
         {
           "prompt": "How many chairs did Ms. Tran order?",
-          "options": [
-            "12",
-            "15",
-            "20",
-            "24"
-          ],
+          "options": ["12", "15", "20", "24"],
           "correct": "B",
           "explanation": "Email cảm ơn xác nhận đơn hàng gồm '15 ergonomic chairs'."
         },

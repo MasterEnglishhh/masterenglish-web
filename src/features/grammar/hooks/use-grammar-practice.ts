@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useState, type FormEvent } from "react";
-import { useApiResource } from "@/lib/use-api-resource";
+import { useApiResource } from "@/hooks/use-api-resource";
 import { useStartAttempt } from "@/features/practice";
-import { fetchExercises } from "../lib/grammar-client";
+import { fetchExercises } from "../grammar.api";
 
 export function useGrammarPractice(topicId: string) {
   const load = useCallback(

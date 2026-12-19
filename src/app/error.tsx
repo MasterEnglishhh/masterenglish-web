@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 export default function AppError({
   error,
@@ -42,10 +43,13 @@ export default function AppError({
             flexWrap: "wrap",
           }}
         >
-          <button type="button" className="button button-dark" onClick={reset}>
+          <Button variant="primary" size="lg" onClick={reset}>
             Thử lại
-          </button>
-          <Link href="/" className="button button-light">
+          </Button>
+          <Link
+            href="/"
+            className={buttonVariants({ variant: "secondary", size: "lg" })}
+          >
             Về trang chủ
           </Link>
         </div>

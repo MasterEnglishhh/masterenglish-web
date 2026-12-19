@@ -78,9 +78,13 @@ async function submit(page: Page) {
     .getByRole("button", { name: "Xác nhận nộp bài", exact: true })
     .click();
   await expect(page).toHaveURL(/\/learn\/results\?.*attempt=/);
+  await page
+    .getByRole("button", { name: "Xem điểm & đáp án chi tiết", exact: true })
+    .click();
   await expect(
-    page.getByRole("heading", { name: "Đáp án và lời giải", exact: true })
+    page.getByRole("group", { name: "Lọc câu trả lời", exact: true })
   ).toBeVisible();
+  await expect(page.getByText(/Đáp án đúng:/).first()).toBeVisible();
 }
 
 test("grammar thật: lesson, save bị mất phản hồi, replay đúng key, reload và nộp xem kết quả", async ({
@@ -99,6 +103,15 @@ test("grammar thật: lesson, save bị mất phản hồi, replay đúng key, r
   const complete = page.getByRole("button", {
     name: /Hoàn thành bài học|Đã hoàn thành bài học/,
   });
+  await expect
+    .poll(
+      async () =>
+        (await complete.isEnabled()) ||
+        (await page
+          .getByRole("button", { name: "Đã hoàn thành bài học", exact: true })
+          .count()) > 0
+    )
+    .toBeTruthy();
   if (await complete.isEnabled()) await complete.click();
   await expect(
     page.getByRole("button", { name: "Đã hoàn thành bài học", exact: true })
@@ -142,7 +155,7 @@ test("grammar thật: lesson, save bị mất phản hồi, replay đúng key, r
   ).toBeDisabled();
   await page.getByRole("button", { name: "Thử đồng bộ lại" }).click();
   await expect(
-    page.getByText("Đã lưu tất cả đáp án", { exact: true })
+    page.getByRole("status").filter({ hasText: /^Đã lưu$/ })
   ).toBeVisible();
   expect(saves).toHaveLength(2);
   expect(saves[1]).toEqual(saves[0]);
@@ -175,16 +188,14 @@ test("TOEIC thật: catalog, tiếp tục lượt đã lưu và kết quả khô
   await login(page);
   await page.goto("/learn/toeic");
   await expect(
-    page.getByRole("link", { name: "Xem bộ đề" }).first()
+    page.getByRole("link", { name: "Chi tiết" }).first()
   ).toBeVisible();
   await page.goto(`/learn/toeic?set=${fixture.toeicSetId}`);
-  await page
-    .getByRole("button", { name: "Bắt đầu luyện", exact: true })
-    .click();
+  await page.getByRole("button", { name: "LUYỆN TẬP", exact: true }).click();
   await expect(page).toHaveURL(/\/learn\/practice\?attempt=/);
   await page.getByRole("radio").first().check();
   await expect(
-    page.getByText("Đã lưu tất cả đáp án", { exact: true })
+    page.getByRole("status").filter({ hasText: /^Đã lưu$/ })
   ).toBeVisible();
   await page.reload();
   await expect(page.getByRole("radio").first()).toBeChecked();
@@ -246,6 +257,10 @@ test("admin thật: xem deliveries/rules/history và lưu quy tắc bằng API",
     page.getByRole("heading", { name: "Quản trị thông báo", exact: true })
   ).toBeVisible();
   await page.getByRole("button", { name: "Quy tắc", exact: true }).click();
+  await page
+    .getByRole("button", { name: /^Chỉnh sửa / })
+    .first()
+    .click();
   const save = page
     .getByRole("button", { name: "Lưu quy tắc", exact: true })
     .first();
@@ -301,16 +316,16 @@ test("bài luyện thật: chặn rời khi chưa lưu, đồng bộ rồi tiế
       .getByRole("radio")
       .first()
       .check();
+    await expect.poll(() => first, { timeout: 15000 }).toBe(false);
     await persisted;
+    await page.getByRole("button", { name: "Tiếp →", exact: true }).click();
     const second = page
       .getByRole("group", { name: "Đáp án câu 2", exact: true })
       .getByRole("radio")
       .nth(1);
     await second.check();
     const selected = await second.inputValue();
-    await page
-      .getByRole("link", { name: "Lịch sử bài luyện", exact: true })
-      .click();
+    await page.goBack({ timeout: 1500 }).catch(() => {});
     await expect(
       page.getByRole("dialog", { name: "Đáp án chưa lưu xong" })
     ).toBeVisible();
@@ -323,13 +338,20 @@ test("bài luyện thật: chặn rời khi chưa lưu, đồng bộ rồi tiế
       .getByRole("button", { name: "Thử đồng bộ lại", exact: true })
       .click();
     await expect(
-      page.getByText("Đã lưu tất cả đáp án", { exact: true })
+      page.getByRole("status").filter({ hasText: /^Đã lưu$/ })
     ).toBeVisible();
+    await page.goBack({ timeout: 1500 }).catch(() => {});
+    await expect(page).toHaveURL(/\/learn\/grammar/);
     await page
-      .getByRole("link", { name: "Lịch sử bài luyện", exact: true })
+      .getByRole("link", { name: "Kết quả", exact: true })
+      .first()
       .click();
     await expect(page).toHaveURL(/\/learn\/results/);
-    await page.goBack();
+    await page
+      .getByRole("link", { name: "Tiếp tục làm bài", exact: true })
+      .first()
+      .click();
+    await page.getByRole("button", { name: "Tiếp →", exact: true }).click();
     await expect(
       page
         .getByRole("group", { name: "Đáp án câu 2", exact: true })
@@ -337,7 +359,7 @@ test("bài luyện thật: chặn rời khi chưa lưu, đồng bộ rồi tiế
         .nth(1)
     ).toBeChecked();
     await expect(
-      page.getByText("Đã lưu tất cả đáp án", { exact: true })
+      page.getByRole("status").filter({ hasText: /^Đã lưu$/ })
     ).toBeVisible();
     const fresh = await (
       await page.request.get(`/api/v1/attempts/${id}`)

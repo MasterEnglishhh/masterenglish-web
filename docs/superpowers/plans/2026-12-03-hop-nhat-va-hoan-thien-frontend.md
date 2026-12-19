@@ -16,21 +16,21 @@ Kế hoạch này thay cho `2026-12-03-learner-screens.md`. Bản đó giả đ�
 
 ### Nhánh
 
-| Repo | Nhánh | Commit | Ghi chú |
-| --- | --- | --- | --- |
-| web | `NewFrontendForNewModule` | `5916811` | Chứa hầu hết các màn. Bằng `main` cộng 8 commit. |
-| web | `main` | `63ec043` | Chỉ hơn nhánh mới một merge commit không đổi nội dung. |
-| web | `dev` | `89a6058` | Lịch sử tách rời do squash. Phần duy nhất `main` chưa có là `89a6058`. |
-| api | `dev` | `483b790` | Hơn `main` 14 commit: vá bảo mật, M05 authoring, migration V35. Không thêm endpoint. |
-| api | `main` | `e2d3f25` | |
-| ai-service | `main` | `31271aa` | Gần như trống. AI Tutor nằm trong module `aitutor` của API. |
+| Repo       | Nhánh                     | Commit    | Ghi chú                                                                              |
+| ---------- | ------------------------- | --------- | ------------------------------------------------------------------------------------ |
+| web        | `NewFrontendForNewModule` | `5916811` | Chứa hầu hết các màn. Bằng `main` cộng 8 commit.                                     |
+| web        | `main`                    | `63ec043` | Chỉ hơn nhánh mới một merge commit không đổi nội dung.                               |
+| web        | `dev`                     | `89a6058` | Lịch sử tách rời do squash. Phần duy nhất `main` chưa có là `89a6058`.               |
+| api        | `dev`                     | `483b790` | Hơn `main` 14 commit: vá bảo mật, M05 authoring, migration V35. Không thêm endpoint. |
+| api        | `main`                    | `e2d3f25` |                                                                                      |
+| ai-service | `main`                    | `31271aa` | Gần như trống. AI Tutor nằm trong module `aitutor` của API.                          |
 
 ### Cổng kiểm tra đã chạy (Node 26.13.0, CI dùng Node 24)
 
-| Đối tượng | tsc, lint | `npm test` | build Pages, standalone | e2e mock |
-| --- | --- | --- | --- | --- |
-| `NewFrontendForNewModule` | đạt | 293/293 | đạt | 89 đạt, 2 lỗi do test lỗi thời |
-| Cây hợp nhất thử với `dev` | đạt | 293/293 | đạt | 89 đạt, 2 ca chập chờn (`transitions.spec.ts:72`, `:155`), chạy lại 2 lần đều đạt |
+| Đối tượng                  | tsc, lint | `npm test` | build Pages, standalone | e2e mock                                                                          |
+| -------------------------- | --------- | ---------- | ----------------------- | --------------------------------------------------------------------------------- |
+| `NewFrontendForNewModule`  | đạt       | 293/293    | đạt                     | 89 đạt, 2 lỗi do test lỗi thời                                                    |
+| Cây hợp nhất thử với `dev` | đạt       | 293/293    | đạt                     | 89 đạt, 2 ca chập chờn (`transitions.spec.ts:72`, `:155`), chạy lại 2 lần đều đạt |
 
 Chưa chạy: test của API, e2e với backend thật.
 
@@ -38,12 +38,12 @@ Chưa chạy: test của API, e2e với backend thật.
 
 Backend có 124 endpoint khác nhau. Web gọi 113, đối chiếu theo đường dẫn. 11 endpoint chưa có người gọi:
 
-| Nhóm | Endpoint | Task |
-| --- | --- | --- |
-| AI Tutor (4) | `GET /ai/status`, `POST /ai/explain-question`, `GET /ai/requests/{id}`, `POST /ai/feedback` | 13 |
-| Hạn mức thông báo (3) | `GET`, `PUT /admin/notifications/policy`, `GET /admin/notifications/usage` | 14 |
-| Hạn mức AI (3) | `GET /admin/system/quotas/ai/config`, `GET`, `PUT /admin/system/quotas/ai/policy` | 15 |
-| Quyền AI của nguồn (1) | `PUT /admin/content/sources/{id}/ai-permission` | 16 |
+| Nhóm                   | Endpoint                                                                                    | Task |
+| ---------------------- | ------------------------------------------------------------------------------------------- | ---- |
+| AI Tutor (4)           | `GET /ai/status`, `POST /ai/explain-question`, `GET /ai/requests/{id}`, `POST /ai/feedback` | 13   |
+| Hạn mức thông báo (3)  | `GET`, `PUT /admin/notifications/policy`, `GET /admin/notifications/usage`                  | 14   |
+| Hạn mức AI (3)         | `GET /admin/system/quotas/ai/config`, `GET`, `PUT /admin/system/quotas/ai/policy`           | 15   |
+| Quyền AI của nguồn (1) | `PUT /admin/content/sources/{id}/ai-permission`                                             | 16   |
 
 Có người gọi chưa có nghĩa là đúng. Các lỗi dưới đây đều nằm ở endpoint "đã phủ".
 
@@ -51,28 +51,28 @@ Có người gọi chưa có nghĩa là đúng. Các lỗi dưới đây đều 
 
 Tất cả lấy từ đọc mã, chưa tái hiện trên backend đang chạy.
 
-| Mức | Vấn đề | Task |
-| --- | --- | --- |
-| P0 | Sửa nguồn trích dẫn trên UI xóa `sourceUrl`, `author`, `licenseUrl`, `permissionNote` và thường cả `attribution`, ép `sourceType` thành `EXTERNAL`, thu hồi quyền AI. Chỉ có trên nhánh mới. | 1, 2 |
-| P1 | Màn import đọc `validRows`, `errorRows`, `errorMessage`; backend trả `successRows`, `failedRows`, `errors`. Không thấy số dòng và lỗi từng dòng. Nút xác nhận so với trạng thái `CONFIRMED` không tồn tại. Unit test dùng fixture sai nên vẫn xanh. | 3 |
-| P1 | Client media dùng `stagedSizeBytes`, `stagedSha256`, `failureReason`; backend trả `sizeBytes`, `sha256Checksum`, `failureCode`. | 4 |
-| P1 | Pages proxy chặn body trên 2 MiB, trong khi backend nhận import 5 MiB, ảnh 5 MiB, audio 20 MiB. Giới hạn này đã có trên `main`. | 5 |
-| P2 | Hai e2e còn kiểm giao diện cũ. | 6 |
-| Thiếu | Không có "luyện lại câu sai" (`source.type = MISTAKES`). | 10 |
-| Thiếu | Không có đường vào bộ đề từ vựng; `fetchPracticeSets` gắn cứng `TOEIC`. | 11 |
-| Thiếu | Dashboard không hiện tiến độ Nghe/Đọc, Part yếu, xu hướng mục tiêu mà M02 đã trả. | 12 |
-| Thiếu | Form soạn không tạo được đề TOEIC đầy đủ: không gắn media, không nối câu với nhóm, không có `blank_key`, `insert_sentence`. | 17 |
+| Mức   | Vấn đề                                                                                                                                                                                                                                              | Task |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| P0    | Sửa nguồn trích dẫn trên UI xóa `sourceUrl`, `author`, `licenseUrl`, `permissionNote` và thường cả `attribution`, ép `sourceType` thành `EXTERNAL`, thu hồi quyền AI. Chỉ có trên nhánh mới.                                                        | 1, 2 |
+| P1    | Màn import đọc `validRows`, `errorRows`, `errorMessage`; backend trả `successRows`, `failedRows`, `errors`. Không thấy số dòng và lỗi từng dòng. Nút xác nhận so với trạng thái `CONFIRMED` không tồn tại. Unit test dùng fixture sai nên vẫn xanh. | 3    |
+| P1    | Client media dùng `stagedSizeBytes`, `stagedSha256`, `failureReason`; backend trả `sizeBytes`, `sha256Checksum`, `failureCode`.                                                                                                                     | 4    |
+| P1    | Pages proxy chặn body trên 2 MiB, trong khi backend nhận import 5 MiB, ảnh 5 MiB, audio 20 MiB. Giới hạn này đã có trên `main`.                                                                                                                     | 5    |
+| P2    | Hai e2e còn kiểm giao diện cũ.                                                                                                                                                                                                                      | 6    |
+| Thiếu | Không có "luyện lại câu sai" (`source.type = MISTAKES`).                                                                                                                                                                                            | 10   |
+| Thiếu | Không có đường vào bộ đề từ vựng; `fetchPracticeSets` gắn cứng `TOEIC`.                                                                                                                                                                             | 11   |
+| Thiếu | Dashboard không hiện tiến độ Nghe/Đọc, Part yếu, xu hướng mục tiêu mà M02 đã trả.                                                                                                                                                                   | 12   |
+| Thiếu | Form soạn không tạo được đề TOEIC đầy đủ: không gắn media, không nối câu với nhóm, không có `blank_key`, `insert_sentence`.                                                                                                                         | 17   |
 
 ## 2. Quyết định cần chốt trước khi làm
 
-| # | Câu hỏi | Đề xuất | Ảnh hưởng nếu chọn khác |
-| --- | --- | --- | --- |
-| Q1 | Hợp nhất theo đường nào? | Nhánh tích hợp từ nhánh mới, PR vào `main`, sau đó đưa `dev` về theo `main` (Task 7, 9). | Merge thẳng nhánh mới vào `dev` bằng `git merge` thường gặp 98 xung đột. |
-| Q2 | Phát hành API `dev` → `main` trước web? | Có. | Web chạy với API thiếu bản vá và thiếu M05 authoring. |
-| Q3 | Web có cờ đánh dấu câu và route `/learn/practice?attempt=`, khác brief T6. | Giữ, cập nhật brief. | Phải bỏ cờ và đổi route, thêm một task. |
-| Q4 | Nới giới hạn body của Pages Function? | Chỉ nới hai route upload. Giới hạn 2 MiB là quyết định có chủ đích ở plan `2026-11-28-web-api-sync.md`. | Upload trên 2 MiB tiếp tục hỏng trên Pages. |
-| Q5 | Giáo viên soạn đề TOEIC bằng gì trong ngắn hạn? | Import JSON và sửa JSON ở hộp xem trước; làm form sau bằng đặc tả riêng. | Task 17 phải chuyển lên trước. |
-| Q6 | Làm UI AI Tutor ngay khi AI đang tắt mặc định? | Làm, ẩn khi `enabled = false`. | Bỏ Task 13, 15, 16. |
+| #   | Câu hỏi                                                                    | Đề xuất                                                                                                 | Ảnh hưởng nếu chọn khác                                                  |
+| --- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Q1  | Hợp nhất theo đường nào?                                                   | Nhánh tích hợp từ nhánh mới, PR vào `main`, sau đó đưa `dev` về theo `main` (Task 7, 9).                | Merge thẳng nhánh mới vào `dev` bằng `git merge` thường gặp 98 xung đột. |
+| Q2  | Phát hành API `dev` → `main` trước web?                                    | Có.                                                                                                     | Web chạy với API thiếu bản vá và thiếu M05 authoring.                    |
+| Q3  | Web có cờ đánh dấu câu và route `/learn/practice?attempt=`, khác brief T6. | Giữ, cập nhật brief.                                                                                    | Phải bỏ cờ và đổi route, thêm một task.                                  |
+| Q4  | Nới giới hạn body của Pages Function?                                      | Chỉ nới hai route upload. Giới hạn 2 MiB là quyết định có chủ đích ở plan `2026-11-28-web-api-sync.md`. | Upload trên 2 MiB tiếp tục hỏng trên Pages.                              |
+| Q5  | Giáo viên soạn đề TOEIC bằng gì trong ngắn hạn?                            | Import JSON và sửa JSON ở hộp xem trước; làm form sau bằng đặc tả riêng.                                | Task 17 phải chuyển lên trước.                                           |
+| Q6  | Làm UI AI Tutor ngay khi AI đang tắt mặc định?                             | Làm, ẩn khi `enabled = false`.                                                                          | Bỏ Task 13, 15, 16.                                                      |
 
 ## Ràng buộc chung
 
@@ -101,6 +101,7 @@ Task 1 làm trên API `dev`. Task 2 đến 6 làm trên nhánh tách từ `origi
 ### Task 1: API trả đủ metadata của nguồn (P0, cỡ S)
 
 **Files** (gốc `masterenglish-api/src/main/java/com/masterenglish/api/`):
+
 - Sửa: `common/events/ContentEvents.java` (record `SourceView`)
 - Sửa: `modules/content/dto/response/ContentSourceResponse.java`
 - Sửa: `modules/content/service/impl/ContentAuthoringServiceImpl.java` (nơi tạo `ContentSourceResponse`)
@@ -110,6 +111,7 @@ Task 1 làm trên API `dev`. Task 2 đến 6 làm trên nhánh tách từ `origi
 - Test: `src/test/java/com/masterenglish/api/modules/admin/controller/ContentEditingIntegrationTests.java`; cập nhật `AdminControllerUnitTests` nếu không biên dịch
 
 **Interfaces:**
+
 - Tạo ra: `GET`, `POST`, `PUT /api/v1/admin/content/sources` trả thêm `licenseUrl`, `attribution`, `permissionNote` (chuỗi hoặc null) và `aiProcessingAllowed` (boolean), nối sau `createdAt`.
 
 - [ ] **Bước 1:** viết test tích hợp: tạo nguồn có đủ tám field đầu vào; `GET` trả lại đúng `sourceUrl`, `author`, `licenseUrl`, `attribution`, `permissionNote`. Cấp quyền AI, `PUT` chỉ đổi `title` và giữ các field khác: `aiProcessingAllowed` vẫn `true`.
@@ -121,24 +123,49 @@ Task 1 làm trên API `dev`. Task 2 đến 6 làm trên nhánh tách từ `origi
 ### Task 2: sửa nguồn không làm mất dữ liệu (P0, cỡ S)
 
 **Files:**
+
 - Sửa: `src/features/admin/lib/content-lookup-client.ts`
 - Sửa: `src/features/admin/components/content/source-select.tsx`
 - Test: `src/features/admin/lib/content-lookup-client.test.ts`
 
 **Interfaces:**
+
 - Dùng: bốn field mới của Task 1.
 - Tạo ra: `toUpdatePayload(source: ContentSource, draft: { title: string; licenseCode: string; attribution: string }): UpdateSourcePayload` và `canEditSource(source: ContentSource): boolean` (đúng khi object có key `attribution`).
 
 - [ ] **Bước 1:** viết test:
 
 ```ts
-const full = { id: SOURCE, title: "Cũ", sourceType: "SELF_AUTHORED", sourceUrl: "https://a.example/x",
-  author: "Tác giả A", licenseCode: "CC-BY", licenseUrl: "https://a.example/l", attribution: "Ghi công A",
-  permissionNote: "Đã xin phép", status: "ACTIVE" } as ContentSource;
-assert.deepEqual(toUpdatePayload(full, { title: "Mới", licenseCode: "CC-BY", attribution: "Ghi công A" }), {
-  title: "Mới", sourceType: "SELF_AUTHORED", sourceUrl: "https://a.example/x", author: "Tác giả A",
-  licenseCode: "CC-BY", licenseUrl: "https://a.example/l", attribution: "Ghi công A",
-  permissionNote: "Đã xin phép", status: "ACTIVE" });
+const full = {
+  id: SOURCE,
+  title: "Cũ",
+  sourceType: "SELF_AUTHORED",
+  sourceUrl: "https://a.example/x",
+  author: "Tác giả A",
+  licenseCode: "CC-BY",
+  licenseUrl: "https://a.example/l",
+  attribution: "Ghi công A",
+  permissionNote: "Đã xin phép",
+  status: "ACTIVE",
+} as ContentSource;
+assert.deepEqual(
+  toUpdatePayload(full, {
+    title: "Mới",
+    licenseCode: "CC-BY",
+    attribution: "Ghi công A",
+  }),
+  {
+    title: "Mới",
+    sourceType: "SELF_AUTHORED",
+    sourceUrl: "https://a.example/x",
+    author: "Tác giả A",
+    licenseCode: "CC-BY",
+    licenseUrl: "https://a.example/l",
+    attribution: "Ghi công A",
+    permissionNote: "Đã xin phép",
+    status: "ACTIVE",
+  }
+);
 const { attribution: _, ...oldApi } = full;
 assert.equal(canEditSource(oldApi as ContentSource), false);
 ```
@@ -151,10 +178,12 @@ assert.equal(canEditSource(oldApi as ContentSource), false);
 ### Task 3: màn import đúng hợp đồng (P1, cỡ M)
 
 **Files:**
+
 - Sửa: `src/features/admin/lib/admin-import-client.ts`, `src/features/admin/components/admin-import.tsx`
 - Test: `src/features/admin/lib/admin-import-client.test.ts`
 
 **Interfaces:**
+
 - `ImportJobView`: `id`, `importType`, `importNamespace`, `originalFilename`, `status`, `totalRows`, `successRows`, `failedRows`, `skippedRows`, `failureCode: string | null`, `createdAt`.
 - `status`: `UPLOADING | DRY_RUN | READY | PROCESSING | COMPLETED | PARTIAL_SUCCESS | FAILED | EXPIRED`.
 - `ImportJobRowView`: `rowNumber`, `externalKey`, `status` (`VALID | INVALID | PENDING | SUCCESS | FAILED | SKIPPED`), `errors: string | null`.
@@ -164,12 +193,18 @@ assert.equal(canEditSource(oldApi as ContentSource), false);
 - [ ] **Bước 1:** thay fixture bằng đúng hình dạng trên và thêm test:
 
 ```ts
-assert.deepEqual(rowErrors('[{"field":"lemma","message":"Bắt buộc"}]'), [{ field: "lemma", message: "Bắt buộc" }]);
+assert.deepEqual(rowErrors('[{"field":"lemma","message":"Bắt buộc"}]'), [
+  { field: "lemma", message: "Bắt buộc" },
+]);
 assert.deepEqual(rowErrors(null), []);
 assert.deepEqual(rowErrors("không phải JSON"), []);
 // tệp toàn dòng lỗi cho job FAILED: không được phép xác nhận
-assert.deepEqual(["READY", "PROCESSING", "FAILED", "COMPLETED", "EXPIRED"].map(canConfirmImport),
-  [true, true, false, false, false]);
+assert.deepEqual(
+  ["READY", "PROCESSING", "FAILED", "COMPLETED", "EXPIRED"].map(
+    canConfirmImport
+  ),
+  [true, true, false, false, false]
+);
 // response theo hình dạng cũ phải bị validator từ chối
 assert.equal((await fetchImportJob(JOB_OLD_SHAPE)).success, false);
 ```
@@ -189,6 +224,7 @@ assert.equal((await fetchImportJob(JOB_OLD_SHAPE)).success, false);
 **Files:** sửa `src/features/admin/lib/admin-media-client.ts`, `src/features/admin/components/admin-media.tsx`; test `admin-media-client.test.ts`.
 
 **Interfaces:**
+
 - `StageResult`: `uploadRequestId`, `mediaId`, `sizeBytes`, `sha256Checksum`, `status`.
 - `UploadStatusView`: thay `failureReason` bằng `failureCode: string | null`.
 - Tạo ra: `mediaSizeLimit(mimeType: string): number | null` trả `5 * 1024 * 1024` cho `image/*`, `20 * 1024 * 1024` cho `audio/*`, còn lại `null`.
@@ -205,11 +241,11 @@ assert.equal((await fetchImportJob(JOB_OLD_SHAPE)).success, false);
 
 **Interfaces:** `maxBodyBytes(method: string, pathname: string): number`.
 
-| Method và đường dẫn | Giới hạn |
-| --- | --- |
-| `POST /api/v1/admin/import/jobs` | 6 MiB (bằng `max-request-size` của backend) |
-| `PUT /api/v1/admin/media/upload-requests/{uuid}/bytes` | 20 MiB |
-| Mọi request khác | 2 MiB |
+| Method và đường dẫn                                    | Giới hạn                                    |
+| ------------------------------------------------------ | ------------------------------------------- |
+| `POST /api/v1/admin/import/jobs`                       | 6 MiB (bằng `max-request-size` của backend) |
+| `PUT /api/v1/admin/media/upload-requests/{uuid}/bytes` | 20 MiB                                      |
+| Mọi request khác                                       | 2 MiB                                       |
 
 - [ ] **Bước 1:** thêm test: import 3 MiB được chuyển tiếp; bytes đúng 20 MiB được chuyển tiếp, 20 MiB + 1 trả 413; `PUT` cùng đường dẫn import và route khác vẫn 413 ở 2 MiB + 1; đường dẫn giả dạng (`.../bytes/extra`) nhận 2 MiB. Giữ nguyên hai test 2 MiB hiện có.
 - [ ] **Bước 2:** `node --test tests/pages-proxy.test.ts`, thấy fail.
@@ -258,16 +294,16 @@ Repo đang có hai harness chạy backend thật (`e2e/real` và biến `realBac
 - [ ] Chạy sáu kịch bản hiện có, ghi kết quả.
 - [ ] Thêm và chạy từng kịch bản dưới đây ở màn rộng và hẹp:
 
-| Vai trò | Kịch bản | Đạt khi |
-| --- | --- | --- |
-| LEARNER | Dashboard; học từ vựng và ôn; sổ lỗi sai và kết quả | Không có lỗi validator; số liệu khớp API |
-| LEARNER | Bài TOEIC có audio và ảnh | Phát được; không lộ đáp án trước khi nộp |
-| CONTENT_ADMIN | Soạn, kiểm tra, gửi duyệt, duyệt, xuất bản đủ 7 loại nội dung | Từng loại xuất bản được, hoặc ghi lại lỗi backend trả |
-| CONTENT_ADMIN | Bộ đề TOEIC `DYNAMIC` soạn từ form | Chọn đúng Part. Form không gửi `partNumbers`, cần xác nhận |
-| CONTENT_ADMIN | CSV hai dòng, một dòng lỗi; rồi tệp toàn lỗi | Số đếm và lỗi từng dòng đúng |
+| Vai trò       | Kịch bản                                                                                                | Đạt khi                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| LEARNER       | Dashboard; học từ vựng và ôn; sổ lỗi sai và kết quả                                                     | Không có lỗi validator; số liệu khớp API                                               |
+| LEARNER       | Bài TOEIC có audio và ảnh                                                                               | Phát được; không lộ đáp án trước khi nộp                                               |
+| CONTENT_ADMIN | Soạn, kiểm tra, gửi duyệt, duyệt, xuất bản đủ 7 loại nội dung                                           | Từng loại xuất bản được, hoặc ghi lại lỗi backend trả                                  |
+| CONTENT_ADMIN | Bộ đề TOEIC `DYNAMIC` soạn từ form                                                                      | Chọn đúng Part. Form không gửi `partNumbers`, cần xác nhận                             |
+| CONTENT_ADMIN | CSV hai dòng, một dòng lỗi; rồi tệp toàn lỗi                                                            | Số đếm và lỗi từng dòng đúng                                                           |
 | CONTENT_ADMIN | Upload ảnh 4 MiB, audio 19 MiB qua standalone và Pages runtime (`scripts/acceptance/pages-runtime.mjs`) | Thành công; ghi thời gian `complete?sync=true` và confirm, phải dưới 30 giây của proxy |
-| CONTENT_ADMIN | Sửa tên nguồn | Giấy phép và ghi công giữ nguyên |
-| SYSTEM_ADMIN | Đổi vai trò, khóa, mở khóa, thu hồi phiên | Người bị ảnh hưởng mất quyền đúng |
+| CONTENT_ADMIN | Sửa tên nguồn                                                                                           | Giấy phép và ghi công giữ nguyên                                                       |
+| SYSTEM_ADMIN  | Đổi vai trò, khóa, mở khóa, thu hồi phiên                                                               | Người bị ảnh hưởng mất quyền đúng                                                      |
 
 - [ ] Lỗi mới: viết test tái hiện trước, sửa, chạy lại kịch bản.
 
@@ -287,7 +323,8 @@ git merge -s ours --no-ff origin/dev -m "chore(git): ghi nhận lịch sử dev 
 git diff --stat origin/main               # phải rỗng
 ```
 
-  Rồi PR `dong-bo/dev` → `dev`, merge commit. `-s ours` bỏ nội dung của `origin/dev`, nên chỉ chạy khi lệnh `git log` ở trên đúng và `89a6058` đã có trong `main`. Không force push.
+Rồi PR `dong-bo/dev` → `dev`, merge commit. `-s ours` bỏ nội dung của `origin/dev`, nên chỉ chạy khi lệnh `git log` ở trên đúng và `89a6058` đã có trong `main`. Không force push.
+
 - [ ] Sau khi web đã lên và `/learn/grammar?lesson=` cùng `?topic=&mode=practice` đã nghiệm thu: đặt `DASHBOARD_GRAMMAR_DEEP_LINKS_ENABLED=true` cho API.
 
 ## 6. Đợt 4: học viên
@@ -299,6 +336,7 @@ Mỗi task là một PR riêng từ `main`.
 **Files:** `src/features/practice/types/practice.ts`, `practice/lib/practice-validation.ts`, `src/features/results/lib/mistake-client.ts`, `results/components/mistakes-view.tsx`.
 
 **Interfaces:**
+
 - Thêm `{ type: "MISTAKES"; mistakeIds: string[] }` vào union nguồn của `StartAttemptInput`, thêm `"MISTAKES"` vào `Source.type` và validator.
 - Tạo ra: `mistakeRetryInput(items: MistakeItem[], category: string): StartAttemptInput | null`.
 - Backend: 1 đến 100 UUID khác nhau, cùng một phân hệ, không gửi `questionCount`.
@@ -325,6 +363,7 @@ Mỗi task là một PR riêng từ `main`.
 **Files:** `learning/lib/dashboard-client.ts` và test, `learning/components/dashboard-panel.tsx`, fixture `dashboard` trong `e2e/helpers.ts`.
 
 **Interfaces** (thêm vào `Dashboard`, tên lấy từ `DashboardResponse.java`):
+
 - `practiceStatistics.toeicListening`, `.toeicReading`: `status`, `submittedAttempts`, `questionCount`, `correctCount`, `accuracyPercent: number | null`, `insufficientData`.
 - `weaknessAnalysis.weaknessThresholdPercent`; `weaknessAnalysis.toeicListening.weakToeicParts`, `.toeicReading.weakToeicParts`: `partNumber`, `questionCount`, `correctCount`, `accuracyPercent`.
 - `studyPlan.goalProgress: null | { activityDays, daysRemaining: number | null, completedPracticeAttempts, listeningAccuracyPercent: number | null, readingAccuracyPercent: number | null }`.
@@ -338,6 +377,7 @@ Mỗi task là một PR riêng từ `main`.
 **Files:** tạo `practice/lib/ai-client.ts` (và test), `practice/components/ai-explain.tsx`; sửa `practice/components/attempt-review.tsx`, `learning/components/ai-tutor-preview.tsx`. Đặt trong `practice` để không thêm phụ thuộc mới.
 
 **Interfaces:**
+
 - `fetchAiStatus()`: `{ enabled, remainingRequests, dailyRequestLimit }`.
 - `explainQuestion(body: { attemptId; snapshotId; intent; language: "vi" }, idempotencyKey: string)`; `intent`: `EXPLAIN_MISTAKE | EXPLAIN_CORRECT | EXPLAIN_OPTIONS | EXPLAIN_CONCEPT`.
 - `fetchAiRequest(id)`; cả hai trả `{ id, status, answer, errorCode, relatedLessons: {id,title}[], relatedDecks: {id,title}[] }`.

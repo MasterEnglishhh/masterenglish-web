@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BrandLogo } from "@/components/brand";
+import { BrandLogo } from "@/components/shared/brand";
 
 export const metadata: Metadata = {
   title: "Điều khoản sử dụng",

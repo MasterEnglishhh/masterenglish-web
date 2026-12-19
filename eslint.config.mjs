@@ -1,25 +1,25 @@
+import { readdirSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
 /**
- * Phụ thuộc một chiều: app → features → components / lib.
+ * Phụ thuộc một chiều: app → features → components / hooks / lib.
  * - Mỗi feature chỉ lộ ra `index.ts`; bên ngoài không import sâu vào thư mục của nó.
  * - `auth` là nền: các feature khác chỉ được dùng `auth` (qua index), không dùng nhau.
- * - `components/` và `lib/` không biết gì về `features/` hay `app/`.
+ * - `components/`, `hooks/` và `lib/` không biết gì về `features/` hay `app/`.
  */
-const features = [
-  "admin",
-  "auth",
-  "learning",
-  "marketing",
-  "toeic",
-  "vocabulary",
-  "grammar",
-  "practice",
-  "results",
-  "notifications",
-];
+const featuresDir = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  "src/features"
+);
+const features = readdirSync(featuresDir, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .sort();
+const featureSet = new Set(features);
 const indexOf = (name) => `./${name}/index.ts`;
 const featureDependencies = {
   grammar: ["learning", "practice"],
@@ -29,6 +29,21 @@ const featureDependencies = {
   vocabulary: ["practice", "learning"],
   results: ["practice", "vocabulary"],
 };
+
+for (const [owner, deps] of Object.entries(featureDependencies)) {
+  if (!featureSet.has(owner)) {
+    throw new Error(
+      `featureDependencies khai báo feature không tồn tại: ${owner}`
+    );
+  }
+  for (const dep of deps) {
+    if (!featureSet.has(dep)) {
+      throw new Error(
+        `featureDependencies["${owner}"] tham chiếu feature không tồn tại: ${dep}`
+      );
+    }
+  }
+}
 
 const featureZones = features.map((name) => ({
   target: `./src/features/${name}`,
@@ -59,10 +74,10 @@ const eslintConfig = defineConfig([
               message: "app/ chỉ import từ @/features/<tên> (index.ts).",
             },
             {
-              target: ["./src/lib", "./src/components"],
+              target: ["./src/lib", "./src/components", "./src/hooks"],
               from: ["./src/features", "./src/app"],
               message:
-                "lib/ và components/ không được import features/ hay app/.",
+                "lib/, components/ và hooks/ không được import features/ hay app/.",
             },
           ],
         },
@@ -70,15 +85,99 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    // Nhắc tách file theo việc (cảnh báo, chưa chặn). Đếm dòng code, bỏ dòng trống và comment.
-    // Ngưỡng 350 vì file dài nhất hiện nay (client API gồm các hàm độc lập, component trình bày)
-    // khoảng 348 dòng; vượt ngưỡng nghĩa là file mới phình ra. Test và kiểu dữ liệu được miễn.
+    files: [
+      "src/**/model/**/*.{ts,tsx}",
+      "src/**/*.model.{ts,tsx}",
+      "src/**/*.schema.{ts,tsx}",
+      "src/**/*.rules.{ts,tsx}",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "react",
+                "react/*",
+                "react-dom",
+                "react-dom/*",
+                "next",
+                "next/*",
+                "*.api",
+                "*.api.*",
+                "**/api/*",
+                "@/hooks",
+                "@/hooks/*",
+                "@/components",
+                "@/components/*",
+                "@/lib/session",
+                "**/hooks/*",
+                "**/components/*",
+                "**/session",
+                "**/session.ts",
+              ],
+              message:
+                "model/schema/rules thuần túy không được import React, Next.js, *.api*, hooks/, components/ hoặc session.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // Khóa trần kích thước file nguồn (350 dòng code, bỏ dòng trống và comment).
+    // Chỉ miễn tệp kiểm thử.
     files: ["src/**/*.{ts,tsx}"],
-    ignores: ["**/*.test.ts", "**/types/**"],
+    ignores: ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts", "**/*.spec.tsx"],
     rules: {
       "max-lines": [
-        "warn",
+        "error",
         { max: 350, skipBlankLines: true, skipComments: true },
+      ],
+    },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["**/*.test.*", "**/*.spec.*"],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "error",
+      "no-console": ["error", { allow: ["warn", "error"] }],
+    },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: [
+      "src/lib/http/**",
+      "src/lib/session.ts",
+      "src/lib/auth-audio.ts",
+      "src/features/auth/session/session.api.ts",
+      "**/audio/**",
+      "**/*.test.*",
+      "**/*.spec.*",
+    ],
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        {
+          name: "fetch",
+          message:
+            "Chỉ gọi fetch() trong src/lib/http, session.ts, auth-audio.ts, session.api.ts hoặc audio/.",
+        },
+      ],
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "MemberExpression[object.name=/^(window|globalThis|self)$/][property.name='fetch']",
+          message:
+            "Không gọi window/globalThis/self.fetch trực tiếp; dùng requestJson() trong src/lib/http.",
+        },
+        {
+          selector: "NewExpression[callee.name='XMLHttpRequest']",
+          message:
+            "Không dùng XMLHttpRequest trực tiếp; dùng requestJson() trong src/lib/http.",
+        },
       ],
     },
   },
